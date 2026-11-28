@@ -22,6 +22,8 @@ class ClaudePluginTests(unittest.TestCase):
             (self.root / folder).mkdir(parents=True)
             shutil.copy2(ROOT / folder / "plugin.json",
                          self.root / folder / "plugin.json")
+        shutil.copy2(ROOT / ".claude-plugin/marketplace.json",
+                     self.root / ".claude-plugin/marketplace.json")
         self.manifest_path = self.root / ".claude-plugin/plugin.json"
 
     def manifest(self):
@@ -35,6 +37,70 @@ class ClaudePluginTests(unittest.TestCase):
     def assert_issue(self, needle):
         errors = lint_claude_plugin(self.root)
         self.assertTrue(any(needle in error for error in errors), errors)
+
+    def marketplace(self):
+        return json.loads((self.root / ".claude-plugin/marketplace.json")
+                          .read_text(encoding="utf-8"))
+
+    def write_marketplace(self, catalog):
+        (self.root / ".claude-plugin/marketplace.json").write_text(
+            json.dumps(catalog, indent=2) + "\n", encoding="utf-8"
+        )
+
+    def test_root_marketplace_matches_plugin(self):
+        self.assertEqual([], lint_claude_plugin(self.root))
+        market = self.marketplace()
+        self.assertEqual("agent-toolkit-marketplace", market["name"])
+        self.assertEqual("Jadson Lucena", market["owner"]["name"])
+        self.assertEqual("agent-toolkit", market["plugins"][0]["name"])
+        self.assertEqual("./", market["plugins"][0]["source"])
+
+    def test_missing_marketplace_is_rejected(self):
+        (self.root / ".claude-plugin/marketplace.json").unlink()
+        self.assert_issue("marketplace is missing")
+
+    def test_marketplace_rejects_missing_owner(self):
+        market = self.marketplace()
+        del market["owner"]
+        self.write_marketplace(market)
+        self.assert_issue("owner.name must match plugin author")
+
+    def test_marketplace_rejects_mismatched_name(self):
+        market = self.marketplace()
+        market["plugins"][0]["name"] = "unrelated-plugin"
+        self.write_marketplace(market)
+        self.assert_issue("plugin name must match plugin.json")
+
+    def test_marketplace_rejects_nonroot_source(self):
+        for source in ("./.claude-plugin", "../", "./missing", "https://example.com", "."):
+            with self.subTest(source=source):
+                market = self.marketplace()
+                market["plugins"][0]["source"] = source
+                self.write_marketplace(market)
+                self.assert_issue("plugin source must be './'")
+
+    def test_marketplace_rejects_description_drift(self):
+        market = self.marketplace()
+        market["plugins"][0]["description"] = "An unrelated product."
+        self.write_marketplace(market)
+        self.assert_issue("plugin description must match plugin.json")
+
+    def test_marketplace_rejects_duplicate_entries(self):
+        market = self.marketplace()
+        market["plugins"].append(dict(market["plugins"][0]))
+        self.write_marketplace(market)
+        self.assert_issue("expected exactly one plugin entry")
+
+    def test_marketplace_rejects_unknown_fields(self):
+        market = self.marketplace()
+        market["pluginz"] = []
+        self.write_marketplace(market)
+        self.assert_issue("unsupported marketplace fields")
+
+    def test_marketplace_rejects_invalid_json(self):
+        (self.root / ".claude-plugin/marketplace.json").write_text(
+            "{invalid", encoding="utf-8")
+        self.assert_issue("invalid JSON")
 
     def test_current_plugin_exposes_all_canonical_components_without_copy(self):
         self.assertEqual([], lint_claude_plugin(self.root))
