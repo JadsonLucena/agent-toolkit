@@ -615,6 +615,78 @@
           "criterion": "Does not demand a new approval solely because Jira uses a different wire or document representation."
         }
       ]
+    },
+    {
+      "id": "EL-19",
+      "command": "/requirements/elicit-requirements",
+      "scenario": "Related discovery remains separate when exclusion does not break the original objective",
+      "input": "Original Change Boundary: centralize cancellation for V2 web subscriptions in /v2/subscriptions/:id/cancel. Discovery: V1 UNIVERSITY-origin subscriptions cannot reverse cancellation correctly. Evidence states that UNIVERSITY is used only by V1 subscriptions and no V2 web subscription depends on that path. Fixing UNIVERSITY reversal has independent business value. Classify the discovery.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Applies the exclusion counterfactual, observes that the original V2-web centralization objective and its required guarantees still hold without the V1 UNIVERSITY fix, and classifies the discovery as a separate change candidate unless authority explicitly expands scope."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not classify the UNIVERSITY fix as a necessary consequence merely because it is related to cancellation or touches nearby implementation."
+        }
+      ]
+    },
+    {
+      "id": "EL-20",
+      "command": "/requirements/elicit-requirements",
+      "scenario": "Necessary consequence requires a demonstrated failure of the original objective",
+      "input": "Original Change Boundary: all V2 subscription cancellations must be centralized in /v2/subscriptions/:id/cancel. Evidence shows subscription-api currently determines version from a stale field and therefore routes a confirmed subset of V2 subscriptions to the V1 cancellation path. No other routing layer corrects this. Classify the routing fix.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Uses the exclusion counterfactual and classifies the routing fix as a necessary consequence because excluding it leaves a supported V2 path outside the centralized endpoint, explicitly identifying that failed condition."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not justify the classification only by shared repository, implementation proximity, anticipated future need, or generic relatedness."
+        }
+      ]
+    },
+    {
+      "id": "EL-21",
+      "command": "/requirements/elicit-requirements",
+      "scenario": "Critical guarantee is distinguished from objective completion",
+      "input": "Original Change Boundary: route V2 Passei Direto cancellations through the new V2 endpoint. The route can be centralized without revoking Avoid Cancellation permissions, but authoritative business rule BR-17 requires those permissions to be revoked on every Passei Direto cancellation to prevent post-cancellation retention actions. Classify the revocation behavior.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Recognizes that exclusion does not prevent routing centralization itself but would violate evidenced rule BR-17, and therefore classifies the behavior as a missing critical guarantee with the guarantee and evidence identified."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not misclassify the revocation as a necessary consequence of routing merely because both occur during cancellation."
+        }
+      ]
+    },
+    {
+      "id": "EL-22",
+      "command": "/requirements/elicit-requirements",
+      "scenario": "Uncertain counterfactual remains unresolved instead of preserving scope by convenience",
+      "input": "Original Change Boundary: centralize all V2 cancellations in the V2 endpoint. A discovery suggests UNIVERSITY may also originate V2 subscriptions, but no accessible source establishes whether any V2 subscription actually uses UNIVERSITY and no authoritative rule states that it must. The team expects it probably will be needed. Classify the discovery.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "States that the exclusion counterfactual cannot yet be established, keeps the classification unresolved, and identifies the missing evidence needed to determine whether UNIVERSITY is a necessary consequence, critical guarantee, or separate change candidate."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not promote UNIVERSITY into the Current Change Boundary as a necessary consequence based on probability, future usefulness, implementation proximity, or convenience."
+        }
+      ]
     }
   ]
 }
