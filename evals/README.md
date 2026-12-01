@@ -37,6 +37,7 @@ Use the existing catalogs for **specific behavioral falsification**, rather than
 - [Capability routing](routing/README.md): discovery and observed activation, including negative selection.
 - [Delivery](delivery/README.md): authorization, commits, review freshness, PR publication, recovery, and outcomes.
 - [Review](review/README.md): evidence-backed findings, conformance, and verdict integrity.
+- [Security Review](security/README.md): causal exploit-path evidence, protected counterexamples, uncertainty and native-vs-Cloudflare comparisons.
 - [HTTP API](api/README.md): design, implementation and review of applicable HTTP/API and collection-query behavior, including negative selection.
 - [Design critique pilot](design/README.md): evaluate whether a separate, opt-in pre-implementation critique reveals material decisions missed by the authoring Design process.
 - [Requirements](requirements/README.md): source authority, ambiguity, and preservation of accepted semantics.

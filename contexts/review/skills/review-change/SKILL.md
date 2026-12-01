@@ -60,6 +60,8 @@ Apply `contexts/review/rules/high-risk-patterns.md` as falsification prompts. Do
 
 When applicable accepted behavior, business rules or public contracts govern the change, use [specification conformance investigation](references/specification-review.md) as conditional falsification guidance. It does not replace the source-authority policy, require a formal Requirements document or introduce another gate.
 
+For a security-relevant change or reachable dependent surface, the Security Reviewer applies [native security investigation](references/security-investigation.md) selectively: identify the protected property, attacker capability, trust boundary, actual controls and exploit evidence; falsify candidate paths rather than treating OWASP categories or missing patterns as blockers. Use versioned ASVS requirements only where applicable. This is a specialist investigation reference, not a new Rule, universal checklist, or additional gate.
+
 When a material security concern warrants specialist investigation, the Security Reviewer may consult the pinned Cloudflare guidance bundled at `.agents/skills/security-audit/`, using `optional_helpers.security_audit` from prepared context when present. Only relevant guidance references are consumed. This does not start a full external audit or a second review gate; unavailability never excuses native coverage, and the Code Review Lead retains finding verification and the single verdict.
 
 ## Output
