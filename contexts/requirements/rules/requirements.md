@@ -86,15 +86,35 @@ Keep these boundaries distinct:
 * **Product Boundary** — what responsibility belongs to the product/software versus its environment.
 * **Change Boundary** — what this specific change currently intends to alter, preserve, exclude, or defer.
 
-The initial Change Boundary may evolve as evidence improves. Reconcile material discoveries rather than silently absorbing them:
+Preserve the **Original Change Boundary** as the baseline that first made the change coherent enough to shape. The **Current Change Boundary** may evolve as evidence and authorized decisions improve understanding. Reconcile material discoveries rather than silently absorbing them.
 
-* evidence that clarifies or refines already included intent may be incorporated while preserving provenance;
-* evidence that materially expands or narrows the intended change requires an explicit scope decision;
-* a related but independently valuable need should remain a separate change candidate unless authority explicitly expands the current boundary;
-* a missing critical guarantee that is necessary for the bounded change must be added, resolved, or block the affected slice rather than being deferred merely to keep scope small;
-* unrelated discoveries must not become requirements of the current change merely because they were found during analysis.
+Classify each material discovery by what it means for the bounded change:
 
-Preserve enough history or rationale to explain material boundary changes and their downstream impact.
+* **clarification** — makes already included intent more precise without materially expanding it;
+* **necessary consequence** — work required for the original objective to become true, complete, compatible, or operable, even when it was not named initially;
+* **missing critical guarantee** — an obligation required for the bounded change to remain valid or safe;
+* **explicit expansion or narrowing** — an authorized material change to what the current change includes;
+* **separate change candidate** — a related need or opportunity with independent value that is not required for the original objective.
+
+A related but independently valuable need defaults to a separate change candidate. Do not present it as a broader interpretation of ambiguous wording merely to keep it inside the current change. A necessary consequence or missing critical guarantee may enter the Current Change Boundary when evidence shows it is required for the original objective.
+
+### Counterfactual Scope Classification
+
+For a material discovery whose classification affects the Change Boundary, test the classification against exclusion rather than relying on relatedness, implementation coupling, or expected future usefulness.
+
+Ask: **If this discovery were excluded from the Current Change Boundary, could the Original Change Boundary's objective still be achieved as stated under the known operating conditions?**
+
+* If **no**, classify it as a **necessary consequence** only when supported evidence identifies the objective, required path, compatibility condition, or operating condition that would fail without it.
+* If **yes**, ask whether exclusion would violate a **critical guarantee** required for the bounded change to remain valid or safe. If so, classify it as a **missing critical guarantee** and identify the affected guarantee and supporting evidence.
+* If the objective remains achievable and required guarantees still hold, a related discovery with independent value remains a **separate change candidate** by default. It enters the Current Change Boundary only through an explicit expansion decision.
+* If the discovery only makes already included meaning more precise without adding obligation, classify it as a **clarification**.
+* If available evidence cannot establish the counterfactual result, keep the classification unresolved and obtain the missing fact or decision. Do not choose the classification that most conveniently preserves the current plan.
+
+Shared repository, route, service, implementation proximity, probable future need, or a plausible causal story is not sufficient evidence that exclusion would prevent the original objective or violate a critical guarantee. Preserve the counterfactual rationale and evidence when it materially governs scope.
+
+Individual scope decisions do not by themselves establish that the accumulated Current Change Boundary remains the smallest coherent and desirable change. When multiple material boundary decisions accumulate, or when the affected actors, systems, repositories, delivery path, cost, risk, or coordination footprint changes materially, reconcile the Current Change Boundary against the Original Change Boundary. Surface the aggregate delta and rationale before downstream external publication or mutation.
+
+Preserve enough history or rationale to reconstruct the Original Change Boundary, the Current Change Boundary, material boundary revisions, and their downstream impact.
 
 ## Business Events and Business Response
 

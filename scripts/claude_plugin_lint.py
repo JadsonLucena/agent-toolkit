@@ -30,6 +30,51 @@ def canonical_files(root: Path, kind: str) -> set[str]:
     return {path.relative_to(root).as_posix() for path in root.glob(pattern)}
 
 
+def lint_claude_marketplace(root: Path, plugin: dict) -> list[str]:
+    """Check the co-located root-plugin marketplace against its installed manifest."""
+    path = root / ".claude-plugin/marketplace.json"
+    if not path.is_file():
+        return [".claude-plugin/marketplace.json: marketplace is missing"]
+    try:
+        catalog = json.loads(path.read_text(encoding="utf-8"))
+    except (ValueError, OSError) as exc:
+        return [f".claude-plugin/marketplace.json: invalid JSON: {exc}"]
+    if not isinstance(catalog, dict):
+        return [".claude-plugin/marketplace.json: expected an object"]
+
+    errors: list[str] = []
+    prefix = ".claude-plugin/marketplace.json"
+    if set(catalog) - {"name", "description", "owner", "plugins"}:
+        errors.append(f"{prefix}: unsupported marketplace fields")
+    if catalog.get("name") != "agent-toolkit-marketplace":
+        errors.append(f"{prefix}: unexpected marketplace name")
+    if not isinstance(catalog.get("description"), str) or not catalog["description"].strip():
+        errors.append(f"{prefix}: missing description")
+    owner = catalog.get("owner")
+    author = plugin.get("author") if isinstance(plugin.get("author"), dict) else {}
+    if (not isinstance(owner, dict) or set(owner) != {"name"}
+            or not isinstance(owner.get("name"), str)
+            or owner["name"] != author.get("name")):
+        errors.append(f"{prefix}: owner.name must match plugin author")
+    entries = catalog.get("plugins")
+    if (not isinstance(entries, list) or len(entries) != 1
+            or not isinstance(entries[0], dict)):
+        errors.append(f"{prefix}: expected exactly one plugin entry")
+        return errors
+    entry = entries[0]
+    if set(entry) != {"name", "source", "description"}:
+        errors.append(f"{prefix}: unexpected or missing plugin entry fields")
+    if entry.get("name") != plugin.get("name"):
+        errors.append(f"{prefix}: plugin name must match plugin.json")
+    # The source is relative to the marketplace root, not .claude-plugin.
+    # Keeping both manifests at the checkout root needs no duplicated files.
+    if entry.get("source") != "./":
+        errors.append(f"{prefix}: plugin source must be './' (repository root)")
+    if entry.get("description") != plugin.get("description"):
+        errors.append(f"{prefix}: plugin description must match plugin.json")
+    return errors
+
+
 def lint_claude_plugin(root: Path) -> list[str]:
     """Validate a single root-installable package with direct canonical references."""
     root = root.resolve()
@@ -57,6 +102,8 @@ def lint_claude_plugin(root: Path) -> list[str]:
             or not isinstance(manifest["author"].get("name"), str)
             or not manifest["author"]["name"].strip()):
         errors.append(".claude-plugin/plugin.json: missing author.name")
+
+    errors.extend(lint_claude_marketplace(root, manifest))
 
     cursor_manifest_path = root / ".cursor-plugin/plugin.json"
     if cursor_manifest_path.is_file():

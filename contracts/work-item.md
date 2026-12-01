@@ -23,6 +23,9 @@ A work item should make the following available when material and known:
 
 * stable item identity within its planning scope;
 * coherent work intent;
+* `work_kind` when the semantic role is material, such as `delivery`, `technical-enabler`, `verification`, `learning`, `migration`, or `operational`; this vocabulary is descriptive and may be extended by the surrounding process;
+* parent or coordination relationship when the item is deliberately subordinate to a broader slice or capability;
+* verification relationship when an item exists primarily to produce evidence for another work item;
 * source references and requirement traceability;
 * relevant acceptance evidence;
 * dependencies and sequencing constraints;

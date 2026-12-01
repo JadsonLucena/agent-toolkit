@@ -46,8 +46,11 @@ An elicitation handoff may include, when material and known:
 * `change_gaps` — differences between current and future state that justify investigation or change;
 * `work_scope` — the broader work to understand or change;
 * `product_boundary` — the part, if any, assigned to software/product;
-* `change_boundary` — the current change's objective, included scope, excluded scope, explicitly deferred scope, affected semantics, critical guarantees, dependencies, unresolved scope decisions, and expected state after the bounded change when useful;
-* `scope_changes` — material discoveries that clarify, expand, narrow, or sit outside the current Change Boundary, together with the decision/evidence that governs their disposition when known;
+* `original_change_boundary` — the first accepted boundary baseline for the specific change when preserving it materially improves scope governance; retain its identity and provenance rather than rewriting history;
+* `change_boundary` — the Current Change Boundary: the current change's objective, included scope, excluded scope, explicitly deferred scope, affected semantics, critical guarantees, dependencies, unresolved scope decisions, and expected state after the bounded change when useful;
+* `scope_changes` — material discoveries classified as clarification, necessary consequence, missing critical guarantee, explicit expansion/narrowing, separate change candidate, or unresolved when evidence is insufficient, together with the decision/evidence that governs their disposition when known;
+* `scope_classification_basis` — optional counterfactual rationale for material scope classifications: the discovery considered, the exclusion assumption, whether the Original Change Boundary objective would still hold, any critical guarantee that would fail, supporting evidence, and unresolved facts when the result is not established;
+* `boundary_delta` — optional aggregate Original-to-Current Change Boundary delta, including material footprint changes and aggregate confirmation state when downstream publication depends on it;
 * `stakeholders` and affected actors;
 * `business_events` and expected business responses when useful for completeness;
 * `candidate_solutions` or learning options when solution uncertainty is material;
@@ -74,7 +77,9 @@ When a Change Boundary is represented, preserve enough information to distinguis
 * critical guarantees that must not be lost by decomposition;
 * material dependencies and unresolved scope decisions;
 * expected state after the bounded change;
-* material boundary revisions and their provenance.
+* material boundary revisions and their provenance;
+* counterfactual scope-classification rationale when a material discovery is treated as a necessary consequence, missing critical guarantee, separate change candidate, or unresolved;
+* the Original-to-Current aggregate delta and confirmation state when material to a downstream external publication decision.
 
 The Change Boundary must remain distinct from Work Scope and Product Boundary. Discovery does not automatically authorize boundary expansion.
 
