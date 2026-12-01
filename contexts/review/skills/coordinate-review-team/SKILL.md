@@ -67,7 +67,7 @@ Concern mapping:
 * security / auth / PII / injection → `security-reviewer`
 * reliability / consistency / locks / idempotency / partial failure / messaging / overload / dependency availability / recovery → `reliability-reviewer`
 * testing / scenario adequacy → `testing-reviewer`
-* architecture / service boundaries / operations → `architecture-reviewer`
+* architecture / domain or module boundaries / structural decisions / quality-attribute trade-offs → `architecture-reviewer`
 
 If the number of genuine concerns exceeds the profile's specialist cap,
 require a Lead-supplied evidence-based **rank and rationale per concern**.
