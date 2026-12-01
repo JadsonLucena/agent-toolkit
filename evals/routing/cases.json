@@ -1146,6 +1146,31 @@
         "test-driven-development",
         "review-change"
       ]
+    },
+    {
+      "id": "command-publish-backlog-external-tracker",
+      "kind": "command",
+      "mode": "explicit",
+      "prompt": "The backlog is ready. Show me the final scope and card hierarchy, then create the approved story and tasks in Jira only after I approve that preview.",
+      "expected": [
+        "publish-backlog"
+      ],
+      "forbidden": [
+        "build-backlog",
+        "refine-backlog"
+      ]
+    },
+    {
+      "id": "command-build-backlog-no-external-mutation",
+      "kind": "command",
+      "mode": "explicit",
+      "prompt": "Turn these validated requirements into coherent backlog items, but do not write anything to Jira or another external tracker.",
+      "expected": [
+        "build-backlog"
+      ],
+      "forbidden": [
+        "publish-backlog"
+      ]
     }
   ]
 }

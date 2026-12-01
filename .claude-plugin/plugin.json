@@ -40,6 +40,7 @@
     "./contexts/requirements/commands/build-backlog.md",
     "./contexts/requirements/commands/elicit-requirements.md",
     "./contexts/requirements/commands/refine-backlog.md",
+    "./contexts/requirements/commands/publish-backlog.md",
     "./contexts/requirements/commands/specify-and-plan-change.md",
     "./contexts/requirements/commands/specify-requirements.md",
     "./contexts/requirements/commands/validate-requirements.md",

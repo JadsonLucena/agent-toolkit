@@ -86,15 +86,21 @@ Keep these boundaries distinct:
 * **Product Boundary** — what responsibility belongs to the product/software versus its environment.
 * **Change Boundary** — what this specific change currently intends to alter, preserve, exclude, or defer.
 
-The initial Change Boundary may evolve as evidence improves. Reconcile material discoveries rather than silently absorbing them:
+Preserve the **Original Change Boundary** as the baseline that first made the change coherent enough to shape. The **Current Change Boundary** may evolve as evidence and authorized decisions improve understanding. Reconcile material discoveries rather than silently absorbing them.
 
-* evidence that clarifies or refines already included intent may be incorporated while preserving provenance;
-* evidence that materially expands or narrows the intended change requires an explicit scope decision;
-* a related but independently valuable need should remain a separate change candidate unless authority explicitly expands the current boundary;
-* a missing critical guarantee that is necessary for the bounded change must be added, resolved, or block the affected slice rather than being deferred merely to keep scope small;
-* unrelated discoveries must not become requirements of the current change merely because they were found during analysis.
+Classify each material discovery by what it means for the bounded change:
 
-Preserve enough history or rationale to explain material boundary changes and their downstream impact.
+* **clarification** — makes already included intent more precise without materially expanding it;
+* **necessary consequence** — work required for the original objective to become true, complete, compatible, or operable, even when it was not named initially;
+* **missing critical guarantee** — an obligation required for the bounded change to remain valid or safe;
+* **explicit expansion or narrowing** — an authorized material change to what the current change includes;
+* **separate change candidate** — a related need or opportunity with independent value that is not required for the original objective.
+
+A related but independently valuable need defaults to a separate change candidate. Do not present it as a broader interpretation of ambiguous wording merely to keep it inside the current change. A necessary consequence or missing critical guarantee may enter the Current Change Boundary when evidence shows it is required for the original objective.
+
+Individual scope decisions do not by themselves establish that the accumulated Current Change Boundary remains the smallest coherent and desirable change. When multiple material boundary decisions accumulate, or when the affected actors, systems, repositories, delivery path, cost, risk, or coordination footprint changes materially, reconcile the Current Change Boundary against the Original Change Boundary. Surface the aggregate delta and rationale before downstream external publication or mutation.
+
+Preserve enough history or rationale to reconstruct the Original Change Boundary, the Current Change Boundary, material boundary revisions, and their downstream impact.
 
 ## Business Events and Business Response
 
