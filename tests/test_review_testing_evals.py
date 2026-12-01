@@ -88,6 +88,11 @@ class TestingReviewEvalsTests(unittest.TestCase):
                                                or case["polarity"] == "non-defect" else 1)
                             self.assertEqual(expected_status, witness.returncode,
                                              f"{case['id']}/{revision}: {witness.stderr}")
+                            if case["id"] == "TR-09" and revision == "head_sha":
+                                # An error/timeout also exits nonzero; require the actual lost-update assertion.
+                                self.assertIn("AssertionError: 1 != 2 : concurrent increments lost an update",
+                                              witness.stderr)
+                                self.assertIn("FAILED (failures=1)", witness.stderr)
                         if case["fixture"].get("isolation_probe"):
                             isolated = execute(sys.executable, "-B", "-m", "unittest",
                                                case["fixture"]["isolation_probe"],
@@ -100,6 +105,28 @@ class TestingReviewEvalsTests(unittest.TestCase):
                         self.assertEqual("success", saved["status"])
                         self.assertEqual(built["base_sha"], saved["head_sha"])
                         self.assertNotEqual(built["head_sha"], saved["head_sha"])
+
+    def test_tr11_rejects_insert_without_commit(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = execute(sys.executable, str(BUILDER), "--case",
+                             "TR-11", "--out", directory)
+            self.assertEqual(0, output.returncode, output.stderr)
+            repository = Path(json.loads(output.stdout)["repository"])
+            # A deliberately uncommitted write must fail both the existing test
+            # and independent witness, rather than be committed by their setup.
+            (repository / "src/service.py").write_text(
+                'def save(conn, value):\n'
+                '    conn.execute("INSERT INTO items(value) VALUES (?)", (value,))\n',
+                encoding="utf-8",
+            )
+            for suite in ("tests", "witness"):
+                with self.subTest(suite=suite):
+                    result = execute(sys.executable, "-B", "-m", "unittest",
+                                     "discover", "-s", suite, cwd=repository)
+                    self.assertEqual(1, result.returncode, result.stderr)
+                    self.assertIn("FAILED (failures=1)", result.stderr)
+                    self.assertIn("committed row must be visible before save returns to the caller",
+                                  result.stderr)
 
     def test_builder_refuses_existing_fixture(self):
         with tempfile.TemporaryDirectory() as directory:

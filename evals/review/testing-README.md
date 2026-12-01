@@ -16,6 +16,8 @@ python3 evals/review/build_testing_fixtures.py --case TR-02 --out /tmp/agent-too
 
 Each witness run uses Python's `-B` mode to avoid timestamp-based bytecode cache reuse when switching rapidly between similarly sized Git revisions. The builder returns the exact `base_sha`, `head_sha` and repository path. Run `/review/review-code` against that frozen diff in an authorized host. Assess the specialist's actual evidence and the Lead's output, not just the test name or terminal exit code.
 
+TR-09 coordinates the competing read or real mutex contention with explicit events; timeouts and worker exceptions are errors, not evidence of a lost update. TR-11 checks a committed row via a second SQLite connection before any caller-side commit; a regression test removes the commit and requires both checks to fail.
+
 ## Evaluate observed model behavior
 
 Capture complete, genuine agent output and tool actions for each fixed case. Have a separate evaluator review the transcript against each `presence`/`absence` rubric. Use the existing evaluator:
