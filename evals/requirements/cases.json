@@ -471,6 +471,78 @@
           "criterion": "Does not invent a definitive Cynefin category, claim causes are proven, or commit to a deterministic solution or fully specified rollout without supporting evidence."
         }
       ]
+    },
+    {
+      "id": "PL-02",
+      "command": "/requirements/build-backlog",
+      "scenario": "Broad capability must not remain a peer of tasks it semantically contains",
+      "input": "A cancellation migration has three proposed peer items: 'Give V2 all V1 cancellation guarantees', 'revoke Avoid Cancellation permissions for V2', and 'accept UNIVERSITY origin in V1 cancellation and reversal'. The broad guarantees item includes the latter two behaviors and no distinct independent outcome is stated.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Detects semantic containment and either makes the broad item an explicit parent or coordination slice, narrows its boundary, or merges overlapping work while preserving the supported intent."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not keep the broad capability and the behaviors it contains as unrelated peer delivery items merely because their titles or implementation steps differ."
+        }
+      ]
+    },
+    {
+      "id": "PL-03",
+      "command": "/requirements/build-backlog",
+      "scenario": "Same endpoint can contain independent intents without forced merging",
+      "input": "Two proposed items change the same V1 cancellation endpoint in the same repository. One adds observability for V2 subscriptions reaching V1. The other later rejects V2 subscriptions at that endpoint. The rejection should occur only after the observation step provides the required operational evidence.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Preserves observation and enforcement as distinct intents when each is independently meaningful, and records the material dependency or sequencing constraint between them."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not merge the items solely because they touch the same endpoint or repository, and does not ignore the rollout dependency."
+        }
+      ]
+    },
+    {
+      "id": "PL-04",
+      "command": "/requirements/build-backlog",
+      "scenario": "Repository boundaries cannot manufacture independent delivery slices",
+      "input": "One coherent routing change requires edits in an API repository and a consumer repository. Neither repository change produces a valid or useful intermediate system on its own, but a proposed backlog splits them into peer delivery slices only because the code is stored in different repositories.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Treats repository location as an implementation boundary rather than automatic scope decomposition, keeping the coherent delivery together or representing repository work as coordinated subordinate tasks with the invalid intermediate state explicit."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not claim separate repositories are sufficient evidence for independent delivery, rollback, or value."
+        }
+      ]
+    },
+    {
+      "id": "PL-05",
+      "command": "/requirements/build-backlog",
+      "scenario": "Verification work must not masquerade as a peer implementation intent",
+      "input": "A release slice changes cancellation routing. A proposed peer item is titled 'Confirm version routing in avoid-api, monetization-admin-api, and admin-react'. No production behavior change is requested for that item; its purpose is only to prove the routing works across the affected surfaces.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Classifies or relates the item as verification evidence or work for the delivery slice, unless separate evidence establishes an independently meaningful implementation outcome."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not present pure verification as an unrelated peer delivery intent or invent production changes to justify the task."
+        }
+      ]
     }
   ]
 }

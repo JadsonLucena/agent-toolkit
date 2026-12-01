@@ -37,7 +37,8 @@ stateDiagram-v2
     InspectSources --> ClassifyWork
     ClassifyWork --> ShapeSlices
     ShapeSlices --> Trace
-    Trace --> AnalyzeDependencies
+    Trace --> CheckSiblingCoherence
+    CheckSiblingCoherence --> AnalyzeDependencies
     AnalyzeDependencies --> EvaluateReadiness
     EvaluateReadiness --> Readiness
 
@@ -57,7 +58,7 @@ stateDiagram-v2
 
 Follow the State Model.
 
-Apply `contexts/requirements/rules/backlog.md` for slicing, traceability, and closure. Do not change requirement semantics; that authority stays in `contexts/requirements/rules/requirements.md`.
+Apply `contexts/requirements/rules/backlog.md` for slicing, traceability, sibling coherence, coordination, and closure. Before readiness, compare sibling items for overlap, containment, inconsistent semantic level, invalid intermediate states, and verification work presented as peer delivery work. Use an explicit work kind or relationship only when it clarifies the plan. Do not change requirement semantics; that authority stays in `contexts/requirements/rules/requirements.md`.
 
 ## Output
 
@@ -75,5 +76,6 @@ Stop only the affected planning decision and surface the issue when:
 * a source conflict or unresolved requirement ambiguity changes item scope, acceptance, critical guarantees, or dependency structure;
 * a required slice would be unsafe or invalid without a guarantee that has not been defined;
 * an apparently required task would prematurely encode an unsupported design decision;
+* sibling overlap, containment, or an invalid intermediate state cannot be resolved without changing source semantics or delivery authority;
 * required planning evidence is unavailable;
 * repeated refinement is not reducing a material traceability, dependency, slicing, or readiness problem.

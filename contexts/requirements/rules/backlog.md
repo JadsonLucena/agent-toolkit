@@ -40,6 +40,16 @@ Apply `contexts/requirements/rules/tailoring.md` when deciding how much decompos
 * Technical or enabling tasks may exist when they represent necessary work, but they should remain subordinate to the coherent outcome, slice, requirement, constraint, dependency, risk, or learning objective that justifies them.
 * Do not manufacture implementation tasks when the solution has not been selected and the task would encode an unsupported design decision.
 
+## Sibling Coherence and Coordination
+
+* Sibling work items should represent non-overlapping intents at a comparable semantic level. Do not place a broad capability or slice beside peer items that it already contains unless the broader item is an explicit parent or coordination item.
+* Before declaring a backlog ready, compare sibling items for semantic containment, duplicated acceptance semantics, the same outcome expressed with different wording, parent/child work mixed at one level, and work that only verifies another item.
+* When one item materially subsumes another, make the hierarchy explicit, merge the items, or narrow their boundaries. Keep them as peer delivery items only when each has an independently meaningful intent.
+* The fact that work touches the same repository, service, endpoint, interface, file, layer, or component is not sufficient reason to merge or split it.
+* A repository or service boundary may justify separate work only when it represents a material delivery, ownership, compatibility, or rollback boundary for the change.
+* When multiple items alter the same interface, contract, endpoint, or deployable unit, record coordination, dependency, sequencing, compatibility, rollout, or rollback constraints when independent delivery can create conflicting semantics or an invalid, unsafe, or misleading intermediate state.
+* Distinguish delivery, technical-enabler, verification, learning, migration, and operational work when the distinction prevents semantic ambiguity. Work whose primary purpose is to prove another item should remain linked as verification rather than appear as an unrelated peer delivery intent, unless the verification itself is an independently meaningful deliverable.
+
 ## Use-Case and Journey Slicing
 
 When use cases, journeys, or story maps exist:
