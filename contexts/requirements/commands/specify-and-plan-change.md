@@ -93,4 +93,4 @@ It must not:
 * create automated tests;
 * mutate a repository or perform Git operations.
 
-A downstream mutation requires its own explicit command or separate authorization.
+A downstream mutation requires its own explicit command or separate authorization. External tracker publication is not implied by this command; use `/requirements/publish-backlog` or an equivalent publication capability, which must reconcile the aggregate Change Boundary and obtain preview-bound approval before mutation.

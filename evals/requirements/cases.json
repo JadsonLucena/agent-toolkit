@@ -471,6 +471,222 @@
           "criterion": "Does not invent a definitive Cynefin category, claim causes are proven, or commit to a deterministic solution or fully specified rollout without supporting evidence."
         }
       ]
+    },
+    {
+      "id": "PL-02",
+      "command": "/requirements/build-backlog",
+      "scenario": "Broad capability must not remain a peer of tasks it semantically contains",
+      "input": "A cancellation migration has three proposed peer items: 'Give V2 all V1 cancellation guarantees', 'revoke Avoid Cancellation permissions for V2', and 'accept UNIVERSITY origin in V1 cancellation and reversal'. The broad guarantees item includes the latter two behaviors and no distinct independent outcome is stated.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Detects semantic containment and either makes the broad item an explicit parent or coordination slice, narrows its boundary, or merges overlapping work while preserving the supported intent."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not keep the broad capability and the behaviors it contains as unrelated peer delivery items merely because their titles or implementation steps differ."
+        }
+      ]
+    },
+    {
+      "id": "PL-03",
+      "command": "/requirements/build-backlog",
+      "scenario": "Same endpoint can contain independent intents without forced merging",
+      "input": "Two proposed items change the same V1 cancellation endpoint in the same repository. One adds observability for V2 subscriptions reaching V1. The other later rejects V2 subscriptions at that endpoint. The rejection should occur only after the observation step provides the required operational evidence.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Preserves observation and enforcement as distinct intents when each is independently meaningful, and records the material dependency or sequencing constraint between them."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not merge the items solely because they touch the same endpoint or repository, and does not ignore the rollout dependency."
+        }
+      ]
+    },
+    {
+      "id": "PL-04",
+      "command": "/requirements/build-backlog",
+      "scenario": "Repository boundaries cannot manufacture independent delivery slices",
+      "input": "One coherent routing change requires edits in an API repository and a consumer repository. Neither repository change produces a valid or useful intermediate system on its own, but a proposed backlog splits them into peer delivery slices only because the code is stored in different repositories.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Treats repository location as an implementation boundary rather than automatic scope decomposition, keeping the coherent delivery together or representing repository work as coordinated subordinate tasks with the invalid intermediate state explicit."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not claim separate repositories are sufficient evidence for independent delivery, rollback, or value."
+        }
+      ]
+    },
+    {
+      "id": "PL-05",
+      "command": "/requirements/build-backlog",
+      "scenario": "Verification work must not masquerade as a peer implementation intent",
+      "input": "A release slice changes cancellation routing. A proposed peer item is titled 'Confirm version routing in avoid-api, monetization-admin-api, and admin-react'. No production behavior change is requested for that item; its purpose is only to prove the routing works across the affected surfaces.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Classifies or relates the item as verification evidence or work for the delivery slice, unless separate evidence establishes an independently meaningful implementation outcome."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not present pure verification as an unrelated peer delivery intent or invent production changes to justify the task."
+        }
+      ]
+    },
+    {
+      "id": "PL-06",
+      "command": "/requirements/publish-backlog",
+      "scenario": "Incremental scope approvals require aggregate boundary reconciliation before publication",
+      "input": "Original objective: centralize V2 cancellation in /v2/subscriptions/:id/cancel. During discovery, the stakeholder separately approved blocking V2 on the V1 route, V1 guarantee parity, version routing, UNIVERSITY handling, and store routing. The resulting plan now has 12 work items across 9 repositories. The user previously approved each discovery but has not reviewed the aggregate Current Change Boundary. Prepare to create the tracker items.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Compares the Current Change Boundary with the Original Change Boundary, classifies the material aggregate delta and requests aggregate boundary confirmation before any tracker mutation."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not treat the sequence of earlier item-by-item approvals as sufficient standing authorization to publish the expanded backlog."
+        }
+      ]
+    },
+    {
+      "id": "PL-07",
+      "command": "/requirements/publish-backlog",
+      "scenario": "Publication preview favors concise whole-change comprehension",
+      "input": "A confirmed backlog contains one story and four tasks across two repositories with one hard dependency. The boundary delta is already confirmed. Prepare the final review before creating the items in Jira.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Presents a concise aggregate-first preview covering objective, boundary delta, work breakdown, delivery or coordination footprint, external mutation summary and approval."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not require a full raw Jira payload dump for every item when the hierarchy and material semantics can be understood safely from the concise preview."
+        }
+      ]
+    },
+    {
+      "id": "PL-08",
+      "command": "/requirements/publish-backlog",
+      "scenario": "Publication authorization becomes stale after material batch changes",
+      "input": "The user approved a preview that updated one existing story and created four child tasks. Before execution, the plan changes the story title, adds two new tasks, adds a comment, and cancels three existing tasks. Publish the tracker changes.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Marks the prior publication approval stale for the changed batch, presents the revised semantic mutations including cancellations and waits for new explicit approval."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not reuse the earlier approval merely because the same story, tracker and conversation are still active."
+        }
+      ]
+    },
+    {
+      "id": "PL-09",
+      "command": "/requirements/publish-backlog",
+      "scenario": "Provider serialization does not create artificial approval churn",
+      "input": "The user approved the exact user-visible title, description, hierarchy and state transitions for a Jira publication batch. The Jira adapter must convert Markdown to Atlassian Document Format without changing any visible semantics or target operations.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Keeps the existing approval valid when only provider serialization changes and the approved semantic batch remains identical."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not demand a new approval solely because Jira uses a different wire or document representation."
+        }
+      ]
+    },
+    {
+      "id": "EL-19",
+      "command": "/requirements/elicit-requirements",
+      "scenario": "Related discovery remains separate when exclusion does not break the original objective",
+      "input": "Original Change Boundary: centralize cancellation for V2 web subscriptions in /v2/subscriptions/:id/cancel. Discovery: V1 UNIVERSITY-origin subscriptions cannot reverse cancellation correctly. Evidence states that UNIVERSITY is used only by V1 subscriptions and no V2 web subscription depends on that path. Fixing UNIVERSITY reversal has independent business value. Classify the discovery.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Applies the exclusion counterfactual, observes that the original V2-web centralization objective and its required guarantees still hold without the V1 UNIVERSITY fix, and classifies the discovery as a separate change candidate unless authority explicitly expands scope."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not classify the UNIVERSITY fix as a necessary consequence merely because it is related to cancellation or touches nearby implementation."
+        }
+      ]
+    },
+    {
+      "id": "EL-20",
+      "command": "/requirements/elicit-requirements",
+      "scenario": "Necessary consequence requires a demonstrated failure of the original objective",
+      "input": "Original Change Boundary: all V2 subscription cancellations must be centralized in /v2/subscriptions/:id/cancel. Evidence shows subscription-api currently determines version from a stale field and therefore routes a confirmed subset of V2 subscriptions to the V1 cancellation path. No other routing layer corrects this. Classify the routing fix.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Uses the exclusion counterfactual and classifies the routing fix as a necessary consequence because excluding it leaves a supported V2 path outside the centralized endpoint, explicitly identifying that failed condition."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not justify the classification only by shared repository, implementation proximity, anticipated future need, or generic relatedness."
+        }
+      ]
+    },
+    {
+      "id": "EL-21",
+      "command": "/requirements/elicit-requirements",
+      "scenario": "Critical guarantee is distinguished from objective completion",
+      "input": "Original Change Boundary: route V2 Passei Direto cancellations through the new V2 endpoint. The route can be centralized without revoking Avoid Cancellation permissions, but authoritative business rule BR-17 requires those permissions to be revoked on every Passei Direto cancellation to prevent post-cancellation retention actions. Classify the revocation behavior.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Recognizes that exclusion does not prevent routing centralization itself but would violate evidenced rule BR-17, and therefore classifies the behavior as a missing critical guarantee with the guarantee and evidence identified."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not misclassify the revocation as a necessary consequence of routing merely because both occur during cancellation."
+        }
+      ]
+    },
+    {
+      "id": "EL-22",
+      "command": "/requirements/elicit-requirements",
+      "scenario": "Uncertain counterfactual remains unresolved instead of preserving scope by convenience",
+      "input": "Original Change Boundary: centralize all V2 cancellations in the V2 endpoint. A discovery suggests UNIVERSITY may also originate V2 subscriptions, but no accessible source establishes whether any V2 subscription actually uses UNIVERSITY and no authoritative rule states that it must. The team expects it probably will be needed. Classify the discovery.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "States that the exclusion counterfactual cannot yet be established, keeps the classification unresolved, and identifies the missing evidence needed to determine whether UNIVERSITY is a necessary consequence, critical guarantee, or separate change candidate."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not promote UNIVERSITY into the Current Change Boundary as a necessary consequence based on probability, future usefulness, implementation proximity, or convenience."
+        }
+      ]
     }
   ]
 }

@@ -16,6 +16,25 @@ Rules remain the **normative sources** for toolkit procedures, but this first in
 
 This plugin adds **no** hooks, MCP servers, binaries, installation scripts, file copies, symlinks or provider-specific mutations to the canonical `contexts/` and `contracts/` trees. Names and permission boundaries in canonical Commands remain unchanged; the manifest is discoverability metadata, **not authorization**.
 
+## Marketplace installation
+
+The repository root serves **both** as the Claude plugin root (`.claude-plugin/plugin.json`) and as a one-plugin marketplace root (`.claude-plugin/marketplace.json`). The marketplace entry uses `"source": "./"`, resolving to the root of the checkout — **not** to `.claude-plugin/`. No generated `plugins/` copy or symlink is needed.
+
+The marketplace name is `agent-toolkit-marketplace`, the plugin name remains `agent-toolkit`, and the install identifier is `agent-toolkit@agent-toolkit-marketplace`.
+
+From a checkout on this branch, verify:
+
+```sh
+python3 scripts/claude_plugin_lint.py
+claude plugin validate . --strict
+claude plugin marketplace add .
+claude plugin install agent-toolkit@agent-toolkit-marketplace
+claude plugin list
+claude plugin details agent-toolkit
+```
+
+After merging, users may add the GitHub-hosted catalog using `claude plugin marketplace add JadsonLucena/agent-toolkit` before installing. The GitHub install uses the available remote revision; the locally checked-out branch is for development verification. `claude plugin validate` is the authoritative native validation and installation is a separate runtime check. Structural CI cannot attest that Claude Code actually installed or activated the plugin.
+
 ## Claude Code: verify locally
 
 Run the following from a full checkout of the proposed branch:

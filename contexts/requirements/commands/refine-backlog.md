@@ -11,7 +11,7 @@ Refine an existing backlog while preserving requirement semantics and traceabili
 
 ## Invocation
 
-This command selects the Backlog Planner and the `refine` mode of the backlog-planning skill. It authorizes planning refinement, not silent requirement change or unsupported scope expansion.
+This command selects the Backlog Planner and the `refine` mode of the backlog-planning skill. It authorizes planning refinement, not silent requirement change, unsupported scope expansion, or external tracker mutation. Publication requires `/requirements/publish-backlog` or an equivalent separately authorized publication capability.
 
 ## Uses
 

@@ -14,7 +14,7 @@ The toolkit is a collection of portable, version-controlled Markdown artifacts, 
 
 | Context | Purpose |
 | --- | --- |
-| [Requirements](contexts/requirements/) | Discover needs, specify and validate requirements, and plan a backlog. |
+| [Requirements](contexts/requirements/) | Discover needs, specify and validate requirements, plan a backlog, and safely publish approved planning batches to external trackers. |
 | [Design](contexts/design/) | Define technical decisions for a bounded implementation slice. |
 | [Debugging](contexts/debugging/) | Investigate observed technical defects without applying changes; provide reusable causal evidence. |
 | [Implementation](contexts/implementation/) | Implement and verify an authorized increment. |

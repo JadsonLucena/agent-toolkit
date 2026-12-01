@@ -72,17 +72,20 @@ Host-specific discovery and invocation settings belong in optional integrations.
 | Requirements | `rules/tailoring.md` | Rule | Risk-proportional rigor, applicable-knowledge selection, governance, and anti-bureaucracy invariants |
 | Requirements | `rules/requirements.md` | Rule | Strategic framing, requirement semantics, evidence, ambiguity, quality, acceptance, change impact, and traceability invariants |
 | Requirements | `rules/backlog.md` | Rule | Backlog integrity, decomposition, readiness, dependency, tracker compatibility, refinement, and closure invariants |
+| Requirements | `rules/publication.md` | Rule | External backlog publication preview, aggregate scope reconciliation, batch-bound authorization, and effect-integrity invariants |
 | Requirements | `skills/elicitation/SKILL.md` | Skill | Discover and consolidate supported stakeholder needs and unknowns |
 | Requirements | `skills/requirements-definition/SKILL.md` | Skill | Transform supported needs into verifiable requirement definitions at the required rigor |
 | Requirements | `skills/example-discovery/SKILL.md` | Skill | Discover domain examples, counterexamples, boundaries, and questions before test automation |
 | Requirements | `skills/requirements-validation/SKILL.md` | Skill | Read-only, risk-proportional validation and cross-artifact consistency analysis |
 | Requirements | `skills/backlog-planning/SKILL.md` | Skill | Build or refine traceable planning items while preserving source semantics |
+| Requirements | `skills/backlog-publication/SKILL.md` | Skill | Reconcile aggregate scope, present a concise publication preview, apply only an approved tracker batch, and verify effects |
 | Requirements | `commands/specify-and-plan-change.md` | Command | Route the minimum necessary Requirements capabilities toward validated planning; specialist orchestration remains with agents |
 | Requirements | `commands/elicit-requirements.md` | Command | Start requirements discovery |
 | Requirements | `commands/specify-requirements.md` | Command | Start formal requirement definition |
 | Requirements | `commands/validate-requirements.md` | Command | Start the separate requirement-quality gate |
 | Requirements | `commands/build-backlog.md` | Command | Build a structured backlog from supported sources |
 | Requirements | `commands/refine-backlog.md` | Command | Refine existing planning items without changing source semantics |
+| Requirements | `commands/publish-backlog.md` | Command | Preview and explicitly authorize one coherent external tracker mutation batch after aggregate boundary reconciliation |
 | Requirements | `agents/requirements-elicitor.md` | Agent | Own discovery scope, provenance, clarification, and elicitation handoff |
 | Requirements | `agents/requirements-specifier.md` | Agent | Own formal requirement semantics, evidence discipline, and validation routing |
 | Requirements | `agents/backlog-planner.md` | Agent | Own backlog decomposition, traceability, dependencies, tracker alignment, and readiness boundaries |
@@ -146,6 +149,7 @@ Host-specific discovery and invocation settings belong in optional integrations.
 | Cross-context | `contracts/review-specialist-evidence.md` | Contract | Self-contained specialist and verifier evidence |
 | Cross-context | `contracts/requirements.md` | Contract | Neutral elicitation and requirement-definition handoff semantics |
 | Cross-context | `contracts/work-item.md` | Contract | Neutral planning-item handoff semantics |
+| Cross-context | `contracts/backlog-publication.md` | Contract | Vendor-neutral publication preview, batch authorization, and observed external tracker effect semantics |
 | Cross-context | `contracts/test-basis.md` | Contract | Optional portable Scenario Set and behavioral evidence handoff for Testing |
 | Cross-context | `contracts/test-evidence.md` | Contract | Scenario-to-automation coverage and verification evidence |
 
