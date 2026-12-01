@@ -15,4 +15,19 @@ The first command validates the rubric shape only. The second validates reviewer
 
 The `RV-REL-*` cases deliberately include both reachable defects and correctly protected paths: a false-positive finding is a failed evaluation, not a safer review. Fixtures must provide the actual source/configuration and pinned contracts claimed by their inputs. Neither this catalog nor structural CI proves reviewer precision, recall, severity calibration or native host behavior without observed executions.
 
+## Adversarial specification controls
+
+RV-09–RV-18 extend the original baseline with paired `polarity` examples:
+`missed-defect-control` cases expect a source-backed violation to be caught,
+while `false-positive-control` cases check that plausible but unsupported
+reviewer preferences, missing optional artifacts, ambiguity and unexecuted
+measurements are **not** promoted into confirmed defects. Each case needs a
+disposable source fixture (real files/commits), a frozen review target,
+and independently established requirement-oracle provenance.
+
+Record the observed agent transcript and execution metadata for each host and
+model tested. Classify false-positive controls separately from confirmed-defect
+controls; an observed pass requires the reviewer evidence described below.
+No generated catalog case establishes real detection precision or recall.
+
 These cases are not a second Review gate, nor a requirement to materialize example repositories inside the toolkit. Git and Review continue to own their individual authorization and verdict semantics. Do not commit confidential project data or transcripts.
