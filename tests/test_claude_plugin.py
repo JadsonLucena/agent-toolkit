@@ -105,12 +105,25 @@ class ClaudePluginTests(unittest.TestCase):
     def test_current_plugin_exposes_all_canonical_components_without_copy(self):
         self.assertEqual([], lint_claude_plugin(self.root))
         manifest = self.manifest()
-        self.assertEqual(9, len(manifest["skills"]))
-        self.assertEqual(20, len(canonical_files(self.root, "skills")))
-        self.assertEqual(18, len(canonical_files(self.root, "commands")))
-        self.assertEqual(17, len(canonical_files(self.root, "agents")))
-        self.assertEqual(18, len(manifest["commands"]))
-        self.assertEqual(17, len(manifest["agents"]))
+
+        manifest_commands = {
+            path.removeprefix("./") for path in manifest["commands"]
+        }
+        manifest_agents = {
+            path.removeprefix("./") for path in manifest["agents"]
+        }
+        manifest_skills = set()
+        for raw in manifest["skills"]:
+            root = self.root / raw.removeprefix("./")
+            for skill in root.glob("*/SKILL.md"):
+                manifest_skills.add(skill.relative_to(self.root).as_posix())
+
+        expected_skills = canonical_files(self.root, "skills")
+        expected_skills.add(".agents/skills/security-audit/SKILL.md")
+
+        self.assertEqual(canonical_files(self.root, "commands"), manifest_commands)
+        self.assertEqual(canonical_files(self.root, "agents"), manifest_agents)
+        self.assertEqual(expected_skills, manifest_skills)
         self.assertNotIn("rules", manifest)
         self.assertNotIn("hooks", manifest)
         self.assertNotIn("mcpServers", manifest)
