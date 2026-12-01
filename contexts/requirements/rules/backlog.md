@@ -40,6 +40,16 @@ Apply `contexts/requirements/rules/tailoring.md` when deciding how much decompos
 * Technical or enabling tasks may exist when they represent necessary work, but they should remain subordinate to the coherent outcome, slice, requirement, constraint, dependency, risk, or learning objective that justifies them.
 * Do not manufacture implementation tasks when the solution has not been selected and the task would encode an unsupported design decision.
 
+## Sibling Coherence and Coordination
+
+* Sibling work items should represent non-overlapping intents at a comparable semantic level. Do not place a broad capability or slice beside peer items that it already contains unless the broader item is an explicit parent or coordination item.
+* Before declaring a backlog ready, compare sibling items for semantic containment, duplicated acceptance semantics, the same outcome expressed with different wording, parent/child work mixed at one level, and work that only verifies another item.
+* When one item materially subsumes another, make the hierarchy explicit, merge the items, or narrow their boundaries. Keep them as peer delivery items only when each has an independently meaningful intent.
+* The fact that work touches the same repository, service, endpoint, interface, file, layer, or component is not sufficient reason to merge or split it.
+* A repository or service boundary may justify separate work only when it represents a material delivery, ownership, compatibility, or rollback boundary for the change.
+* When multiple items alter the same interface, contract, endpoint, or deployable unit, record coordination, dependency, sequencing, compatibility, rollout, or rollback constraints when independent delivery can create conflicting semantics or an invalid, unsafe, or misleading intermediate state.
+* Distinguish delivery, technical-enabler, verification, learning, migration, and operational work when the distinction prevents semantic ambiguity. Work whose primary purpose is to prove another item should remain linked as verification rather than appear as an unrelated peer delivery intent, unless the verification itself is an independently meaningful deliverable.
+
 ## Use-Case and Journey Slicing
 
 When use cases, journeys, or story maps exist:
@@ -144,6 +154,9 @@ When planning is derived from an explicit Change Boundary:
 * Identify source items with no planned realization and classify them explicitly when they are deferred, rejected, external, out of scope, or otherwise intentionally unplanned.
 * Identify work items with no evidenced source or purpose; do not retain orphan work merely because it already exists.
 * Check for duplicated scope, hidden scope expansion, inconsistent acceptance semantics, lost critical guarantees, and unresolved dependency cycles before treating the backlog as current.
+* When an Original Change Boundary exists, compare the resulting backlog with both the Original Change Boundary and the Current approved Change Boundary. Identify work introduced only by later discoveries or derived consequences and preserve its classification and rationale.
+* Before external tracker publication, surface a material aggregate boundary delta and require confirmation of the resulting Current Change Boundary. Incremental approval of each discovered addition is not sufficient evidence that the accumulated boundary remains coherent or desirable.
+* Keep planning closure distinct from external publication. A ready backlog is not authorization to create, update, comment on, transition, cancel, or delete tracker items.
 * A closed traceability loop does not require every source to become a work item, but every material omission must be explainable.
 
 ## Quality Guardrails
