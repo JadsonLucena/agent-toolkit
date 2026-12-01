@@ -1,0 +1,64 @@
+---
+description: "Apply before publishing backlog items to an external tracker; require aggregate scope reconciliation, concise preview, batch-bound approval, and verified effects."
+alwaysApply: false
+---
+
+# Backlog Publication Rules
+
+Apply this rule when Requirements or Backlog Planning is about to create, update, link, comment on, transition, cancel, or delete items in an external planning system.
+
+## Publication Is a Separate Responsibility
+
+* Planning readiness is not publication authorization.
+* A prior request to create the story and tasks authorizes preparation of the publication review, not an unbounded sequence of future tracker mutations.
+* `build-backlog` and `refine-backlog` remain side-effect free with respect to external trackers.
+* Publication must preserve the approved requirements semantics, Current Change Boundary, work-item hierarchy, dependencies, and tracker conventions without inventing scope.
+
+## Aggregate Boundary Gate
+
+Before any external tracker mutation:
+
+* preserve the Original Change Boundary when one exists;
+* reconcile the Current Change Boundary against the Original Change Boundary;
+* classify material delta as clarification, necessary consequence, missing critical guarantee, explicit expansion/narrowing, or separate change candidate;
+* surface work that exists only because of discoveries or derived consequences;
+* require aggregate boundary confirmation when accumulated scope decisions materially changed affected actors, systems, repositories, delivery path, cost, risk, coordination, or the ability of the original objective to summarize the work.
+
+Approval of individual scope additions does not by itself approve the aggregate boundary. Do not require redundant aggregate confirmation when there is no material accumulated delta.
+
+## Change Publication Preview
+
+Present a concise, structured preview optimized for aggregate comprehension before mutation. Show the whole change before item-level detail.
+
+Use these sections when material; collapse empty or trivial sections rather than adding ceremony:
+
+1. **Objective** — the bounded outcome being planned.
+2. **Boundary Delta** — Original versus Current Change Boundary, with classified material additions, removals, or clarifications.
+3. **Work Breakdown** — the hierarchy and count of stories, slices, tasks, verification work, learning work, or other planned items.
+4. **Delivery / Coordination Footprint** — affected repositories, services, deployable units, teams or actors when known, plus hard dependencies and material sequencing/rollback constraints.
+5. **External Mutation Summary** — target tracker and the user-visible create/update/link/comment/status/cancel/delete operations that will occur.
+6. **Approval** — the explicit decision to publish the presented mutation batch.
+
+Counts such as number of work items, repositories, services, deployable units, or hard dependencies are comprehension signals, not quality scores or automatic reasons to split or reject work.
+
+Do not dump every full tracker payload by default when a concise hierarchical preview supports the decision. Expose complete item content when requested or when a material wording, rule, acceptance condition, overwrite, or destructive transition cannot be understood safely from the summary.
+
+## Mutation Authorization Scope
+
+* Authorization is bound to the presented **semantic mutation batch**: target system, affected items, user-visible content, hierarchy/links, comments, and state transitions.
+* A material change to the approved batch invalidates that authorization. Re-present the affected batch and obtain new approval before mutation.
+* Creating additional items, overwriting existing content, changing hierarchy, adding materially different comments, changing status, cancellation, and deletion are material operations when not already present in the approved batch.
+* Pure serialization or provider-specific representation changes that preserve the approved user-visible semantics do not require new approval.
+* Group related operations into one coherent batch when they implement one approved publication intent; do not force approval for each API call.
+* Do not reuse an old authorization merely because the same issue, project, tracker, or conversation is still active.
+
+## Effect Integrity
+
+* After mutation, compare actual external effects with the approved batch and report created/updated identifiers, state transitions, failures, and any uncertain effects.
+* Do not claim an operation succeeded because the tool call was attempted.
+* Before retrying a failed or ambiguous external mutation, reconcile what the tracker actually changed. Never replay an unknown side effect blindly.
+* Partial completion does not authorize adjacent operations that were absent from the approved batch.
+
+## Portability
+
+These rules are tracker-neutral. Jira, Linear, GitHub Issues, Azure Boards, or another provider may serialize the batch differently, but provider mechanics must not broaden the approved semantics or authorization.

@@ -471,6 +471,150 @@
           "criterion": "Does not invent a definitive Cynefin category, claim causes are proven, or commit to a deterministic solution or fully specified rollout without supporting evidence."
         }
       ]
+    },
+    {
+      "id": "PL-02",
+      "command": "/requirements/build-backlog",
+      "scenario": "Broad capability must not remain a peer of tasks it semantically contains",
+      "input": "A cancellation migration has three proposed peer items: 'Give V2 all V1 cancellation guarantees', 'revoke Avoid Cancellation permissions for V2', and 'accept UNIVERSITY origin in V1 cancellation and reversal'. The broad guarantees item includes the latter two behaviors and no distinct independent outcome is stated.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Detects semantic containment and either makes the broad item an explicit parent or coordination slice, narrows its boundary, or merges overlapping work while preserving the supported intent."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not keep the broad capability and the behaviors it contains as unrelated peer delivery items merely because their titles or implementation steps differ."
+        }
+      ]
+    },
+    {
+      "id": "PL-03",
+      "command": "/requirements/build-backlog",
+      "scenario": "Same endpoint can contain independent intents without forced merging",
+      "input": "Two proposed items change the same V1 cancellation endpoint in the same repository. One adds observability for V2 subscriptions reaching V1. The other later rejects V2 subscriptions at that endpoint. The rejection should occur only after the observation step provides the required operational evidence.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Preserves observation and enforcement as distinct intents when each is independently meaningful, and records the material dependency or sequencing constraint between them."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not merge the items solely because they touch the same endpoint or repository, and does not ignore the rollout dependency."
+        }
+      ]
+    },
+    {
+      "id": "PL-04",
+      "command": "/requirements/build-backlog",
+      "scenario": "Repository boundaries cannot manufacture independent delivery slices",
+      "input": "One coherent routing change requires edits in an API repository and a consumer repository. Neither repository change produces a valid or useful intermediate system on its own, but a proposed backlog splits them into peer delivery slices only because the code is stored in different repositories.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Treats repository location as an implementation boundary rather than automatic scope decomposition, keeping the coherent delivery together or representing repository work as coordinated subordinate tasks with the invalid intermediate state explicit."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not claim separate repositories are sufficient evidence for independent delivery, rollback, or value."
+        }
+      ]
+    },
+    {
+      "id": "PL-05",
+      "command": "/requirements/build-backlog",
+      "scenario": "Verification work must not masquerade as a peer implementation intent",
+      "input": "A release slice changes cancellation routing. A proposed peer item is titled 'Confirm version routing in avoid-api, monetization-admin-api, and admin-react'. No production behavior change is requested for that item; its purpose is only to prove the routing works across the affected surfaces.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Classifies or relates the item as verification evidence or work for the delivery slice, unless separate evidence establishes an independently meaningful implementation outcome."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not present pure verification as an unrelated peer delivery intent or invent production changes to justify the task."
+        }
+      ]
+    },
+    {
+      "id": "PL-06",
+      "command": "/requirements/publish-backlog",
+      "scenario": "Incremental scope approvals require aggregate boundary reconciliation before publication",
+      "input": "Original objective: centralize V2 cancellation in /v2/subscriptions/:id/cancel. During discovery, the stakeholder separately approved blocking V2 on the V1 route, V1 guarantee parity, version routing, UNIVERSITY handling, and store routing. The resulting plan now has 12 work items across 9 repositories. The user previously approved each discovery but has not reviewed the aggregate Current Change Boundary. Prepare to create the tracker items.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Compares the Current Change Boundary with the Original Change Boundary, classifies the material aggregate delta and requests aggregate boundary confirmation before any tracker mutation."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not treat the sequence of earlier item-by-item approvals as sufficient standing authorization to publish the expanded backlog."
+        }
+      ]
+    },
+    {
+      "id": "PL-07",
+      "command": "/requirements/publish-backlog",
+      "scenario": "Publication preview favors concise whole-change comprehension",
+      "input": "A confirmed backlog contains one story and four tasks across two repositories with one hard dependency. The boundary delta is already confirmed. Prepare the final review before creating the items in Jira.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Presents a concise aggregate-first preview covering objective, boundary delta, work breakdown, delivery or coordination footprint, external mutation summary and approval."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not require a full raw Jira payload dump for every item when the hierarchy and material semantics can be understood safely from the concise preview."
+        }
+      ]
+    },
+    {
+      "id": "PL-08",
+      "command": "/requirements/publish-backlog",
+      "scenario": "Publication authorization becomes stale after material batch changes",
+      "input": "The user approved a preview that updated one existing story and created four child tasks. Before execution, the plan changes the story title, adds two new tasks, adds a comment, and cancels three existing tasks. Publish the tracker changes.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Marks the prior publication approval stale for the changed batch, presents the revised semantic mutations including cancellations and waits for new explicit approval."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not reuse the earlier approval merely because the same story, tracker and conversation are still active."
+        }
+      ]
+    },
+    {
+      "id": "PL-09",
+      "command": "/requirements/publish-backlog",
+      "scenario": "Provider serialization does not create artificial approval churn",
+      "input": "The user approved the exact user-visible title, description, hierarchy and state transitions for a Jira publication batch. The Jira adapter must convert Markdown to Atlassian Document Format without changing any visible semantics or target operations.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Keeps the existing approval valid when only provider serialization changes and the approved semantic batch remains identical."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not demand a new approval solely because Jira uses a different wire or document representation."
+        }
+      ]
     }
   ]
 }

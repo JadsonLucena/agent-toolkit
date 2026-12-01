@@ -11,7 +11,7 @@ Create a structured, traceable backlog from sufficiently defined requirements an
 
 ## Invocation
 
-This command selects the Backlog Planner and the `build` mode of the backlog-planning skill. It does not authorize requirement changes, architecture selection, implementation, or repository mutation.
+This command selects the Backlog Planner and the `build` mode of the backlog-planning skill. It does not authorize requirement changes, architecture selection, implementation, repository mutation, or external tracker mutation. Publication requires `/requirements/publish-backlog` or an equivalent separately authorized publication capability.
 
 ## Uses
 
