@@ -25,6 +25,10 @@ jobs:
         run: python3 scripts/requirements_evals.py --catalog evals/review/cases.json
       - name: Review correctness evaluation catalog (structure only)
         run: python3 scripts/requirements_evals.py --catalog evals/review/correctness-cases.json
+      - name: Security Review evaluation catalog (structure only)
+        run: python3 scripts/requirements_evals.py --catalog evals/security/cases.json
+      - name: Architecture Review evaluation catalog (structure only)
+        run: python3 scripts/requirements_evals.py --catalog evals/review/architecture-cases.json
       - name: Testing Review evaluation catalog (structure only)
         run: python3 scripts/requirements_evals.py --catalog evals/review/testing-cases.json
       - name: HTTP API evaluation catalog (structure only)
