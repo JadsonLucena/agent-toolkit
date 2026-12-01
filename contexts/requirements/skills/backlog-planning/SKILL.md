@@ -64,7 +64,9 @@ Apply `contexts/requirements/rules/backlog.md` for slicing, traceability, siblin
 
 Produce `contracts/work-item.md`-compatible items with coherent intent, source traceability, Change Boundary reference when applicable, acceptance evidence, slice/learning context when applicable, use-case or journey context when known, dependencies, risks, assumptions, critical guarantees, and readiness state. Keep work-item readiness distinct from requirements validation, implementation, acceptance, deployment, release, and outcome completion.
 
-Include closure findings and candidates for learning, trimming, deferment, or removal without silently deciding their disposition.
+Include closure findings and candidates for learning, trimming, deferment, or removal without silently deciding their disposition. When an Original Change Boundary exists, preserve the Original-to-Current boundary delta needed for a later publication review.
+
+This skill does not mutate external trackers. Route publication through `contexts/requirements/skills/backlog-publication/SKILL.md` only after planning is ready.
 
 Do not invent priority, estimates, owners, iterations, deadlines, or product decisions.
 

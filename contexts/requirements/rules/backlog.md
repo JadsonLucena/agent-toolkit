@@ -154,6 +154,9 @@ When planning is derived from an explicit Change Boundary:
 * Identify source items with no planned realization and classify them explicitly when they are deferred, rejected, external, out of scope, or otherwise intentionally unplanned.
 * Identify work items with no evidenced source or purpose; do not retain orphan work merely because it already exists.
 * Check for duplicated scope, hidden scope expansion, inconsistent acceptance semantics, lost critical guarantees, and unresolved dependency cycles before treating the backlog as current.
+* When an Original Change Boundary exists, compare the resulting backlog with both the Original Change Boundary and the Current approved Change Boundary. Identify work introduced only by later discoveries or derived consequences and preserve its classification and rationale.
+* Before external tracker publication, surface a material aggregate boundary delta and require confirmation of the resulting Current Change Boundary. Incremental approval of each discovered addition is not sufficient evidence that the accumulated boundary remains coherent or desirable.
+* Keep planning closure distinct from external publication. A ready backlog is not authorization to create, update, comment on, transition, cancel, or delete tracker items.
 * A closed traceability loop does not require every source to become a work item, but every material omission must be explainable.
 
 ## Quality Guardrails
