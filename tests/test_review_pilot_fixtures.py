@@ -16,7 +16,11 @@ from fixture_repository import git
 class ReviewPilotFixturesTests(unittest.TestCase):
     def test_pilot_cases_have_both_polarities_and_match_existing_rubrics(self):
         fixtures = json.loads((EVAL / "pilot-fixtures.json").read_text())["cases"]
-        self.assertGreaterEqual(len(fixtures), 30)
+        expected = {}
+        for path in ("cases.json", "../security/cases.json", "architecture-cases.json"):
+            catalog = json.loads((EVAL / path).read_text())
+            expected.update({case["id"]: path for case in catalog["cases"]})
+        self.assertEqual(expected, {case_id: fixture["catalog"] for case_id, fixture in fixtures.items()})
         groups = {}
         for case_id, fixture in fixtures.items():
             catalog = json.loads((EVAL / fixture["catalog"]).read_text())
