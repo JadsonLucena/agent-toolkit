@@ -20,6 +20,8 @@ When material, preserve:
 
 For each material decision, preserve the concern, supported choice, rationale and relevant alternatives/trade-offs; affected responsibilities, interfaces, data contracts or states; assumptions and unresolved authority; and impact on compatibility, deployment, security, recovery and verification where relevant.
 
+Where an investigation materially changes or sustains a decision, preserve the relevant source identity, actually inspected observation and its relationship to the decision, including counterevidence and unresolved limits. Distinguish an unexecuted probe or proposed verification from its observed result. Use existing decision and source references; no separate execution log is required.
+
 A proposed technical decision must remain distinguishable from an approved one when authority is material. The receiving Implementation capability may not assume an unapproved product or contract decision is binding.
 
 ## Integrity and Handoff

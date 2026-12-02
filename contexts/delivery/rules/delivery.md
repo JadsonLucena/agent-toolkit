@@ -57,7 +57,7 @@ alwaysApply: false
 
 ## Controlled Coordination and Recovery
 
-* Preserve the current Change Boundary, target stage, authoritative source IDs, decisions, observed checks, side effects, blockers, completed stages and next owner when material. A host may persist these facts; no vendor-specific checkpoint format is canonical.
+* Preserve the current Change Boundary, target stage, authoritative source IDs, decisions, observed checks, side effects, blockers, completed stages and next owner when material. A host may persist these facts; no vendor-specific checkpoint format is canonical. At material handoffs, distinguish proposed work, actual action, attributable observation, and the decision that observation supports. A specialist claim without required corroboration is not a verified stage; preserve valid independent evidence and reacquire missing evidence only through an authorized path.
 * A retry requires actionable new evidence or a changed, safe strategy and may not override a blocking decision, safety bound or cost/attempt budget. Stop and report when no material progress can be made.
 * Checkpoints cannot undo commits, data writes or external effects. Resume only after reconciling actual repository and external state; do not replay a potentially non-idempotent mutation without confirming its effect.
 * Prefer serial execution as the baseline. Parallelize only independent investigations or isolated slices with stable inputs, no uncontrolled shared writes, and an explicit reconciliation point. Runtime absence of safe concurrency does not reduce workflow completeness.
