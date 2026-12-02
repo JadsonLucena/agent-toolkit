@@ -1,6 +1,7 @@
 """Functional tests of the optional store, not of a live host."""
 import copy
 from pathlib import Path
+import sqlite3
 import tempfile
 import unittest
 
@@ -98,3 +99,14 @@ class PlanStoreTests(unittest.TestCase):
             self.store.record_observation("p", 1, "start", e, lambda _: False)
         self.store.record_observation("p", 1, "start", e, lambda x: x == e)
         self.assertEqual([("start", e)], self.store.events("p", 1))
+
+    def test_incompatible_database_is_not_modified(self):
+        other = self.path.with_name("other.sqlite")
+        with sqlite3.connect(other) as db:
+            db.execute("CREATE TABLE unrelated (value TEXT)")
+        other.chmod(0o600)
+        with self.assertRaises(PlanError):
+            PlanStore(other, [])
+        with sqlite3.connect(other) as db:
+            self.assertEqual([("unrelated",)], db.execute(
+                "SELECT name FROM sqlite_master WHERE type='table'").fetchall())
