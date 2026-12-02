@@ -272,6 +272,64 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(2, len(result["peer_threads"]))
         self.assertEqual([], host.resumed)
 
+    async def test_live_audit_bound_preserves_complete_exchange_and_pass(self):
+        from execution_evidence import validate_execution
+
+        limit = team.MAX_RELAY_REQUESTS
+        for prefix, gap in ((limit - 2, 0), (limit - 1, 0), (limit, 0), (0, limit)):
+            with self.subTest(prefix=prefix, gap=gap):
+                plan = self.plan(direct=True)
+                host = self.host(observe_direct=True)
+                original = host.direct_message_audit
+
+                async def long_audit(review_id):
+                    request, response = await original(review_id)
+                    def observation(i):
+                        return {**request, "kind": "observation", "message_id": f"obs-{i}",
+                                "body": "Not part of portable audit metadata"}
+                    return ([observation(i) for i in range(prefix)]
+                            + [request]
+                            + [observation(i) for i in range(prefix, prefix + gap)]
+                            + [response])
+
+                host.direct_message_audit = long_audit
+                result = await team.execute(plan, host)
+                self.assertEqual("team-live", result["execution_mode"])
+                ledger = result["peer_threads"]
+                self.assertEqual(limit, len(ledger))
+                self.assertTrue(all("body" not in event for event in ledger))
+                messages = [event["message_id"] for event in ledger]
+                self.assertEqual(len(messages), len(set(messages)))
+                self.assertLess(messages.index("a"), messages.index("b"))
+                self.assertEqual([], host.resumed)
+                proof = team.finalize(
+                    result, self.ctx, self.repo, plan=plan,
+                    investigations=investigations(plan["n_justification"]["distinct_concerns"], "payments.py"),
+                    review_rationale="Synthetic long audit fixture",
+                    lead_reviewed_files=list(self.ctx["changed_files"]),
+                    lead_independent=True, verified_blockers=[], unresolved_material=[],
+                )
+                self.assertEqual("PASS", proof["review_status"], proof["unresolved_questions"])
+                validate_execution(proof, plan)
+                validate_execution(proof)
+
+    async def test_long_audit_without_correlated_response_stays_relayed(self):
+        plan = self.plan(direct=True)
+        host = self.host(observe_direct=True)
+        original = host.direct_message_audit
+
+        async def incomplete_audit(review_id):
+            request, response = await original(review_id)
+            return ([{**request, "kind": "observation", "message_id": f"obs-{i}"}
+                     for i in range(team.MAX_RELAY_REQUESTS)]
+                    + [request, {**response, "response_to": "unrelated-message"}])
+
+        host.direct_message_audit = incomplete_audit
+        result = await team.execute(plan, host)
+        self.assertEqual("team-relayed", result["execution_mode"])
+        self.assertFalse(result["coordination"]["real_peer_delivery_observed"])
+        self.assertEqual([], result["peer_threads"])
+
     async def test_r1_nonblocking_observation_does_not_spawn_verifier(self):
         plan = self.plan("R1", ["correctness"])
         host = self.host()

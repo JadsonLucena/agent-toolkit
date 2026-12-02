@@ -33,12 +33,12 @@ def _strings(value: Any) -> bool:
     return isinstance(value, list) and bool(value) and all(_text(x) for x in value)
 
 
-def direct_exchange_observed(events: Any, ids: set[str], review_id: str) -> bool:
-    """Check a bounded direct-peer audit for a delivered, correlated exchange."""
+def find_direct_exchange(events: Any, ids: set[str], review_id: str) -> tuple[int, int] | None:
+    """Return audit indices of the first delivered, correlated exchange."""
     if not isinstance(events, list):
-        return False
-    requests: dict[str, dict] = {}
-    for event in events:
+        return None
+    requests: dict[str, tuple[int, dict]] = {}
+    for index, event in enumerate(events):
         if (not isinstance(event, dict) or event.get("review_id") != review_id
                 or event.get("via") != "direct-peer" or event.get("status") != "delivered"):
             continue
@@ -51,14 +51,21 @@ def direct_exchange_observed(events: Any, ids: set[str], review_id: str) -> bool
                 or not _text(event.get("subject"))):
             continue
         if event.get("kind") in ("question", "challenge"):
-            requests[message] = event
+            requests[message] = (index, event)
         response_to = event.get("response_to")
         if event.get("kind") == "response" and _text(response_to):
-            prior = requests.get(response_to)
-            if (prior and prior["thread_id"] == thread
-                    and src == prior["recipient_task_id"] and dst == prior["sender_task_id"]):
-                return True
-    return False
+            match = requests.get(response_to)
+            if match is not None:
+                prior_index, prior = match
+                if (prior["thread_id"] == thread
+                        and src == prior["recipient_task_id"] and dst == prior["sender_task_id"]):
+                    return prior_index, index
+    return None
+
+
+def direct_exchange_observed(events: Any, ids: set[str], review_id: str) -> bool:
+    """Check a bounded direct-peer audit for a delivered, correlated exchange."""
+    return find_direct_exchange(events, ids, review_id) is not None
 
 
 def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = None) -> None:

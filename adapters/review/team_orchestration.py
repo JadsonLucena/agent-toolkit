@@ -16,7 +16,7 @@ from git_scope import GitScopeError, git as git_bytes, git_inventory
 # Stable semantic concerns, with one specialist per distinct investigation.
 from execution_evidence import (
     CONCERN_ROLES, CONCERN_ALIASES, CONCERN_CHOICES, BOUNDS,
-    ExecutionEvidenceError, validate_execution, direct_exchange_observed,
+    ExecutionEvidenceError, validate_execution, find_direct_exchange,
 )
 REQUEST_KINDS = {"question", "challenge", "escalation"}
 SUPPORTED_KINDS = REQUEST_KINDS | {"observation", "response", "resolution"}
@@ -505,9 +505,25 @@ async def _relay(
     return ledger, unresolved
 
 
-def _direct_exchange_observed(events: Any, grouped: dict[str, dict], review_id: str) -> bool:
-    """Host-observed audit, never model-generated claims or in-process queues."""
-    return direct_exchange_observed(events, {v["task_id"] for v in grouped.values()}, review_id)
+def _bounded_direct_audit(events: Any, grouped: dict[str, dict], review_id: str) -> list[dict]:
+    """Retain a qualifying exchange and bounded metadata in original audit order."""
+    exchange = find_direct_exchange(events, {v["task_id"] for v in grouped.values()}, review_id)
+    if exchange is None:
+        return []
+    # Reserve both witness events before filling the remaining audit capacity.
+    # A late response must not be discarded by a prefix-only truncation.
+    required = set(exchange)
+    other = [
+        i for i, event in enumerate(events)
+        if i not in required and isinstance(event, dict)
+        and event.get("review_id") == review_id
+        and event.get("via") == "direct-peer"
+        and event.get("status") == "delivered"
+    ][:MAX_RELAY_REQUESTS - len(required)]
+    keys = ("review_id", "thread_id", "message_id", "kind", "status",
+            "sender_task_id", "recipient_task_id", "via", "evidence_refs", "subject", "response_to")
+    return [{key: events[i][key] for key in keys if key in events[i]}
+            for i in sorted(required.union(other))]
 
 
 def _audit_covers_request(
@@ -580,17 +596,11 @@ async def execute(
                 observed = await host.direct_message_audit(plan["review_id"])
             except (OSError, AttributeError, NotImplementedError):
                 observed = []
-            if _direct_exchange_observed(observed, grouped, plan["review_id"]):
+            # Select the mode from the retained, host-observed audit witness;
+            # never copy entire model transcripts or secret-bearing bodies.
+            ledger = _bounded_direct_audit(observed, grouped, plan["review_id"])
+            if ledger:
                 execution_mode = "team-live"
-                # Record bounded, provider-observed transport metadata only;
-                # never copy entire model transcripts or secret-bearing bodies.
-                keys = ("review_id", "thread_id", "message_id", "kind", "status",
-                        "sender_task_id", "recipient_task_id", "via", "evidence_refs", "subject", "response_to")
-                ledger = [{k: e[k] for k in keys if k in e}
-                          for e in observed if isinstance(e, dict)
-                          and e.get("review_id") == plan["review_id"]
-                          and e.get("via") == "direct-peer"
-                          and e.get("status") == "delivered"][:MAX_RELAY_REQUESTS]
         outstanding = [
             (role, request)
             for role, reply in grouped.items()
