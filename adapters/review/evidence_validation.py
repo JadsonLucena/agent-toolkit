@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from git_scope import GitScopeError, git_inventory
+from execution_evidence import ExecutionEvidenceError, validate_execution
 
 MAX_EVIDENCE_BYTES = 4 * 1024 * 1024
 
@@ -108,7 +109,7 @@ def validate_evidence(
     profile = context.get("review_profile", "advisory")
     if profile not in ("advisory", "gate"):
         raise EvidenceError("unknown review profile")
-    declared_profile = evidence.get("review_profile", profile if profile == "advisory" else None)
+    declared_profile = evidence.get("review_profile")
     if declared_profile != profile:
         raise EvidenceError("review_profile mismatches frozen review context")
     if verdict == "PASS" and profile == "gate" and evidence.get("reviewer_independent") is not True:
@@ -168,49 +169,20 @@ def validate_evidence(
         raise EvidenceError("FAIL requires blocking findings")
     risk = context.get("review_risk_profile")
     plan = context.get("team_plan")
-    if risk is not None and risk not in ("R0", "R1", "R2", "R3"):
-        raise EvidenceError("invalid frozen review risk")
-    if risk is not None and (not isinstance(plan, dict) or plan.get("risk_profile") != risk):
-        raise EvidenceError("frozen risk requires its original team plan")
+    if verdict == "PASS" and (not isinstance(plan, dict) or risk not in ("R0", "R1", "R2", "R3")):
+        raise EvidenceError("PASS requires frozen risk and team plan")
     if plan is not None:
-        if not isinstance(plan, dict) or (risk is not None and plan.get("risk_profile") != risk):
+        if not isinstance(plan, dict) or plan.get("risk_profile") != risk:
             raise EvidenceError("invalid frozen team plan")
-        if evidence.get("review_id") != plan.get("review_id") or evidence.get("risk_profile") != plan.get("risk_profile"):
+        if evidence.get("review_id") != plan.get("review_id") or evidence.get("risk_profile") != risk:
             raise EvidenceError("reviewer omitted frozen team or risk identity")
         if verdict == "PASS":
-            if profile == "gate" and (
-                plan.get("lead_implemented_change") or evidence.get("reviewer_independent") is not True
-            ):
+            if profile == "gate" and plan.get("lead_implemented_change"):
                 raise EvidenceError("implementer/self-review cannot claim an independent PASS")
-            mode = evidence.get("execution_mode")
-            if plan["execution_mode"] == "team-relayed":
-                members = evidence.get("team_members")
-                if not isinstance(members, list) or len(members) != len(plan["selected_roles"]):
-                    raise EvidenceError("missing isolated specialist Task evidence")
-                actual = {m.get("role") for m in members if isinstance(m, dict) and m.get("task_id")}
-                if actual != set(plan["selected_roles"]):
-                    raise EvidenceError("missing isolated specialist Task IDs")
-                coordination = evidence.get("coordination")
-                if not isinstance(coordination, dict):
-                    raise EvidenceError("missing collaboration transport evidence")
-                if mode == "team-live":
-                    if not coordination.get("real_peer_delivery_observed") or not evidence.get("peer_threads"):
-                        raise EvidenceError("team-live requires observed direct peer exchange")
-                elif mode != "team-relayed" or coordination.get("transport") not in (
-                    "Task+resume", "Task+new Task", "Task (no relay needed)",
-                ):
-                    raise EvidenceError("team-relayed lacks Task/relay provenance")
-            elif mode != "native-solo":
-                raise EvidenceError("reviewer claimed team without available Task support")
-            if plan["risk_profile"] == "R3":
-                verified = evidence.get("independent_verification")
-                if not isinstance(verified, dict):
-                    raise EvidenceError("R3 lacks source verification")
-                if plan["execution_mode"] == "team-relayed":
-                    if verified.get("mode") != "isolated-agent" or not verified.get("task_id"):
-                        raise EvidenceError("R3 with Tasks requires isolated verifier")
-                elif verified.get("mode") != "native-second-pass" or not verified.get("source_evidence"):
-                    raise EvidenceError("R3 native review requires source-based second pass")
+            try:
+                validate_execution(evidence, plan)
+            except ExecutionEvidenceError as exc:
+                raise EvidenceError(str(exc)) from exc
     # Reviewer-supplied helper metadata is never trusted as execution history.
     evidence = dict(evidence)
     evidence["review_profile"] = profile

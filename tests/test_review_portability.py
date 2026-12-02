@@ -13,6 +13,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "adapters" / "review"))
 import run_review  # noqa: E402
+from review_execution_fixture import NATIVE_FLAGS, native_record
 from prepare_context import prepare_context  # noqa: E402
 from team_orchestration import (
     freeze, TeamPlanningError, _validate_finding, _validate_verified_finding,
@@ -51,6 +52,8 @@ class PortableReviewTests(unittest.TestCase):
     def call(self, *args):
         stdout = io.StringIO()
         with contextlib.redirect_stdout(stdout):
+            if "--prepare-only" in args:
+                args = (*NATIVE_FLAGS, *args)
             code = run_review.main(["--repo", str(self.repo), *args])
         return code, json.loads(stdout.getvalue())
 
@@ -66,6 +69,7 @@ class PortableReviewTests(unittest.TestCase):
     @staticmethod
     def valid_evidence(context):
         return {
+            **native_record(context["team_plan"]),
             "review_status": "PASS", "target": context["target"],
             "changed_files": context["changed_files"],
             "reviewed_files": context["changed_files"],
@@ -127,6 +131,17 @@ class PortableReviewTests(unittest.TestCase):
         code, result = self.validate(self.valid_evidence(context))
         self.assertEqual(0, code, result)
         self.assertEqual("PASS", result["review_status"])
+
+    def test_pass_without_frozen_plan_fails_even_with_matching_receipt(self):
+        context = self.prepare()
+        proof = self.valid_evidence(context)
+        del context["team_plan"]
+        from evidence_validation import context_sha256
+        self.prepared_digest = context_sha256(context)
+        self.context_path.write_text(json.dumps(context))
+        code, result = self.validate(proof)
+        self.assertEqual(2, code, result)
+        self.assertIn("frozen risk and team plan", result["reason"])
 
     def test_default_review_profile_is_advisory_without_attested_independence(self):
         context = self.prepare()
@@ -202,6 +217,7 @@ class PortableReviewTests(unittest.TestCase):
     def test_gate_never_promotes_legacy_advisory_evidence(self):
         context = self.prepare("--review-profile", "gate")
         evidence = self.valid_evidence(context)
+        evidence.pop("review_profile")
         evidence["reviewer_independent"] = True
         code, result = self.validate(evidence)
         self.assertEqual(2, code)
@@ -262,6 +278,7 @@ class PortableReviewTests(unittest.TestCase):
         self.assertIn("coverage", result["reason"].lower())
 
     def test_two_phase_stale_workspace_is_blocked(self):
+        (self.repo / "service.py").write_text("value = 3\n")
         code, receipt = self.call("--no-ocr", "--prepare-only", "--out", str(self.context_path))
         self.assertEqual(0, code)
         self.prepared_digest = receipt["context_sha256"]
@@ -272,6 +289,7 @@ class PortableReviewTests(unittest.TestCase):
         self.assertIn("changed", result["reason"])
 
     def test_preparation_must_store_context_outside_repository(self):
+        (self.repo / "service.py").write_text("value = 3\n")
         code, result = self.call(
             "--no-ocr", "--prepare-only", "--out", str(self.repo / "context.json"),
         )

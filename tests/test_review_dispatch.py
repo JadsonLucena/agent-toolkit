@@ -16,6 +16,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "adapters" / "review"))
 import run_review as runner  # noqa: E402
+from review_execution_fixture import NATIVE_FLAGS, RATIONALE_FLAGS
 
 
 def git(repo: Path, *args: str) -> str:
@@ -51,7 +52,8 @@ class ReviewDispatchTests(unittest.TestCase):
             "from pathlib import Path\n"
             "ctx=json.load(sys.stdin)\n"
             "Path(os.environ['CAPTURE_CONTEXT_PATH']).write_text(json.dumps(ctx))\n"
-            "print(json.dumps({'review_status': 'PASS', 'coverage_status': 'complete', "
+            "from review_execution_fixture import native_record\n"
+            "print(json.dumps({**native_record(ctx['team_plan']), 'review_status': 'PASS', 'coverage_status': 'complete', "
             "'target': ctx['target'], 'changed_files': ctx['changed_files'], "
             "'reviewed_files': ctx['review_required_files'], 'unreviewed_files': [], "
             "'blocking_findings': [], 'unresolved_questions': []}))\n"
@@ -90,10 +92,12 @@ class ReviewDispatchTests(unittest.TestCase):
         with patch.dict(os.environ, {
             "PATH": str(self.bin) + os.pathsep + os.environ.get("PATH", ""),
             "CAPTURE_CONTEXT_PATH": str(self.capture),
+            "PYTHONPATH": str(ROOT / "tests"),
         }):
             with contextlib.redirect_stdout(out):
                 code = runner.main([
                     "--repo", str(self.repo), "--from", self.base, "--to", self.head,
+                    *(RATIONALE_FLAGS if "--task-capable" in flags else NATIVE_FLAGS),
                     *flags, "--", sys.executable, str(self.reviewer),
                 ])
         return code, json.loads(out.getvalue())
@@ -145,7 +149,7 @@ class ReviewDispatchTests(unittest.TestCase):
             "Path(os.environ['CAPTURE_CONTEXT_PATH']).write_text(json.dumps(ctx))\n"
             "print(json.dumps({'review_status':'INCOMPLETE','target':ctx['target'],"
             "'changed_files':ctx['changed_files'],'reviewed_files':[],"
-            "'unreviewed_files':ctx['changed_files'],'risk_profile':'R3',"
+            "'unreviewed_files':ctx['changed_files'],'risk_profile':'R3','review_profile':'advisory',"
             "'review_id':ctx['team_plan']['review_id']}))\n"
         )
         code, result = self.call(
@@ -178,6 +182,14 @@ class ReviewDispatchTests(unittest.TestCase):
         self.assertFalse(self.capture.exists())
 
     def test_r3_team_cannot_claim_pass_without_task_ids(self):
+        self.reviewer.write_text(
+            "import json, sys\n"
+            "ctx=json.load(sys.stdin)\n"
+            "print(json.dumps({'review_status':'PASS','review_profile':'advisory',"
+            "'coverage_status':'complete','target':ctx['target'],"
+            "'changed_files':ctx['changed_files'],'reviewed_files':ctx['changed_files'],"
+            "'unreviewed_files':[],'blocking_findings':[],'unresolved_questions':[]}))\n"
+        )
         code, out = self.call(
             "--no-ocr", "--risk-profile", "R3", "--task-capable",
             "--isolated-subagents", "--concern", "correctness",
@@ -187,6 +199,7 @@ class ReviewDispatchTests(unittest.TestCase):
         self.assertIn("frozen team or risk identity", out["reason"])
 
     def test_workspace_mutation_during_review_invalidates_pass(self):
+        (self.repo / "app.py").write_text("value = 3\n")
         self.reviewer.write_text(
             "import json, sys\n"
             "from pathlib import Path\n"
@@ -200,12 +213,19 @@ class ReviewDispatchTests(unittest.TestCase):
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
             code = runner.main([
-                "--repo", str(self.repo), "--no-ocr", "--", sys.executable, str(self.reviewer),
+                "--repo", str(self.repo), "--no-ocr", *NATIVE_FLAGS, "--", sys.executable, str(self.reviewer),
             ])
         self.assertEqual(2, code)
         result = json.loads(out.getvalue())
         self.assertEqual("INCOMPLETE", result["review_status"])
         self.assertIn("fingerprint changed during review", result["reason"])
+
+    def test_unknown_isolated_capability_blocks_before_dispatch(self):
+        code, out = self.call("--task-capable", "--risk-profile", "R3",
+                              "--no-isolated-subagents", "--concern", "security")
+        self.assertEqual(2, code)
+        self.assertIn("resolve isolated subagent availability", out["reason"])
+        self.assertFalse(self.capture.exists())
 
     def test_missing_reviewer_command_does_not_claim_pass(self):
         with self.assertRaisesRegex(runner.ReviewInvocationError, "approved host reviewer"):
@@ -217,7 +237,7 @@ class ReviewDispatchTests(unittest.TestCase):
             "ctx=json.load(sys.stdin)\n"
             "print(json.dumps({'review_status':'PASS','coverage_status':'complete',"
             "'target':ctx['target'],'changed_files':ctx['changed_files'],"
-            "'reviewed_files':['app.py'],'unreviewed_files':[] }))\n"
+            "'reviewed_files':['app.py'],'unreviewed_files':[],'review_profile':'advisory' }))\n"
         )
         code, result = self.call("--no-ocr")
         self.assertEqual(2, code)
@@ -227,11 +247,12 @@ class ReviewDispatchTests(unittest.TestCase):
     def test_reviewer_cannot_override_disabled_ocr_metadata(self):
         self.reviewer.write_text(
             "import json, sys\n"
+            "from review_execution_fixture import native_record\n"
             "ctx=json.load(sys.stdin)\n"
             "print(json.dumps({'review_status':'PASS','coverage_status':'complete',"
             "'target':ctx['target'],'changed_files':ctx['changed_files'],"
             "'reviewed_files':ctx['changed_files'],'unreviewed_files':[],"
-            "'optional_helpers':{'ocr':{'status':'available'}} }))\n"
+            "'optional_helpers':{'ocr':{'status':'available'}}, **native_record(ctx['team_plan']) }))\n"
         )
         code, result = self.call("--no-ocr")
         self.assertEqual(0, code, result)

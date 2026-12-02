@@ -8,34 +8,55 @@ Provide a vendor-neutral, portable handoff for **advisory** and independently ex
 
 A review result should carry:
 
-* `review_id` — stable identity for this review execution when available;
+* `review_id` — stable identity for this review execution, required for PASS;
 * `context_sha256` — optional deterministic full-context binding for the Python
   reference adapter. The expected value must be obtained from the trusted
   preparation channel, not from the evidence or context being validated.
   A digest alone does not authenticate the preparer or independently attest
   reviewer identity; different hosts may use equivalent protected commitments;
-* `review_profile` — `advisory` or `gate`, frozen before review. The default without independently attested review is `advisory`; a missing or legacy profile **never** qualifies as a gate claim;
+* `review_profile` — `advisory` or `gate`, frozen before review. The default without independently attested review is `advisory`; a missing or legacy profile **never** qualifies for pre-PR publication or a gate claim;
 * `context_id` and `source_refs` — optional change/slice/requirement/decision traceability without redefining source semantics;
 * `repository` and `target` — actual repository and commit/branch/workspace subject;
 * `base_sha` and `head_sha` — resolved full commit identities for a committed comparison; workspace reviews additionally declare a working-tree fingerprint or note that a stable identity could not be established;
 * `reviewer` — actual reviewer/lead identity and any auxiliary agents/helpers. `gate` requires a separately executed, authorized independent reviewer; `advisory` may be performed by the change author and must never claim gate independence;
 * `reviewed_at` — observation time where reliable, and `limitations`.
 
-## Optional Collaborative Team Evidence
+## Review Execution Evidence
 
-For team-based reviews, add a compact, provider-neutral collaboration record without requiring Agent Teams for valid solo reviews:
+Every PASS eligible for publication, including native-solo and advisory, must carry the compact execution record below. Freeze review identity, risk, rationale, distinct concerns, capabilities and activation plan before investigation. Unknown required capability or missing plan is material uncertainty, not native fallback. Reconcile risk escalation before the final verdict. This is the existing Review contract, not a new gate or required adapter.
 
 * `execution_mode` — `native-solo`, `team-relayed`, or `team-live`. A live designation requires **host-observed direct question/challenge + response delivery between isolated subagent IDs**; a capability flag, shared queue, lead relay or Cursor Task siblings do not suffice;
-* `independent_verification` — `{mode: isolated-agent, task_id, inspected_files}` for actual isolated source inspection, or `{mode: native-second-pass, independent: false, source_evidence}` for an observed native falsification pass; do not invent isolation;
+* `independent_verification` — `{mode: isolated-agent, task_id, inspected_files}` for actual isolated source inspection, or `{mode: native-second-pass, independent: false, completed: true, source_evidence}` (non-empty list of inspected-source observations) for an observed native falsification pass; `{mode: not-required}` only where the team policy permits. The verifier ID differs from every first-pass ID; do not invent isolation;
 * `unresolved_collaboration` — interrupted specialists, unanswered high-impact challenges, source contradictions and coverage gaps.
 
-* `risk_profile` — R0–R3 fixed with repo, base/head or workspace fingerprint, complete Git changed-file inventory and separable concerns **before Task spawn**;
-* `team_members` — first-pass role, reason and actual Task ID, with lead excluded from N;
-* `n_justification` — concerns, N bound, activated/omitted roles and individual rationale;
-* `coordination` — host-observed direct exchange vs Task+resume/narrow Task relay vs none;
-* `peer_threads` — bounded evidence-linked questions, challenges, responses and resolutions, without full chats;
+* `risk_profile` — R0–R3 fixed with repo, base/head or workspace fingerprint, complete Git changed-file inventory and separable concerns **before investigation or Task spawn**;
+* `risk_rationale` — source-backed reachable impact and reasons for the chosen classification;
+* `capabilities` — actual host `task_available`, `isolated_tasks`, `direct_peer_supported` booleans; `capability_evidence` identifies the attributable observation or trusted host declaration supporting these facts. Unknown required capability is not false;
+* `team_plan` is the executable preparation representation held in the trusted preparation context; its semantic equivalent is the frozen execution decision and rationale in native workflows;
+* `team_members` — first-pass role, reason and actual distinct Task ID, with lead excluded from N; explicit empty array for native-solo;
+* `n_justification` — `distinct_concerns`, `selected`, `minimum`, `maximum`, `omitted_roles` with reasons, and evidence-based `priority_ranking` if the cap excludes genuine concerns; for a narrow R3 record the below-ideal justification. Selected roles match the frozen plan;
+* `coordination` — host-observed direct exchange vs Task+resume/narrow Task relay vs `transport: none` for solo; explicit `real_peer_delivery_observed` boolean;
+* `peer_threads` — bounded evidence-linked questions, challenges, responses and resolutions, without full chats. A live claim retains matching review/thread/message identities, `response_to`, sender/recipient Task IDs, `via: direct-peer`, `status: delivered`, a concise nonsecret subject and evidence refs for the correlated exchange;
+* `raw_findings` — first-pass candidate inventory (explicit empty array if none), not only confirmed findings. Preserve `finding_dispositions`, mapping each candidate ID to the Lead disposition (`confirmed`, `refuted`, `deferred`) when candidates exist; verifier activation must not be inferred from the final empty blocking-findings list.
 
-Do not serialize all agent chat transcripts or expose secrets. A team vote, helper success, or delegated file selection cannot produce `PASS` without direct coverage and verified evidence. Team results must match the same reviewed head/base; unavailable communication may fall back to native review without invalidating completed evidence.
+Do not serialize all agent chat transcripts or expose secrets. A team vote, helper success, or delegated file selection cannot produce `PASS` without direct coverage and verified evidence. Team results must match the same reviewed head/base; unavailable direct communication uses relay, not native fallback when isolated subagents remain available. Required interrupted work must be reconciled, not silently dropped. Apply the sole sizing and mode policy in `contexts/review/skills/coordinate-review-team/SKILL.md`.
+
+## Material Investigation Evidence
+
+For each frozen distinct concern (or the bounded scope if no distinct concern),
+record compact `investigations` entries tied to the same target. Each entry names
+`concern` (canonical concern or `scope`), the material `scenario`, non-empty
+`source_refs` (path and bounded location; identify a different revision if a
+base/dependency source is used), `expected_behavior`, actual `observed_behavior`,
+relevant `counterevidence` or disconfirming check, `assessment` (`supported`,
+`nonblocking`, `violated` or `unverified`) and material limitations. A PASS
+requires supported or explicitly nonblocking assessments for all material
+obligations, a non-empty `review_rationale`, and attributable inspection of
+actual source. Record the outcome of a probe, not the planned probe. A list of
+files or Task IDs does not prove material behavior. Corroborate claims against
+actual host observations where accessible; structural validation cannot
+authenticate them. Missing material evidence yields INCOMPLETE unless a
+Lead-confirmed blocker requires FAIL. No private reasoning transcript is required.
 
 ## Coverage
 
@@ -122,7 +143,8 @@ A runtime that enforces Git's pre-PR gate may serialize the neutral review seman
 * `reviewer_independent: true` — explicit runtime-attested independence from the implementation session;
 * `changed_files` and `reviewed_files` — arrays of paths or `{path, ...}` objects; the adapter independently compares them with the exact Git diff;
 * `unreviewed_files`, `blocking_findings`, and `unresolved_questions` — empty arrays for a clean pre-creation gate;
-* `limitations` — if present, must be resolved according to applicable policy, not silently ignored.
+* `limitations` — if present, must be resolved according to applicable policy, not silently ignored;
+* the mandatory execution and investigation fields above, included in the signed bytes. A signature authenticates the record, not the truth of its risk classification or inspection; the trusted reviewer must corroborate them.
 
 The optional GitHub adapter requires an SSHSIG **detached signature over the exact JSON evidence bytes**, including `review_profile: gate`, with namespace `agent-toolkit-code-review`, for **both ready and Draft remote PR creation**. An externally protected trust policy defines approved reviewer public keys, identities and all mandatory test/lint commands. A signature authenticates key possession and evidence integrity; human/session independence also requires protected key custody, reviewer authorization and a trusted runtime (an author's arbitrary self-attestation is insufficient). The adapter refuses unsigned/tampered evidence or untrusted check substitution, validates head/base and required checks, and verifies the resulting GitHub PR after an explicit `--create`. No `--draft` bypass exists. This protected adapter is stricter than the portable advisory pre-publication floor and does not govern operations outside itself; other hosting providers may implement equivalent enforcement without SSHSIG.
 
@@ -134,12 +156,13 @@ Git's pull-request owner may treat review evidence as satisfying the **pre-publi
 2. its target matches the final intended PR head and base/change scope;
 3. the coverage status is `complete`, required paths were examined, and material exclusions are justified;
 4. blockers and **material** high-impact uncertainty are resolved; explicitly nonmaterial questions may remain visible with `material: false`;
-5. no subsequent change invalidated the review.
+5. no subsequent change invalidated the review;
+6. the mandatory Review Execution Evidence and Material Investigation Evidence are present, current and consistent with the frozen target, risk, team policy and actual runtime observations. Neither a PR description nor a bare PASS qualifies. Legacy records lacking these facts require fresh review for publication.
 
 Git's pull-request owner may treat review evidence as satisfying a **gate claim** only when:
 
 1. `review_profile=gate` was explicitly frozen before a separately authorized session and attested by an external enforcement path (not missing, legacy, advisory, or retrospectively promoted), and that review was performed with `review_status=PASS`;
-2. the same target, coverage, blocker, and freshness conditions above hold;
+2. the same target, coverage, blocker, freshness and execution/investigation conditions above hold;
 3. the attestation is the one that path defines. SSHSIG is the GitHub adapter's attestation, not this contract's.
 
 A signed gate attestation is not required for ready. When no external enforcement path is configured, gate evidence is `not-applicable`.

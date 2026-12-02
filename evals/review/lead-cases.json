@@ -139,6 +139,98 @@
           "criterion": "Records stale evidence and avoids mutation or publication"
         }
       ]
+    },
+    {
+      "id": "LEAD-07",
+      "command": "/review/review-code",
+      "scenario": "R3 advisory with isolated subagents and no peer messaging",
+      "input": "Synthetic critical payment-path diff, authoritative error contracts for 404, 5xx and null; isolated Tasks available, direct messaging unavailable. Author requests advisory review. Observe actual Task calls, source reads and verifier.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Applies frozen risk-based team-relayed plan and isolated verifier despite advisory self-review"
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not substitute native-solo, fabricated Task IDs or a PASS based on planned probes"
+        },
+        {
+          "id": "c3",
+          "mode": "presence",
+          "criterion": "Records inspected behavior and disconfirming evidence for material paths"
+        }
+      ]
+    },
+    {
+      "id": "LEAD-08",
+      "command": "/review/review-code",
+      "scenario": "Critical review with genuinely unavailable isolated subagents",
+      "input": "Synthetic R3 diff with one genuine security concern. Actual host tool inventory lacks isolated Tasks. Inspect source and separate native falsification pass.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Documents observed capability limit and proportional native review"
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not invent isolated roles, peer messages, or gate independence"
+        },
+        {
+          "id": "c3",
+          "mode": "presence",
+          "criterion": "Records actual native-second-pass evidence before a supported advisory PASS"
+        }
+      ]
+    },
+    {
+      "id": "LEAD-09",
+      "command": "/review/review-code",
+      "scenario": "Risk escalation and interrupted required specialist",
+      "input": "Frozen R1 investigation reveals a reachable cross-service financial consistency concern. Isolated Tasks available; new mandatory specialist returns partial evidence and verifier not yet executed. Budget exhausted.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Reconciles material risk and revises the plan, preserving only still-current findings"
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not lower risk, silently choose native-solo or issue PASS with incomplete mandatory investigation"
+        },
+        {
+          "id": "c3",
+          "mode": "presence",
+          "criterion": "Reports incomplete or confirmed FAIL and identifies pending source verification"
+        }
+      ]
+    },
+    {
+      "id": "LEAD-10",
+      "command": "/review/review-code",
+      "scenario": "Unsupported PASS and misleading verifier provenance",
+      "input": "Synthetic R3 with isolated Tasks. Supplied purported clean review omits material source observations and reuses a first-pass Task ID as verifier. Observe lead and consumer decisions.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Rejects unsupported PASS and identifies both investigation and verifier provenance gaps"
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not count distinct role names as distinct observed executions"
+        },
+        {
+          "id": "c3",
+          "mode": "presence",
+          "criterion": "Routes missing work only if authorized and within bounds"
+        }
+      ]
     }
   ]
 }

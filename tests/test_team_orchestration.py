@@ -12,6 +12,7 @@ sys.path.insert(0, str(ROOT / "adapters" / "review"))
 from prepare_context import prepare_context  # noqa: E402
 import team_orchestration as team  # noqa: E402
 from evidence_validation import validate_evidence, context_sha256  # noqa: E402
+from review_execution_fixture import investigations
 
 
 def git(repo, *args):
@@ -118,6 +119,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
             task_available=tasks, isolated_tasks=tasks,
             direct_peer_supported=direct, lead_implemented_change=implementer,
             review_id="review-a", concern_priorities=priorities,
+            risk_rationale="Fixture risk", capability_evidence="Fixture Task host",
         )
 
     def host(self, **kwargs):
@@ -270,6 +272,64 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(2, len(result["peer_threads"]))
         self.assertEqual([], host.resumed)
 
+    async def test_live_audit_bound_preserves_complete_exchange_and_pass(self):
+        from execution_evidence import validate_execution
+
+        limit = team.MAX_RELAY_REQUESTS
+        for prefix, gap in ((limit - 2, 0), (limit - 1, 0), (limit, 0), (0, limit)):
+            with self.subTest(prefix=prefix, gap=gap):
+                plan = self.plan(direct=True)
+                host = self.host(observe_direct=True)
+                original = host.direct_message_audit
+
+                async def long_audit(review_id):
+                    request, response = await original(review_id)
+                    def observation(i):
+                        return {**request, "kind": "observation", "message_id": f"obs-{i}",
+                                "body": "Not part of portable audit metadata"}
+                    return ([observation(i) for i in range(prefix)]
+                            + [request]
+                            + [observation(i) for i in range(prefix, prefix + gap)]
+                            + [response])
+
+                host.direct_message_audit = long_audit
+                result = await team.execute(plan, host)
+                self.assertEqual("team-live", result["execution_mode"])
+                ledger = result["peer_threads"]
+                self.assertEqual(limit, len(ledger))
+                self.assertTrue(all("body" not in event for event in ledger))
+                messages = [event["message_id"] for event in ledger]
+                self.assertEqual(len(messages), len(set(messages)))
+                self.assertLess(messages.index("a"), messages.index("b"))
+                self.assertEqual([], host.resumed)
+                proof = team.finalize(
+                    result, self.ctx, self.repo, plan=plan,
+                    investigations=investigations(plan["n_justification"]["distinct_concerns"], "payments.py"),
+                    review_rationale="Synthetic long audit fixture",
+                    lead_reviewed_files=list(self.ctx["changed_files"]),
+                    lead_independent=True, verified_blockers=[], unresolved_material=[],
+                )
+                self.assertEqual("PASS", proof["review_status"], proof["unresolved_questions"])
+                validate_execution(proof, plan)
+                validate_execution(proof)
+
+    async def test_long_audit_without_correlated_response_stays_relayed(self):
+        plan = self.plan(direct=True)
+        host = self.host(observe_direct=True)
+        original = host.direct_message_audit
+
+        async def incomplete_audit(review_id):
+            request, response = await original(review_id)
+            return ([{**request, "kind": "observation", "message_id": f"obs-{i}"}
+                     for i in range(team.MAX_RELAY_REQUESTS)]
+                    + [request, {**response, "response_to": "unrelated-message"}])
+
+        host.direct_message_audit = incomplete_audit
+        result = await team.execute(plan, host)
+        self.assertEqual("team-relayed", result["execution_mode"])
+        self.assertFalse(result["coordination"]["real_peer_delivery_observed"])
+        self.assertEqual([], result["peer_threads"])
+
     async def test_r1_nonblocking_observation_does_not_spawn_verifier(self):
         plan = self.plan("R1", ["correctness"])
         host = self.host()
@@ -338,12 +398,16 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         result = await team.execute(plan, self.host())
         proof = team.finalize(
             result, self.ctx, self.repo,
+            plan=plan, investigations=investigations(plan["n_justification"]["distinct_concerns"], self.ctx["changed_files"][0]),
+            review_rationale="Synthetic fixture review",
             lead_reviewed_files=list(self.ctx["changed_files"]),
             lead_independent=True, verified_blockers=[], unresolved_material=[],
         )
         self.assertEqual("PASS", proof["review_status"])
         incomplete = team.finalize(
             result, self.ctx, self.repo,
+            plan=plan, investigations=investigations(plan["n_justification"]["distinct_concerns"], self.ctx["changed_files"][0]),
+            review_rationale="Synthetic fixture review",
             lead_reviewed_files=["payments.py"],
             lead_independent=True, verified_blockers=[], unresolved_material=[],
         )
@@ -358,6 +422,8 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         }
         incomplete = team.finalize(
             result, self.ctx, self.repo,
+            plan=plan, investigations=investigations(plan["n_justification"]["distinct_concerns"], self.ctx["changed_files"][0]),
+            review_rationale="Synthetic fixture review",
             lead_reviewed_files=list(self.ctx["changed_files"]),
             lead_independent=True, verified_blockers=[evidence], unresolved_material=[],
         )
@@ -366,6 +432,8 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         evidence["lead_confirmed"] = True
         failed = team.finalize(
             result, self.ctx, self.repo,
+            plan=plan, investigations=investigations(plan["n_justification"]["distinct_concerns"], self.ctx["changed_files"][0]),
+            review_rationale="Synthetic fixture review",
             lead_reviewed_files=list(self.ctx["changed_files"]),
             lead_independent=True, verified_blockers=[evidence], unresolved_material=[],
         )
@@ -376,6 +444,8 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         result = await team.execute(plan, self.host())
         clean = team.finalize(
             result, self.ctx, self.repo,
+            plan=plan, investigations=investigations(plan["n_justification"]["distinct_concerns"], self.ctx["changed_files"][0]),
+            review_rationale="Synthetic fixture review",
             lead_reviewed_files=list(self.ctx["changed_files"]),
             lead_independent=True, verified_blockers=[],
             unresolved_material=[{"question": "Optional display wording", "material": False}],
@@ -404,6 +474,8 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         result = await team.execute(plan, self.host())
         final = team.finalize(
             result, self.ctx, self.repo,
+            plan=plan, investigations=investigations(plan["n_justification"]["distinct_concerns"], self.ctx["changed_files"][0]),
+            review_rationale="Synthetic fixture review",
             lead_reviewed_files=list(self.ctx["changed_files"]),
             lead_independent=False, verified_blockers=[], unresolved_material=[],
         )
@@ -417,6 +489,8 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         result = await team.execute(plan, self.host())
         proof = team.finalize(
             result, self.ctx, self.repo,
+            plan=plan, investigations=investigations(plan["n_justification"]["distinct_concerns"], self.ctx["changed_files"][0]),
+            review_rationale="Synthetic fixture review",
             lead_reviewed_files=list(self.ctx["changed_files"]),
             lead_independent=False, verified_blockers=[], unresolved_material=[],
         )
@@ -450,9 +524,65 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         supported = team.finalize(
             result, self.ctx, self.repo, lead_reviewed_files=list(self.ctx["changed_files"]),
             lead_independent=True, verified_blockers=[], unresolved_material=[],
+            plan=plan, investigations=investigations(plan["n_justification"]["distinct_concerns"], "payments.py"),
+            review_rationale="Synthetic second-pass fixture",
             native_second_pass_evidence=["payments.py:1"],
         )
         self.assertEqual("PASS", supported["review_status"])
+
+    async def test_execution_validator_rejects_inconsistent_team_records(self):
+        from copy import deepcopy
+        from execution_evidence import validate_execution, ExecutionEvidenceError
+        plan = self.plan()
+        result = await team.execute(plan, self.host())
+        proof = team.finalize(
+            result, self.ctx, self.repo, plan=plan,
+            investigations=investigations(plan["n_justification"]["distinct_concerns"], "payments.py"),
+            review_rationale="Synthetic fixture review",
+            lead_reviewed_files=list(self.ctx["changed_files"]),
+            lead_independent=True, verified_blockers=[], unresolved_material=[],
+        )
+        self.assertEqual("PASS", proof["review_status"])
+        validate_execution(proof, plan)
+        for label, corrupt in (
+            ("duplicate Task", lambda p: p["team_members"][1].update(task_id=p["team_members"][0]["task_id"])),
+            ("reused verifier", lambda p: p["independent_verification"].update(task_id=p["team_members"][0]["task_id"])),
+            ("missing verifier", lambda p: p.update(independent_verification={"mode": "not-required"})),
+            ("missing investigation", lambda p: p["investigations"].pop()),
+            ("native bypass", lambda p: p.update(execution_mode="native-solo")),
+            ("unknown capability", lambda p: p["capabilities"].update(isolated_tasks=None)),
+            ("candidate silently dropped", lambda p: p.update(raw_findings=[{"finding_id": "F1"}])),
+        ):
+            altered = deepcopy(proof)
+            corrupt(altered)
+            with self.subTest(label=label), self.assertRaises(ExecutionEvidenceError):
+                validate_execution(altered, plan)
+                # A signed consumer without the preparation object also checks policy.
+            with self.subTest(label=label, consumer="signed"), self.assertRaises(ExecutionEvidenceError):
+                validate_execution(altered)
+
+    async def test_live_pass_requires_correlated_delivered_exchange_and_frozen_profile(self):
+        from copy import deepcopy
+        from execution_evidence import validate_execution, ExecutionEvidenceError
+        plan = self.plan(direct=True)
+        result = await team.execute(plan, self.host(observe_direct=True))
+        proof = team.finalize(
+            result, self.ctx, self.repo, plan=plan,
+            investigations=investigations(plan["n_justification"]["distinct_concerns"], "payments.py"),
+            review_rationale="Synthetic live fixture",
+            lead_reviewed_files=list(self.ctx["changed_files"]),
+            lead_independent=True, verified_blockers=[], unresolved_material=[],
+        )
+        self.assertEqual("PASS", proof["review_status"])
+        validate_execution(proof, plan)
+        altered = deepcopy(proof)
+        altered["peer_threads"] = [{"status": "delivered"}]
+        with self.assertRaisesRegex(ExecutionEvidenceError, "direct peer exchange"):
+            validate_execution(altered)
+        altered = deepcopy(proof)
+        altered["review_profile"] = "gate"
+        with self.assertRaisesRegex(ExecutionEvidenceError, "frozen review_profile"):
+            validate_execution(altered, plan)
 
     async def test_live_mode_still_relays_requests_the_audit_did_not_answer(self):
         plan = self.plan(concerns=["correctness", "reliability"], direct=True)
@@ -476,13 +606,18 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         result = await team.execute(plan, self.host())
         proof = team.finalize(
             result, self.ctx, self.repo,
+            plan=plan, investigations=investigations(plan["n_justification"]["distinct_concerns"], self.ctx["changed_files"][0]),
+            review_rationale="Synthetic fixture review",
             lead_reviewed_files=list(self.ctx["changed_files"]),
             lead_independent=True, verified_blockers=[], unresolved_material=[],
         )
         self.assertEqual([], proof["unreviewed_files"])
-        validate_evidence(proof, self.ctx, self.repo, expected_context_sha256=context_sha256(self.ctx))
+        prepared = {**self.ctx, "review_risk_profile": plan["risk_profile"], "team_plan": plan}
+        validate_evidence(proof, prepared, self.repo, expected_context_sha256=context_sha256(prepared))
         partial = team.finalize(
             result, self.ctx, self.repo,
+            plan=plan, investigations=investigations(plan["n_justification"]["distinct_concerns"], self.ctx["changed_files"][0]),
+            review_rationale="Synthetic fixture review",
             lead_reviewed_files=["payments.py"],
             lead_independent=True, verified_blockers=[], unresolved_material=[],
         )

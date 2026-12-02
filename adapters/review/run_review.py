@@ -77,6 +77,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--timeout", type=int, default=300)
     ap.add_argument("--ocr-timeout", type=int, default=30)
     ap.add_argument("--risk-profile", choices=("R0", "R1", "R2", "R3"))
+    ap.add_argument("--risk-rationale", help="source-backed rationale for frozen risk")
+    ap.add_argument("--capability-evidence", help="observed or trusted host capability declaration")
+    ap.add_argument("--no-isolated-subagents", action="store_true", help="explicit observed lack of isolated subagents")
     ap.add_argument("--concern", action="append", choices=sorted(CONCERN_CHOICES), default=[],
                     help="valid concerns: " + ", ".join(sorted(CONCERN_CHOICES)))
     ap.add_argument("--concern-priority", action="append", metavar="CONCERN=RANK:REASON",
@@ -149,16 +152,25 @@ def main(argv: list[str] | None = None) -> int:
             )
             context["preparation_adapter"] = "python-reference"
             context["review_risk_profile"] = args.risk_profile
-            if args.task_capable and not args.risk_profile:
-                raise TeamPlanningError("risk_profile must be classified before Task spawn")
+            if not args.risk_profile:
+                raise TeamPlanningError("risk_profile must be classified before review")
+            if not args.risk_rationale or not args.risk_rationale.strip():
+                raise TeamPlanningError("risk rationale required before review")
+            if not args.capability_evidence or not args.capability_evidence.strip():
+                raise TeamPlanningError("observed capability evidence required before review")
+            if args.no_isolated_subagents == bool(args.task_capable or args.isolated_subagents):
+                raise TeamPlanningError("resolve isolated subagent availability explicitly")
+            if args.direct_peer_supported and args.no_isolated_subagents:
+                raise TeamPlanningError("direct peer support requires isolated subagents")
             if args.risk_profile is not None:
                 context["team_plan"] = freeze(
                     context, args.repo, risk_profile=args.risk_profile,
-                    concerns=args.concern, task_available=args.task_capable,
+                    concerns=args.concern, task_available=args.task_capable or args.isolated_subagents,
                     isolated_tasks=args.isolated_subagents or args.task_capable,
                     direct_peer_supported=args.direct_peer_supported,
                     lead_implemented_change=args.lead_implemented_change,
                     concern_priorities=concern_priorities or None,
+                    risk_rationale=args.risk_rationale, capability_evidence=args.capability_evidence,
                 )
             if args.prepare_only:
                 assert_target_fresh(context, args.repo)

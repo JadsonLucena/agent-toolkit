@@ -42,3 +42,7 @@ These cases are not a second Review gate, nor a requirement to materialize examp
 For a separate, reproducible Testing Review corpus with disposable two-commit Git fixtures, independent ground-truth witnesses and false-positive controls, see [Testing Review adversarial evaluations](testing-README.md). Catalog lint and witness tests do not establish observed model accuracy.
 
 For paired experiments and Lead orchestration scenarios, see [Comparative behavioral evaluation](comparative-README.md).
+
+### Review execution integrity
+
+The Lead catalog LEAD-07–LEAD-10 specifies risk-based activation, genuine native fallback, risk escalation with interrupted work, and rejection of unsupported PASS or reused verifier identity. These are behavioral specifications, not executed host observations. Adapter regression tests use synthetic records; they validate consistency, not the truth of agent claims.

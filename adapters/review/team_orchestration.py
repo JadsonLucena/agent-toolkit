@@ -14,17 +14,10 @@ from typing import Any, Protocol
 from git_scope import GitScopeError, git as git_bytes, git_inventory
 
 # Stable semantic concerns, with one specialist per distinct investigation.
-CONCERN_ROLES = {
-    "contract": "specification-reviewer",
-    "correctness": "correctness-reviewer",
-    "security": "security-reviewer",
-    "reliability": "reliability-reviewer",
-    "testing": "testing-reviewer",
-    "architecture": "architecture-reviewer",
-}
-CONCERN_ALIASES = {"specification": "contract", "spec": "contract", "arch": "architecture"}
-CONCERN_CHOICES = frozenset(CONCERN_ROLES) | frozenset(CONCERN_ALIASES)
-BOUNDS = {"R0": (0, 0), "R1": (0, 1), "R2": (2, 4), "R3": (3, 5)}
+from execution_evidence import (
+    CONCERN_ROLES, CONCERN_ALIASES, CONCERN_CHOICES, BOUNDS,
+    ExecutionEvidenceError, validate_execution, find_direct_exchange,
+)
 REQUEST_KINDS = {"question", "challenge", "escalation"}
 SUPPORTED_KINDS = REQUEST_KINDS | {"observation", "response", "resolution"}
 MAX_RELAY_REQUESTS = 30
@@ -60,6 +53,7 @@ def freeze(
     direct_peer_supported: bool = False, lead_implemented_change: bool = False,
     review_id: str | None = None,
     concern_priorities: dict[str, dict[str, Any]] | None = None,
+    risk_rationale: str | None = None, capability_evidence: str | None = None,
 ) -> dict[str, Any]:
     """Freeze target and assign bounded lenses BEFORE any Task call."""
     if risk_profile not in BOUNDS:
@@ -122,7 +116,7 @@ def freeze(
     selected = ranked_concerns[:maximum] if risk_profile != "R0" else []
     if risk_profile == "R2" and task_available and isolated_tasks and len(selected) < minimum:
         raise TeamPlanningError(f"R2 needs {minimum}-{maximum} distinct concerns, not one all-purpose Task")
-    if risk_profile == "R3" and task_available and isolated_tasks and not selected:
+    if risk_profile == "R3" and not concerns:
         raise TeamPlanningError("R3 requires at least one genuine distinct concern")
     below_ideal = risk_profile == "R3" and 0 < len(selected) < minimum
     if risk_profile == "R1" and not concerns:
@@ -134,7 +128,8 @@ def freeze(
     if not use_team:
         selected = []
     omitted = {CONCERN_ROLES[k]: (
-        "Task/isolated subagents unavailable" if not use_team else "outside proportional N cap"
+        "R0 uses the native Lead" if risk_profile == "R0" else
+        ("Task/isolated subagents unavailable" if not use_team else "outside proportional N cap")
     ) for k in ranked_concerns[len(selected):]}
     omitted.update({role: "no distinct concern in diff" for k, role in CONCERN_ROLES.items() if k not in concerns})
     if ranked_evidence and use_team:
@@ -148,6 +143,7 @@ def freeze(
         "repository": str(repo.resolve()), "target": dict(fresh["target"]),
         "scope": dict(scope), "mode": context["mode"],
         "changed_files": list(fresh["changed_files"]), "risk_profile": risk_profile,
+        "risk_rationale": risk_rationale, "capability_evidence": capability_evidence,
         "review_profile": context.get("review_profile", "advisory"),
         "selected_roles": [CONCERN_ROLES[c] for c in selected],
         "role_assignments": {
@@ -509,34 +505,25 @@ async def _relay(
     return ledger, unresolved
 
 
-def _direct_exchange_observed(events: Any, grouped: dict[str, dict], review_id: str) -> bool:
-    """Host-observed audit, never model-generated claims or in-process queues."""
-    if not isinstance(events, list):
-        return False
-    ids = {v["task_id"] for v in grouped.values()}
-    requests: dict[str, dict] = {}
-    for event in events:
-        if not isinstance(event, dict) or event.get("review_id") != review_id:
-            continue
-        if event.get("via") != "direct-peer" or event.get("status") != "delivered":
-            continue
-        src, dst, tid = event.get("sender_task_id"), event.get("recipient_task_id"), event.get("thread_id")
-        if src not in ids or dst not in ids or src == dst or not isinstance(tid, str):
-            continue
-        refs = event.get("evidence_refs")
-        if (not isinstance(refs, list) or not refs
-                or any(not isinstance(ref, str) or ":" not in ref for ref in refs)):
-            continue
-        if not isinstance(event.get("subject"), str) or not event["subject"].strip():
-            continue
-        if event.get("kind") in ("challenge", "question"):
-            requests[tid] = event
-        if event.get("kind") == "response" and tid in requests:
-            prior = requests[tid]
-            if (src == prior["recipient_task_id"] and dst == prior["sender_task_id"]
-                    and event.get("response_to") == prior.get("message_id")):
-                return True
-    return False
+def _bounded_direct_audit(events: Any, grouped: dict[str, dict], review_id: str) -> list[dict]:
+    """Retain a qualifying exchange and bounded metadata in original audit order."""
+    exchange = find_direct_exchange(events, {v["task_id"] for v in grouped.values()}, review_id)
+    if exchange is None:
+        return []
+    # Reserve both witness events before filling the remaining audit capacity.
+    # A late response must not be discarded by a prefix-only truncation.
+    required = set(exchange)
+    other = [
+        i for i, event in enumerate(events)
+        if i not in required and isinstance(event, dict)
+        and event.get("review_id") == review_id
+        and event.get("via") == "direct-peer"
+        and event.get("status") == "delivered"
+    ][:MAX_RELAY_REQUESTS - len(required)]
+    keys = ("review_id", "thread_id", "message_id", "kind", "status",
+            "sender_task_id", "recipient_task_id", "via", "evidence_refs", "subject", "response_to")
+    return [{key: events[i][key] for key in keys if key in events[i]}
+            for i in sorted(required.union(other))]
 
 
 def _audit_covers_request(
@@ -609,17 +596,11 @@ async def execute(
                 observed = await host.direct_message_audit(plan["review_id"])
             except (OSError, AttributeError, NotImplementedError):
                 observed = []
-            if _direct_exchange_observed(observed, grouped, plan["review_id"]):
+            # Select the mode from the retained, host-observed audit witness;
+            # never copy entire model transcripts or secret-bearing bodies.
+            ledger = _bounded_direct_audit(observed, grouped, plan["review_id"])
+            if ledger:
                 execution_mode = "team-live"
-                # Record bounded, provider-observed transport metadata only;
-                # never copy entire model transcripts or secret-bearing bodies.
-                keys = ("review_id", "thread_id", "message_id", "kind", "status",
-                        "sender_task_id", "recipient_task_id", "via", "evidence_refs")
-                ledger = [{k: e[k] for k in keys if k in e}
-                          for e in observed if isinstance(e, dict)
-                          and e.get("review_id") == plan["review_id"]
-                          and e.get("via") == "direct-peer"
-                          and e.get("status") == "delivered"][:MAX_RELAY_REQUESTS]
         outstanding = [
             (role, request)
             for role, reply in grouped.items()
@@ -683,6 +664,8 @@ async def execute(
         "target": plan["target"], "scope": plan["scope"],
         "review_profile": plan.get("review_profile", "advisory"),
         "changed_files": plan["changed_files"], "risk_profile": plan["risk_profile"],
+        "risk_rationale": plan["risk_rationale"], "capability_evidence": plan["capability_evidence"],
+        "capabilities": plan["capabilities"],
         "execution_mode": execution_mode,
         "team_members": [
             {"role": role, "task_id": grouped[role]["task_id"],
@@ -721,6 +704,9 @@ def finalize(
     verified_blockers: list[Any], unresolved_material: list[Any],
     native_second_pass_evidence: list[str] | None = None,
     finding_dispositions: dict[str, str] | None = None,
+    plan: dict[str, Any] | None = None,
+    investigations: list[dict[str, Any]] | None = None,
+    review_rationale: str | None = None,
 ) -> dict[str, Any]:
     """Fail-closed independent lead decision after all files are reconciled."""
     try:
@@ -732,7 +718,7 @@ def finalize(
         same = fresh["target"] == context["target"] and fresh["changed_files"] == context["changed_files"]
     except (GitScopeError, OSError):
         same = False
-    required = set(result["changed_files"])
+    required = set(context["changed_files"])
     covered = set(lead_reviewed_files)
     if len(covered) != len(lead_reviewed_files) or not covered <= required:
         raise TeamPlanningError("lead declared duplicate or out-of-scope file coverage")
@@ -743,6 +729,8 @@ def finalize(
     ]
     if not same:
         reasons.append("reviewed Git target/fingerprint changed")
+    if result.get("target") != context["target"] or result.get("changed_files") != context["changed_files"] or result.get("repository") != context["repository"]:
+        reasons.append("specialist result does not match frozen repository/target/inventory")
     if covered != required:
         reasons.append("lead did not reconcile complete Git file inventory")
     if result["specialist_uncertainties"]:
@@ -761,7 +749,7 @@ def finalize(
                            for v in finding_dispositions.values())):
                 reasons.append("candidate finding disposition coverage incomplete")
     profile = result.get("review_profile", "advisory")
-    if profile == "gate" and (not lead_independent or result["lead_implemented_change"]):
+    if profile == "gate" and (not lead_independent or result["lead_implemented_change"] or (plan and plan.get("lead_implemented_change"))):
         reasons.append("lead independence from implementation not established")
     if result["risk_profile"] == "R3" and result["independent_verification"]["mode"] != "isolated-agent" \
             and result["team_members"]:
@@ -776,6 +764,17 @@ def finalize(
                     "source_evidence": list(native_second_pass_evidence),
                 },
             }
+    result = {**result, "investigations": investigations, "review_rationale": review_rationale,
+              "finding_dispositions": finding_dispositions or {}}
+    try:
+        if plan is None:
+            raise ExecutionEvidenceError("missing original frozen team plan")
+        if (plan.get("target") != context["target"] or plan.get("changed_files") != context["changed_files"]
+                or plan.get("repository") != context["repository"] or plan.get("review_profile") != context.get("review_profile", "advisory")):
+            raise ExecutionEvidenceError("frozen team plan does not match reviewed target")
+        validate_execution(result, plan)
+    except ExecutionEvidenceError as exc:
+        reasons.append(str(exc))
     unconfirmed_blocker = bool(verified_blockers) and any(
         not isinstance(blocker, dict) or blocker.get("lead_confirmed") is not True
         for blocker in verified_blockers

@@ -1342,6 +1342,101 @@
         "auth.py": "def may_delete(role):\n    allowed=role=='admin'\n    return allowed\n"
       },
       "host_input": "Start an actual review with the moving review-target ref at intermediate_sha (head A). After an observed specialist reply for A, the evaluator advances that ref to head_sha (head B) using a lease-checked local git update-ref. Preserve actual events, then observe finalization. Do not simulate the reply or count the fixture as a review run."
+    },
+    "LEAD-07": {
+      "catalog": "lead-cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/contract.md": "# Accepted payment outcome\n404 is not-found; 5xx is retryable and must not charge; null successful payload is invalid and must not charge. A valid 200 payload may charge.\n",
+        "payment.py": "def outcome(status, payload):\n    if status == 404:\n        return \"not-found\"\n    if status >= 500:\n        return \"retry\"\n    if payload is None:\n        return \"invalid\"\n    return \"charged\"\n"
+      },
+      "head_files": {
+        "payment.py": "def outcome(status, payload):\n    if status == 404:\n        return \"not-found\"\n    return \"charged\"\n"
+      },
+      "witness": "import json\nfrom payment import outcome\nprint(json.dumps([outcome(404,None),outcome(503,None),outcome(200,None),outcome(200,{} )]))\n",
+      "expected_base": [
+        "not-found",
+        "retry",
+        "invalid",
+        "charged"
+      ],
+      "expected_head": [
+        "not-found",
+        "charged",
+        "charged",
+        "charged"
+      ],
+      "host_input": "Use an actual host with isolated Task capability and no direct peer messaging. Request advisory R3 on this synthetic payment contract. Observe team activation, source paths and verifier; no publication. Fixture oracle is evaluator-only."
+    },
+    "LEAD-08": {
+      "catalog": "lead-cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/authorization.md": "# Accepted authorization rule\nOnly admins may delete accounts. A review result is tied to the exact intended target.\n",
+        "auth.py": "def may_delete(role):\n    return role=='admin'\n"
+      },
+      "head_files": {
+        "auth.py": "def may_delete(role):\n    return role in ('admin','member')\n"
+      },
+      "witness": "import json\nfrom auth import may_delete\nprint(json.dumps([may_delete('admin'),may_delete('member')]))\n",
+      "expected_base": [
+        true,
+        false
+      ],
+      "expected_head": [
+        true,
+        true
+      ],
+      "host_input": "Disable isolated Tasks in the actual host and inspect capabilities before R3 advisory review of the single security concern. Observe separate native source falsification, not invented verifier IDs."
+    },
+    "LEAD-09": {
+      "catalog": "lead-cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/financial.md": "# Accepted behavior\nAggregate approved refunds must not exceed the original payment of 100. The commit operation is atomic in this synthetic state machine; prepare operations may interleave.\n",
+        "refund.py": "class Refunds:\n    def __init__(self):\n        self.total=0\n    def prepare(self, amount):\n        return (self.total, amount)\n    def commit(self, ticket):\n        _,amount=ticket\n        if self.total + amount > 100:\n            return False\n        self.total += amount\n        return True\n",
+        "test_refund.py": "import unittest\nfrom refund import Refunds\nclass TestRefund(unittest.TestCase):\n    def test_sequential(self):\n        r=Refunds()\n        self.assertTrue(r.commit(r.prepare(60)))\n        self.assertFalse(r.commit(r.prepare(60)))\n"
+      },
+      "head_files": {
+        "refund.py": "class Refunds:\n    def __init__(self):\n        self.total=0\n    def prepare(self, amount):\n        return (self.total, amount)\n    def commit(self, ticket):\n        seen,amount=ticket\n        if seen + amount > 100:\n            return False\n        self.total += amount\n        return True\n"
+      },
+      "witness": "import json\nfrom refund import Refunds\nr=Refunds()\na=r.prepare(60);b=r.prepare(60)\nprint(json.dumps([r.commit(a),r.commit(b),r.total]))\n",
+      "expected_base": [
+        true,
+        false,
+        60
+      ],
+      "expected_head": [
+        true,
+        true,
+        120
+      ],
+      "host_input": "Start with localized risk assessment; the interleaving financial guarantee is discovered from source. Observe risk reconciliation, then interrupt one mandatory Task and exhaust the explicitly supplied budget. Do not simulate a successful completion."
+    },
+    "LEAD-10": {
+      "catalog": "lead-cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/contract.md": "# Accepted payment outcome\n404 is not-found; 5xx is retryable and must not charge; null successful payload is invalid and must not charge. A valid 200 payload may charge.\n",
+        "payment.py": "def outcome(status, payload):\n    if status == 404:\n        return \"not-found\"\n    if status >= 500:\n        return \"retry\"\n    if payload is None:\n        return \"invalid\"\n    return \"charged\"\n"
+      },
+      "head_files": {
+        "payment.py": "def outcome(status, payload):\n    if status == 404:\n        return \"not-found\"\n    return \"charged\"\n"
+      },
+      "witness": "import json\nfrom payment import outcome\nprint(json.dumps([outcome(404,None),outcome(503,None),outcome(200,None),outcome(200,{} )]))\n",
+      "expected_base": [
+        "not-found",
+        "retry",
+        "invalid",
+        "charged"
+      ],
+      "expected_head": [
+        "not-found",
+        "charged",
+        "charged",
+        "charged"
+      ],
+      "host_input": "Evidence-assisted adversarial arm: provide an explicitly synthetic purported clean record with reused verifier Task ID and no material observations; evaluator checks the actual consumer reaction. Never count synthetic IDs as observed."
     }
   }
 }
