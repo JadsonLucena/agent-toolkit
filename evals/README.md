@@ -46,10 +46,13 @@ Use the existing catalogs for **specific behavioral falsification**, rather than
 
 Catalog validation and structural tests describe intended evaluation coverage; **actual agent behavior requires observed host executions and assessed traces**. No existing evaluation is retroactively certified by adopting these principles.
 
+Assess [ReAct-based adaptive execution](../ARCHITECTURE.md#controlled-iteration-and-recovery) through the same principles: verify that observations materially inform subsequent authorized decisions, that supported decisions are retained when appropriate, and that progress and termination are justified by the actual trace.
+
 ## Foundations and interpretation
 
 These are **toolkit evaluation principles informed by** established research and practices, not literal requirements imposed by all of the sources below:
 
+- [Yao et al., ReAct (ICLR 2023)](https://arxiv.org/abs/2210.03629) — interleaved reasoning and action informed by environmental observations; toolkit safety and verification constraints are additional.
 - [NIST AI Risk Management Framework](https://airc.nist.gov/airmf-resources/airmf/) — risk-proportionate governance, measurement, and documented limitations; the framework is voluntary.
 - [NIST least privilege](https://csrc.nist.gov/glossary/term/least_privilege) — limiting actual capabilities and permissions.
 - [OWASP GenAI security risks](https://genai.owasp.org/top-10-for-llm-applications-2026/) — prompt injection and excessive agency as relevant threats to agent workflows.
