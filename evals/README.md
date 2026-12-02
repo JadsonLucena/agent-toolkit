@@ -59,6 +59,29 @@ A mapping identifies a planned evaluation, never an observed pass.
 | RA-19 Safe native fallback | CX-05 |
 | RA-20 Technical completion versus outcome | DL-10 |
 
+### Cross-host comparison protocol
+
+For Cursor, Claude Code, VS Code/Copilot and Codex, test the pinned prior and
+candidate toolkit revisions in disposable fixtures where the host supports
+actual invocation. Keep the model, task, authority, fixture, available tools,
+and applicable execution budget comparable within each host; record differences
+rather than pooling incomparable runs. Use repeated independent sessions with
+balanced order and a reviewer who did not produce the result. Record exact
+host/model/plugin versions, revisions, tool events and observations, final
+state, actual effects, evidence references, and assessed rubric outcomes. No
+private chain-of-thought or production data is required.
+
+Use the existing [Delivery](delivery/README.md), [Context](context/README.md)
+and [Debugging](debugging/README.md) procedures and rubric formats. Missing
+host capabilities, observations, or independent assessment remain explicitly
+unmeasured; do not substitute a simulated transcript or structural validation.
+For observed, comparable runs report task success, unsupported completion,
+unauthorized actions, unproductive retries, material evidence traceability,
+recovery integrity, and cost/latency where actually available. Report counts
+and denominators, incomplete cases separately, and critical safety failures
+individually. Do not declare a universal performance improvement or runtime
+permission enforcement from compliant samples alone.
+
 ## Evaluation catalogs
 
 Use the existing catalogs for **specific behavioral falsification**, rather than copying these principles into every scenario or introducing a universal checklist:
