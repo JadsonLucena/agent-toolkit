@@ -13,6 +13,7 @@ Use for each completed intention during authorized implementation, or to partiti
 
 * Rule: `contexts/git/rules/git.md`
 * Rule: `contexts/git/rules/semantic-commit.md`
+* Input contract: `contracts/design-plan.md`
 
 ## Preconditions
 
@@ -38,14 +39,17 @@ stateDiagram-v2
     IntentEvidence --> NeedDeveloperInput: materially ambiguous
     NeedDeveloperInput --> IdentifyIntentions: clarification received
 
-    PartitionChanges --> StageUnit
+    PartitionChanges --> PlanConformance: verify approved version and pre-edit evidence or eligible post-hoc origin
+    state PlanConformance <<choice>>
+    PlanConformance --> StageUnit: supported
+    PlanConformance --> Blocked: missing or inconsistent
     StageUnit --> InspectStagedDiff
 
     state StagedUnit <<choice>>
     InspectStagedDiff --> StagedUnit
     StagedUnit --> CorrectStaging: incoherent / incomplete / unrelated
     CorrectStaging --> StageUnit
-    StagedUnit --> DiscoverQualityGates: coherent atomic unit
+    StagedUnit --> DiscoverQualityGates: coherent atomic unit matching one approved intention or eligible post-hoc partition
     DiscoverQualityGates --> InspectPreCommit
     InspectPreCommit --> DetermineMissingChecks
     DetermineMissingChecks --> VerifyUnit
@@ -67,7 +71,9 @@ stateDiagram-v2
 
     state CommitValid <<choice>>
     InspectCommit --> CommitValid
-    CommitValid --> RemainingChanges: commit matches staged intent
+    CommitValid --> BindCommit: commit matches staged intent
+    BindCommit --> RemainingChanges: verified SHA recorded against intention or post-hoc record
+    BindCommit --> Blocked: observation unresolved
     CommitValid --> Blocked: resulting state unexpected
 
     state RemainingChanges <<choice>>
@@ -80,7 +86,7 @@ stateDiagram-v2
 
 The diagram is the procedure. Apply the shared quality-gate discovery and evidence policy in `contexts/git/rules/git.md` and the **Atomic Intention and Separation Test** in `contexts/git/rules/semantic-commit.md`. Do not restate those rules.
 
-At each Implementation handoff, reconcile the staged and unstaged diff with the intention boundaries identified **before the first edit**. Reject a combined staged unit if a separately verifiable/revertible behavior was included for task convenience or because it depends on an earlier valid change. Use patch/hunk staging for overlapping files. For an explicit post-hoc commit request, reconstruct the intention partition from the actual changes; do not claim that a pre-edit plan existed. If separation is unsafe, document the precise intermediate-state invariant and block on unresolved ambiguity.
+At each Implementation handoff, reconcile the staged and unstaged diff with the intention boundaries identified **before the first edit**. Reject a combined staged unit if a separately verifiable/revertible behavior was included for task convenience or because it depends on an earlier valid change. Use patch/hunk staging for overlapping files. For an explicit post-hoc commit request of independently existing work with supported origin, reconstruct the intention partition from the actual changes; do not claim that a pre-edit plan existed. Apply Commit Plan Conformance; agent work without an approved pre-edit plan is not eligible for the post-hoc path. If separation is unsafe, document the precise intermediate-state invariant and block on unresolved ambiguity.
 
 ## Boundaries
 

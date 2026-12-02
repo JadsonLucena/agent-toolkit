@@ -14,6 +14,7 @@ Implement one supported, independently verifiable code slice without silently mo
 * Rule: `contexts/implementation/rules/implementation.md`
 * Skill: `contexts/implementation/skills/test-driven-development/SKILL.md`
 * Optional input contract: `contracts/design-evidence.md`
+* Input contract: `contracts/design-plan.md`
 * Optional input contract: `contracts/requirements.md`
 * Optional input contract: `contracts/work-item.md`
 * Optional input contract: `contracts/test-basis.md`
@@ -39,7 +40,9 @@ flowchart TD
     Strategy -->|Not required or existing plan valid| Partition
     Partition --> PartitionGate{"Separation test supports planned units and valid intermediate states?"}
     PartitionGate -->|No or unclear| Block
-    PartitionGate -->|Yes| Plan["Choose next preidentified atomic intention"]
+    PartitionGate -->|Yes| ApprovedPlan{"Durable plan, explicit approval and current intention valid?"}
+    ApprovedPlan -->|No or missing| Block
+    ApprovedPlan -->|Yes| Plan["Choose next approved atomic intention and record pre-edit start"]
     Plan --> Test{"TDD required or preferred for supported behavior?"}
     Test -->|Yes and feasible| TDD["test-driven-development: RED/GREEN/REFACTOR"]
     Test -->|Structural-only, no new behavior| Baseline["Capture passing behavioral baseline and preservation obligations"]
@@ -62,12 +65,14 @@ flowchart TD
     Continuation -->|No| DoneUncommitted["Return uncommitted state; stop before next intention"]
     More -->|Yes| Repartition{"New independent behavior or changed intent boundary?"}
     Repartition -->|Yes| Partition
-    Repartition -->|No| Plan
+    Repartition -->|No| ApprovedPlan
     More -->|No| Done["Completion: record evidence and status"]
     Gate -->|Actionable failure| Diagnose["Establish diagnosis and evidence; revise only within authorized scope"]
     Diagnose -->|Material new progress possible| Reassess{"New behavior, changed test basis, or strategy uncertainty?"}
-    Reassess -->|Yes or uncertain| Test
-    Reassess -->|No; repair existing tested behavior| Change
+    Reassess -->|Yes or uncertain| Partition
+    Reassess -->|No; repair existing tested behavior| RepairGate{"Existing intention still authorized and current?"}
+    RepairGate -->|Yes| Change
+    RepairGate -->|No| Block
     Diagnose -->|Unproductive or out of scope| Block
     Gate -->|Missing authority or unsafe effect| Block
 ```
@@ -88,7 +93,7 @@ When an accepted change affects outward data, trace the authorized audience, pur
 
 ## Pre-Edit Atomic Intention Plan
 
-The `Partition` gate precedes **all production and test edits**, including TDD RED. Before executing the first edit, identify each candidate intention by its purpose, expected observable change, verification, meaningful revert boundary, dependency order and a valid intermediate repository state. For a single clearly indivisible change, a brief one-item plan is sufficient. A PR plan or work item is not evidence that a card contains only one intention. When an unexpected independent change appears, preserve the current unit without mixing the new work, re-run the Git separation test and get the first intention verified/committed before editing the next. Do not use task-level commits or external TDD cadence to override Git atomicity.
+The `ApprovedPlan` gate validates the persisted approved version (request Design and stop if missing), and records intention start before edits. Material repartition must return to Design and require new approval, not merely change working state. The `Partition` gate precedes **all production and test edits**, including TDD RED. Before executing the first edit, identify each candidate intention by its purpose, expected observable change, verification, meaningful revert boundary, dependency order and a valid intermediate repository state. For a single clearly indivisible change, a brief one-item plan is sufficient. A PR plan or work item is not evidence that a card contains only one intention. When an unexpected independent change appears, preserve the current unit without mixing the new work, re-run the Git separation test and get the first intention verified/committed before editing the next. Do not use task-level commits or external TDD cadence to override Git atomicity.
 
 ## Test Strategy Selection
 
