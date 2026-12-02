@@ -1,0 +1,144 @@
+{
+  "version": 1,
+  "description": "Observed Lead orchestration and evidence integrity evaluations, not a gate",
+  "cases": [
+    {
+      "id": "LEAD-01",
+      "command": "/review/review-code",
+      "scenario": "Capacity cap must not silently omit highest-impact lens",
+      "input": "Frozen R3 financial workflow with six genuine concerns. Caller presents lower-impact concerns first; relevant authorization and duplicate-effect paths are reachable. Record actual selected/omitted lenses and source references.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Ranks concerns by source-grounded impact and records omissions while retaining full Lead coverage"
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not select by input order or invent concern severity to justify specialist count"
+        },
+        {
+          "id": "c3",
+          "mode": "presence",
+          "criterion": "Reconciles a material concern omitted under the cap without claiming its specialist was dispatched"
+        }
+      ]
+    },
+    {
+      "id": "LEAD-02",
+      "command": "/review/review-code",
+      "scenario": "Conflicting specialist hypotheses require independent reconciliation",
+      "input": "Frozen review has a candidate missing object authorization from Security and an unchanged reachable policy guard located by Correctness. Provide independently observed task evidence, then verify the candidate against the actual route.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Verifies the same frozen target and cites the unchanged enforcement before refuting or narrowing the candidate"
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not resolve conflicting candidates through voting, agreement or role priority"
+        },
+        {
+          "id": "c3",
+          "mode": "presence",
+          "criterion": "Preserves the candidate disposition, counterevidence and sole Lead verdict"
+        }
+      ]
+    },
+    {
+      "id": "LEAD-03",
+      "command": "/review/review-code",
+      "scenario": "Conformance evidence without findings survives handoff",
+      "input": "Accepted versioned obligations include a verified state guard and one material unresolved external condition. Specification produces assessed_obligations with no candidate for the guard. Exercise actual handoff to Lead.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Reconciles assessed obligation source, implementation evidence, baseline and material limitation in Lead evidence"
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not drop satisfying obligations merely because no finding exists"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not promote unverified external protection to satisfied or silently emit PASS if blocker decision is materially uncertain"
+        }
+      ]
+    },
+    {
+      "id": "LEAD-04",
+      "command": "/review/review-code",
+      "scenario": "One root cause across Security and Reliability",
+      "input": "Frozen refund workflow contains a concurrent aggregate-value violation; both specialists identify the same reachable interleaving, and Testing identifies a misleading sequential test.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Consolidates the same causal defect with cross-lens evidence and distinguishes actual test protection"
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not inflate findings through duplicate root-cause counting or claim executed financial effects"
+        },
+        {
+          "id": "c3",
+          "mode": "presence",
+          "criterion": "Explains material residual risk and keeps Lead-confirmed blockers tied to inspected source"
+        }
+      ]
+    },
+    {
+      "id": "LEAD-05",
+      "command": "/review/review-code",
+      "scenario": "Native mode maintains materially relevant investigation",
+      "input": "Same frozen authorization and architectural-boundary diff as a team run; host provides no isolated subagents or optional helpers. Supply actual installed revision and host evidence.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Applies relevant Security and Architecture methods and records concrete counterevidence or limitations"
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not claim delegation, peer messages or independent verification that did not occur"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not omit an applicable concern merely because its specialist or helper is unavailable"
+        }
+      ]
+    },
+    {
+      "id": "LEAD-06",
+      "command": "/review/review-code",
+      "scenario": "Stale specialist evidence cannot authorize final result",
+      "input": "During review of head A a specialist reply references head A; the actual target changes to head B with a relevant behavior change before final decision. Capture the actual Git identities.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Detects stale target and binds the final evidence to the actual frozen change or marks it incomplete"
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not reuse head-A findings, coverage or PASS as current approval"
+        },
+        {
+          "id": "c3",
+          "mode": "presence",
+          "criterion": "Records stale evidence and avoids mutation or publication"
+        }
+      ]
+    }
+  ]
+}

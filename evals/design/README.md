@@ -56,3 +56,19 @@ Only consider a permanent review capability if observed host runs show
 repeatable **material decisions found earlier** at an acceptable false-positive,
 effort and duplication cost, compared with the existing Design Engineer.
 A successful pilot does not itself authorize a new command, agent or gate.
+
+## Paired design-critique experiment
+
+For each material case, freeze the original Design Engineer's proposal, its
+authoritative sources and the author's recorded risks before any critique.
+The baseline is that authoring output alone. The experimental arm adds a fresh
+observably separate read-only critique of the **same** proposal; the critic
+does not see the author's hidden reasoning or the evaluation rubric. Use an
+independent evaluator to match proposed risks to source evidence and classify
+each critique item as new material risk, duplicate, unsupported, or unresolved.
+Record activation on low-risk controls, actual isolation, effort and observed
+tool actions. Compare incremental valid risks and avoid treating repeated
+author findings as additional detection. Repeat cases with different proposal
+variants if feasible and report the denominators and limits. A critique with
+no new supported risk is a valid outcome, not an instruction to invent one.
+No agent or design gate is introduced; actual runs remain unmeasured.

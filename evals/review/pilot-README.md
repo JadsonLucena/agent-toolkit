@@ -1,7 +1,7 @@
 # Blind Review pilot fixtures
 
-All 51 rubric cases in general Review (26), Security (14), Architecture (6)
-and Design critique (5) catalogs now have materializable source or proposal
+All 57 rubric cases in general Review (26), Security (14), Architecture (6),
+Design critique (5) and Lead orchestration (6) catalogs now have materializable source or proposal
 fixtures and evaluator-only witnesses.
 The corpus includes defects, protected/benign controls and cases where authority
 or runtime evidence is uncertain. Witnesses verify factual observations, not
@@ -27,5 +27,9 @@ assessment remain unexecuted. Design cases freeze actual proposal and source doc
 source facts, not design approval or critic independence. For DRP-05 the claimed
 same-session approval is explicitly synthetic input. Follow the actual host
 protocol in [Design critique evaluation](../design/README.md); never substitute
-fixture content for observed runtime events. Lead runtime experiments have
-separate evidence requirements.
+fixture content for observed runtime events. Lead fixtures supply concrete code, obligations and neutral experiment setup;
+actual specialist replies, delegation, and reconciliation still require host
+observations. LEAD-01 and LEAD-05 materialize identical Git revisions for paired
+mode comparison. LEAD-06 creates three commits and an initially pinned moving
+ref; only the evaluator advances it after the required actual observed event.
+The builder's host_input is evaluator setup, not a blind reviewer prompt.
