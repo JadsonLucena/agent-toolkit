@@ -17,6 +17,7 @@ alwaysApply: false
 
 * Identify material architecture drivers, affected responsibilities and boundaries, interfaces, data ownership, state transitions and failure behavior before selecting a solution.
 * Consider alternatives only where a meaningful choice exists; state their material trade-offs, evidence and rationale. Reuse a proven local pattern when the alternative analysis would add no value.
+* When inspected evidence materially contradicts a design assumption, reconsider the affected option within the authorized boundary. A further investigation or revision must have an actionable evidence gap or a changed strategy with a credible prospect of resolving it; retain supported decisions and stop when authority, evidence or execution bounds preclude further progress. An unexecuted probe is not verification evidence.
 * Address authorization, idempotency, ordering, concurrency, error handling, latency, accessibility, observability, recovery, and security where they affect the slice. Do not invent technical guarantees absent from sources or applicable standards.
 * Relate decisions to requirement, scenario, risk or existing constraint identifiers when present. Preserve authoritative versions and record decisions that still require approval.
 * A design can guide Implementation only when the material decisions governing that slice are sufficiently stable. Unresolved issues that can change an API, data contract, safety guarantee or acceptance behavior block the affected handoff, not all unrelated work.

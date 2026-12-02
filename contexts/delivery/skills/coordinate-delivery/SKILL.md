@@ -67,8 +67,8 @@ flowchart TD
     Specialist --> Reconcile["4. Verify actual result, evidence freshness and external effects"]
     Reconcile --> Decide{"5. Supported next decision?"}
     Decide -->|Verified progress; more work| Inspect
-    Decide -->|Correctable or changed upstream input| Inspect
-    Decide -->|Unsafe, unverified or no progress| Block
+    Decide -->|Actionable new evidence or changed safe strategy| Inspect
+    Decide -->|Unsafe, unverified, no progress or bounds reached| Block
     Decide -->|Requested stage evidenced| Done
 ```
 

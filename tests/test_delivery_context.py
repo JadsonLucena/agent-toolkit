@@ -49,8 +49,8 @@ class DeliveryContextTests(unittest.TestCase):
             self.assertIn(step, diagram)
         for edge in ("Reached -->|Yes| Done", "Specialist --> Reconcile",
                      "Decide -->|Verified progress; more work| Inspect",
-                     "Decide -->|Correctable or changed upstream input| Inspect",
-                     "Decide -->|Unsafe, unverified or no progress| Block"):
+                     "Decide -->|Actionable new evidence or changed safe strategy| Inspect",
+                     "Decide -->|Unsafe, unverified, no progress or bounds reached| Block"):
             self.assertIn(edge, diagram)
         for label in ("**Inspect:**", "**Select:**", "**Handoff:**", "**Reconcile:**", "**Decide:**"):
             self.assertIn(label, agent)
