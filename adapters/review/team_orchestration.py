@@ -30,9 +30,8 @@ SUPPORTED_KINDS = REQUEST_KINDS | {"observation", "response", "resolution"}
 MAX_RELAY_REQUESTS = 30
 AGENT_DIR = Path(__file__).resolve().parents[2] / "contexts" / "review" / "agents"
 TESTING_QUALITY_RULE = AGENT_DIR.parent.parent / "testing" / "rules" / "testing.md"
-# These procedures were formerly embedded in specialist persona files.
-# Preserve self-contained dispatch without reading the reviewed repository.
-MOVED_INVESTIGATION_REFERENCES = {
+# Supply shared methods to the assigned specialist from the installed toolkit.
+SHARED_INVESTIGATION_REFERENCES = {
     "architecture-reviewer": "architecture-review.md",
     "testing-reviewer": "testing-review.md",
 }
@@ -209,7 +208,7 @@ def _agent_prompt(role: str) -> str:
         prompt = path.read_text(encoding="utf-8")
     except OSError as exc:
         raise TeamPlanningError(f"cannot read agent file: {role}") from exc
-    reference = MOVED_INVESTIGATION_REFERENCES.get(role)
+    reference = SHARED_INVESTIGATION_REFERENCES.get(role)
     if reference:
         try:
             method = (REVIEW_REFERENCES / reference).read_text(encoding="utf-8")
