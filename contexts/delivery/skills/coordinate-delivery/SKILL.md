@@ -33,7 +33,7 @@ Preserve a small slice-scoped context selection: source and baseline references,
 
 Track the governing Product Slice or learning objective, source obligation/scenario identities, contributing PR Boundaries and their actual integration status, integrated target revisions and cross-PR verification evidence when material, alongside the next step.
 
-Track the requested `target_stage`, authorized operations and restrictions, Change Boundary, source baseline and slice readiness. Preserve PR Boundary, actual head/base, verified commit SHA (or uncommitted/blocked state), checks, Code Review profile/verdict, publication and merge status, external effects, blockers and next owner. Record outcome evidence separately from technical milestones. Never invent checkpoint persistence.
+Track the requested `target_stage`, authorized operations and restrictions, Change Boundary, source baseline and slice readiness. Preserve PR Boundary, actual head/base, verified commit SHA (or uncommitted/blocked state), checks, Code Review profile/verdict, publication and merge status, external effects, blockers and next owner. Record outcome evidence separately from technical milestones. When applicable, retain the shared execution allowance, actual attributable consumption, unavailable measurements and outstanding or canceled specialist work for the next handoff. Never invent checkpoint persistence.
 
 ## Optional Runtime Integrations
 
@@ -127,4 +127,4 @@ Never silently expand scope, execute an unapproved mutation, promote self-review
 
 ## Stop Conditions
 
-Stop the affected path on missing material authority or source meaning, stale evidence that cannot be refreshed, unsafe shared writes, unknown side effects, repeated non-progress, or mandatory checks that cannot run. Preserve completed independent work.
+Stop the affected path on missing material authority or source meaning, stale evidence that cannot be refreshed, unsafe shared writes, unknown side effects, repeated non-progress, or mandatory checks that cannot run. Apply the Delivery Rule's Controlled Coordination and Recovery section for shared bounds, partial results and cancellation. Preserve completed independent work.
