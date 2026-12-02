@@ -53,6 +53,8 @@ alwaysApply: false
 * At every material handoff or resumption, compare source baselines, shared contracts, repository revisions and decision authority. Invalidate only affected derived evidence when upstream meaning changes; do not substitute an old summary for a newly authorized source.
 * Context selection and retrieval do not authorize broader investigation, source mutation, secret access or external data transfer; platform/tool permissions remain authoritative.
 
+For the next authorized decision, pass plan/version/digest and relevant section references selectively under the Design Plan Contract. Do not drop critical constraints. Reconcile actual intention and commit/PR bindings, planned verification obligations, and technical Definition of Done before claiming completion; a planned check is not an observed result.
+
 ## Product Slice Continuity and Completion Evidence
 
 * A Product Slice or use-case slice remains the supported behavioral or learning objective across its work items, Architectural Slices, implementation intentions, commits, and one or more PR Boundaries. These units have different completion and authorization semantics; one-to-one identity or size is not required.

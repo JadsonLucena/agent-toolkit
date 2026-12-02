@@ -102,6 +102,8 @@ Preserve plan identity/version/digest, verified approval, active intention, obse
 * After creation or resumption of an existing PR, collect actual post-PR checks and required approvals for the current PR head/base. If code changes, return affected work to Implementation and revalidate necessary checks and Code Review. Confirm **separate merge authorization** after technical prerequisites, then merge only through the Git owner when repository protections are satisfied and verify the resulting target branch before reporting `integrated`.
 * Evaluate Product Slice-wide technical completeness after an observed merge **only when applicable**. A safe merged Architectural Slice/PR is still a valid integration result even when a broader Product Slice is incomplete or cannot yet be verified.
 
+When reviewing, testing or integrating planned work, pass the exact approved plan reference plus only relevant decisions, critical guarantees, intention/PR and verification-obligation references. Retrieve full sections on demand. Reconcile the Definition of Done against actual test, review, commit and PR evidence, distinguishing technical completion from business acceptance; retain deferred obligations and unknowns.
+
 ## Slice-Scoped Context Handoffs
 
 1. Identify the next authorized slice, target decision and intended specialist. Reuse its `context_id`, `change_boundary_ref`, `scenario_refs`, `source_baseline_ref`, `slice_ref` and other existing contract references when available; do not invent IDs or require a new file.

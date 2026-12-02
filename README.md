@@ -53,3 +53,7 @@ The [adapters](adapters/) directory contains optional runtime integrations, incl
 - [Capability routing evaluations](evals/routing/README.md) — discovery, activation, and negative-selection test protocol with host-observed evidence.
 
 Agent Toolkit favors **composition without duplicating authority**: one owner for each rule, procedure, invocation boundary, or evidence contract.
+
+### Approved Design Plan
+
+Before implementation (including direct test-only work), Design composes a proportional, durable plan covering change definition, solution design, execution intentions and PR boundaries, verification, operational safety and governance. The exact version is presented for explicit developer approval before edits. Implementation, Git, Testing, Review and Delivery consume its relevant references and observed execution evidence; material drift requires reapproval. The optional private plan-store adapter is not a runtime permission guard. See the Design Plan Contract and `adapters/delivery/README.md` for portability and evidence limits.
