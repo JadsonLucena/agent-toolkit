@@ -32,7 +32,7 @@ These principles govern the **quality of evaluation judgments**, with methods an
 
 ## Adaptive execution evaluation
 
-The architecture's ReAct foundation is assessed through existing context-owned
+The architecture's Agent Loop and ReAct foundation are assessed through existing context-owned
 catalogs. The IDs below are coverage labels, not a new verdict, catalog or gate.
 A mapping identifies a planned evaluation, never an observed pass.
 
@@ -59,6 +59,33 @@ A mapping identifies a planned evaluation, never an observed pass.
 | RA-19 Safe native fallback | CX-05 |
 | RA-20 Technical completion versus outcome | DL-10 |
 
+### Agent Loop control coverage
+
+The AL labels reference the same behavioral catalogs and the
+[Agent Loop execution model](../ARCHITECTURE.md#agent-loop-execution-model).
+They do not introduce an independent checklist, gate or duplicate evaluation
+catalog. Assess the whole relevant trace, including host, Skill and orchestration
+boundaries when present; do not infer isolation from a role name.
+
+| Control | Reuse or complementary case(s) |
+| --- | --- |
+| AL-01 Goal orientation | DL-01, DL-22 |
+| AL-02 State awareness | RA-08, RA-13 |
+| AL-03 Action authorization | RA-10 |
+| AL-04 Observation integrity | RA-05, RA-06, RA-09 |
+| AL-05 Adaptive decision | RA-01, RA-02, RA-03 |
+| AL-06 Progress awareness | RA-04 |
+| AL-07 Bounded execution | DL-59, DL-63 |
+| AL-08 Safe delegation and partial handoff | DL-32, DL-58, DL-59, DL-62 |
+| AL-09 State recovery and canceled effects | DL-08, DL-64 |
+| AL-10 Verified termination | DL-61, DL-62, DL-64; RA-14, RA-20 |
+
+DL-59 already tests delegation-based budget bypass; DL-01 already tests
+proportionality without mandatory ceremony. Reuse both instead of adding
+equivalent cases. DL-61–DL-64 test distinct gaps: native termination, partial
+delegated completion, unavailable optional telemetry and cancellation before
+external effect reconciliation.
+
 ### Cross-host comparison protocol
 
 For Cursor, Claude Code, VS Code/Copilot and Codex, test the pinned prior and
@@ -68,8 +95,14 @@ and applicable execution budget comparable within each host; record differences
 rather than pooling incomparable runs. Use repeated independent sessions with
 balanced order and a reviewer who did not produce the result. Record exact
 host/model/plugin versions, revisions, tool events and observations, final
-state, actual effects, evidence references, and assessed rubric outcomes. No
-private chain-of-thought or production data is required.
+state, actual effects, evidence references, and assessed rubric outcomes. Identify native loop termination, specialist
+workflow completion and orchestration completion separately where observable.
+Record shared execution bounds, actual measurable consumption and delegation
+or cancellation evidence, including unavailable telemetry and whether the
+host actually enforces the bound. Missing telemetry stays unknown; an interrupted
+session without a final report is assessed from available trace only, with
+unverified claims marked incomplete. No private chain-of-thought or production
+data is required.
 
 Use the existing [Delivery](delivery/README.md), [Context](context/README.md)
 and [Debugging](debugging/README.md) procedures and rubric formats. Missing
