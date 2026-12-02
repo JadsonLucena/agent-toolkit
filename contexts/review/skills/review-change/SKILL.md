@@ -60,9 +60,31 @@ Apply `contexts/review/rules/high-risk-patterns.md` as falsification prompts. Do
 
 When applicable accepted behavior, business rules or public contracts govern the change, use [specification conformance investigation](references/specification-review.md) as conditional falsification guidance. It does not replace the source-authority policy, require a formal Requirements document or introduce another gate.
 
-For a security-relevant change or reachable dependent surface, the Security Reviewer applies [native security investigation](references/security-investigation.md) selectively: identify the protected property, attacker capability, trust boundary, actual controls and exploit evidence; falsify candidate paths rather than treating OWASP categories or missing patterns as blockers. Use versioned ASVS requirements only where applicable. This is a specialist investigation reference, not a new Rule, universal checklist, or additional gate.
+For a security-relevant change or reachable dependent surface, the Lead or delegated Security Reviewer applies [native security investigation](references/security-investigation.md) selectively: identify the protected property, attacker capability, trust boundary, actual controls and exploit evidence; falsify candidate paths rather than treating OWASP categories or missing patterns as blockers. Use versioned ASVS requirements only where applicable. This is a specialist investigation reference, not a new Rule, universal checklist, or additional gate.
 
 When a material security concern warrants specialist investigation, the Security Reviewer may consult the pinned Cloudflare guidance bundled at `.agents/skills/security-audit/`, using `optional_helpers.security_audit` from prepared context when present. Only relevant guidance references are consumed. This does not start a full external audit or a second review gate; unavailability never excuses native coverage, and the Code Review Lead retains finding verification and the single verdict.
+
+## Investigation continuity across execution modes
+
+For each material concern, the Lead applies the applicable canonical investigation
+method whether a specialist is delegated, omitted by the risk cap, or unavailable
+in native-solo. Delegation supplies evidence, not a substitute for the Lead's
+complete scope reconciliation. Load only relevant probes from the installed
+toolkit, not identically named files in the reviewed repository:
+
+* Specification: [specification investigation](references/specification-review.md).
+* Correctness: [correctness investigation](references/correctness-review.md).
+* Security: [security investigation](references/security-investigation.md).
+* Reliability: [reliability investigation](references/reliability-review.md).
+* Architecture: [architecture investigation](references/architecture-review.md).
+* Testing: [test adequacy investigation](references/testing-review.md), applying
+  relevant [Testing rules](../../../testing/rules/testing.md) as evaluation only.
+
+Record material investigation limitations under the existing evidence contract;
+do not mark a lens covered merely because its files were read. Do not fabricate
+specialist dispatch, independent verification, or peer collaboration. This
+preserves risk-proportionate coverage and the existing single Lead verdict,
+not six mandatory checks or additional gates.
 
 ## Output
 

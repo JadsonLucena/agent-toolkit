@@ -67,6 +67,8 @@ class ReviewTestingQualityTests(unittest.TestCase):
 
     def test_investigation_is_falsifiable_and_does_not_create_gate(self):
         specialist = (ROOT / "contexts/review/agents/testing-reviewer.md").read_text()
+        method = (ROOT / "contexts/review/skills/review-change/references/testing-review.md").read_text(encoding="utf-8")
+        self.assertIn("references/testing-review.md", specialist)
         rules = QUALITY_PATH.read_text(encoding="utf-8")
         for phrase in (
             "Risk-Scoped Investigation Method", "falsifiable regression hypothesis",
@@ -74,11 +76,29 @@ class ReviewTestingQualityTests(unittest.TestCase):
             "existing integration/contract tests", "do **not** create a second",
             "unexecuted/stale verification", "contrary evidence",
         ):
-            self.assertIn(phrase, specialist)
+            self.assertIn(phrase, method)
         self.assertIn("Avoid circular oracles", rules)
         self.assertIn("do not prove universal correctness", rules)
         self.assertIn("Controlled local resources", rules)
         self.assertIn("does not establish database-specific", rules)
+
+    def test_dispatch_embeds_shared_methods_only_for_the_assigned_lens(self):
+        references = ROOT / "contexts/review/skills/review-change/references"
+        for role in ("architecture", "testing"):
+            with self.subTest(role=role):
+                prompt = team._agent_prompt(f"{role}-reviewer")
+                method = (references / f"{role}-review.md").read_text(encoding="utf-8")
+                self.assertIn(method, prompt)
+                other = "testing" if role == "architecture" else "architecture"
+                self.assertNotIn((references / f"{other}-review.md").read_text(encoding="utf-8"), prompt)
+        self.assertNotIn("## Canonical Review Investigation Reference", team._agent_prompt("security-reviewer"))
+
+    def test_dispatch_reports_missing_shared_method(self):
+        with patch.object(team, "REVIEW_REFERENCES", ROOT / "missing-review-references"):
+            for role in ("architecture-reviewer", "testing-reviewer"):
+                with self.subTest(role=role), self.assertRaisesRegex(team.TeamPlanningError, "cannot read canonical Review investigation"):
+                    team._agent_prompt(role)
+            self.assertIn("# Security", team._agent_prompt("security-reviewer"))
 
     def test_missing_canonical_quality_source_is_explicit_failure(self):
         with patch.object(team, "TESTING_QUALITY_RULE", ROOT / "missing-testing-rule.md"):

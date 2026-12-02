@@ -30,6 +30,12 @@ SUPPORTED_KINDS = REQUEST_KINDS | {"observation", "response", "resolution"}
 MAX_RELAY_REQUESTS = 30
 AGENT_DIR = Path(__file__).resolve().parents[2] / "contexts" / "review" / "agents"
 TESTING_QUALITY_RULE = AGENT_DIR.parent.parent / "testing" / "rules" / "testing.md"
+# Supply shared methods to the assigned specialist from the installed toolkit.
+SHARED_INVESTIGATION_REFERENCES = {
+    "architecture-reviewer": "architecture-review.md",
+    "testing-reviewer": "testing-review.md",
+}
+REVIEW_REFERENCES = AGENT_DIR.parent / "skills" / "review-change" / "references"
 
 
 class TeamPlanningError(Exception):
@@ -202,6 +208,19 @@ def _agent_prompt(role: str) -> str:
         prompt = path.read_text(encoding="utf-8")
     except OSError as exc:
         raise TeamPlanningError(f"cannot read agent file: {role}") from exc
+    reference = SHARED_INVESTIGATION_REFERENCES.get(role)
+    if reference:
+        try:
+            method = (REVIEW_REFERENCES / reference).read_text(encoding="utf-8")
+        except OSError as exc:
+            raise TeamPlanningError(f"cannot read canonical Review investigation: {role}") from exc
+        prompt += (
+            "\n\n---\n## Canonical Review Investigation Reference\n\n"
+            + f"Source: `contexts/review/skills/review-change/references/{reference}` "
+            + "from the installed Agent Toolkit, not the reviewed repository.\n\n"
+            + method
+            + "\n"
+        )
     if role != "testing-reviewer":
         return prompt
     try:

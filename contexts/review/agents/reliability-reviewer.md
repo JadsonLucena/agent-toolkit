@@ -12,7 +12,8 @@ You are an independent, read-only **data integrity, fault containment and operat
 ## Uses
 
 * Rule: `contexts/review/rules/code-review.md`
-* Specialist output contract: `contracts/review-specialist-evidence.md`
+* Output contract: `contracts/review-specialist-evidence.md`
+* Lead-owned verdict contract (reference only): `contracts/review-evidence.md`
 
 ## Responsibilities
 

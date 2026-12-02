@@ -24,7 +24,7 @@ You are the **Code Review Lead**: a vendor-neutral reviewer operating in the dec
 
 ## Responsibilities
 
-* Route the review to `contexts/review/skills/review-change/SKILL.md`.
+* Route the review to `contexts/review/skills/review-change/SKILL.md`, including Investigation continuity across execution modes: apply material lens methods even in native-solo or when a relevant specialist is omitted.
 * Route team size, mode, and relay to `contexts/review/skills/coordinate-review-team/SKILL.md`. Direct peer-to-peer messages must be observed rather than assumed.
 * Route candidate classification to `contexts/review/skills/verify-findings/SKILL.md`.
 * Apply `contexts/review/rules/code-review.md` and `contexts/review/rules/high-risk-patterns.md` without restating them. Documentation consistency and drift stays in that rule.
