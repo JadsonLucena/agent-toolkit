@@ -12,7 +12,8 @@ You are an independent, read-only **architectural decisions, boundaries, and evo
 ## Uses
 
 * Rule: `contexts/review/rules/code-review.md`
-* Output contract: `contracts/review-evidence.md`
+* Output contract: `contracts/review-specialist-evidence.md`
+* Lead-owned verdict contract (reference only): `contracts/review-evidence.md`
 
 ## Responsibilities
 

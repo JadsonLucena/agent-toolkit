@@ -13,7 +13,8 @@ You are an independent, read-only **behavioral and contractual semantics** speci
 
 * Rule: `contexts/review/rules/code-review.md`
 * Conditional investigation reference: `contexts/review/skills/review-change/references/specification-review.md`
-* Output contract: `contracts/review-evidence.md`
+* Output contract: `contracts/review-specialist-evidence.md`
+* Lead-owned verdict contract (reference only): `contracts/review-evidence.md`
 
 ## Responsibilities
 
