@@ -278,6 +278,7 @@ class PortableReviewTests(unittest.TestCase):
         self.assertIn("coverage", result["reason"].lower())
 
     def test_two_phase_stale_workspace_is_blocked(self):
+        (self.repo / "service.py").write_text("value = 3\n")
         code, receipt = self.call("--no-ocr", "--prepare-only", "--out", str(self.context_path))
         self.assertEqual(0, code)
         self.prepared_digest = receipt["context_sha256"]
@@ -288,6 +289,7 @@ class PortableReviewTests(unittest.TestCase):
         self.assertIn("changed", result["reason"])
 
     def test_preparation_must_store_context_outside_repository(self):
+        (self.repo / "service.py").write_text("value = 3\n")
         code, result = self.call(
             "--no-ocr", "--prepare-only", "--out", str(self.repo / "context.json"),
         )

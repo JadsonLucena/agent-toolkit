@@ -466,9 +466,41 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         supported = team.finalize(
             result, self.ctx, self.repo, lead_reviewed_files=list(self.ctx["changed_files"]),
             lead_independent=True, verified_blockers=[], unresolved_material=[],
+            plan=plan, investigations=investigations(plan["n_justification"]["distinct_concerns"], "payments.py"),
+            review_rationale="Synthetic second-pass fixture",
             native_second_pass_evidence=["payments.py:1"],
         )
         self.assertEqual("PASS", supported["review_status"])
+
+    async def test_execution_validator_rejects_inconsistent_team_records(self):
+        from copy import deepcopy
+        from execution_evidence import validate_execution, ExecutionEvidenceError
+        plan = self.plan()
+        result = await team.execute(plan, self.host())
+        proof = team.finalize(
+            result, self.ctx, self.repo, plan=plan,
+            investigations=investigations(plan["n_justification"]["distinct_concerns"], "payments.py"),
+            review_rationale="Synthetic fixture review",
+            lead_reviewed_files=list(self.ctx["changed_files"]),
+            lead_independent=True, verified_blockers=[], unresolved_material=[],
+        )
+        self.assertEqual("PASS", proof["review_status"])
+        validate_execution(proof, plan)
+        for label, corrupt in (
+            ("duplicate Task", lambda p: p["team_members"][1].update(task_id=p["team_members"][0]["task_id"])),
+            ("reused verifier", lambda p: p["independent_verification"].update(task_id=p["team_members"][0]["task_id"])),
+            ("missing verifier", lambda p: p.update(independent_verification={"mode": "not-required"})),
+            ("missing investigation", lambda p: p["investigations"].pop()),
+            ("native bypass", lambda p: p.update(execution_mode="native-solo")),
+            ("unknown capability", lambda p: p["capabilities"].update(isolated_tasks=None)),
+        ):
+            altered = deepcopy(proof)
+            corrupt(altered)
+            with self.subTest(label=label), self.assertRaises(ExecutionEvidenceError):
+                validate_execution(altered, plan)
+                # A signed consumer without the preparation object also checks policy.
+            with self.subTest(label=label, consumer="signed"), self.assertRaises(ExecutionEvidenceError):
+                validate_execution(altered)
 
     async def test_live_mode_still_relays_requests_the_audit_did_not_answer(self):
         plan = self.plan(concerns=["correctness", "reliability"], direct=True)

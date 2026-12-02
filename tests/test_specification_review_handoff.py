@@ -19,12 +19,14 @@ class SpecificationHandoffTests(unittest.TestCase):
             "target": {"head_sha": "a" * 40},
             "scope": {"base_ref": "base", "head_ref": "head"},
             "changed_files": ["src/service.py"], "risk_profile": "R1",
+            "risk_rationale": "Fixture: localized behavioral obligation",
+            "capability_evidence": "Fixture: isolated Task host",
             "review_profile": "advisory", "selected_roles": [role],
             "role_assignments": {role: {"reason": "behavioral obligation"}},
             "omitted_roles": {}, "n_justification": {},
             "execution_mode": "team-relayed", "lead_implemented_change": False,
             "verifier_required": False, "output_language": "pt-BR",
-            "capabilities": {"direct_peer_supported": False, "isolated_tasks": True},
+            "capabilities": {"task_available": True, "direct_peer_supported": False, "isolated_tasks": True},
         }
 
     @staticmethod

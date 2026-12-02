@@ -199,6 +199,7 @@ class ReviewDispatchTests(unittest.TestCase):
         self.assertIn("frozen team or risk identity", out["reason"])
 
     def test_workspace_mutation_during_review_invalidates_pass(self):
+        (self.repo / "app.py").write_text("value = 3\n")
         self.reviewer.write_text(
             "import json, sys\n"
             "from pathlib import Path\n"
