@@ -79,6 +79,17 @@ def compare(catalog, catalog_digest, baseline, candidate, baseline_dir, candidat
     subset = {**catalog, "cases": [case for case in catalog["cases"] if case["id"] in selected]}
     result_a = evaluate(subset, baseline["observations"], baseline_dir)
     result_b = evaluate(subset, candidate["observations"], candidate_dir)
+    # The existing evaluator intentionally lets a failed check dominate unknown
+    # checks. For *paired completeness*, do not count partially assessed failures
+    # as complete just because a failure is already known.
+    def complete_cases(arm):
+        assessed = {item["case_id"]: item for item in arm["observations"]["assessments"]}
+        return {case["id"] for case in subset["cases"]
+                if case["id"] in assessed
+                and {check["id"] for check in assessed[case["id"]]["checks"]
+                     if check["verdict"] in ("pass", "fail")} == {check["id"] for check in case["checks"]}}
+
+    complete_a, complete_b = complete_cases(baseline), complete_cases(candidate)
     before = {d["case_id"]: d["status"] for d in result_a["details"]}
     after = {d["case_id"]: d["status"] for d in result_b["details"]}
     counts = {"improved": 0, "regressed": 0, "unchanged": 0, "incomplete": 0}
@@ -86,7 +97,7 @@ def compare(catalog, catalog_digest, baseline, candidate, baseline_dir, candidat
     for case in subset["cases"]:
         key = case["id"]
         x, y = before[key], after[key]
-        transition = ("incomplete" if "INCOMPLETE" in (x, y)
+        transition = ("incomplete" if key not in complete_a or key not in complete_b
                       else "unchanged" if x == y
                       else "improved" if y == "PASSED" else "regressed")
         counts[transition] += 1

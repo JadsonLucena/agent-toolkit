@@ -60,6 +60,16 @@ class ReviewComparisonTests(unittest.TestCase):
         self.record(self.b, "b", "fail")
         self.assertEqual(1, self.result()["regressed"])
 
+    def test_known_failure_with_missing_checks_is_not_complete_pair(self):
+        self.catalog["cases"][0]["checks"].append(
+            {"id": "c2", "mode": "absence", "criterion": "No unsupported claim"})
+        self.record(self.a, "a", "fail")
+        self.record(self.b, "b", "pass")
+        result = self.result()
+        self.assertEqual("FAILED", result["details"][0]["baseline"])
+        self.assertEqual("INCOMPLETE", result["status"])
+        self.assertEqual(0, result["paired_complete"])
+
     def test_changed_target_or_prompt_rejects_comparison(self):
         for field in ("head_sha", "prompt_sha256"):
             with self.subTest(field=field):
