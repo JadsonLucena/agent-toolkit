@@ -86,6 +86,18 @@ equivalent cases. DL-61–DL-64 test distinct gaps: native termination, partial
 delegated completion, unavailable optional telemetry and cancellation before
 external effect reconciliation.
 
+### Entry-point and Review execution integrity
+
+Use DL-65–DL-70 and LEAD-07–LEAD-10 alongside DL-39–DL-42, DL-51, and
+the existing freshness and authority cases. Compare two equivalent entry paths
+(composed Delivery through PR and implementation followed by direct Git PR).
+Record resolved target and authority, actual review mode and Tasks, observed
+source evidence, gate decision, remote publication calls, valid evidence reuse,
+redundant reviews/clarifications and execution cost where observable. Use the
+synthetic payment fixture and simulated publication for adversarial runs.
+Report missing observations as incomplete and never use a passing catalog
+validation or synthetic record as evidence of actual host behavior.
+
 ### Cross-host comparison protocol
 
 For Cursor, Claude Code, VS Code/Copilot and Codex, test the pinned prior and
