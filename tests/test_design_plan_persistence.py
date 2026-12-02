@@ -1,0 +1,98 @@
+"""Functional tests of the optional store, not of a live host."""
+import copy
+from pathlib import Path
+import tempfile
+import unittest
+
+from adapters.delivery.plans import PlanError, PlanStore, validate
+
+
+def example():
+    return {
+        "schema_version": 1, "plan_id": "p", "plan_version": 1, "slice_ref": "s",
+        "repositories": [{"repository_ref": "r", "baseline_sha": "a" * 40,
+                          "initial_workspace_ref": "snapshot"}],
+        "sections": {
+            "change_definition": {"objective": "change"},
+            "solution_design": {"decision": "bounded"},
+            "execution_planning": {
+                "intentions": [{"id": "I-1", "objective": "change",
+                    "observable_change": "regression coverage", "scope": ["test"],
+                    "out_of_scope": ["docs"], "verification": ["unit tests"],
+                    "reversal_boundary": "remove test", "depends_on": [],
+                    "valid_intermediate_state": "green", "repository_ref": "r"}],
+                "pull_requests": [], "no_pr_reason": "local only"},
+            "quality_planning": {"done": "tests pass"},
+            "operational_safety": {"not_applicable": "test only"},
+            "governance": {"authority": "developer"}}}
+
+
+class PlanStoreTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.path = Path(self.tmp.name) / "plans.sqlite"
+        self.store = PlanStore(self.path, [])
+        self.addCleanup(self.store.close)
+        self.plan = example()
+        self.digest = self.store.propose(self.plan)
+        self.event = {"plan_id": "p", "version": 1, "digest": self.digest,
+                      "decision": "approved", "presentation_ref": "shown",
+                      "approval_ref": "user", "authority": "developer"}
+        self.verify = lambda e: e == self.event
+
+    def test_explicit_verified_approval_and_recovery(self):
+        with self.assertRaises(PlanError):
+            self.store.require_approved("p", 1, self.verify)
+        with self.assertRaises(PlanError):
+            self.store.record_decision("p", 1, self.event, lambda _: False)
+        self.store.record_decision("p", 1, self.event, self.verify)
+        reopened = PlanStore(self.path, [])
+        try:
+            self.assertEqual((self.plan, self.digest),
+                             reopened.require_approved("p", 1, self.verify))
+            with self.assertRaises(PlanError):
+                reopened.require_approved("p", 1, lambda _: False)
+        finally:
+            reopened.close()
+
+    def test_revision_supersedes_without_overwriting(self):
+        self.store.record_decision("p", 1, self.event, self.verify)
+        revision = copy.deepcopy(self.plan)
+        revision["plan_version"] = 2
+        revision["sections"]["change_definition"]["objective"] = "new"
+        self.store.propose(revision)
+        with self.assertRaises(PlanError):
+            self.store.require_approved("p", 1, self.verify)
+        with self.assertRaises(PlanError):
+            self.store.require_approved("p", 2, self.verify)
+        self.assertEqual(self.plan, self.store.load("p", 1)[0])
+        with self.assertRaises(PlanError):
+            self.store.propose(revision)
+
+    def test_cycle_and_no_pr_rationale(self):
+        p = example()
+        p["sections"]["execution_planning"]["intentions"][0]["depends_on"] = ["I-1"]
+        with self.assertRaises(PlanError):
+            validate(p)
+        p = example()
+        del p["sections"]["execution_planning"]["no_pr_reason"]
+        with self.assertRaises(PlanError):
+            validate(p)
+
+    def test_tampering_and_revocation(self):
+        self.store.record_decision("p", 1, self.event, self.verify)
+        revoked = dict(self.event, decision="revoked")
+        self.store.record_decision("p", 1, revoked, lambda e: e == revoked)
+        with self.assertRaises(PlanError):
+            self.store.require_approved("p", 1, self.verify)
+        self.store.db.execute("UPDATE plans SET digest='false'")
+        with self.assertRaises(PlanError):
+            self.store.load("p", 1)
+
+    def test_observations_require_external_verification(self):
+        e = {"plan_id": "p", "version": 1, "digest": self.digest, "evidence_ref": "trace"}
+        with self.assertRaises(PlanError):
+            self.store.record_observation("p", 1, "start", e, lambda _: False)
+        self.store.record_observation("p", 1, "start", e, lambda x: x == e)
+        self.assertEqual([("start", e)], self.store.events("p", 1))

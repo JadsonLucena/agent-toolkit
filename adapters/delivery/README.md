@@ -74,3 +74,18 @@ as owner-only (0600); SQLite WAL files follow the DB's local access rules.
 
 This module intentionally does **not** create an FTS index, install
 ai-memory, infer outcomes, or auto-run specialist stages.
+
+## Optional Design Plan persistence
+
+`plans.py` provides a separate private SQLite plan store (do not reuse the
+checkpoint database: its schema is deliberately strict). Supply a caller-owned
+private directory outside all source repositories and use the adapter's JSON
+encoding of the portable plan contract. Propose freezes a version; load verifies
+its digest; record_decision requires an external verifier of the exact user
+event, version/digest and prior presentation; require_approved rechecks that
+authority and the current version. Observations are separate ordered records.
+A host must supply authentic approval and observation verifiers and reconcile
+actual source and Git state. A callback that blindly returns true is not a
+trusted verifier. No tool interception, independent attestation or host
+integration is claimed by this storage API. Native hosts may use another
+durable store with equivalent semantics.

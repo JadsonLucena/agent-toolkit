@@ -1,0 +1,259 @@
+"""Optional private plan store. A trusted caller, not this store, authenticates authority.
+
+JSON is an adapter encoding, not the portable contract. No mutation permissions
+are inferred; a host must check live sources/workspace and guard its tools.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+from pathlib import Path
+import sqlite3
+from contextlib import contextmanager
+
+SECTIONS = {"change_definition", "solution_design", "execution_planning",
+            "quality_planning", "operational_safety", "governance"}
+INTENTION_FIELDS = {"id", "objective", "observable_change", "scope",
+                    "out_of_scope", "verification", "reversal_boundary",
+                    "depends_on", "valid_intermediate_state", "repository_ref"}
+PR_FIELDS = {"id", "repository_ref", "objective", "boundary", "head_ref",
+             "base_ref", "intention_refs", "depends_on", "verification",
+             "safe_merge_state"}
+
+
+class PlanError(ValueError):
+    pass
+
+
+def _require(condition, message):
+    if not condition:
+        raise PlanError(message)
+
+
+def _string(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _sha(value):
+    return isinstance(value, str) and len(value) in (40, 64) and all(
+        c in "0123456789abcdef" for c in value)
+
+
+def canonical(plan):
+    try:
+        data = json.dumps(plan, sort_keys=True, separators=(",", ":"),
+                          ensure_ascii=False, allow_nan=False).encode("utf-8")
+    except (TypeError, ValueError) as exc:
+        raise PlanError("invalid JSON plan") from exc
+    _require(len(data) <= 1024 * 1024, "plan exceeds bounded size")
+    return data
+
+
+def digest(plan):
+    return hashlib.sha256(canonical(plan)).hexdigest()
+
+
+def _graph(items, fields):
+    _require(isinstance(items, list), "expected list")
+    graph = {}
+    for item in items:
+        _require(isinstance(item, dict) and fields <= item.keys(),
+                 "incomplete planning item")
+        identifier = item["id"]
+        _require(_string(identifier) and identifier not in graph, "duplicate/invalid id")
+        deps = item["depends_on"]
+        _require(isinstance(deps, list) and all(_string(d) for d in deps),
+                 "invalid dependencies")
+        graph[identifier] = set(deps)
+    remaining = set(graph)
+    while remaining:
+        ready = {k for k in remaining if graph[k] <= set(graph) - remaining}
+        _require(bool(ready), "unknown or cyclic dependency")
+        remaining -= ready
+    return graph
+
+
+def validate(plan):
+    _require(isinstance(plan, dict), "plan must be an object")
+    _require(set(plan) == {"schema_version", "plan_id", "plan_version",
+                           "slice_ref", "repositories", "sections"},
+             "invalid plan fields")
+    _require(type(plan["schema_version"]) is int and plan["schema_version"] == 1,
+             "unsupported schema")
+    _require(_string(plan["plan_id"]) and _string(plan["slice_ref"])
+             and type(plan["plan_version"]) is int and plan["plan_version"] > 0,
+             "invalid plan identity")
+    repos = plan["repositories"]
+    _require(isinstance(repos, list) and bool(repos), "repositories required")
+    names = set()
+    for repo in repos:
+        _require(isinstance(repo, dict) and _string(repo.get("repository_ref"))
+                 and _sha(repo.get("baseline_sha"))
+                 and _string(repo.get("initial_workspace_ref")), "invalid repository")
+        name = repo["repository_ref"]
+        _require(name not in names, "duplicate repository")
+        names.add(name)
+    sections = plan["sections"]
+    _require(isinstance(sections, dict) and set(sections) == SECTIONS
+             and all(isinstance(v, dict) and v for v in sections.values()),
+             "six nonempty sections required")
+    execution = sections["execution_planning"]
+    intentions = execution.get("intentions")
+    prs = execution.get("pull_requests")
+    ig = _graph(intentions, INTENTION_FIELDS)
+    pg = _graph(prs, PR_FIELDS)
+    _require(bool(ig), "at least one intention required")
+    by_id = {i["id"]: i for i in intentions}
+    membership = {}
+    for i in intentions:
+        _require(i["repository_ref"] in names, "unknown intention repository")
+        for field in ("objective", "observable_change", "reversal_boundary",
+                      "valid_intermediate_state"):
+            _require(_string(i[field]), "empty intention field: " + field)
+        for field in ("scope", "out_of_scope", "verification"):
+            _require(isinstance(i[field], list) and all(_string(s) for s in i[field]),
+                     "invalid intention field: " + field)
+        _require(bool(i["scope"]) and bool(i["verification"]), "scope and checks required")
+    for pr in prs:
+        _require(pr["repository_ref"] in names, "unknown PR repository")
+        for field in ("objective", "boundary", "head_ref", "base_ref", "safe_merge_state"):
+            _require(_string(pr[field]), "empty PR field: " + field)
+        _require(pr["head_ref"] != pr["base_ref"], "same PR head/base")
+        _require(isinstance(pr["verification"], list) and bool(pr["verification"])
+                 and all(_string(v) for v in pr["verification"]), "missing PR checks")
+        ids = pr["intention_refs"]
+        _require(isinstance(ids, list) and bool(ids) and all(_string(i) for i in ids),
+                 "missing PR intentions")
+        for i in ids:
+            _require(i in ig and i not in membership, "invalid PR intention mapping")
+            _require(by_id[i]["repository_ref"] == pr["repository_ref"],
+                     "cross-repository PR intention")
+            membership[i] = pr["id"]
+    if pg:
+        _require(set(membership) == set(ig), "unassigned intentions")
+        _require(not execution.get("no_pr_reason"), "contradictory PR strategy")
+        for i, deps in ig.items():
+            allowed = {membership[i]}
+            frontier = [membership[i]]
+            while frontier:
+                for dep in pg[frontier.pop()] - allowed:
+                    allowed.add(dep)
+                    frontier.append(dep)
+            _require(all(membership[d] in allowed for d in deps),
+                     "missing cross-PR dependency")
+    else:
+        _require(_string(execution.get("no_pr_reason")), "no-PR rationale required")
+    return digest(plan)
+
+
+class PlanStore:
+    """Private SQLite adapter; no approval is trusted without an external verifier."""
+
+    def __init__(self, path, repositories):
+        path = Path(path)
+        _require(path.is_absolute() and path.parent.is_dir(), "explicit private directory required")
+        _require(path.parent.resolve() == path.parent and not path.is_symlink(),
+                 "symlink/alias not allowed")
+        _require(path.parent.stat().st_uid == os.getuid()
+                 and path.parent.stat().st_mode & 0o077 == 0, "directory must be private")
+        _require(all(not path.is_relative_to(Path(r).resolve()) for r in repositories),
+                 "store must be outside source repositories")
+        fd = os.open(path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+        try:
+            stat = os.fstat(fd)
+            _require(stat.st_uid == os.getuid() and stat.st_mode & 0o077 == 0,
+                     "store must be owner-only")
+        finally:
+            os.close(fd)
+        self.db = sqlite3.connect(path, isolation_level=None)
+        self.db.execute("PRAGMA foreign_keys=ON")
+        self.db.executescript("""
+            CREATE TABLE IF NOT EXISTS plans (
+                id TEXT, version INTEGER, digest TEXT NOT NULL, payload TEXT NOT NULL,
+                PRIMARY KEY (id, version));
+            CREATE TABLE IF NOT EXISTS events (
+                seq INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT, version INTEGER,
+                kind TEXT NOT NULL, evidence TEXT NOT NULL,
+                FOREIGN KEY (id, version) REFERENCES plans(id, version));
+        """)
+
+    def close(self):
+        self.db.close()
+
+    @contextmanager
+    def _transaction(self):
+        self.db.execute("BEGIN IMMEDIATE")
+        try:
+            yield
+        except BaseException:
+            self.db.rollback()
+            raise
+        else:
+            self.db.commit()
+
+    def propose(self, plan):
+        d = validate(plan)
+        key = (plan["plan_id"], plan["plan_version"])
+        with self._transaction():
+            latest = self.db.execute("SELECT MAX(version) FROM plans WHERE id=?",
+                                     (key[0],)).fetchone()[0] or 0
+            _require(key[1] == latest + 1, "version conflict")
+            self.db.execute("INSERT INTO plans VALUES (?,?,?,?)",
+                            (*key, d, canonical(plan).decode("utf-8")))
+        return d
+
+    def load(self, plan_id, version):
+        row = self.db.execute("SELECT digest,payload FROM plans WHERE id=? AND version=?",
+                              (plan_id, version)).fetchone()
+        _require(row is not None, "plan not found")
+        plan = json.loads(row[1])
+        _require(plan.get("plan_id") == plan_id and plan.get("plan_version") == version
+                 and validate(plan) == row[0], "plan integrity failure")
+        return plan, row[0]
+
+    def events(self, plan_id, version):
+        return [(kind, json.loads(evidence)) for kind, evidence in self.db.execute(
+            "SELECT kind,evidence FROM events WHERE id=? AND version=? ORDER BY seq",
+            (plan_id, version))]
+
+    def _append(self, plan_id, version, kind, evidence):
+        self.db.execute("INSERT INTO events(id,version,kind,evidence) VALUES (?,?,?,?)",
+                        (plan_id, version, kind, canonical(evidence).decode("utf-8")))
+
+    def record_decision(self, plan_id, version, event, verify):
+        """verify(event) must authenticate channel, actor and chronological presentation."""
+        with self._transaction():
+            _, d = self.load(plan_id, version)
+            _require(isinstance(event, dict) and event.get("plan_id") == plan_id
+                     and event.get("version") == version and event.get("digest") == d
+                     and event.get("decision") in ("approved", "rejected", "revoked")
+                     and _string(event.get("presentation_ref"))
+                     and _string(event.get("approval_ref")) and _string(event.get("authority"))
+                     and verify(event) is True, "unverified authority/presentation")
+            self._append(plan_id, version, "decision", event)
+
+    def require_approved(self, plan_id, version, verify):
+        plan, d = self.load(plan_id, version)
+        latest = self.db.execute("SELECT MAX(version) FROM plans WHERE id=?",
+                                 (plan_id,)).fetchone()[0]
+        _require(latest == version, "superseded version")
+        decisions = [e for kind, e in self.events(plan_id, version) if kind == "decision"]
+        _require(bool(decisions), "approval missing")
+        event = decisions[-1]
+        _require(event.get("decision") == "approved" and event.get("digest") == d
+                 and event.get("plan_id") == plan_id and event.get("version") == version
+                 and verify(event) is True, "approval invalid/revoked")
+        return plan, d
+
+    def record_observation(self, plan_id, version, kind, evidence, verify):
+        """Append authenticated observed evidence, not an authorization or replay."""
+        _require(kind in ("start", "verification", "commit", "pr", "deviation", "blocked"),
+                 "unknown observation")
+        with self._transaction():
+            _, d = self.load(plan_id, version)
+            _require(isinstance(evidence, dict) and evidence.get("plan_id") == plan_id
+                     and evidence.get("version") == version and evidence.get("digest") == d
+                     and _string(evidence.get("evidence_ref")) and verify(evidence) is True,
+                     "unverified observation")
+            self._append(plan_id, version, kind, evidence)
