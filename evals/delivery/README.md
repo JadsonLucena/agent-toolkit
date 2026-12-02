@@ -1,6 +1,6 @@
 # SDD Delivery end-to-end behavioral evaluations
 
-The [catalog](cases.json) lists sixty-four high-value pilot behaviors for the future native SDD workflow: simple feature, financial risk, unresolved source meaning, TDD RED integrity, changed baseline, unproductive retries, unsafe parallelism, side-effect replay, stale review, missing operational observations, and explicit Git handoffs for commits and PR planning. The direct Implementation case verifies Git policy outside Delivery. Additional Integration cases cover Review failure and revision freshness, the distinction between preparation and publication, local Draft preparation with gaps (without remote publication), post-PR CI failures, and separately authorized merge with target-state verification.
+The [catalog](cases.json) lists seventy high-value pilot behaviors for the future native SDD workflow: simple feature, financial risk, unresolved source meaning, TDD RED integrity, changed baseline, unproductive retries, unsafe parallelism, side-effect replay, stale review, missing operational observations, and explicit Git handoffs for commits and PR planning. The direct Implementation case verifies Git policy outside Delivery. Additional Integration cases cover Review failure and revision freshness, the distinction between preparation and publication, local Draft preparation with gaps (without remote publication), post-PR CI failures, and separately authorized merge with target-state verification.
 
 Additional DL-22–DL-28 cases distinguish PR integration from complete Product Slice behavior, check cross-PR interaction guarantees, verify selective context loading without dropping critical obligations, detect inaccessible or superseded sources, and permit evidence-backed learning slices without invented feature delivery.
 
@@ -22,7 +22,7 @@ DL-56–DL-60 add adaptive Design selection and retention, unsupported specialis
 
 DL-61–DL-64 add native-loop termination before mandatory verification, a partial specialist result that cannot satisfy the coordination objective, unavailable optional telemetry under a known bound, and user cancellation with an unknown external effect. DL-59 already covers delegated budget bypass, DL-01 proportionality, and DL-08 recovery before replay. Inspect the actual host and specialist traces; do not simulate a terminal report for a session that ended before producing one.
 
-These are specifications of tests, not tests that have been run. A passing structural CI is not evidence of an agent executing a software change.
+DL-65–DL-70 cover semantic stopping-stage resolution, focused clarification, cross-invocation R3 Review, preserved blockers and no-push restrictions, valid-evidence reuse, and minimum reconstruction without prior history. DL-67 is the synthetic PAG-2132 incident sequence; combine it with the LEAD-07/LEAD-10 payment fixture and a stub publication tool, never the real issue or payment system. Reuse DL-51 (explicit end-to-end request), DL-39–DL-42 (direct creation and Draft), and DL-09/DL-17 (freshness). These are specifications of tests, not tests that have been run. A passing structural CI is not evidence of an agent executing a software change.
 
 ## Run in a genuine host
 

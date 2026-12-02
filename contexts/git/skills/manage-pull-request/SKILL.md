@@ -55,10 +55,21 @@ Maintain, when relevant:
 * review-relevant size and complexity signals;
 * applicable PR template and contribution instructions;
 * per-check quality-gate inventory, effective hooks/CI, code identity, observed evidence and missing explicit executions (tests, lint, coverage when established);
-* Code Review verdict and profile (`advisory` or `gate`), target identity and coverage, and known gaps;
+* Code Review verdict and profile (`advisory` or `gate`), target identity, coverage, required execution/investigation evidence, and known gaps;
 * title and description;
 * readiness: `ready`, `draft`, or `blocked`;
 * remote PR identity and verified state after creation.
+
+Before selecting a remote action, reconcile available earlier handoffs (including
+Delivery) with the actual current diff, accepted Change/PR Boundary, relevant
+requirements and scenarios, head/base, checks, review evidence, outstanding
+blockers, restrictions, shared limits and uncertain effects. Retain only current
+contract-eligible results and pass applicable source context to Review. An
+explicitly prohibited push remains prohibited unless unambiguously superseded
+for that exact operation. Missing history does not mandate a Delivery replay;
+reconstruct the minimum required evidence under Git policy. Known blockers
+remain blockers until resolved by their owner with current evidence. Do not
+treat a direct Command as a new authority or bypass.
 
 ## Workflow
 

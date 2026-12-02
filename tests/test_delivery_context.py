@@ -75,6 +75,18 @@ class DeliveryContextTests(unittest.TestCase):
         self.assertIn("once implementation mutation is authorized", command)
         self.assertIn("operation-specific authorization", rule)
 
+    def test_intent_resolution_and_entry_point_invariance(self):
+        command, skill = doc(COMMAND), doc(SKILL)
+        self.assertIn("unambiguous natural-language intent", command)
+        self.assertIn("implement → `implemented`", command)
+        self.assertIn("focused clarification", command)
+        self.assertIn("Communicate the resolved target", command)
+        self.assertIn("reconcile the relevant available prior handoff", skill)
+        self.assertIn("Entry-Point Invariance and Cross-Invocation Continuity", doc(RULE))
+        git = doc("contexts/git/skills/manage-pull-request/SKILL.md")
+        self.assertIn("Known blockers", git)
+        self.assertIn("Missing history does not mandate a Delivery replay", git)
+
     def test_deliver_change_end_to_end_discovery(self):
         command = doc(COMMAND).lower()
         self.assertIn("requirements and backlog through design", command)

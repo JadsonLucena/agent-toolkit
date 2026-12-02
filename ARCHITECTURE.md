@@ -195,6 +195,23 @@ Platform adapters and runtimes are responsible for enforcing the declared scope 
 
 An adapter's inability to enforce a control never expands canonical authorization. Runtime enforcement is a deployment responsibility, not a new canonical artifact type.
 
+### Entry-Point Invariance and Cross-Invocation Continuity
+
+Mandatory guarantees belong to their owning capability, not to the invocation
+path. A standalone Command and a composed Delivery workflow apply the same
+authorization, verification and publication gates to the same operation.
+Delivery is not a required intermediary for independently usable Git operations.
+
+When switching Command, Agent, session or runtime, reconcile relevant available
+evidence, source and repository identities, scope, current authorization, prior
+restrictions, unresolved blockers, applicable shared bounds and external effects.
+Do not discard current evidence or reset a blocker/bound merely because the
+entry point changes. A later explicit instruction may resolve a prior restriction
+only within its actual scope; changing entry points grants no authority. If
+history is unavailable, reconstruct only the evidence necessary for the current
+authorized operation, and block any material unknown. No mandatory persistent
+session or new global contract is implied.
+
 ## Evaluation Methodology
 
 The [evaluation principles](evals/README.md) define how to assess toolkit claims and distinguish documented guidance, structural validation, observed agent behavior, and technically enforced safeguards. They belong to the evaluation layer, **not** to a new canonical Rule, agent responsibility, approval gate, or authority source. Context-owned rules and host permissions remain decisive; behavioral conclusions require actual execution evidence.
@@ -455,6 +472,8 @@ Commands remain thin. `Invocation` defines what the call authorizes; `Boundary` 
 21. One fact has one owner. A command states the authorization and points at the skill. An agent routes to the skill. The skill diagram names the rule section for each decision. The rule owns the invariant and its Foundational Guidance. The contract owns the evidence shape.
 
 22. Agent Loop is the conceptual execution model and ReAct is the architectural foundation for evidence-driven adaptive interaction within it; context-owned procedures, authorization, verification and handoffs remain authoritative. No standalone loop capability or runtime is required. See [Controlled Iteration and Recovery](#controlled-iteration-and-recovery).
+
+23. Entry-point invariance preserves the owning capability's gates and current evidence across invocations without mandatory Delivery mediation or persistence. See [Entry-Point Invariance and Cross-Invocation Continuity](#entry-point-invariance-and-cross-invocation-continuity).
 
 ## Framework Scope Roadmap
 
