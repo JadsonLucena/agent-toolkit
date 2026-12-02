@@ -128,7 +128,8 @@ def freeze(
     if not use_team:
         selected = []
     omitted = {CONCERN_ROLES[k]: (
-        "Task/isolated subagents unavailable" if not use_team else "outside proportional N cap"
+        "R0 uses the native Lead" if risk_profile == "R0" else
+        ("Task/isolated subagents unavailable" if not use_team else "outside proportional N cap")
     ) for k in ranked_concerns[len(selected):]}
     omitted.update({role: "no distinct concern in diff" for k, role in CONCERN_ROLES.items() if k not in concerns})
     if ranked_evidence and use_team:
@@ -763,7 +764,7 @@ def finalize(
                            for v in finding_dispositions.values())):
                 reasons.append("candidate finding disposition coverage incomplete")
     profile = result.get("review_profile", "advisory")
-    if profile == "gate" and (not lead_independent or result["lead_implemented_change"]):
+    if profile == "gate" and (not lead_independent or result["lead_implemented_change"] or (plan and plan.get("lead_implemented_change"))):
         reasons.append("lead independence from implementation not established")
     if result["risk_profile"] == "R3" and result["independent_verification"]["mode"] != "isolated-agent" \
             and result["team_members"]:

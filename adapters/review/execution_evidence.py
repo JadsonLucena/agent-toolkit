@@ -116,6 +116,9 @@ def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = N
             require(evidence.get(key) == plan.get(key), f"review evidence mismatches frozen {key}")
         require(roles == set(plan.get("selected_roles", [])), "specialists mismatch frozen team plan")
         require(evidence.get("target") == plan.get("target"), "execution target mismatches frozen plan")
+        if "lead_implemented_change" in evidence:
+            require(evidence["lead_implemented_change"] == plan.get("lead_implemented_change"),
+                    "execution author identity mismatches frozen plan")
         require(plan.get("execution_mode") == ("team-relayed" if use_team else "native-solo"),
                 "inconsistent frozen team plan")
         require(sizing == {**plan["n_justification"], "omitted_roles": plan["omitted_roles"]},

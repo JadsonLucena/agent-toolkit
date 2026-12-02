@@ -99,7 +99,7 @@ flowchart TD
     Subagents -->|unknown| Block["Resolve capability or report INCOMPLETE"]
     Subagents -->|no, evidenced| Solo
     Subagents -->|yes| Relayed["team-relayed"]
-    Relayed --> Live{"Audit observes direct peer question/challenge and response?"}
+    Relayed --> Live{"Audit observes direct peer-to-peer question/challenge and response?"}
     Live -->|yes| TeamLive["team-live"]
     Live -->|no| Stay["Retain team-relayed"]
 ```
@@ -139,7 +139,10 @@ or material disagreement remain open and prevent a clean verdict.
 ```mermaid
 flowchart TD
     Freeze["Freeze the snapshot before any spawn"] --> Mode["Mode Selection and the Team Activation table"]
-    Mode --> First["One simultaneous Task batch; specialists do not issue one PASS"]
+    Mode -->|team required and available| First["One simultaneous Task batch; specialists do not issue one PASS"]
+    Mode -->|native permitted| Native["Lead performs native investigation and required second pass"]
+    Mode -->|unresolved| Incomplete["INCOMPLETE: missing mandatory preflight or allocation"]
+    Native --> Reconcile
     First --> Relay["Collaboration Protocol"]
     Relay --> Verifier["finding-verifier when the table requires it"]
     Verifier --> Reconcile["Every original changed file and every raw candidate"]
@@ -150,7 +153,8 @@ The diagram is the procedure. Team size and relay policy stay in Team Activation
 
 ## Output
 
-Report `execution_mode`, `risk_profile`, `team_members` (role, concern
+Report the complete Review Execution Evidence and Material Investigation Evidence
+under `contracts/review-evidence.md`, including `execution_mode`, `risk_profile`, `team_members` (role, concern
 reason, actual subagent ID), `coordination` (actual direct audit vs
 `Task+resume`/narrow Task/no bus), `peer_threads` (bounded relayed
 questions/challenges, not full chats), `independent_verification`

@@ -14,7 +14,7 @@ A review result should carry:
   preparation channel, not from the evidence or context being validated.
   A digest alone does not authenticate the preparer or independently attest
   reviewer identity; different hosts may use equivalent protected commitments;
-* `review_profile` — `advisory` or `gate`, frozen before review. The default without independently attested review is `advisory`; a missing or legacy profile **never** qualifies as a gate claim;
+* `review_profile` — `advisory` or `gate`, frozen before review. The default without independently attested review is `advisory`; a missing or legacy profile **never** qualifies for pre-PR publication or a gate claim;
 * `context_id` and `source_refs` — optional change/slice/requirement/decision traceability without redefining source semantics;
 * `repository` and `target` — actual repository and commit/branch/workspace subject;
 * `base_sha` and `head_sha` — resolved full commit identities for a committed comparison; workspace reviews additionally declare a working-tree fingerprint or note that a stable identity could not be established;
@@ -26,7 +26,7 @@ A review result should carry:
 Every PASS eligible for publication, including native-solo and advisory, must carry the compact execution record below. Freeze review identity, risk, rationale, distinct concerns, capabilities and activation plan before investigation. Unknown required capability or missing plan is material uncertainty, not native fallback. Reconcile risk escalation before the final verdict. This is the existing Review contract, not a new gate or required adapter.
 
 * `execution_mode` — `native-solo`, `team-relayed`, or `team-live`. A live designation requires **host-observed direct question/challenge + response delivery between isolated subagent IDs**; a capability flag, shared queue, lead relay or Cursor Task siblings do not suffice;
-* `independent_verification` — `{mode: isolated-agent, task_id, inspected_files}` for actual isolated source inspection, or `{mode: native-second-pass, independent: false, completed: true, source_evidence}` for an observed native falsification pass; `{mode: not-required}` only where the team policy permits. The verifier ID differs from every first-pass ID; do not invent isolation;
+* `independent_verification` — `{mode: isolated-agent, task_id, inspected_files}` for actual isolated source inspection, or `{mode: native-second-pass, independent: false, completed: true, source_evidence}` (non-empty list of inspected-source observations) for an observed native falsification pass; `{mode: not-required}` only where the team policy permits. The verifier ID differs from every first-pass ID; do not invent isolation;
 * `unresolved_collaboration` — interrupted specialists, unanswered high-impact challenges, source contradictions and coverage gaps.
 
 * `risk_profile` — R0–R3 fixed with repo, base/head or workspace fingerprint, complete Git changed-file inventory and separable concerns **before investigation or Task spawn**;
@@ -37,6 +37,7 @@ Every PASS eligible for publication, including native-solo and advisory, must ca
 * `n_justification` — `distinct_concerns`, `selected`, `minimum`, `maximum`, `omitted_roles` with reasons, and evidence-based `priority_ranking` if the cap excludes genuine concerns; for a narrow R3 record the below-ideal justification. Selected roles match the frozen plan;
 * `coordination` — host-observed direct exchange vs Task+resume/narrow Task relay vs `transport: none` for solo; explicit `real_peer_delivery_observed` boolean;
 * `peer_threads` — bounded evidence-linked questions, challenges, responses and resolutions, without full chats;
+* `raw_findings` — first-pass candidate inventory (explicit empty array if none), not only confirmed findings. Preserve the Lead disposition of each candidate; verifier activation must not be inferred from the final empty blocking-findings list.
 
 Do not serialize all agent chat transcripts or expose secrets. A team vote, helper success, or delegated file selection cannot produce `PASS` without direct coverage and verified evidence. Team results must match the same reviewed head/base; unavailable direct communication uses relay, not native fallback when isolated subagents remain available. Required interrupted work must be reconciled, not silently dropped. Apply the sole sizing and mode policy in `contexts/review/skills/coordinate-review-team/SKILL.md`.
 
