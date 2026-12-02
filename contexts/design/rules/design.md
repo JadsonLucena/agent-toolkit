@@ -60,6 +60,13 @@ alwaysApply: false
 * Design readiness means material technical decisions for the intended slice are supported, traceable and compatible with applicable requirements. It does **not** imply implementation, successful tests, independent review, release or business outcome.
 * Escalate contradictions or gaps in authoritative business semantics to Requirements; do not silently resolve them in Design. Changes to implementation or test artifacts require separately authorized commands.
 
+## Design Plan Composition and Approval
+
+* Before implementation mutation, consolidate the six dimensions and atomic intentions/PR strategy under `contracts/design-plan.md`. Formal architecture analysis remains proportional; trivial, documentation-only and test-only changes require a minimal plan.
+* Consume accepted sources without rewriting requirements. Apply Git-owned separation and PR-boundary policy (request Git planning for material alternatives); derive verification obligations without taking over Testing or Review. Mark nonapplicable concerns, material unknowns and blocking decisions explicitly.
+* Persist the immutable proposed version outside application source or in an authorized host store; present exact version/digest and material decisions, intentions, checks, reversal boundaries, dependency order, valid intermediate states and PR head/base. Obtain explicit human approval after presentation before implementation. A design-ready result can be pending approval; do not infer approval or operation authority.
+* Preserve prior versions and execution records. Material drift returns to Design for a revised, presented and reapproved plan (Requirements if scope/meaning changes); internal in-boundary adjustments may be recorded without rewriting the baseline. No retroactive claims of pre-edit planning. Stop when required persistence or authority is unavailable.
+
 ## Foundational Guidance
 
 Apply design reasoning proportionally, drawing where relevant on architecture decision records, design by contract, DDD boundaries, quality attributes, evolutionary architecture and risk-based decision making. These sources inform judgment; they do not become mandatory practices or override the project.

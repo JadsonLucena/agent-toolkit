@@ -30,7 +30,7 @@ A proposed technical decision must remain distinguishable from an approved one w
 * Do not infer acceptance, implementation, passing tests, independent review, rollout or business outcomes from design readiness.
 * When a source baseline changes, re-evaluate affected decisions and consumers instead of silently reusing stale design evidence.
 * Material contradictions in business rules, scope or acceptance return to the Requirements owner.
-* An absent design document is not proof that a change cannot proceed: the need for formal design evidence is risk- and decision-proportionate.
+* A separate formal design document remains risk- and decision-proportionate. An implementation mutation nevertheless requires the approved durable Design Plan; minimal design decisions may be embedded in that plan.
 
 ## Portability
 
