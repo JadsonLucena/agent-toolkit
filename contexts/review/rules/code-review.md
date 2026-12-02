@@ -8,7 +8,7 @@ alwaysApply: false
 ## Core Principles
 
 * Review the intended change against the actual repository state, applicable requirements, contracts, and risk. A diff locates the change; surrounding callers, consumers, tests, and prior behavior establish its meaning.
-* Review is read-only. An author may self-review in `advisory` mode, but that is not independent `gate` verification.
+* Review is read-only. An author may self-review in `advisory` mode, but that is not independent `gate` verification. Review profile governs independence; risk governs specialist activation and verification. Self-review is not permission to choose native-solo contrary to the canonical team policy.
 * Requirements, business rules, acceptance criteria, scenarios, Change Boundaries, and architecture decisions are optional **inputs** whose semantics remain owned by their original contexts. Their absence must not disable a native technical review.
 * Evidence precedes assertions. Do not claim tests passed, checks succeeded, requirements were met, or a change is safe without relevant evidence bound to the examined state.
 * Judge concrete reachable consequences, not checklist compliance. A code smell, metric, pattern preference, or undocumented speculative future use is not by itself a defect.
@@ -27,7 +27,7 @@ alwaysApply: false
 
 ## Scope, Coverage, and Risk
 
-* **Before any Task spawn:** freeze repository identity, exact base/head or workspace fingerprint (HEAD, index, tracked diff, untracked content), full Git file inventory, R0–R3 risk profile and distinct concerns. Give every specialist and verifier identical target identity and recheck freshness before the final decision.
+* **Before investigation or any Task spawn:** freeze repository identity, exact base/head or workspace fingerprint (HEAD, index, tracked diff, untracked content), full Git file inventory, R0–R3 risk profile and distinct concerns. Record source-backed risk rationale and actual host capabilities; apply the canonical Team Activation policy before mode selection. Reconcile material risk escalation and preserve valid prior evidence. Give every specialist and verifier identical target identity and recheck freshness before the final decision.
 * Resolve only an explicitly supplied review target. Do not assume `main` or fabricate a SHA. A missing target is a blocker.
 * Inventory the full changed-file set before excluding or grouping files. Record per-file disposition: `reviewed`, `excluded` with reason, `not-reviewed`, or `blocked`. Do not calculate coverage using only a silently filtered denominator.
 * Review all reviewable changed files and relevant dependent code. For large diffs, partition or escalate rather than silently skip.
@@ -54,7 +54,7 @@ investigation concern and still require the appropriate verification.
 * The Code Review Lead owns completeness, evidence integrity and the only final verdict. Relevant role selection and the exception for small critical R3 diffs are defined solely in `contexts/review/skills/coordinate-review-team/SKILL.md`; do not repeat the N table in other artifacts.
 * Apply the collaboration and relay protocol in `contexts/review/skills/coordinate-review-team/SKILL.md`. Preserve real evidence and transport provenance; no vendor-specific session operation is a canonical requirement.
 * Preserve authorship and provenance for each material observation, challenge, answer and unresolved conflict. Peer agreement is not proof; a specialist's finding must be source-verified and material disagreement cannot be voted away.
-* A failed team mechanism does not block an otherwise complete independent native review, but a lost mandatory file, stale target, unaddressed high-impact challenge or unverifiable evidence makes the result INCOMPLETE. The Lead reconciles partial or interrupted specialist investigations against frozen coverage and material findings before issuing a verdict; fallback or redispatch must remain within the applicable authorization and shared execution bounds. Exhaustion or runtime termination cannot manufacture coverage or PASS.
+* Established unavailability of isolated subagents permits native fallback under the team policy and profile-specific independence requirements; a failed required Task does not itself authorize bypassing activation. A lost mandatory file, stale target, unaddressed high-impact challenge or unverifiable evidence makes the result INCOMPLETE. The Lead reconciles partial or interrupted specialist investigations against frozen coverage and material findings before issuing a verdict; fallback or redispatch must remain within the applicable authorization and shared execution bounds. Exhaustion or runtime termination cannot manufacture coverage or PASS.
 
 ## Review Concerns
 

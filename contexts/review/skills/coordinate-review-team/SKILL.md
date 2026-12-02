@@ -1,17 +1,18 @@
 ---
 name: coordinate-review-team
-description: "Coordinate scoped code-review specialists and finding verification when distinct risk concerns justify delegation. Use isolated or relayed teams only when observed; otherwise native review."
+description: "Select Code Review specialists by risk before investigation. R2/R3 require isolated subagents when available; use team-relayed unless direct peer exchange is observed. Native fallback requires justified capability limits."
 ---
 
 # Coordinate Review Team
 
 ## Purpose
 
-Own the **Code Review Lead**'s risk-proportionate orchestration. Prefer
-`team-live` only when isolated peers directly exchange messages **observed
-by the runtime**. Otherwise prefer `team-relayed` whenever isolated
-`Task`/subagents exist; use `native-solo` only if subagents are unavailable
-or R0/R1 has no distinct investigation worth delegating. Never use consensus
+Own the **Code Review Lead**'s risk-proportionate orchestration. Apply the Team Activation table before choosing a mode in either profile.
+Use `team-relayed` when the table requires isolated subagents and they are
+available; promote to `team-live` only on **observed runtime** direct peer
+exchange. R0 and R1 without a distinct concern use native review. Otherwise
+`native-solo` requires established unavailability of isolated subagents.
+Unknown capability, cost preference or absent peer messaging is not unavailability. Never use consensus
 or helper output to manufacture one `PASS`.
 
 ## Uses
@@ -28,7 +29,11 @@ or helper output to manufacture one `PASS`.
 Before any spawn, freeze `review_id`, repository identity, resolved base/head
 SHA (or a read-only workspace fingerprint), complete Git changed-file inventory,
 `risk_profile` R0–R3, separable concerns, selected/omitted specialist roles,
-and applicable acceptance/risk questions. Every specialist **including the
+and applicable acceptance/risk questions. Record the source-backed risk rationale,
+actual host capability evidence and activation plan before investigation.
+Reconcile new material risk against the same target before continuing; activate
+newly required lenses and verification, retaining still-valid evidence. Never lower
+risk merely to avoid delegation. Stop if required capability remains unresolved. Every specialist **including the
 verifier** must receive the same identity and read-only boundary.
 
 For a workspace review, hash HEAD, index, tracked changes and untracked file
@@ -80,18 +85,23 @@ Record each omission and why it was not relevant. R3 with a runtime that has
 no isolated verifier may use the lead's documented native falsification pass,
 but must label it `native-second-pass` (never independent agent verification).
 If the implementation author is the lead, switching roles does not establish
-independence: all investigative specialists and the verifier must be isolated,
-and the final `PASS` still requires a genuinely independent lead/session.
+independence. Advisory self-review remains valid with the same risk-based
+activation and verification obligations. Only a `gate` PASS additionally
+requires a genuinely independent lead/session and external attestation.
 
 ## Mode Selection — Strict Precedence
 
 ```mermaid
 flowchart TD
-    Start --> Live{"An audit observes direct peer-to-peer question, challenge, and response between subagent IDs?"}
+    Start --> Activation{"Team Activation table requires delegation?"}
+    Activation -->|no| Solo["native-solo"]
+    Activation -->|yes| Subagents{"Isolated subagents available?"}
+    Subagents -->|unknown| Block["Resolve capability or report INCOMPLETE"]
+    Subagents -->|no, evidenced| Solo
+    Subagents -->|yes| Relayed["team-relayed"]
+    Relayed --> Live{"Audit observes direct peer question/challenge and response?"}
     Live -->|yes| TeamLive["team-live"]
-    Live -->|no| Subagents{"Isolated subagents exist?"}
-    Subagents -->|yes| Relayed["team-relayed is the default fallback"]
-    Subagents -->|no| Solo["native-solo"]
+    Live -->|no| Stay["Retain team-relayed"]
 ```
 
 `team-live` requires observed delivery. A capability flag, shared memory, ordinary parallel Task calls, or an in-process queue does not qualify. Where sibling tasks do not communicate, resuming the existing subagent stays lead-mediated and remains `team-relayed`. If resuming is unsupported, create a new isolated Task with the narrow question and the original immutable target. Do not invent a prior conversation. No platform-specific API is canonical.
@@ -169,9 +179,11 @@ execution environment is required by the canonical workflow.
 Report `INCOMPLETE` when the target changes, required files or Task
 evidence are missing, R2/R3 allocation cannot satisfy distinct concerns,
 material threads remain unresolved, an R3 verifier with available subagents
-cannot be established, or independent review cannot be established.
-An unavailable team runtime alone does not invalidate a **complete,
-separately independent** native review.
+cannot be established, or independence required by the `gate` profile cannot be established.
+An evidenced unavailable team runtime alone does not invalidate complete native
+review with required verification and profile-specific independence. Failed
+required Tasks do not establish initial unavailability; reconcile against the
+frozen plan and stop if mandatory coverage or verification is missing.
 
 ## Optional Lean R2 Profile
 

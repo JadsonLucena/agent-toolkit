@@ -23,7 +23,7 @@ Perform a complete read-only review in `advisory` or `gate` profile with portabl
 
 ## Working State
 
-Track target and base/head identity; change boundary and stated claims; changed/selected/reviewed/excluded/unreviewed files; applicable requirements/contract evidence; documentation_assessment and affected documents; applicable specification_conformance and authoritative baseline; risk profile and affected consumers; deterministic check results and provenance; raw and verified findings; selected collaborative team mode/roles, peer questions and resolutions when applicable; limitations and review verdict.
+Track the frozen execution plan and attributable material investigation records under `contracts/review-evidence.md`; target and base/head identity; change boundary and stated claims; changed/selected/reviewed/excluded/unreviewed files; applicable requirements/contract evidence; documentation_assessment and affected documents; applicable specification_conformance and authoritative baseline; risk profile and affected consumers; deterministic check results and provenance; raw and verified findings; selected collaborative team mode/roles, peer questions and resolutions when applicable; limitations and review verdict.
 
 ## Workflow
 
@@ -38,9 +38,10 @@ flowchart TD
     OCRRules --> Scope[Full original Git scope]
     NeutralGit --> Scope
     Scope --> Risk
-    Risk --> Mode{Useful supported team?}
-    Mode -->|yes| TeamCoordination
-    Mode -->|no| NativeReview
+    Risk --> Mode{"Apply coordinate-review-team: frozen risk, concerns and observed capabilities"}
+    Mode -->|team required and available| TeamCoordination
+    Mode -->|native permitted by policy| NativeReview
+    Mode -->|unresolved capability or allocation| Incomplete
     TeamCoordination --> PeerChallenges
     PeerChallenges --> NativeReview
     NativeReview --> DocumentationAssessment[Documentation consistency and drift]
@@ -54,7 +55,7 @@ flowchart TD
 
 The diagram is the procedure. Mandatory host-neutral preparation is Preflight.
 Apply `contexts/review/rules/code-review.md` for findings, Specification-Driven Conformance, documentation drift, local checks, and the verdict.
-Apply `contexts/review/skills/coordinate-review-team/SKILL.md` for team mode.
+Before any mode decision, load and apply `contexts/review/skills/coordinate-review-team/SKILL.md` in both profiles, even when native review is expected. Freeze the risk rationale, concerns, capability evidence and activation plan. Reconcile risk changes before continuing; cost preference is not a mode-selection criterion.
 Apply `contexts/review/skills/verify-findings/SKILL.md` before a candidate becomes a blocker.
 Apply `contexts/review/rules/high-risk-patterns.md` as falsification prompts. Do not restate those sources. For a change that affects an HTTP API's contract, behavior or consumers, consult only relevant concerns in [HTTP API review investigation](references/http-api-review.md). Its probes are falsification aids, not independent blockers, a mandatory REST level, or a substitute for project/standard source authority. For a diff affecting public output mapping, field disclosure or sensitive personal data, consult [output protection review probes](references/output-data-protection-review.md) only for reachable exposures; a missing Presenter class or a harmless internal DTO is not a finding. For changes with reachable data-integrity, concurrency, dependency, messaging, overload or recovery risks, consult the [Reliability Review investigation](references/reliability-review.md) only for relevant failure modes; its probes are not mandatory patterns or a second gate. For a material refactoring or legacy-displacement diff, consult `references/refactoring-review.md` as [conditional investigation guidance](references/refactoring-review.md). Preserve the normal finding taxonomy, source falsification and single Lead verdict; this is not an additional gate or automatic finding source.
 
@@ -88,7 +89,7 @@ not six mandatory checks or additional gates.
 
 ## Output
 
-A review result conforming semantically to `contracts/review-evidence.md`. Prioritize actionable verified findings and clear coverage/status over cosmetic commentary. A native result is equally valid whether OCR or another helper was present.
+A review result conforming semantically to `contracts/review-evidence.md`. Prioritize actionable verified findings and clear coverage/status over cosmetic commentary. A native result is equally valid whether OCR or another helper was present, provided mode selection and required verification comply with the team policy. A PASS needs actual source-backed material investigations, not a list of planned probes or opened files.
 
 ## Boundaries
 
