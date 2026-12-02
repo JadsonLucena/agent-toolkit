@@ -144,6 +144,7 @@ Host-specific discovery and invocation settings belong in optional integrations.
 | Git | `agents/git-engineer.md` | Agent | Own Git specialization, evidence discipline, operation routing, and boundaries |
 | Cross-context | `contracts/outcome-evidence.md` | Contract | Optional post-delivery outcome observations and feedback |
 | Cross-context | `contracts/design-evidence.md` | Contract | Portable technical design decisions and handoff to Implementation |
+| Cross-context | `contracts/design-plan.md` | Contract | Durable approved technical execution baseline and cross-context conformance |
 | Cross-context | `contracts/debugging-evidence.md` | Contract | Portable causal findings, provenance, uncertainty and next owner |
 | Cross-context | `contracts/review-evidence.md` | Contract | Portable advisory/gate Code Review evidence and pre-PR eligibility semantics |
 | Cross-context | `contracts/review-specialist-evidence.md` | Contract | Self-contained specialist and verifier evidence |
