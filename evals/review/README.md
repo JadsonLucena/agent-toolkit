@@ -38,3 +38,5 @@ controls; an observed pass requires the reviewer evidence described below.
 No generated catalog case establishes real detection precision or recall.
 
 These cases are not a second Review gate, nor a requirement to materialize example repositories inside the toolkit. Git and Review continue to own their individual authorization and verdict semantics. Do not commit confidential project data or transcripts.
+
+For a separate, reproducible Testing Review corpus with disposable two-commit Git fixtures, independent ground-truth witnesses and false-positive controls, see [Testing Review adversarial evaluations](testing-README.md). Catalog lint and witness tests do not establish observed model accuracy.
