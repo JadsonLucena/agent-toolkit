@@ -16,7 +16,7 @@ from git_scope import GitScopeError, git as git_bytes, git_inventory
 # Stable semantic concerns, with one specialist per distinct investigation.
 from execution_evidence import (
     CONCERN_ROLES, CONCERN_ALIASES, CONCERN_CHOICES, BOUNDS,
-    ExecutionEvidenceError, validate_execution,
+    ExecutionEvidenceError, validate_execution, direct_exchange_observed,
 )
 REQUEST_KINDS = {"question", "challenge", "escalation"}
 SUPPORTED_KINDS = REQUEST_KINDS | {"observation", "response", "resolution"}
@@ -507,32 +507,7 @@ async def _relay(
 
 def _direct_exchange_observed(events: Any, grouped: dict[str, dict], review_id: str) -> bool:
     """Host-observed audit, never model-generated claims or in-process queues."""
-    if not isinstance(events, list):
-        return False
-    ids = {v["task_id"] for v in grouped.values()}
-    requests: dict[str, dict] = {}
-    for event in events:
-        if not isinstance(event, dict) or event.get("review_id") != review_id:
-            continue
-        if event.get("via") != "direct-peer" or event.get("status") != "delivered":
-            continue
-        src, dst, tid = event.get("sender_task_id"), event.get("recipient_task_id"), event.get("thread_id")
-        if src not in ids or dst not in ids or src == dst or not isinstance(tid, str):
-            continue
-        refs = event.get("evidence_refs")
-        if (not isinstance(refs, list) or not refs
-                or any(not isinstance(ref, str) or ":" not in ref for ref in refs)):
-            continue
-        if not isinstance(event.get("subject"), str) or not event["subject"].strip():
-            continue
-        if event.get("kind") in ("challenge", "question"):
-            requests[tid] = event
-        if event.get("kind") == "response" and tid in requests:
-            prior = requests[tid]
-            if (src == prior["recipient_task_id"] and dst == prior["sender_task_id"]
-                    and event.get("response_to") == prior.get("message_id")):
-                return True
-    return False
+    return direct_exchange_observed(events, {v["task_id"] for v in grouped.values()}, review_id)
 
 
 def _audit_covers_request(
@@ -610,7 +585,7 @@ async def execute(
                 # Record bounded, provider-observed transport metadata only;
                 # never copy entire model transcripts or secret-bearing bodies.
                 keys = ("review_id", "thread_id", "message_id", "kind", "status",
-                        "sender_task_id", "recipient_task_id", "via", "evidence_refs")
+                        "sender_task_id", "recipient_task_id", "via", "evidence_refs", "subject", "response_to")
                 ledger = [{k: e[k] for k in keys if k in e}
                           for e in observed if isinstance(e, dict)
                           and e.get("review_id") == plan["review_id"]
@@ -779,7 +754,8 @@ def finalize(
                     "source_evidence": list(native_second_pass_evidence),
                 },
             }
-    result = {**result, "investigations": investigations, "review_rationale": review_rationale}
+    result = {**result, "investigations": investigations, "review_rationale": review_rationale,
+              "finding_dispositions": finding_dispositions or {}}
     try:
         if plan is None:
             raise ExecutionEvidenceError("missing original frozen team plan")
