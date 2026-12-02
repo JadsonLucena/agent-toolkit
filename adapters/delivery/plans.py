@@ -169,16 +169,48 @@ class PlanStore:
         finally:
             os.close(fd)
         self.db = sqlite3.connect(path, isolation_level=None)
-        self.db.execute("PRAGMA foreign_keys=ON")
-        self.db.executescript("""
-            CREATE TABLE IF NOT EXISTS plans (
+        try:
+            self.db.execute("PRAGMA foreign_keys=ON")
+            self._initialize()
+        except BaseException:
+            self.db.close()
+            raise
+
+    def _initialize(self):
+        schema = (
+            """CREATE TABLE plans (
                 id TEXT, version INTEGER, digest TEXT NOT NULL, payload TEXT NOT NULL,
-                PRIMARY KEY (id, version));
-            CREATE TABLE IF NOT EXISTS events (
+                PRIMARY KEY (id, version))""",
+            """CREATE TABLE events (
                 seq INTEGER PRIMARY KEY AUTOINCREMENT, id TEXT, version INTEGER,
                 kind TEXT NOT NULL, evidence TEXT NOT NULL,
-                FOREIGN KEY (id, version) REFERENCES plans(id, version));
-        """)
+                FOREIGN KEY (id, version) REFERENCES plans(id, version))""",
+        )
+        application_id = 0x4154504C  # ATPL
+
+        def objects(db):
+            return dict(db.execute("SELECT name, sql FROM sqlite_master "
+                                   "WHERE name NOT LIKE 'sqlite_%'"))
+
+        expected_db = sqlite3.connect(":memory:")
+        try:
+            for statement in schema:
+                expected_db.execute(statement)
+            expected = objects(expected_db)
+        finally:
+            expected_db.close()
+        with self._transaction():
+            app = self.db.execute("PRAGMA application_id").fetchone()[0]
+            version = self.db.execute("PRAGMA user_version").fetchone()[0]
+            actual = objects(self.db)
+            if not actual and app == 0 and version == 0:
+                for statement in schema:
+                    self.db.execute(statement)
+                self.db.execute("PRAGMA application_id=1096044620")
+                self.db.execute("PRAGMA user_version=1")
+            else:
+                _require(app == application_id and version == 1 and actual == expected,
+                         "incompatible plan database; use a separate private store")
 
     def close(self):
         self.db.close()
