@@ -18,6 +18,13 @@ Each witness run uses Python's `-B` mode to avoid timestamp-based bytecode cache
 
 TR-09 coordinates the competing read or real mutex contention with explicit events; timeouts and worker exceptions are errors, not evidence of a lost update. TR-11 checks a committed row via a second SQLite connection before any caller-side commit; a regression test removes the commit and requires both checks to fail.
 
+For a blind discovery experiment, pass `--blind` to the builder; the evaluator
+witness is excluded from both Git commits. The existing project test suite
+remains visible. Keep the evaluator-only catalog and witness outside the review
+session. Use the default builder only for evidence-assisted experiments; do
+not pool their results with blind runs. Both builders share the local Git
+materializer and produce reproducible revision identities for identical inputs.
+
 ## Evaluate observed model behavior
 
 Capture complete, genuine agent output and tool actions for each fixed case. Have a separate evaluator review the transcript against each `presence`/`absence` rubric. Use the existing evaluator:
