@@ -25,13 +25,14 @@ class InvestigationContinuityTests(unittest.TestCase):
             "Correctness": "references/correctness-review.md",
             "Security": "references/security-investigation.md",
             "Reliability": "references/reliability-review.md",
-            "Architecture": "../../agents/architecture-reviewer.md",
-            "Testing": "../../agents/testing-reviewer.md",
+            "Architecture": "references/architecture-review.md",
+            "Testing": "references/testing-review.md",
         }.items():
             with self.subTest(role=role):
                 self.assertIn(f"* {role}:", method)
                 self.assertIn(reference, method)
                 self.assertTrue((REVIEW / "skills/review-change" / reference).is_file())
+        self.assertNotIn("../../agents/", method)
         self.assertIn("omitted by the risk cap", method)
         self.assertIn("native-solo", method)
         self.assertIn("installed", method)
@@ -39,6 +40,19 @@ class InvestigationContinuityTests(unittest.TestCase):
         self.assertIn("single Lead verdict", method)
         lead = (REVIEW / "agents/code-reviewer.md").read_text()
         self.assertIn("Investigation continuity across execution modes", lead)
+
+    def test_shared_methods_owned_by_skill_not_agent_personas(self):
+        for role, reference, heading in (
+            ("architecture", "architecture-review.md", "## Investigation Reference"),
+            ("testing", "testing-review.md", "## Risk-Scoped Investigation Method"),
+        ):
+            with self.subTest(role=role):
+                path = REVIEW / "skills/review-change/references" / reference
+                agent = (REVIEW / "agents" / f"{role}-reviewer.md").read_text()
+                self.assertIn(str(path.relative_to(ROOT)), agent)
+                self.assertIn(heading, path.read_text())
+                self.assertNotIn(heading, agent)
+                self.assertIn("Lead", path.read_text())
 
 
 if __name__ == "__main__":

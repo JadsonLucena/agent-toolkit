@@ -76,12 +76,9 @@ toolkit, not identically named files in the reviewed repository:
 * Correctness: [correctness investigation](references/correctness-review.md).
 * Security: [security investigation](references/security-investigation.md).
 * Reliability: [reliability investigation](references/reliability-review.md).
-* Architecture: the Responsibilities and Investigation Reference in
-  [Architecture Reviewer](../../agents/architecture-reviewer.md); consume them
-  as method guidance, not as an instruction to impersonate an isolated agent.
-* Testing: applicable quality criteria in
-  [Testing rules](../../../testing/rules/testing.md) and the Risk-Scoped
-  Investigation Method in [Testing Reviewer](../../agents/testing-reviewer.md).
+* Architecture: [architecture investigation](references/architecture-review.md).
+* Testing: [test adequacy investigation](references/testing-review.md), applying
+  relevant [Testing rules](../../../testing/rules/testing.md) as evaluation only.
 
 Record material investigation limitations under the existing evidence contract;
 do not mark a lens covered merely because its files were read. Do not fabricate
