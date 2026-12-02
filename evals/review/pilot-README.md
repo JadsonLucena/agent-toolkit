@@ -1,7 +1,8 @@
 # Blind Review pilot fixtures
 
-All 46 rubric cases in the general Review (26), Security (14) and Architecture (6)
-catalogs now have materializable source fixtures and evaluator-only witnesses.
+All 51 rubric cases in general Review (26), Security (14), Architecture (6)
+and Design critique (5) catalogs now have materializable source or proposal
+fixtures and evaluator-only witnesses.
 The corpus includes defects, protected/benign controls and cases where authority
 or runtime evidence is uncertain. Witnesses verify factual observations, not
 semantic compliance in ambiguous cases. Synthetic workflow files are inert and
@@ -22,5 +23,9 @@ context. Ground-truth witness execution is not agent execution.
 
 The builder only writes a new disposable Git repository, not a PR or an approval.
 No production system or third-party service is involved. The full source corpus is materializable; real host runs and independent
-assessment remain unexecuted. Design and Lead runtime experiments have separate
-inputs and evidence requirements.
+assessment remain unexecuted. Design cases freeze actual proposal and source documents; their witnesses verify
+source facts, not design approval or critic independence. For DRP-05 the claimed
+same-session approval is explicitly synthetic input. Follow the actual host
+protocol in [Design critique evaluation](../design/README.md); never substitute
+fixture content for observed runtime events. Lead runtime experiments have
+separate evidence requirements.

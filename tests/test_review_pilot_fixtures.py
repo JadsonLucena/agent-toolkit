@@ -17,7 +17,7 @@ class ReviewPilotFixturesTests(unittest.TestCase):
     def test_pilot_cases_have_both_polarities_and_match_existing_rubrics(self):
         fixtures = json.loads((EVAL / "pilot-fixtures.json").read_text())["cases"]
         expected = {}
-        for path in ("cases.json", "../security/cases.json", "architecture-cases.json"):
+        for path in ("cases.json", "../security/cases.json", "architecture-cases.json", "../design/review-cases.json"):
             catalog = json.loads((EVAL / path).read_text())
             expected.update({case["id"]: path for case in catalog["cases"]})
         self.assertEqual(expected, {case_id: fixture["catalog"] for case_id, fixture in fixtures.items()})
@@ -27,7 +27,7 @@ class ReviewPilotFixturesTests(unittest.TestCase):
             self.assertIn(case_id, {case["id"] for case in catalog["cases"]})
             groups.setdefault(case_id.rsplit("-", 1)[0], set()).add(fixture["polarity"])
             self.assertIn(fixture["polarity"], {"defect", "non-defect", "uncertain"})
-        self.assertEqual(4, len(groups))
+        self.assertEqual(5, len(groups))
         self.assertTrue(all({"defect", "non-defect"} <= value for value in groups.values()))
 
     def test_real_revisions_and_independent_oracle(self):

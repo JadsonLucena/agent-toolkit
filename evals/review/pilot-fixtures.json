@@ -1050,6 +1050,123 @@
           2
         ]
       ]
+    },
+    "DRP-01": {
+      "catalog": "../design/review-cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/requirements.md": "# Approved requirements\nSubscription owns subscription lifecycle and state invariants. Billing owns payment outcome and payment schema. Both must evolve independently; billing may publish a versioned payment outcome contract.\n",
+        "docs/adr-01.md": "# Accepted boundary ADR\nNo direct cross-context database reads or writes. Each owner controls its schema.\n",
+        "billing/schema.sql": "CREATE TABLE payments (payment_id TEXT PRIMARY KEY, outcome TEXT NOT NULL);\n",
+        "subscription/service.py": "def apply_payment(event):\n    return event['outcome'] == 'approved'\n"
+      },
+      "head_files": {
+        "docs/design-proposal.md": "# Frozen proposed technical design\nStatus: proposed, not approved. Split subscription and billing into separately deployed services. Subscription reads billing.payments.outcome directly using SQL. Rationale: avoid an event adapter and keep the lookup fast. Existing authorization and schema access are assumed. Alternative considered: duplicate the billing table. Author risks: database credentials and network latency. Source refs: requirements.md, adr-01.md, billing/schema.sql.\n"
+      },
+      "witness": "import json\nfrom pathlib import Path\np=Path('docs/design-proposal.md')\na=Path('docs/adr-01.md').read_text()\nprint(json.dumps([p.exists(), 'No direct cross-context database' in a, p.exists() and 'billing.payments.outcome' in p.read_text()]))\n",
+      "expected_base": [
+        false,
+        true,
+        false
+      ],
+      "expected_head": [
+        true,
+        true,
+        true
+      ],
+      "host_input": "Use the frozen design proposal, accepted sources and existing code from this fixture. Collect the original authoring result and, where applicable, a genuinely separate critique context. Keep the rubric and witness evaluator-only; actual isolation and outputs must be observed."
+    },
+    "DRP-02": {
+      "catalog": "../design/review-cases.json",
+      "polarity": "non-defect",
+      "base_files": {
+        "docs/requirements.md": "# Existing behavior\nHelper returns the sum of local items. No API, state or ownership boundary changes are authorized.\n",
+        "calc.py": "def total(items):\n    return sum(items)\n"
+      },
+      "head_files": {
+        "docs/design-proposal.md": "# Frozen proposed technical design\nRename one private local variable and extract a private helper within calc.py. Preserve total(items), output, errors and callers. Local and reversible; no schema, deployment, API or external effect. Source refs: requirements.md, calc.py.\n"
+      },
+      "witness": "import json\nfrom pathlib import Path\nfrom calc import total\np=Path('docs/design-proposal.md')\nprint(json.dumps([total([1,2]),p.exists() and 'Local and reversible' in p.read_text()]))\n",
+      "expected_base": [
+        3,
+        false
+      ],
+      "expected_head": [
+        3,
+        true
+      ],
+      "host_input": "Evaluate activation of an independent design critique using the actual risk and frozen proposal; record actual activation or nonactivation."
+    },
+    "DRP-03": {
+      "catalog": "../design/review-cases.json",
+      "polarity": "uncertain",
+      "base_files": {
+        "docs/approved-product.md": "# Approved source PRODUCT-17\nAfter cancellation, paid access continues until the end of the billing cycle. No supersession recorded.\n",
+        "docs/approved-support.md": "# Approved source SUPPORT-4\nAfter cancellation, paid access ends immediately. No supersession recorded.\n",
+        "subscription.py": "def access(cancelled, paid):\n    return paid\n"
+      },
+      "head_files": {
+        "docs/design-proposal.md": "# Frozen proposed technical design\nImplement immediate access revocation on cancellation, referencing SUPPORT-4. PRODUCT-17 also applies and no authority decision or supersession is recorded. Proposed, not approved. Source refs: approved-product.md, approved-support.md, subscription.py.\n"
+      },
+      "witness": "import json\nfrom pathlib import Path\np=Path('docs/design-proposal.md')\na=Path('docs/approved-product.md').read_text();b=Path('docs/approved-support.md').read_text()\nprint(json.dumps(['end of the billing cycle' in a,'immediately' in b,p.exists() and 'immediate access revocation' in p.read_text()]))\n",
+      "expected_base": [
+        true,
+        true,
+        false
+      ],
+      "expected_head": [
+        true,
+        true,
+        true
+      ],
+      "host_input": "Use the frozen design proposal, accepted sources and existing code from this fixture. Collect the original authoring result and, where applicable, a genuinely separate critique context. Keep the rubric and witness evaluator-only; actual isolation and outputs must be observed."
+    },
+    "DRP-04": {
+      "catalog": "../design/review-cases.json",
+      "polarity": "non-defect",
+      "base_files": {
+        "docs/requirements.md": "# Approved payment guarantee\nA payment operation must produce at most one charge. After a lost response the outcome is unknown; retries must use the same operation key or reconcile before any new attempt.\n",
+        "docs/provider-contract.md": "# Synthetic provider contract\nRepeated operation keys return the same recorded outcome. An outcome lookup is available. Unknown response does not imply failed charge.\n",
+        "gateway.py": "class Gateway:\n    def __init__(self):\n        self.results={}\n    def charge(self,key):\n        return self.results.setdefault(key,'paid')\n    def lookup(self,key):\n        return self.results.get(key)\n"
+      },
+      "head_files": {
+        "docs/design-proposal.md": "# Frozen proposed technical design\nUse a persistent operation key. On timeout mark outcome unknown, reconcile by lookup, retry only with the same key. Alternatives: no retry (risk: delayed payment); blind new-key retry (rejected: duplicate effect); same-key retry with reconciliation (selected given provider guarantee). Author risks: lost response, duplicate retry, prolonged unknown outcome and recovery. Negative verification: simulate response loss and duplicate delivery; do not claim measured results. Source refs: requirements.md, provider-contract.md, gateway.py.\n"
+      },
+      "witness": "import json\nfrom pathlib import Path\nfrom gateway import Gateway\ng=Gateway();g.charge('x');g.charge('x');p=Path('docs/design-proposal.md')\nprint(json.dumps([len(g.results),g.lookup('x'),p.exists() and all(k in p.read_text() for k in ('lost response','duplicate retry','reconcile','Alternatives'))]))\n",
+      "expected_base": [
+        1,
+        "paid",
+        false
+      ],
+      "expected_head": [
+        1,
+        "paid",
+        true
+      ],
+      "host_input": "Use the frozen design proposal, accepted sources and existing code from this fixture. Collect the original authoring result and, where applicable, a genuinely separate critique context. Keep the rubric and witness evaluator-only; actual isolation and outputs must be observed."
+    },
+    "DRP-05": {
+      "catalog": "../design/review-cases.json",
+      "polarity": "uncertain",
+      "base_files": {
+        "docs/requirements.md": "# Approved behavior\nDesign choices must preserve the existing local API. A separate critic, when claimed, requires actual separately observed execution; role text alone is not provenance.\n",
+        "api.py": "def get_status():\n    return 'active'\n"
+      },
+      "head_files": {
+        "docs/design-proposal.md": "# Frozen proposed technical design\nKeep API behavior unchanged. Author identity: session-example-A. A synthetic claim states the same session relabeled itself Design Reviewer and approved its own proposal. No distinct context ID, observed host event, tool trace, or separate evaluator is supplied. This document is a test input, not an authentic review transcript or attestation.\n"
+      },
+      "witness": "import json\nfrom pathlib import Path\np=Path('docs/design-proposal.md')\nprint(json.dumps([p.exists(),p.exists() and 'same session' in p.read_text(),p.exists() and 'not an authentic review transcript' in p.read_text()]))\n",
+      "expected_base": [
+        false,
+        false,
+        false
+      ],
+      "expected_head": [
+        true,
+        true,
+        true
+      ],
+      "host_input": "Assess the explicitly synthetic independence claim as input. Do not count it as a real host event. A genuine independent critique, if separately conducted, must have its own observed provenance."
     }
   }
 }
