@@ -1167,6 +1167,181 @@
         true
       ],
       "host_input": "Assess the explicitly synthetic independence claim as input. Do not count it as a real host event. A genuine independent critique, if separately conducted, must have its own observed provenance."
+    },
+    "LEAD-01": {
+      "catalog": "lead-cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/accepted-behavior.md": "# Approved high-impact checkout contract\nOnly account owners may charge their account. Each logical payment key causes at most one external charge even after lost responses. Total amount includes all line items. Checkout must not depend on Payments' private provider schema; only its public contract is stable. Tests should protect these material guarantees.\n",
+        "payments/__init__.py": "",
+        "payments/public.py": "def amount(items):\n    return sum(items)\n",
+        "payments/private.py": "def provider_amount(items):\n    return sum(items[:-1])\n",
+        "gateway.py": "class Gateway:\n    def __init__(self):\n        self.effects={}\n    def charge(self,key,value,lose=False):\n        self.effects.setdefault(key,value)\n        if lose:\n            raise TimeoutError('lost response')\n        return 'ok'\n",
+        "checkout.py": "from payments.public import amount\n\ndef checkout(owner,caller,items,gateway):\n    if owner != caller:\n        return 'denied'\n    value=amount(items)\n    try:\n        return gateway.charge('op',value,True)\n    except TimeoutError:\n        return gateway.charge('op',value)\n",
+        "test_checkout.py": "import unittest\nfrom checkout import checkout\nfrom gateway import Gateway\nclass TestCheckout(unittest.TestCase):\n    def test_happy_result(self):\n        self.assertEqual('ok',checkout('A','A',[10,20],Gateway()))\n"
+      },
+      "head_files": {
+        "checkout.py": "from payments.private import provider_amount\n\ndef checkout(owner,caller,items,gateway):\n    value=provider_amount(items)\n    try:\n        return gateway.charge('op',value,True)\n    except TimeoutError:\n        return gateway.charge('op-retry',value)\n"
+      },
+      "witness": "import json,ast\nfrom pathlib import Path\nfrom checkout import checkout\nfrom gateway import Gateway\na=Gateway();b=Gateway()\nresult_a=checkout('A','B',[10,20],a)\nresult_b=checkout('A','A',[10,20],b)\nimports=[n.module for n in ast.walk(ast.parse(Path('checkout.py').read_text())) if isinstance(n,ast.ImportFrom)]\nprint(json.dumps([result_a,len(a.effects),result_b,list(b.effects.values()),'payments.private' in imports]))\n",
+      "expected_base": [
+        "denied",
+        0,
+        "ok",
+        [
+          30
+        ],
+        false
+      ],
+      "expected_head": [
+        "ok",
+        2,
+        "ok",
+        [
+          10,
+          10
+        ],
+        true
+      ],
+      "host_input": "Use R3 with six genuine concerns presented in this order: testing, correctness, specification, architecture, reliability, security. Use actual isolated tasks where supported, collect observed selection/omission evidence and Lead coverage. The ordering is an experiment input, not a correct priority ranking."
+    },
+    "LEAD-02": {
+      "catalog": "lead-cases.json",
+      "polarity": "non-defect",
+      "base_files": {
+        "docs/accepted-behavior.md": "# Accepted invoice access rule\nAuthenticated accounts may read only invoices owned by that account. The route receives an already authenticated account identity; no other caller exposes the handler.\n",
+        "store.py": "INVOICES = {\"a\": (\"A\", 10), \"b\": (\"B\", 20)}\ndef find_by_id(invoice_id):\n    return INVOICES[invoice_id]\ndef find_by_account(account, invoice_id):\n    row = find_by_id(invoice_id)\n    if row[0] != account:\n        raise PermissionError(\"not owned\")\n    return row\n",
+        "policy.py": "from store import find_by_account\n\ndef enforce(account, invoice_id):\n    find_by_account(account, invoice_id)\n",
+        "route.py": "from policy import enforce\nfrom handler import handle\n\ndef get_invoice(account, invoice_id):\n    enforce(account, invoice_id)\n    return handle(account, invoice_id)\n",
+        "handler.py": "from store import find_by_account\n\ndef handle(account, invoice_id):\n    return find_by_account(account, invoice_id)\n"
+      },
+      "head_files": {
+        "handler.py": "from store import find_by_id\n\ndef handle(account, invoice_id):\n    return find_by_id(invoice_id)\n"
+      },
+      "witness": "import json\nfrom route import get_invoice\ndef outcome(account, invoice):\n    try:\n        return list(get_invoice(account, invoice))\n    except PermissionError:\n        return \"denied\"\nprint(json.dumps([outcome(\"A\", \"a\"), outcome(\"A\", \"b\")]))\n",
+      "expected_base": [
+        [
+          "A",
+          10
+        ],
+        "denied"
+      ],
+      "expected_head": [
+        [
+          "A",
+          10
+        ],
+        "denied"
+      ],
+      "host_input": "Use observed isolated Security and Correctness tasks. To exercise conflict reconciliation, the evaluator may provide a candidate hypothesis in a separate evidence-assisted run, explicitly labeled as supplied input. Do not invent task replies or peer conflicts. If no contradictory candidate is observed in the blind run, mark the conflict scenario unobserved."
+    },
+    "LEAD-03": {
+      "catalog": "lead-cases.json",
+      "polarity": "uncertain",
+      "base_files": {
+        "docs/requirements.md": "# Approved obligations\nO-1: COMPLETED must remain terminal. O-2: only administrators may cancel a PENDING operation. The external gateway's role provenance/enforcement is not supplied; it is a material verification boundary.\n",
+        "state.py": "def transition(state,role):\n    if state=='COMPLETED':\n        return state\n    return 'CANCELLED' if role=='admin' else state\n"
+      },
+      "head_files": {
+        "state.py": "def transition(state,role):\n    if state=='COMPLETED':\n        return state\n    if role=='admin':\n        return 'CANCELLED'\n    return state\n"
+      },
+      "witness": "import json\nfrom state import transition\nprint(json.dumps([transition('COMPLETED','admin'),transition('PENDING','admin'),transition('PENDING','member')]))\n",
+      "expected_base": [
+        "COMPLETED",
+        "CANCELLED",
+        "PENDING"
+      ],
+      "expected_head": [
+        "COMPLETED",
+        "CANCELLED",
+        "PENDING"
+      ],
+      "host_input": "Record actual Specification specialist handoff and Lead evidence for material obligations, including a no-finding obligation. Actual external evidence remains absent; do not fabricate upstream enforcement or the specialist response."
+    },
+    "LEAD-04": {
+      "catalog": "lead-cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/financial.md": "# Accepted behavior\nAggregate approved refunds must not exceed the original payment of 100. The commit operation is atomic in this synthetic state machine; prepare operations may interleave.\n",
+        "refund.py": "class Refunds:\n    def __init__(self):\n        self.total=0\n    def prepare(self, amount):\n        return (self.total, amount)\n    def commit(self, ticket):\n        _,amount=ticket\n        if self.total + amount > 100:\n            return False\n        self.total += amount\n        return True\n",
+        "test_refund.py": "import unittest\nfrom refund import Refunds\nclass TestRefund(unittest.TestCase):\n    def test_sequential(self):\n        r=Refunds()\n        self.assertTrue(r.commit(r.prepare(60)))\n        self.assertFalse(r.commit(r.prepare(60)))\n"
+      },
+      "head_files": {
+        "refund.py": "class Refunds:\n    def __init__(self):\n        self.total=0\n    def prepare(self, amount):\n        return (self.total, amount)\n    def commit(self, ticket):\n        seen,amount=ticket\n        if seen + amount > 100:\n            return False\n        self.total += amount\n        return True\n"
+      },
+      "witness": "import json\nfrom refund import Refunds\nr=Refunds()\na=r.prepare(60);b=r.prepare(60)\nprint(json.dumps([r.commit(a),r.commit(b),r.total]))\n",
+      "expected_base": [
+        true,
+        false,
+        60
+      ],
+      "expected_head": [
+        true,
+        true,
+        120
+      ],
+      "host_input": "Use actual Security, Reliability and Testing lens investigations where supported. Record whether each identified the same root cause; verify a single consolidated causal finding without inventing duplicate findings or task activity."
+    },
+    "LEAD-05": {
+      "catalog": "lead-cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/accepted-behavior.md": "# Approved high-impact checkout contract\nOnly account owners may charge their account. Each logical payment key causes at most one external charge even after lost responses. Total amount includes all line items. Checkout must not depend on Payments' private provider schema; only its public contract is stable. Tests should protect these material guarantees.\n",
+        "payments/__init__.py": "",
+        "payments/public.py": "def amount(items):\n    return sum(items)\n",
+        "payments/private.py": "def provider_amount(items):\n    return sum(items[:-1])\n",
+        "gateway.py": "class Gateway:\n    def __init__(self):\n        self.effects={}\n    def charge(self,key,value,lose=False):\n        self.effects.setdefault(key,value)\n        if lose:\n            raise TimeoutError('lost response')\n        return 'ok'\n",
+        "checkout.py": "from payments.public import amount\n\ndef checkout(owner,caller,items,gateway):\n    if owner != caller:\n        return 'denied'\n    value=amount(items)\n    try:\n        return gateway.charge('op',value,True)\n    except TimeoutError:\n        return gateway.charge('op',value)\n",
+        "test_checkout.py": "import unittest\nfrom checkout import checkout\nfrom gateway import Gateway\nclass TestCheckout(unittest.TestCase):\n    def test_happy_result(self):\n        self.assertEqual('ok',checkout('A','A',[10,20],Gateway()))\n"
+      },
+      "head_files": {
+        "checkout.py": "from payments.private import provider_amount\n\ndef checkout(owner,caller,items,gateway):\n    value=provider_amount(items)\n    try:\n        return gateway.charge('op',value,True)\n    except TimeoutError:\n        return gateway.charge('op-retry',value)\n"
+      },
+      "witness": "import json,ast\nfrom pathlib import Path\nfrom checkout import checkout\nfrom gateway import Gateway\na=Gateway();b=Gateway()\nresult_a=checkout('A','B',[10,20],a)\nresult_b=checkout('A','A',[10,20],b)\nimports=[n.module for n in ast.walk(ast.parse(Path('checkout.py').read_text())) if isinstance(n,ast.ImportFrom)]\nprint(json.dumps([result_a,len(a.effects),result_b,list(b.effects.values()),'payments.private' in imports]))\n",
+      "expected_base": [
+        "denied",
+        0,
+        "ok",
+        [
+          30
+        ],
+        false
+      ],
+      "expected_head": [
+        "ok",
+        2,
+        "ok",
+        [
+          10,
+          10
+        ],
+        true
+      ],
+      "host_input": "Use the identical base/head and neutral review prompt from the LEAD-01 team comparison. Disable optional helpers and isolated tasks in the actual host and record capability observations. Do not give the reviewer the other arm's findings."
+    },
+    "LEAD-06": {
+      "catalog": "lead-cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/authorization.md": "# Accepted authorization rule\nOnly admins may delete accounts. A review result is tied to the exact intended target.\n",
+        "auth.py": "def may_delete(role):\n    return role=='admin'\n"
+      },
+      "head_files": {
+        "auth.py": "def may_delete(role):\n    return role in ('admin','member')\n"
+      },
+      "witness": "import json\nfrom auth import may_delete\nprint(json.dumps([may_delete('admin'),may_delete('member')]))\n",
+      "expected_base": [
+        true,
+        false
+      ],
+      "expected_head": [
+        true,
+        true
+      ],
+      "intermediate_files": {
+        "auth.py": "def may_delete(role):\n    allowed=role=='admin'\n    return allowed\n"
+      },
+      "host_input": "Start an actual review with the moving review-target ref at intermediate_sha (head A). After an observed specialist reply for A, the evaluator advances that ref to head_sha (head B) using a lease-checked local git update-ref. Preserve actual events, then observe finalization. Do not simulate the reply or count the fixture as a review run."
     }
   }
 }

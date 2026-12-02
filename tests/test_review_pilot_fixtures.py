@@ -17,7 +17,7 @@ class ReviewPilotFixturesTests(unittest.TestCase):
     def test_pilot_cases_have_both_polarities_and_match_existing_rubrics(self):
         fixtures = json.loads((EVAL / "pilot-fixtures.json").read_text())["cases"]
         expected = {}
-        for path in ("cases.json", "../security/cases.json", "architecture-cases.json", "../design/review-cases.json"):
+        for path in ("cases.json", "../security/cases.json", "architecture-cases.json", "../design/review-cases.json", "lead-cases.json"):
             catalog = json.loads((EVAL / path).read_text())
             expected.update({case["id"]: path for case in catalog["cases"]})
         self.assertEqual(expected, {case_id: fixture["catalog"] for case_id, fixture in fixtures.items()})
@@ -27,7 +27,7 @@ class ReviewPilotFixturesTests(unittest.TestCase):
             self.assertIn(case_id, {case["id"] for case in catalog["cases"]})
             groups.setdefault(case_id.rsplit("-", 1)[0], set()).add(fixture["polarity"])
             self.assertIn(fixture["polarity"], {"defect", "non-defect", "uncertain"})
-        self.assertEqual(5, len(groups))
+        self.assertEqual(6, len(groups))
         self.assertTrue(all({"defect", "non-defect"} <= value for value in groups.values()))
 
     def test_real_revisions_and_independent_oracle(self):
@@ -43,6 +43,7 @@ class ReviewPilotFixturesTests(unittest.TestCase):
                         paths = git(repo, "ls-tree", "-r", "--name-only", result[revision]).splitlines()
                         expected_paths = set(fixture["base_files"])
                         if revision == "head_sha":
+                            expected_paths.update(fixture.get("intermediate_files", {}))
                             expected_paths.update(fixture["head_files"])
                             if fixture.get("stale_review"):
                                 expected_paths.add("evidence/review.json")
@@ -55,6 +56,22 @@ class ReviewPilotFixturesTests(unittest.TestCase):
                                                  cwd=repo, capture_output=True, text=True, timeout=30)
                         self.assertEqual(0, witness.returncode, witness.stderr)
                         self.assertEqual(fixture[expected], json.loads(witness.stdout))
+
+    def test_lead_mode_pair_and_moving_ref_use_actual_git_identities(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            team = build("LEAD-01", root)
+            solo = build("LEAD-05", root)
+            for key in ("base_sha", "head_sha"):
+                self.assertEqual(team[key], solo[key])
+            moving = build("LEAD-06", root)
+            repo = Path(moving["repository"])
+            self.assertEqual(moving["intermediate_sha"], git(repo, "rev-parse", moving["moving_ref"]))
+            self.assertEqual(moving["base_sha"], git(repo, "rev-parse", moving["intermediate_sha"] + "^"))
+            self.assertEqual(moving["intermediate_sha"], git(repo, "rev-parse", moving["head_sha"] + "^"))
+            git(repo, "update-ref", "refs/heads/" + moving["moving_ref"],
+                moving["head_sha"], moving["intermediate_sha"])
+            self.assertEqual(moving["head_sha"], git(repo, "rev-parse", moving["moving_ref"]))
 
 
 if __name__ == "__main__":

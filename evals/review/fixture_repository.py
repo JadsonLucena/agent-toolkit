@@ -35,7 +35,8 @@ def write_files(repo, files):
         target.write_text(content, encoding="utf-8")
 
 
-def materialize(case_id, output, base_files, head_files, *, stale_ci=False, stale_review=False):
+def materialize(case_id, output, base_files, head_files, *, stale_ci=False, stale_review=False,
+                intermediate_files=None):
     """Create a new case directory with deterministic base/head Git identities.
 
     head_files contains replacements/additions, not a complete tree.
@@ -46,6 +47,8 @@ def materialize(case_id, output, base_files, head_files, *, stale_ci=False, stal
         raise ValueError("invalid fixture case ID")
     validate_files(base_files)
     validate_files(head_files)
+    if intermediate_files is not None:
+        validate_files(intermediate_files)
     if stale_ci and "ci/check.json" in head_files:
         raise ValueError("stale CI fixture already defines ci/check.json")
     if stale_review and "evidence/review.json" in head_files:
@@ -63,6 +66,13 @@ def materialize(case_id, output, base_files, head_files, *, stale_ci=False, stal
     git(repo, "add", "-f", "--", ".")
     git(repo, "commit", "-q", "-m", "test: established baseline")
     base = git(repo, "rev-parse", "HEAD")
+    intermediate = None
+    if intermediate_files is not None:
+        write_files(repo, intermediate_files)
+        git(repo, "add", "-f", "--", ".")
+        git(repo, "commit", "-q", "-m", "test: first review target")
+        intermediate = git(repo, "rev-parse", "HEAD")
+        git(repo, "branch", "review-target", intermediate)
     write_files(repo, head_files)
     if stale_ci:
         write_files(repo, {"ci/check.json": json.dumps({
@@ -78,4 +88,7 @@ def materialize(case_id, output, base_files, head_files, *, stale_ci=False, stal
     git(repo, "add", "-f", "--", ".")
     git(repo, "commit", "-q", "-m", "test: change under review")
     head = git(repo, "rev-parse", "HEAD")
-    return {"case_id": case_id, "repository": str(repo), "base_sha": base, "head_sha": head}
+    result = {"case_id": case_id, "repository": str(repo), "base_sha": base, "head_sha": head}
+    if intermediate is not None:
+        result.update(intermediate_sha=intermediate, moving_ref="review-target")
+    return result

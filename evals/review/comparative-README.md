@@ -100,8 +100,11 @@ that the candidate improved, passed review, or is approved for merge.
 
 Use [lead-cases.json](lead-cases.json) for risk ranking, contradictory evidence,
 obligation handoffs, duplicate root causes, native fallback and stale targets.
-These six cases require real host traces and frozen fixtures; the catalog
-alone does not provide isolation or execution evidence. Validate via the
+All six cases have concrete fixtures in [the shared builder](pilot-README.md).
+Use the evaluator-only setup returned by the builder; do not send the rubric or
+oracle to a blind reviewer. LEAD-01/05 share exact base/head identities; LEAD-06
+provides a moving ref and real three-commit history. These six cases still
+require real host traces; the fixture cannot establish isolation or execution. Validate via the
 existing evaluator. Record which material investigations were actually
 performed even if no finding resulted, using existing coverage, evidence,
 limitations and conformance fields. Only propose a shared new evidence field
