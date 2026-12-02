@@ -13,6 +13,7 @@ Use when creating, extending, or modifying automated tests. Generate complete, m
 
 * Rule: `contexts/testing/rules/testing.md`
 * Optional input contract: `contracts/test-basis.md`
+* Input contract: `contracts/design-plan.md` for test mutation
 * Output contract: `contracts/test-evidence.md`
 
 ## Working State
@@ -40,10 +41,12 @@ flowchart TD
     Infer --> DefineSuccess["lowest sufficient level and coverage plan"]
     DefineSuccess --> Review["Testability Signals in testing.md"]
 
-    Review -->|No material issue| Generate["Test Structure and Design and Test Doubles in testing.md"]
+    Review -->|No material issue| PlanGate{"Approved durable plan and active intention verified?"}
+    PlanGate -->|Yes| Generate
+    PlanGate -->|No| Stop["Test Structure and Design and Test Doubles in testing.md"]
     Review -->|Material issue| DeveloperAlert
 
-    DeveloperAlert -->|Can continue safely| Generate
+    DeveloperAlert -->|Can continue safely| PlanGate
     DeveloperAlert -->|Requires developer decision| Stop
 
     Generate --> Verify["Determinism and Failure Behavior, Regression and Characterization in testing.md"]
@@ -53,7 +56,7 @@ flowchart TD
     Verify -->|Verification unavailable or blocked| Report
     Verify -->|Required fix out of scope| Report
 
-    Diagnose -->|Test-artifact defect can be fixed| Generate
+    Diagnose -->|Test-artifact defect can be fixed| PlanGate
     Diagnose -->|Production or out-of-scope defect| Report
     Diagnose -->|Material blocker or unproductive attempts| Report
 
