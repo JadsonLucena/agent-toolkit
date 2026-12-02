@@ -29,7 +29,12 @@ The adapter does not install SQLite or create the parent directory.
 
 No integration automatically calls external APIs, mutates the Git tree,
 publishes branches/PRs or replays effects. This adapter is a reference
-persistence component, not an executable Delivery Coordinator.
+persistence component, not an executable Delivery Coordinator or native Agent
+Loop. The host owns invocation, interruption, actual tool permissions and
+technical execution limits; the canonical Delivery workflow owns stage
+completion. A saved checkpoint does not prove that a stopped specialist
+completed its work or that an in-flight operation was canceled. See the
+[Agent Loop execution model](../../ARCHITECTURE.md#agent-loop-execution-model).
 
 Example CLI (metadata file must come from approved host state):
 
