@@ -13,9 +13,10 @@ Coordinate a change from Requirements and backlog through Design, Implementation
 
 Select the Delivery Coordinator and its cross-context workflow.
 
-* An explicit end-to-end request through PR creation selects `target_stage=pr-created`; otherwise select the requested stopping stage.
-* If the target or authorized mutation scope is absent, assess readiness read-only.
 * An explicit feedback request without a delivery target routes only the read-only `assess-feedback` capability.
+* Resolve the stopping stage from an explicit `target_stage`, then unambiguous natural-language intent, then a still-applicable explicitly retained prior target. An explicit end-to-end request through PR creation selects `target_stage=pr-created`. A task ID, workflow name, or inferred desire for completion alone does not select a stage. Conflicting stage and operation instructions or material ambiguity require a focused clarification; remain read-only until resolved.
+* Apply the following intent examples (not additional authorization): planning → `planned`; technical design → `designed`; implement → `implemented`; implement and review → `reviewed`; prepare PR locally → `pr-prepared`; implement and create PR → `pr-created`; explicit integration/merge → `integrated`. Do not infer publication from implementation or integration from publication.
+* Communicate the resolved target and material operation limits before mutation without redundant confirmation for unequivocal intent. If the target or authorized mutation scope is absent, assess readiness read-only and request only the missing material decision.
 * A target stage alone does not authorize code mutation. Once implementation mutation is authorized, verified in-scope atomic intentions may be locally committed under Git rules unless expressly prohibited.
 * An explicit, authorized PR-creation request can include initial non-force publication of its required, unpublished source branch under Git policy; implementation or a mere target stage never implies push. Updating existing remote refs, merge, release and deployment require separate authorization. Routed specialists retain their own checks and authority gates.
 
@@ -36,7 +37,7 @@ Select the Delivery Coordinator and its cross-context workflow.
 
 * Change objective, approved scope and current artifacts or source references.
 * Optional operational feedback or observed outcome references, with expected/actual behavior and source/revision identity when known; feedback assessment alone is read-only.
-* Explicit `target_stage`: `planned`, `designed`, `implemented`, `reviewed`, `pr-prepared`, `pr-created`, or `integrated`, plus applicable operation-level permissions. `pr-created` requires an explicit request to create PRs, including bounded initial branch publication only when necessary and permitted; `integrated` additionally requires merge authority and all repository prerequisites.
+* Resolved `target_stage` (explicit or unambiguous intent as above): `planned`, `designed`, `implemented`, `reviewed`, `pr-prepared`, `pr-created`, or `integrated`, plus applicable operation-level permissions. `pr-created` requires an explicit request to create PRs, including bounded initial branch publication only when necessary and permitted; `integrated` additionally requires merge authority and all repository prerequisites.
 * Existing repository snapshot, stage evidence, accepted source and scenario references with revision identity, Git-owned PR plan/Boundary when available, local-commit restrictions and blockers when known. Missing source material is retrieved only when relevant and authorized.
 * Runtime capabilities, intended PR base/head and PR publication state, review/check/approval evidence, repository branch protections, and resource/approval limits when known.
 
