@@ -14,17 +14,10 @@ from typing import Any, Protocol
 from git_scope import GitScopeError, git as git_bytes, git_inventory
 
 # Stable semantic concerns, with one specialist per distinct investigation.
-CONCERN_ROLES = {
-    "contract": "specification-reviewer",
-    "correctness": "correctness-reviewer",
-    "security": "security-reviewer",
-    "reliability": "reliability-reviewer",
-    "testing": "testing-reviewer",
-    "architecture": "architecture-reviewer",
-}
-CONCERN_ALIASES = {"specification": "contract", "spec": "contract", "arch": "architecture"}
-CONCERN_CHOICES = frozenset(CONCERN_ROLES) | frozenset(CONCERN_ALIASES)
-BOUNDS = {"R0": (0, 0), "R1": (0, 1), "R2": (2, 4), "R3": (3, 5)}
+from execution_evidence import (
+    CONCERN_ROLES, CONCERN_ALIASES, CONCERN_CHOICES, BOUNDS,
+    ExecutionEvidenceError, validate_execution,
+)
 REQUEST_KINDS = {"question", "challenge", "escalation"}
 SUPPORTED_KINDS = REQUEST_KINDS | {"observation", "response", "resolution"}
 MAX_RELAY_REQUESTS = 30
@@ -60,6 +53,7 @@ def freeze(
     direct_peer_supported: bool = False, lead_implemented_change: bool = False,
     review_id: str | None = None,
     concern_priorities: dict[str, dict[str, Any]] | None = None,
+    risk_rationale: str | None = None, capability_evidence: str | None = None,
 ) -> dict[str, Any]:
     """Freeze target and assign bounded lenses BEFORE any Task call."""
     if risk_profile not in BOUNDS:
@@ -148,6 +142,7 @@ def freeze(
         "repository": str(repo.resolve()), "target": dict(fresh["target"]),
         "scope": dict(scope), "mode": context["mode"],
         "changed_files": list(fresh["changed_files"]), "risk_profile": risk_profile,
+        "risk_rationale": risk_rationale, "capability_evidence": capability_evidence,
         "review_profile": context.get("review_profile", "advisory"),
         "selected_roles": [CONCERN_ROLES[c] for c in selected],
         "role_assignments": {
@@ -683,6 +678,8 @@ async def execute(
         "target": plan["target"], "scope": plan["scope"],
         "review_profile": plan.get("review_profile", "advisory"),
         "changed_files": plan["changed_files"], "risk_profile": plan["risk_profile"],
+        "risk_rationale": plan["risk_rationale"], "capability_evidence": plan["capability_evidence"],
+        "capabilities": plan["capabilities"],
         "execution_mode": execution_mode,
         "team_members": [
             {"role": role, "task_id": grouped[role]["task_id"],
@@ -721,6 +718,9 @@ def finalize(
     verified_blockers: list[Any], unresolved_material: list[Any],
     native_second_pass_evidence: list[str] | None = None,
     finding_dispositions: dict[str, str] | None = None,
+    plan: dict[str, Any] | None = None,
+    investigations: list[dict[str, Any]] | None = None,
+    review_rationale: str | None = None,
 ) -> dict[str, Any]:
     """Fail-closed independent lead decision after all files are reconciled."""
     try:
@@ -776,6 +776,15 @@ def finalize(
                     "source_evidence": list(native_second_pass_evidence),
                 },
             }
+    result = {**result, "investigations": investigations, "review_rationale": review_rationale}
+    try:
+        if plan is None:
+            raise ExecutionEvidenceError("missing original frozen team plan")
+        if plan.get("target") != context["target"] or plan.get("changed_files") != context["changed_files"]:
+            raise ExecutionEvidenceError("frozen team plan does not match reviewed target")
+        validate_execution(result, plan)
+    except ExecutionEvidenceError as exc:
+        reasons.append(str(exc))
     unconfirmed_blocker = bool(verified_blockers) and any(
         not isinstance(blocker, dict) or blocker.get("lead_confirmed") is not True
         for blocker in verified_blockers

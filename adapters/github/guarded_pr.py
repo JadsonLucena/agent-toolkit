@@ -21,6 +21,10 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+# Import the installed toolkit's sibling validator, not the reviewed repository.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "review"))
+from execution_evidence import ExecutionEvidenceError, validate_execution
+
 REQUIRED_CHECKS = {"lint", "tests"}
 MAX_EVIDENCE_BYTES = 2_000_000
 SIGNATURE_NAMESPACE = "agent-toolkit-code-review"
@@ -247,6 +251,10 @@ def verify_evidence(
         raise GateError("review has missing or unresolved material questions")
     if evidence.get("limitations") and not evidence.get("limitations_accepted_by_policy"):
         raise GateError("material review limitations have no explicit policy disposition")
+    try:
+        validate_execution(evidence)
+    except ExecutionEvidenceError as exc:
+        raise GateError(f"invalid Review execution evidence: {exc}") from exc
     return reviewer
 
 

@@ -1,0 +1,154 @@
+"""Shared semantic validation of Review execution records.
+
+Checks declarations and frozen-plan consistency, not the truth of source
+reads, Task identities, risk classification or runtime isolation. A protected
+deployment must obtain those observations from a trusted host.
+"""
+from __future__ import annotations
+
+from typing import Any
+
+CONCERN_ROLES = {
+    "contract": "specification-reviewer",
+    "correctness": "correctness-reviewer",
+    "security": "security-reviewer",
+    "reliability": "reliability-reviewer",
+    "testing": "testing-reviewer",
+    "architecture": "architecture-reviewer",
+}
+CONCERN_ALIASES = {"specification": "contract", "spec": "contract", "arch": "architecture"}
+CONCERN_CHOICES = frozenset(CONCERN_ROLES) | frozenset(CONCERN_ALIASES)
+BOUNDS = {"R0": (0, 0), "R1": (0, 1), "R2": (2, 4), "R3": (3, 5)}
+
+
+class ExecutionEvidenceError(ValueError):
+    """Missing or incompatible execution evidence."""
+
+
+def _text(value: Any) -> bool:
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _strings(value: Any) -> bool:
+    return isinstance(value, list) and bool(value) and all(_text(x) for x in value)
+
+
+def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = None) -> None:
+    """Validate a complete PASS record; optional trusted plan binds preparation."""
+    def require(condition: bool, message: str) -> None:
+        if not condition:
+            raise ExecutionEvidenceError(message)
+
+    risk = evidence.get("risk_profile")
+    require(isinstance(risk, str) and risk in BOUNDS, "missing or invalid risk_profile")
+    for key in ("review_id", "risk_rationale", "capability_evidence", "review_rationale"):
+        require(_text(evidence.get(key)), f"missing {key}")
+    caps = evidence.get("capabilities")
+    require(isinstance(caps, dict) and all(type(caps.get(k)) is bool for k in
+            ("task_available", "isolated_tasks", "direct_peer_supported")),
+            "missing observed runtime capabilities")
+    require(not caps["isolated_tasks"] or caps["task_available"], "inconsistent isolated Task capability")
+    require(not caps["direct_peer_supported"] or caps["isolated_tasks"], "inconsistent peer capability")
+    sizing = evidence.get("n_justification")
+    require(isinstance(sizing, dict), "missing n_justification")
+    concerns = sizing.get("distinct_concerns")
+    require(isinstance(concerns, list) and all(isinstance(x, str) and x in CONCERN_ROLES for x in concerns),
+            "missing or invalid distinct concerns")
+    require(len(set(concerns)) == len(concerns), "duplicate distinct concerns")
+    minimum, maximum = BOUNDS[risk]
+    require(type(sizing.get("minimum")) is int and type(sizing.get("maximum")) is int
+            and (sizing["minimum"], sizing["maximum"]) == (minimum, maximum), "risk sizing bounds mismatch")
+    available = caps["task_available"] and caps["isolated_tasks"]
+    use_team = available and risk != "R0" and (risk in ("R2", "R3") or bool(concerns))
+    if risk == "R2" and available:
+        require(len(concerns) >= minimum, "R2 requires at least two distinct concerns")
+    if risk == "R3":
+        require(bool(concerns), "R3 requires genuine distinct concerns")
+    ranked = concerns
+    if use_team and len(concerns) > maximum:
+        ranking = sizing.get("priority_ranking")
+        require(isinstance(ranking, list) and len(ranking) == len(concerns), "missing evidence-based concern ranking")
+        require(all(isinstance(x, dict) and isinstance(x.get("concern"), str)
+                    and type(x.get("rank")) is int and x["rank"] > 0
+                    and _text(x.get("reason")) for x in ranking), "invalid concern ranking")
+        require({x["concern"] for x in ranking} == set(concerns)
+                and len({x["rank"] for x in ranking}) == len(concerns), "incomplete concern ranking")
+        ranked = [x["concern"] for x in sorted(ranking, key=lambda x: x["rank"])]
+    expected_roles = {CONCERN_ROLES[x] for x in ranked[:maximum]} if use_team else set()
+    members = evidence.get("team_members")
+    require(isinstance(members, list) and all(isinstance(m, dict)
+            and _text(m.get("role")) and _text(m.get("reason")) and _text(m.get("task_id"))
+            for m in members), "missing specialist Task evidence")
+    ids = {m["task_id"] for m in members}
+    roles = {m["role"] for m in members}
+    require(len(ids) == len(roles) == len(members), "duplicate specialist role or Task ID")
+    require(roles == expected_roles, "specialist allocation conflicts with frozen risk/capabilities")
+    require(type(sizing.get("selected")) is int and sizing["selected"] == len(members),
+            "specialist N mismatch")
+    omissions = sizing.get("omitted_roles")
+    require(isinstance(omissions, dict) and set(omissions) == set(CONCERN_ROLES.values()) - roles
+            and all(_text(x) for x in omissions.values()), "missing omitted-role rationale")
+    if use_team and risk == "R3" and len(members) < minimum:
+        require(sizing.get("below_ideal_range") is True and _text(sizing.get("below_ideal_reason")),
+                "narrow R3 requires explicit below-ideal rationale")
+    mode = evidence.get("execution_mode")
+    require(mode in (("team-relayed", "team-live") if use_team else ("native-solo",)),
+            "execution_mode conflicts with risk and available isolated subagents")
+    coordination = evidence.get("coordination")
+    require(isinstance(coordination, dict), "missing collaboration transport")
+    peer = coordination.get("real_peer_delivery_observed")
+    transport = coordination.get("transport")
+    if mode == "team-live":
+        require(caps["direct_peer_supported"] and peer is True
+                and transport == "observed direct-peer audit"
+                and isinstance(evidence.get("peer_threads"), list) and bool(evidence["peer_threads"]),
+                "team-live requires observed direct peer exchange")
+    elif mode == "team-relayed":
+        require(peer is False and transport in ("Task+resume", "Task+new Task", "Task (no relay needed)"),
+                "team-relayed lacks Task/relay provenance")
+    else:
+        require(peer is False and transport == "none", "native-solo cannot claim team transport")
+    require(not evidence.get("unresolved_collaboration"), "unresolved material collaboration")
+    if plan is not None:
+        require(isinstance(plan, dict), "missing frozen team plan")
+        for key in ("review_id", "risk_profile", "risk_rationale", "capabilities", "capability_evidence"):
+            require(evidence.get(key) == plan.get(key), f"review evidence mismatches frozen {key}")
+        require(roles == set(plan.get("selected_roles", [])), "specialists mismatch frozen team plan")
+        require(plan.get("execution_mode") == ("team-relayed" if use_team else "native-solo"),
+                "inconsistent frozen team plan")
+        require(sizing == {**plan["n_justification"], "omitted_roles": plan["omitted_roles"]},
+                "review evidence mismatches frozen N justification")
+    verification = evidence.get("independent_verification")
+    require(isinstance(verification, dict), "missing verification record")
+    method = verification.get("mode")
+    raw = evidence.get("raw_findings")
+    require(isinstance(raw, list), "missing raw finding inventory")
+    needs_verifier = risk == "R3" or (use_team and risk == "R2" and bool(raw))
+    if needs_verifier or method != "not-required":
+        if use_team:
+            require(method == "isolated-agent" and _text(verification.get("task_id"))
+                    and verification["task_id"] not in ids
+                    and _strings(verification.get("inspected_files")),
+                    "required isolated verifier missing, reused or lacks source inspection")
+        else:
+            require(method == "native-second-pass" and verification.get("independent") is False
+                    and verification.get("completed") is True and _strings(verification.get("source_evidence")),
+                    "required native second pass lacks observed source evidence")
+    investigations = evidence.get("investigations")
+    require(isinstance(investigations, list) and bool(investigations), "missing material investigations")
+    observed = set()
+    for entry in investigations:
+        require(isinstance(entry, dict), "invalid material investigation")
+        concern = entry.get("concern")
+        require(isinstance(concern, str) and concern in set(concerns or ["scope"]), "unknown investigation concern")
+        for key in ("scenario", "expected_behavior", "observed_behavior", "counterevidence"):
+            require(_text(entry.get(key)), f"investigation lacks {key}")
+        refs = entry.get("source_refs")
+        require(isinstance(refs, list) and bool(refs) and all(isinstance(x, dict)
+                and _text(x.get("path")) and _text(x.get("location")) for x in refs),
+                "investigation lacks bounded inspected source")
+        require(entry.get("assessment") in ("supported", "nonblocking"),
+                "material investigation not resolved")
+        require(isinstance(entry.get("limitations"), list), "investigation lacks explicit limitations")
+        observed.add(concern)
+    require(observed == set(concerns or ["scope"]), "material investigation coverage incomplete")
