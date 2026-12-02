@@ -84,11 +84,11 @@ flowchart TD
 
     SplitFinding --> Verify
 
-    Verify --> ReviewCheck{"Code Review PASS with full coverage for exact head/base?"}
+    Verify --> ReviewCheck{"Code Review PASS with full coverage and contract-eligible execution evidence for exact head/base?"}
     ReviewCheck -->|Yes, current evidence| SelectTemplate
     ReviewCheck -->|Missing or stale| RequestReview["Review: request read-only Review-owned evaluation (advisory)"]
     ReviewCheck -->|FAIL or unresolved INCOMPLETE| ReviewGap
-    RequestReview --> ReviewResult{"Actual Review PASS and complete for final head/base?"}
+    RequestReview --> ReviewResult{"Actual Review PASS with complete contract-eligible evidence for final head/base?"}
     ReviewResult -->|Yes| SelectTemplate
     ReviewResult -->|No or unavailable| ReviewGap["Record Review findings and missing evidence"]
     ReviewGap -->|prepare| PreparedDraft
@@ -126,7 +126,7 @@ flowchart TD
     Blocked --> Done
 ```
 
-The diagram is the procedure. Apply the rule section named on each decision node. Do not restate it. In both `prepare` and `create` modes, check the final PR diff for existing Code Review evidence; if missing or stale, request an authorized read-only Review through its owning `contexts/review/skills/review-change/SKILL.md` (or equivalent host capability) with `review_profile=advisory`. Git consumes the resulting evidence and must not claim that its own inspection is Review. If Review or required tests/lint fail, `prepare` may return a local Draft, but `create` blocks publication regardless of `--draft`. A confirmed Review `FAIL` or unresolved material `INCOMPLETE` must be routed to its responsible correction owner; do not repeat unchanged Review merely to seek a different verdict. For existing diffs, assess decomposition in `prepare` without claiming that pre-implementation planning occurred. A scoped request for one increment does not authorize implementing the entire roadmap.
+The diagram is the procedure. Apply the rule section named on each decision node. Do not restate it. In both `prepare` and `create` modes, check the final PR diff for existing Code Review evidence; if missing, stale or lacking mandatory execution/investigation metadata, request an authorized read-only Review through its owning `contexts/review/skills/review-change/SKILL.md` (or equivalent host capability) with `review_profile=advisory`. Git consumes the resulting evidence under the contract's Pre-Pull-Request Consumption conditions and must not claim that its own inspection is Review. Inconsistent mode, missing mandatory investigation evidence or unsupported PASS blocks creation; do not fill missing facts on behalf of Review. If Review or required tests/lint fail, `prepare` may return a local Draft, but `create` blocks publication regardless of `--draft`. A confirmed Review `FAIL` or unresolved material `INCOMPLETE` must be routed to its responsible correction owner; do not repeat unchanged Review merely to seek a different verdict. For existing diffs, assess decomposition in `prepare` without claiming that pre-implementation planning occurred. A scoped request for one increment does not authorize implementing the entire roadmap.
 
 ## Decomposition Signals
 

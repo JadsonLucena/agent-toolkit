@@ -35,9 +35,17 @@ paths and any pinned external-context evidence.
 
 ## Execution metadata
 
-Frozen repository and target, risk, actual collaboration mode, team roles and
-runtime identities, bounded peer threads, independent verification provenance,
-N selection rationale and unresolved questions.
+Frozen repository, target and review ID, risk and source-backed rationale,
+actual host capabilities and evidence, actual collaboration mode, team roles and
+runtime identities (empty for solo), bounded peer threads, independent verification
+provenance, N selection rationale and unresolved questions.
+
+## Material investigations
+
+For each material concern, show bounded behavior, inspected source and expectation,
+observation, disconfirming evidence, assessment and limitations; distinguish
+unexecuted probes from results. Follow the execution and investigation evidence
+sections of `contracts/review-evidence.md`.
 
 Use machine evidence field names in English and human prose in the user's
 or project's language (or explicit `output_language`).
