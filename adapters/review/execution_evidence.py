@@ -109,11 +109,13 @@ def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = N
     else:
         require(peer is False and transport == "none", "native-solo cannot claim team transport")
     require(not evidence.get("unresolved_collaboration"), "unresolved material collaboration")
+    require(not evidence.get("specialist_uncertainties"), "unresolved specialist uncertainty")
     if plan is not None:
         require(isinstance(plan, dict), "missing frozen team plan")
         for key in ("review_id", "risk_profile", "risk_rationale", "capabilities", "capability_evidence"):
             require(evidence.get(key) == plan.get(key), f"review evidence mismatches frozen {key}")
         require(roles == set(plan.get("selected_roles", [])), "specialists mismatch frozen team plan")
+        require(evidence.get("target") == plan.get("target"), "execution target mismatches frozen plan")
         require(plan.get("execution_mode") == ("team-relayed" if use_team else "native-solo"),
                 "inconsistent frozen team plan")
         require(sizing == {**plan["n_justification"], "omitted_roles": plan["omitted_roles"]},
@@ -123,7 +125,11 @@ def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = N
     method = verification.get("mode")
     raw = evidence.get("raw_findings")
     require(isinstance(raw, list), "missing raw finding inventory")
-    needs_verifier = risk == "R3" or (use_team and risk == "R2" and bool(raw))
+    require(all(isinstance(f, dict) for f in raw), "invalid raw finding inventory")
+    needs_verifier = risk == "R3" or (use_team and risk == "R2" and bool(raw)) or (
+        use_team and risk == "R1" and any(f.get("blocking") is True
+        or f.get("severity") in ("critical", "high") for f in raw)
+    )
     if needs_verifier or method != "not-required":
         if use_team:
             require(method == "isolated-agent" and _text(verification.get("task_id"))

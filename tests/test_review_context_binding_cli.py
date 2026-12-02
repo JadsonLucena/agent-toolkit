@@ -14,6 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNNER = ROOT / "adapters" / "review" / "run_review.py"
+from review_execution_fixture import NATIVE_FLAGS, native_record
 
 
 def git(repo: Path, *args: str) -> str:
@@ -54,7 +55,7 @@ class CrossProcessReviewBindingTests(unittest.TestCase):
     def prepare(self):
         process = self.call(
             "--no-ocr", "--from", self.base, "--to", self.head,
-            "--risk-profile", "R3", "--concern", "security",
+            *NATIVE_FLAGS, "--risk-profile", "R3", "--concern", "security",
             "--prepare-only", "--out", str(self.context_file),
         )
         self.assertEqual(0, process.returncode, process.stderr + process.stdout)
@@ -66,6 +67,7 @@ class CrossProcessReviewBindingTests(unittest.TestCase):
 
     def evidence(self, context):
         proof = {
+            **native_record(context["team_plan"]),
             "review_status": "PASS", "review_profile": "advisory",
             "target": context["target"],
             "changed_files": context["changed_files"],
@@ -74,10 +76,6 @@ class CrossProcessReviewBindingTests(unittest.TestCase):
             "blocking_findings": [], "unresolved_questions": [],
             "review_id": context["team_plan"]["review_id"],
             "risk_profile": "R3", "execution_mode": "native-solo",
-            "independent_verification": {
-                "mode": "native-second-pass",
-                "source_evidence": "Service source and changed test assertions independently reread",
-            },
         }
         self.evidence_file.write_text(json.dumps(proof), encoding="utf-8")
 

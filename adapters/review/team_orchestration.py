@@ -116,7 +116,7 @@ def freeze(
     selected = ranked_concerns[:maximum] if risk_profile != "R0" else []
     if risk_profile == "R2" and task_available and isolated_tasks and len(selected) < minimum:
         raise TeamPlanningError(f"R2 needs {minimum}-{maximum} distinct concerns, not one all-purpose Task")
-    if risk_profile == "R3" and task_available and isolated_tasks and not selected:
+    if risk_profile == "R3" and not concerns:
         raise TeamPlanningError("R3 requires at least one genuine distinct concern")
     below_ideal = risk_profile == "R3" and 0 < len(selected) < minimum
     if risk_profile == "R1" and not concerns:
@@ -732,7 +732,7 @@ def finalize(
         same = fresh["target"] == context["target"] and fresh["changed_files"] == context["changed_files"]
     except (GitScopeError, OSError):
         same = False
-    required = set(result["changed_files"])
+    required = set(context["changed_files"])
     covered = set(lead_reviewed_files)
     if len(covered) != len(lead_reviewed_files) or not covered <= required:
         raise TeamPlanningError("lead declared duplicate or out-of-scope file coverage")
@@ -743,6 +743,8 @@ def finalize(
     ]
     if not same:
         reasons.append("reviewed Git target/fingerprint changed")
+    if result.get("target") != context["target"] or result.get("changed_files") != context["changed_files"] or result.get("repository") != context["repository"]:
+        reasons.append("specialist result does not match frozen repository/target/inventory")
     if covered != required:
         reasons.append("lead did not reconcile complete Git file inventory")
     if result["specialist_uncertainties"]:
@@ -780,7 +782,8 @@ def finalize(
     try:
         if plan is None:
             raise ExecutionEvidenceError("missing original frozen team plan")
-        if plan.get("target") != context["target"] or plan.get("changed_files") != context["changed_files"]:
+        if (plan.get("target") != context["target"] or plan.get("changed_files") != context["changed_files"]
+                or plan.get("repository") != context["repository"] or plan.get("review_profile") != context.get("review_profile", "advisory")):
             raise ExecutionEvidenceError("frozen team plan does not match reviewed target")
         validate_execution(result, plan)
     except ExecutionEvidenceError as exc:

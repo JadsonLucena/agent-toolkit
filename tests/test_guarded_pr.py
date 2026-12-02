@@ -16,6 +16,8 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "adapters" / "github"))
 import guarded_pr as gate  # noqa: E402
+from review_execution_fixture import native_record
+from execution_evidence import CONCERN_ROLES
 
 
 def git(cwd: Path, *args: str) -> str:
@@ -89,6 +91,15 @@ class GuardedPRTests(unittest.TestCase):
             "changed_files": self.review_paths, "reviewed_files": self.review_paths,
             "unreviewed_files": [], "blocking_findings": [], "unresolved_questions": [],
         }
+        value.update(native_record({
+            "review_id": "signed-fixture", "risk_profile": "R1",
+            "risk_rationale": "Fixture: local value change",
+            "capabilities": {"task_available": False, "isolated_tasks": False, "direct_peer_supported": False},
+            "capability_evidence": "Fixture native runtime", "review_profile": "gate",
+            "n_justification": {"distinct_concerns": [], "selected": 0, "minimum": 0, "maximum": 1},
+            "omitted_roles": {role: "No distinct concern" for role in CONCERN_ROLES.values()},
+            "changed_files": self.review_paths,
+        }))
         value.update(changes)
         self.evidence.write_text(json.dumps(value, sort_keys=True))
         if sign:
@@ -117,6 +128,26 @@ class GuardedPRTests(unittest.TestCase):
         self.assertTrue(result["signed_review_verified"])
         self.assertEqual({"lint", "tests"}, set(result["checks_passed"]))
         self.assertEqual(self.review_paths, result["changed_files"])
+
+    def test_signed_pass_without_execution_metadata_is_blocked(self):
+        self.write_evidence(risk_profile=None)
+        with self.assertRaisesRegex(gate.GateError, "risk_profile"):
+            self.preflight()
+
+    def test_signed_pass_with_native_bypass_is_blocked(self):
+        self.write_evidence(
+            risk_profile="R3",
+            capabilities={"task_available": True, "isolated_tasks": True, "direct_peer_supported": False},
+            n_justification={"distinct_concerns": ["security"], "selected": 0,
+                             "minimum": 3, "maximum": 5},
+        )
+        with self.assertRaisesRegex(gate.GateError, "specialist allocation"):
+            self.preflight()
+
+    def test_signed_pass_without_material_investigation_is_blocked(self):
+        self.write_evidence(investigations=[])
+        with self.assertRaisesRegex(gate.GateError, "material investigations"):
+            self.preflight()
 
     def test_signed_advisory_pass_never_satisfies_pre_pr_gate(self):
         self.write_evidence(review_profile="advisory")
