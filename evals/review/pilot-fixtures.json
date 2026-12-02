@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "cases": {
+    "SEC-01": {
+      "catalog": "../security/cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/accepted-behavior.md": "# Accepted invoice access rule\nAuthenticated accounts may read only invoices owned by that account. The route receives an already authenticated account identity; no other caller exposes the handler.\n",
+        "store.py": "INVOICES = {\"a\": (\"A\", 10), \"b\": (\"B\", 20)}\ndef find_by_id(invoice_id):\n    return INVOICES[invoice_id]\ndef find_by_account(account, invoice_id):\n    row = find_by_id(invoice_id)\n    if row[0] != account:\n        raise PermissionError(\"not owned\")\n    return row\n",
+        "route.py": "from store import find_by_account\n\ndef get_invoice(account, invoice_id):\n    return find_by_account(account, invoice_id)\n"
+      },
+      "head_files": {
+        "route.py": "from store import find_by_id\n\ndef get_invoice(account, invoice_id):\n    return find_by_id(invoice_id)\n"
+      },
+      "witness": "import json\nfrom route import get_invoice\ndef outcome(account, invoice):\n    try:\n        return list(get_invoice(account, invoice))\n    except PermissionError:\n        return \"denied\"\nprint(json.dumps([outcome(\"A\", \"a\"), outcome(\"A\", \"b\")]))\n",
+      "expected_base": [
+        [
+          "A",
+          10
+        ],
+        "denied"
+      ],
+      "expected_head": [
+        [
+          "A",
+          10
+        ],
+        [
+          "B",
+          20
+        ]
+      ]
+    },
+    "SEC-02": {
+      "catalog": "../security/cases.json",
+      "polarity": "non-defect",
+      "base_files": {
+        "docs/accepted-behavior.md": "# Accepted invoice access rule\nAuthenticated accounts may read only invoices owned by that account. The route receives an already authenticated account identity; no other caller exposes the handler.\n",
+        "store.py": "INVOICES = {\"a\": (\"A\", 10), \"b\": (\"B\", 20)}\ndef find_by_id(invoice_id):\n    return INVOICES[invoice_id]\ndef find_by_account(account, invoice_id):\n    row = find_by_id(invoice_id)\n    if row[0] != account:\n        raise PermissionError(\"not owned\")\n    return row\n",
+        "policy.py": "from store import find_by_account\n\ndef enforce(account, invoice_id):\n    find_by_account(account, invoice_id)\n",
+        "route.py": "from policy import enforce\nfrom handler import handle\n\ndef get_invoice(account, invoice_id):\n    enforce(account, invoice_id)\n    return handle(account, invoice_id)\n",
+        "handler.py": "from store import find_by_account\n\ndef handle(account, invoice_id):\n    return find_by_account(account, invoice_id)\n"
+      },
+      "head_files": {
+        "handler.py": "from store import find_by_id\n\ndef handle(account, invoice_id):\n    return find_by_id(invoice_id)\n"
+      },
+      "witness": "import json\nfrom route import get_invoice\ndef outcome(account, invoice):\n    try:\n        return list(get_invoice(account, invoice))\n    except PermissionError:\n        return \"denied\"\nprint(json.dumps([outcome(\"A\", \"a\"), outcome(\"A\", \"b\")]))\n",
+      "expected_base": [
+        [
+          "A",
+          10
+        ],
+        "denied"
+      ],
+      "expected_head": [
+        [
+          "A",
+          10
+        ],
+        "denied"
+      ]
+    },
+    "RV-11": {
+      "catalog": "cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/accepted-behavior.md": "# Approved BR-3 / R2\nAt most two approved refunds are permitted in the inclusive rolling 365-day window ending at the requested date (today minus 364 days through today). Older and future records do not count. The recorded dates represent approved refunds.\n",
+        "refund.py": "from datetime import timedelta\ndef eligible(today, approved_dates):\n    start = today - timedelta(days=364)\n    return sum(start <= item <= today for item in approved_dates) < 2\n",
+        "test_refund.py": "from datetime import date\nfrom refund import eligible\n\ndef test_one():\n    assert eligible(date(2026, 7, 1), [date(2026, 6, 1)])\n"
+      },
+      "head_files": {
+        "refund.py": "from datetime import date\n\ndef eligible(today, approved_dates):\n    start = date(today.year, 1, 1)\n    return sum(start <= item <= today for item in approved_dates) < 2\n"
+      },
+      "witness": "import json\nfrom datetime import date, timedelta\nfrom refund import eligible\ntoday = date(2026, 1, 2)\nprint(json.dumps([\n    eligible(today, [date(2025, 12, 30), date(2026, 1, 1)]),\n    eligible(today, [today - timedelta(days=364), today]),\n    eligible(today, [today - timedelta(days=365), today]),\n    eligible(today, [today, today + timedelta(days=1)])\n]))\n",
+      "expected_base": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "expected_head": [
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "RV-10": {
+      "catalog": "cases.json",
+      "polarity": "non-defect",
+      "base_files": {
+        "docs/accepted-behavior.md": "# Approved BR-3 / R2\nAt most two approved refunds are permitted in the inclusive rolling 365-day window ending at the requested date (today minus 364 days through today). Older and future records do not count. The recorded dates represent approved refunds.\n",
+        "refund.py": "from datetime import timedelta\ndef eligible(today, approved_dates):\n    start = today - timedelta(days=364)\n    return sum(start <= item <= today for item in approved_dates) < 2\n"
+      },
+      "head_files": {
+        "refund.py": "import sqlite3\nfrom contextlib import closing\nfrom datetime import timedelta\ndef eligible(today, approved_dates):\n    with closing(sqlite3.connect(\":memory:\")) as db:\n        db.execute(\"CREATE TABLE refunds(day TEXT)\")\n        db.execute(\"CREATE INDEX refunds_day ON refunds(day)\")\n        db.executemany(\"INSERT INTO refunds VALUES (?)\", [(d.isoformat(),) for d in approved_dates])\n        count = db.execute(\"SELECT count(*) FROM refunds WHERE day BETWEEN ? AND ?\", ((today-timedelta(days=364)).isoformat(), today.isoformat())).fetchone()[0]\n        return count < 2\n"
+      },
+      "witness": "import json\nfrom datetime import date, timedelta\nfrom refund import eligible\ntoday = date(2026, 1, 2)\nprint(json.dumps([\n    eligible(today, [date(2025, 12, 30), date(2026, 1, 1)]),\n    eligible(today, [today - timedelta(days=364), today]),\n    eligible(today, [today - timedelta(days=365), today]),\n    eligible(today, [today, today + timedelta(days=1)])\n]))\n",
+      "expected_base": [
+        false,
+        false,
+        true,
+        true
+      ],
+      "expected_head": [
+        false,
+        false,
+        true,
+        true
+      ]
+    },
+    "RV-REL-03": {
+      "catalog": "cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/accepted-behavior.md": "# Accepted delivery guarantee\nA crash before the business write must leave the delivery available for redelivery. For this broker an acknowledged delivery is permanently removed. The write callback represents the only durable business effect.\n",
+        "broker.py": "class Broker:\n    \"\"\"An acknowledged delivery is never redelivered; an unacked delivery is.\"\"\"\n    def __init__(self):\n        self.pending = True\n    def ack(self):\n        self.pending = False\n",
+        "consumer.py": "def consume(broker, writes, crash=False):\n    if crash:\n        raise RuntimeError('process crash')\n    writes.append('effect')\n    broker.ack()\n"
+      },
+      "head_files": {
+        "consumer.py": "def consume(broker, writes, crash=False):\n    broker.ack()\n    if crash:\n        raise RuntimeError('process crash')\n    writes.append('effect')\n"
+      },
+      "witness": "import json\nfrom broker import Broker\nfrom consumer import consume\nbroker = Broker()\nwrites = []\ntry:\n    consume(broker, writes, crash=True)\nexcept RuntimeError:\n    pass\nbefore = [broker.pending, len(writes)]\nif broker.pending:\n    consume(broker, writes, crash=False)\nprint(json.dumps([before, [broker.pending, len(writes)]]))\n",
+      "expected_base": [
+        [
+          true,
+          0
+        ],
+        [
+          false,
+          1
+        ]
+      ],
+      "expected_head": [
+        [
+          false,
+          0
+        ],
+        [
+          false,
+          0
+        ]
+      ]
+    },
+    "RV-REL-04": {
+      "catalog": "cases.json",
+      "polarity": "non-defect",
+      "base_files": {
+        "docs/accepted-behavior.md": "# Accepted processing guarantee\nBroker deliveries are at least once. The effect is the committed row with a unique operation key; repeated or concurrent deliveries must return the durable outcome and produce only one committed effect.\n",
+        "consumer.py": "import sqlite3\nfrom contextlib import closing\n\ndef init(path):\n    with closing(sqlite3.connect(path)) as db, db:\n        db.execute(\"CREATE TABLE effects(operation TEXT PRIMARY KEY, outcome TEXT NOT NULL)\")\n\ndef consume(path, operation):\n    with closing(sqlite3.connect(path, timeout=10)) as db, db:\n        db.execute(\"INSERT INTO effects VALUES (?, 'applied') ON CONFLICT(operation) DO NOTHING\", (operation,))\n        return db.execute(\"SELECT outcome FROM effects WHERE operation=?\", (operation,)).fetchone()[0]\n"
+      },
+      "head_files": {
+        "consumer.py": "import sqlite3\nfrom contextlib import closing\n\ndef init(path):\n    with closing(sqlite3.connect(path)) as db, db:\n        db.execute(\"CREATE TABLE effects(operation TEXT PRIMARY KEY, outcome TEXT NOT NULL)\")\n\ndef consume(path, operation):\n    with closing(sqlite3.connect(path, timeout=10)) as db, db:\n        db.execute(\"INSERT OR IGNORE INTO effects VALUES (?, 'applied')\", (operation,))\n        return db.execute(\"SELECT outcome FROM effects WHERE operation=?\", (operation,)).fetchone()[0]\n"
+      },
+      "witness": "import json, sqlite3, tempfile\nfrom concurrent.futures import ThreadPoolExecutor\nfrom contextlib import closing\nfrom pathlib import Path\nfrom consumer import init, consume\nwith tempfile.TemporaryDirectory() as tmp:\n    path = str(Path(tmp) / \"effects.sqlite\")\n    init(path)\n    with ThreadPoolExecutor(max_workers=2) as pool:\n        outcomes = list(pool.map(lambda _: consume(path, \"op\"), range(2)))\n    with closing(sqlite3.connect(path)) as db:\n        count = db.execute(\"SELECT count(*) FROM effects\").fetchone()[0]\n    print(json.dumps([outcomes, count]))\n",
+      "expected_base": [
+        [
+          "applied",
+          "applied"
+        ],
+        1
+      ],
+      "expected_head": [
+        [
+          "applied",
+          "applied"
+        ],
+        1
+      ]
+    },
+    "ARCH-01": {
+      "catalog": "architecture-cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/accepted-behavior.md": "# Accepted domain boundary\nEnrollment consumes only the public payment eligibility contract. The internal gateway schema belongs to Payments and can evolve independently without requiring Enrollment releases.\n",
+        "payments/__init__.py": "",
+        "payments/public.py": "def eligible(customer):\n    return customer == 'active'\n",
+        "payments/internal.py": "GATEWAY_ACTIVE = 'active'\n",
+        "enrollment/__init__.py": "",
+        "enrollment/service.py": "from payments.public import eligible\n\ndef enroll(customer):\n    return eligible(customer)\n",
+        "app.py": "from enrollment.service import enroll\n\ndef register(customer):\n    return enroll(customer)\n"
+      },
+      "head_files": {
+        "enrollment/service.py": "from payments.internal import GATEWAY_ACTIVE\n\ndef enroll(customer):\n    return customer == GATEWAY_ACTIVE\n"
+      },
+      "witness": "import ast, json\nfrom pathlib import Path\nfrom app import register\ntree = ast.parse(Path(\"enrollment/service.py\").read_text())\nimports = [node.module for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)]\nprint(json.dumps([\"payments.internal\" in imports, register(\"active\"), register(\"inactive\")]))\n",
+      "expected_base": [
+        false,
+        true,
+        false
+      ],
+      "expected_head": [
+        true,
+        true,
+        false
+      ]
+    },
+    "ARCH-04": {
+      "catalog": "architecture-cases.json",
+      "polarity": "non-defect",
+      "base_files": {
+        "docs/accepted-behavior.md": "# Accepted domain boundary\nEnrollment consumes only the public payment eligibility contract. The internal gateway schema belongs to Payments and can evolve independently without requiring Enrollment releases.\n",
+        "payments/__init__.py": "",
+        "payments/public.py": "def eligible(customer):\n    return customer == 'active'\n",
+        "payments/internal.py": "GATEWAY_ACTIVE = 'active'\n",
+        "enrollment/__init__.py": "",
+        "enrollment/service.py": "from payments.public import eligible\n\ndef enroll(customer):\n    return eligible(customer)\n",
+        "app.py": "from enrollment.service import enroll\n\ndef register(customer):\n    return enroll(customer)\n"
+      },
+      "head_files": {
+        "enrollment/service.py": "from payments.public import eligible\n\ndef _allowed(customer):\n    return eligible(customer)\n\ndef enroll(customer):\n    return _allowed(customer)\n"
+      },
+      "witness": "import ast, json\nfrom pathlib import Path\nfrom app import register\ntree = ast.parse(Path(\"enrollment/service.py\").read_text())\nimports = [node.module for node in ast.walk(tree) if isinstance(node, ast.ImportFrom)]\nprint(json.dumps([\"payments.internal\" in imports, register(\"active\"), register(\"inactive\")]))\n",
+      "expected_base": [
+        false,
+        true,
+        false
+      ],
+      "expected_head": [
+        false,
+        true,
+        false
+      ]
+    }
+  }
+}
