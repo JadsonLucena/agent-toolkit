@@ -59,8 +59,6 @@ Example for an R3 payment/authorization change with Cursor-like isolated Tasks:
 ```bash
 python3 /path/to/agent-toolkit/adapters/review/run_review.py \
   --repo . --from main --to HEAD \
-  --risk-profile "$RISK" --risk-rationale "$RISK_REASON" \
-  --no-isolated-subagents --capability-evidence "$CAPABILITY_EVIDENCE" \
   --risk-profile R3 --risk-rationale "$RISK_REASON" \
   --capability-evidence "$CAPABILITY_EVIDENCE" \
   --concern correctness --concern reliability --concern security \
