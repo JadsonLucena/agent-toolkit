@@ -31,7 +31,7 @@ class PlanStoreTests(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        self.path = Path(self.tmp.name) / "plans.sqlite"
+        self.path = Path(self.tmp.name).resolve() / "plans.sqlite"
         self.store = PlanStore(self.path, [])
         self.addCleanup(self.store.close)
         self.plan = example()
