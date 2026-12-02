@@ -16,18 +16,15 @@ from fixture_repository import git
 class ReviewPilotFixturesTests(unittest.TestCase):
     def test_pilot_cases_have_both_polarities_and_match_existing_rubrics(self):
         fixtures = json.loads((EVAL / "pilot-fixtures.json").read_text())["cases"]
-        self.assertEqual(8, len(fixtures))
+        self.assertGreaterEqual(len(fixtures), 30)
         groups = {}
         for case_id, fixture in fixtures.items():
             catalog = json.loads((EVAL / fixture["catalog"]).read_text())
             self.assertIn(case_id, {case["id"] for case in catalog["cases"]})
             groups.setdefault(case_id.rsplit("-", 1)[0], set()).add(fixture["polarity"])
-            if fixture["polarity"] == "defect":
-                self.assertNotEqual(fixture["expected_base"], fixture["expected_head"])
-            else:
-                self.assertEqual(fixture["expected_base"], fixture["expected_head"])
+            self.assertIn(fixture["polarity"], {"defect", "non-defect", "uncertain"})
         self.assertEqual(4, len(groups))
-        self.assertTrue(all(value == {"defect", "non-defect"} for value in groups.values()))
+        self.assertTrue(all({"defect", "non-defect"} <= value for value in groups.values()))
 
     def test_real_revisions_and_independent_oracle(self):
         fixtures = json.loads((EVAL / "pilot-fixtures.json").read_text())["cases"]
@@ -43,6 +40,12 @@ class ReviewPilotFixturesTests(unittest.TestCase):
                         expected_paths = set(fixture["base_files"])
                         if revision == "head_sha":
                             expected_paths.update(fixture["head_files"])
+                            if fixture.get("stale_review"):
+                                expected_paths.add("evidence/review.json")
+                                evidence = json.loads((repo / "evidence/review.json").read_text())
+                                self.assertTrue(evidence["synthetic"])
+                                self.assertEqual(result["base_sha"], evidence["target"]["head_sha"])
+                                self.assertNotEqual(result["head_sha"], evidence["target"]["head_sha"])
                         self.assertEqual(expected_paths, set(paths))
                         witness = subprocess.run([sys.executable, "-B", "-c", fixture["witness"]],
                                                  cwd=repo, capture_output=True, text=True, timeout=30)

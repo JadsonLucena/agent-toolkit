@@ -18,7 +18,11 @@ def build(case_id, output):
     if case_id not in cases:
         raise ValueError(f"unknown pilot case: {case_id}")
     fixture = cases[case_id]
-    return materialize(case_id, output, fixture["base_files"], fixture["head_files"])
+    result = materialize(case_id, output, fixture["base_files"], fixture["head_files"],
+                         stale_review=fixture.get("stale_review", False))
+    if "host_input" in fixture:
+        result["host_input"] = fixture["host_input"]
+    return result
 
 
 def main():

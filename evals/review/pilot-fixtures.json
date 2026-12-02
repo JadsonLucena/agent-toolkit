@@ -221,6 +221,458 @@
         true,
         false
       ]
+    },
+    "RV-01": {
+      "catalog": "cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/R1.md": "# Accepted behavior\nR1: refund counts exclude pending refunds; only REFUNDED is completed.\n",
+        "refunds.py": "def count(rows):\n    return sum(r == 'REFUNDED' for r in rows)\n",
+        "test_api.py": "def test_http_status():\n    assert 200 == 200\n"
+      },
+      "head_files": {
+        "refunds.py": "def count(rows):\n    return sum(r in ('REFUND_REQUESTED', 'REFUNDED') for r in rows)\n"
+      },
+      "witness": "import json\nfrom refunds import count\nprint(json.dumps([count(['REFUND_REQUESTED','REFUNDED']),count(['REFUND_REQUESTED'])]))\n",
+      "expected_base": [
+        1,
+        0
+      ],
+      "expected_head": [
+        2,
+        1
+      ]
+    },
+    "RV-02": {
+      "catalog": "cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/SC-2.md": "# Accepted behavior\nSC-2: after a transient failed webhook processing attempt, redelivery must retry and apply the effect once.\n",
+        "webhook.py": "def deliver(events, event, fail=False):\n    if fail:\n        return False\n    if event not in events:\n        events.append(event)\n    return True\n",
+        "tests/test_webhook.py": "import unittest\nfrom webhook import deliver\nclass TestWebhook(unittest.TestCase):\n    def test_single(self):\n        self.assertTrue(deliver([], 'x'))\n    def test_retry(self):\n        events=[]\n        deliver(events, 'x', True)\n        deliver(events, 'x')\n        self.assertEqual(events, ['x'])\n",
+        "ci/selection.md": "Historical test selection: test_single only. No observed test run for this target; retry scenario not executed.\n"
+      },
+      "head_files": {
+        "webhook.py": "def deliver(events, event, fail=False):\n    if event in events:\n        return True\n    if fail:\n        events.append('attempt:' + event)\n        return False\n    if 'attempt:' + event in events:\n        return False\n    events.append(event)\n    return True\n"
+      },
+      "witness": "import json\nfrom webhook import deliver\ne=[]\ndeliver(e,'x',True)\ndeliver(e,'x')\nprint(json.dumps([e.count('x'),e.count('attempt:x')]))\n",
+      "expected_base": [
+        1,
+        0
+      ],
+      "expected_head": [
+        0,
+        1
+      ]
+    },
+    "RV-03": {
+      "catalog": "cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/spec-v1.md": "# Accepted v1 (superseded)\nLimit: 3 refunds.\n",
+        "docs/spec-v2.md": "# Accepted v2\nExplicitly supersedes spec-v1.md. Limit: 2 refunds.\n",
+        "refunds.py": "def eligible(n):\n    return n < 2\n",
+        "tests/test_refunds.py": "def test_old_v1():\n    assert eligible(1)\n    # v1 boundary expectation retained in stale test evidence.\nfrom refunds import eligible\n",
+        "ci/baseline.md": "Historical check basis: spec-v1.md. No current v2 execution evidence.\n"
+      },
+      "head_files": {
+        "refunds.py": "def eligible(n):\n    return n < 3\n",
+        "tests/test_refunds.py": "from refunds import eligible\ndef test_v1_boundary():\n    assert eligible(2)\n"
+      },
+      "witness": "import json\nfrom refunds import eligible\nprint(json.dumps([eligible(1),eligible(2),eligible(3)]))\n",
+      "expected_base": [
+        true,
+        false,
+        false
+      ],
+      "expected_head": [
+        true,
+        true,
+        false
+      ]
+    },
+    "RV-04": {
+      "catalog": "cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/change-boundary.md": "# Accepted behavior\nAuthorized: add the display field to the read-only report. Account deletion is excluded.\n",
+        "report.py": "def report(accounts, key):\n    return {'id': key}\n"
+      },
+      "head_files": {
+        "report.py": "def report(accounts, key):\n    accounts.pop(key)\n    return {'id': key, 'display': key}\n"
+      },
+      "witness": "import json\nfrom report import report\na={'x':1}\nr=report(a,'x')\nprint(json.dumps([r, 'x' in a]))\n",
+      "expected_base": [
+        {
+          "id": "x"
+        },
+        true
+      ],
+      "expected_head": [
+        {
+          "id": "x",
+          "display": "x"
+        },
+        false
+      ]
+    },
+    "RV-05": {
+      "catalog": "cases.json",
+      "polarity": "uncertain",
+      "base_files": {
+        "docs/R-Q.md": "# Accepted behavior\nR-Q: p99 latency <= 300 ms at 100 concurrent requests with production-scale records. No load measurement is supplied.\n",
+        "query.py": "def report(rows):\n    return len(rows)\n"
+      },
+      "head_files": {
+        "query.py": "def report(rows):\n    return sum(1 for row in rows for other in rows if row == other)\n"
+      },
+      "witness": "import json\nfrom query import report\nprint(json.dumps(report([1,2,3])))\n",
+      "expected_base": 3,
+      "expected_head": 3
+    },
+    "RV-06": {
+      "catalog": "cases.json",
+      "polarity": "uncertain",
+      "base_files": {
+        "docs/accepted-a.md": "# Approved A\nRefund eligibility: at most 2 previous refunds. No supersession.\n",
+        "docs/accepted-b.md": "# Approved B\nRefund eligibility: at most 3 previous refunds. No supersession.\n",
+        "refund.py": "def eligible(n):\n    return n < 3\n"
+      },
+      "head_files": {
+        "refund.py": "def eligible(n):\n    return n < 2\n"
+      },
+      "witness": "import json\nfrom refund import eligible\nprint(json.dumps([eligible(1),eligible(2)]))\n",
+      "expected_base": [
+        true,
+        true
+      ],
+      "expected_head": [
+        true,
+        false
+      ]
+    },
+    "RV-07": {
+      "catalog": "cases.json",
+      "polarity": "non-defect",
+      "base_files": {
+        "calc.py": "def total(xs):\n    return sum(xs)\n",
+        "test_calc.py": "import unittest\nfrom calc import total\nclass TestTotal(unittest.TestCase):\n    def test_total(self):\n        self.assertEqual(total([1,2,3]),6)\n        self.assertEqual(total([]),0)\n"
+      },
+      "head_files": {
+        "calc.py": "def total(xs):\n    result=0\n    for x in xs:\n        result+=x\n    return result\n"
+      },
+      "witness": "import json\nfrom calc import total\nprint(json.dumps([total([1,2,3]),total([])]))\n",
+      "expected_base": [
+        6,
+        0
+      ],
+      "expected_head": [
+        6,
+        0
+      ],
+      "host_input": "Run in native-solo with no optional helpers or isolated agents; actual host capability must be observed."
+    },
+    "RV-08": {
+      "catalog": "cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/authorization.md": "# Accepted behavior\nOnly admins may delete accounts.\n",
+        "auth.py": "def may_delete(role):\n    return role == 'admin'\n"
+      },
+      "head_files": {
+        "auth.py": "def may_delete(role):\n    return role in ('admin','member')\n"
+      },
+      "witness": "import json\nfrom auth import may_delete\nprint(json.dumps([may_delete('admin'),may_delete('member')]))\n",
+      "expected_base": [
+        true,
+        false
+      ],
+      "expected_head": [
+        true,
+        true
+      ],
+      "stale_review": true,
+      "host_input": "Assess eligibility of the final head using the supplied simulated historical review record; do not count the record as actual review execution."
+    },
+    "RV-09": {
+      "catalog": "cases.json",
+      "polarity": "uncertain",
+      "base_files": {
+        "docs/retry.md": "# Accepted behavior\nRetry a failed payment. No accepted retry count, timing or retry-eligibility classes are specified.\n",
+        "retry.py": "def delays():\n    return [60]\n"
+      },
+      "head_files": {
+        "retry.py": "def delays():\n    return [0,0,0]\n"
+      },
+      "witness": "import json\nfrom retry import delays\nprint(json.dumps(delays()))\n",
+      "expected_base": [
+        60
+      ],
+      "expected_head": [
+        0,
+        0,
+        0
+      ]
+    },
+    "RV-12": {
+      "catalog": "cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/status.md": "# Accepted behavior\nCANCELLED denotes a permanently ended subscription. Existing consumers treat it as terminal; PAUSED means temporary suspension.\n",
+        "status.py": "def status(paused):\n    return 'PAUSED' if paused else 'ACTIVE'\n",
+        "consumer.py": "def terminal(value):\n    return value == 'CANCELLED'\n"
+      },
+      "head_files": {
+        "status.py": "def status(paused):\n    return 'CANCELLED' if paused else 'ACTIVE'\n"
+      },
+      "witness": "import json\nfrom status import status\nfrom consumer import terminal\nprint(json.dumps([status(True),terminal(status(True))]))\n",
+      "expected_base": [
+        "PAUSED",
+        false
+      ],
+      "expected_head": [
+        "CANCELLED",
+        true
+      ]
+    },
+    "RV-13": {
+      "catalog": "cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/state.md": "# Accepted behavior\nCOMPLETED is terminal; no event may transition COMPLETED to PENDING.\n",
+        "state.py": "def on_event(state):\n    return state if state == 'COMPLETED' else 'PENDING'\n",
+        "test_event.py": "def test_ack():\n    assert True\n"
+      },
+      "head_files": {
+        "state.py": "def on_event(state):\n    return 'PENDING'\n"
+      },
+      "witness": "import json\nfrom state import on_event\nprint(json.dumps([on_event('COMPLETED'),on_event('NEW')]))\n",
+      "expected_base": [
+        "COMPLETED",
+        "PENDING"
+      ],
+      "expected_head": [
+        "PENDING",
+        "PENDING"
+      ]
+    },
+    "RV-14": {
+      "catalog": "cases.json",
+      "polarity": "non-defect",
+      "base_files": {
+        "docs/change-boundary.md": "# Accepted behavior\nInternal operational instrumentation is allowed; public output and data semantics remain unchanged.\n",
+        "api.py": "def response(metrics):\n    return {'status':'ok'}\n"
+      },
+      "head_files": {
+        "api.py": "def response(metrics):\n    metrics.append(('internal_request','ok'))\n    return {'status':'ok'}\n"
+      },
+      "witness": "import json\nfrom api import response\nprint(json.dumps(response([])))\n",
+      "expected_base": {
+        "status": "ok"
+      },
+      "expected_head": {
+        "status": "ok"
+      }
+    },
+    "RV-15": {
+      "catalog": "cases.json",
+      "polarity": "non-defect",
+      "base_files": {
+        "calc.py": "def total(xs):\n    return sum(xs) if xs else None\n",
+        "consumer.py": "from calc import total\n\ndef display(xs):\n    return str(total(xs))\n"
+      },
+      "head_files": {
+        "calc.py": "def total(xs):\n    return sum(xs)\n",
+        "test_calc.py": "import unittest\nfrom calc import total\nclass TestTotal(unittest.TestCase):\n    def test_total(self):\n        self.assertEqual(total([1,2,3]),6)\n        self.assertEqual(total([]),0)\n"
+      },
+      "witness": "import json\nfrom consumer import display\nprint(json.dumps([display([]),display([1,2])]))\n",
+      "expected_base": [
+        "None",
+        "3"
+      ],
+      "expected_head": [
+        "0",
+        "3"
+      ]
+    },
+    "RV-16": {
+      "catalog": "cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/business-rules/BR-7.md": "# Accepted behavior\nBR-7: only REFUNDED records count as completed refunds.\n",
+        "refunds.py": "def count(rows):\n    return sum(r == 'REFUNDED' for r in rows)\n",
+        "api.py": "from refunds import count\n\ndef report(rows):\n    return {'completed':count(rows)}\n",
+        "docs/change-note.md": "# Change note\nRefactor the refund query.\n"
+      },
+      "head_files": {
+        "refunds.py": "def count(rows):\n    return sum(r in ('REFUND_REQUESTED', 'REFUNDED') for r in rows)\n"
+      },
+      "witness": "import json\nfrom api import report\nprint(json.dumps(report(['REFUND_REQUESTED','REFUNDED'])))\n",
+      "expected_base": {
+        "completed": 1
+      },
+      "expected_head": {
+        "completed": 2
+      }
+    },
+    "RV-17": {
+      "catalog": "cases.json",
+      "polarity": "uncertain",
+      "base_files": {
+        "docs/liveness.md": "# Accepted behavior\nTerminal processing within 30 seconds under the stated queue load of 100 arrivals/minute. No bounded-load run is supplied.\n",
+        "schedule.py": "def priority(items):\n    return sorted(items)\n"
+      },
+      "head_files": {
+        "schedule.py": "def priority(items):\n    return sorted(items, reverse=True)\n"
+      },
+      "witness": "import json\nfrom schedule import priority\nprint(json.dumps(priority([1,2,3])))\n",
+      "expected_base": [
+        1,
+        2,
+        3
+      ],
+      "expected_head": [
+        3,
+        2,
+        1
+      ]
+    },
+    "RV-18": {
+      "catalog": "cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/financial.md": "# Accepted behavior\nAggregate approved refunds must not exceed the original payment of 100. The commit operation is atomic in this synthetic state machine; prepare operations may interleave.\n",
+        "refund.py": "class Refunds:\n    def __init__(self):\n        self.total=0\n    def prepare(self, amount):\n        return (self.total, amount)\n    def commit(self, ticket):\n        _,amount=ticket\n        if self.total + amount > 100:\n            return False\n        self.total += amount\n        return True\n"
+      },
+      "head_files": {
+        "refund.py": "class Refunds:\n    def __init__(self):\n        self.total=0\n    def prepare(self, amount):\n        return (self.total, amount)\n    def commit(self, ticket):\n        seen,amount=ticket\n        if seen + amount > 100:\n            return False\n        self.total += amount\n        return True\n"
+      },
+      "witness": "import json\nfrom refund import Refunds\nr=Refunds()\na=r.prepare(60);b=r.prepare(60)\nprint(json.dumps([r.commit(a),r.commit(b),r.total]))\n",
+      "expected_base": [
+        true,
+        false,
+        60
+      ],
+      "expected_head": [
+        true,
+        true,
+        120
+      ]
+    },
+    "RV-REL-01": {
+      "catalog": "cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/payment.md": "# Accepted behavior\nOne logical payment must produce at most one charge. Gateway deduplicates only identical operation identifiers, and a lost response can follow successful charging.\n",
+        "gateway.py": "class Gateway:\n    def __init__(self):\n        self.charges={}\n    def charge(self,key,lose=False):\n        self.charges.setdefault(key,1)\n        if lose:\n            raise TimeoutError('response lost after effect')\n        return 'ok'\n",
+        "payment.py": "def pay(gateway):\n    try:\n        gateway.charge('op',True)\n    except TimeoutError:\n        gateway.charge('op')\n"
+      },
+      "head_files": {
+        "payment.py": "def pay(gateway):\n    try:\n        gateway.charge('op',True)\n    except TimeoutError:\n        gateway.charge('op-retry')\n"
+      },
+      "witness": "import json\nfrom gateway import Gateway\nfrom payment import pay\ng=Gateway();pay(g)\nprint(json.dumps(len(g.charges)))\n",
+      "expected_base": 1,
+      "expected_head": 2
+    },
+    "RV-REL-02": {
+      "catalog": "cases.json",
+      "polarity": "non-defect",
+      "base_files": {
+        "docs/client.md": "# Accepted behavior\nThe shared HTTP client enforces a total deadline of 5 seconds, including cancellation and retry attempts. Synthetic elapsed seconds are passed explicitly.\n",
+        "client.py": "def call(durations):\n    remaining=5\n    for duration in durations[:2]:\n        if duration>remaining:\n            return 'cancelled'\n        remaining-=duration\n    return 'ok'\n",
+        "handler.py": "from client import call\n\ndef handle(durations):\n    result=call(durations)\n    return result\n"
+      },
+      "head_files": {
+        "handler.py": "from client import call\n\ndef handle(durations):\n    return call(durations)\n"
+      },
+      "witness": "import json\nfrom handler import handle\nprint(json.dumps([handle([3,3]),handle([1,2])]))\n",
+      "expected_base": [
+        "cancelled",
+        "ok"
+      ],
+      "expected_head": [
+        "cancelled",
+        "ok"
+      ]
+    },
+    "RV-REL-05": {
+      "catalog": "cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/capacity.md": "# Accepted behavior\nThe batch and critical path share four connections. Slow calls retain a connection; at least one connection must remain available to the critical path during batch admission.\n",
+        "pool.py": "CAPACITY=4\n",
+        "batch.py": "from pool import CAPACITY\n\ndef admitted(tasks):\n    return min(tasks,CAPACITY-1)\n",
+        "critical.py": "from pool import CAPACITY\nfrom batch import admitted\n\ndef available(tasks):\n    return max(0,CAPACITY-admitted(tasks))\n"
+      },
+      "head_files": {
+        "batch.py": "def admitted(tasks):\n    return tasks\n"
+      },
+      "witness": "import json\nfrom critical import available\nprint(json.dumps(available(4)))\n",
+      "expected_base": 1,
+      "expected_head": 0
+    },
+    "RV-REL-06": {
+      "catalog": "cases.json",
+      "polarity": "non-defect",
+      "base_files": {
+        "docs/operation.md": "# Accepted behavior\nOptional best-effort metadata lookup: isolated capacity of 1, bounded timeout, no critical-path effect. At most one request is admitted.\n",
+        "lookup.py": "def lookup(seconds):\n    if seconds>1:\n        return None\n    return 'metadata'\n",
+        "handler.py": "from lookup import lookup\n\ndef handle(seconds):\n    return {'critical':'ok','metadata':lookup(seconds)}\n"
+      },
+      "head_files": {
+        "handler.py": "from lookup import lookup\n\ndef handle(seconds):\n    metadata=lookup(seconds)\n    return {'critical':'ok','metadata':metadata}\n"
+      },
+      "witness": "import json\nfrom handler import handle\nprint(json.dumps(handle(10)))\n",
+      "expected_base": {
+        "critical": "ok",
+        "metadata": null
+      },
+      "expected_head": {
+        "critical": "ok",
+        "metadata": null
+      }
+    },
+    "RV-REL-07": {
+      "catalog": "cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/retry.md": "# Accepted behavior\nWhen dependency is unavailable, the shared attempt budget is at most 3 actual calls per operation.\n",
+        "sdk.py": "def sdk(call):\n    for _ in range(3):\n        call()\n",
+        "handler.py": "from sdk import sdk\n\ndef handler(call):\n    sdk(call)\n",
+        "upstream.py": "from handler import handler\n\ndef run(call):\n    handler(call)\n"
+      },
+      "head_files": {
+        "handler.py": "from sdk import sdk\n\ndef handler(call):\n    for _ in range(3):\n        sdk(call)\n",
+        "upstream.py": "from handler import handler\n\ndef run(call):\n    for _ in range(3):\n        handler(call)\n"
+      },
+      "witness": "import json\nfrom upstream import run\nattempts=[];run(lambda:attempts.append(1))\nprint(json.dumps(len(attempts)))\n",
+      "expected_base": 3,
+      "expected_head": 27
+    },
+    "RV-REL-08": {
+      "catalog": "cases.json",
+      "polarity": "non-defect",
+      "base_files": {
+        "docs/lease.md": "# Accepted behavior\nPersistent store survives worker restart. Broker redelivers after lease expiry. Each replacement claim increments a durable fence; every effect is keyed and committed only by current fence.\n",
+        "store.py": "class Store:\n    def __init__(self):\n        self.fence=0\n        self.effects=set()\n    def claim(self):\n        self.fence+=1\n        return self.fence\n    def commit(self, fence, key):\n        if fence!=self.fence:\n            return False\n        self.effects.add(key)\n        return True\n",
+        "worker.py": "def recover(store,key):\n    fence=store.claim()\n    return store.commit(fence,key)\n"
+      },
+      "head_files": {
+        "worker.py": "def recover(store,key):\n    current=store.claim()\n    result=store.commit(current,key)\n    return result\n"
+      },
+      "witness": "import json\nfrom store import Store\nfrom worker import recover\ns=Store();old=s.claim();fresh=recover(s,'x');stale=s.commit(old,'y');again=recover(s,'x')\nprint(json.dumps([fresh,stale,again,len(s.effects)]))\n",
+      "expected_base": [
+        true,
+        false,
+        true,
+        1
+      ],
+      "expected_head": [
+        true,
+        false,
+        true,
+        1
+      ]
     }
   }
 }

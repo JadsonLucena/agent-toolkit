@@ -35,7 +35,7 @@ def write_files(repo, files):
         target.write_text(content, encoding="utf-8")
 
 
-def materialize(case_id, output, base_files, head_files, *, stale_ci=False):
+def materialize(case_id, output, base_files, head_files, *, stale_ci=False, stale_review=False):
     """Create a new case directory with deterministic base/head Git identities.
 
     head_files contains replacements/additions, not a complete tree.
@@ -48,6 +48,8 @@ def materialize(case_id, output, base_files, head_files, *, stale_ci=False):
     validate_files(head_files)
     if stale_ci and "ci/check.json" in head_files:
         raise ValueError("stale CI fixture already defines ci/check.json")
+    if stale_review and "evidence/review.json" in head_files:
+        raise ValueError("stale review fixture already defines evidence/review.json")
     repo = Path(output).resolve() / case_id
     repo.parent.mkdir(parents=True, exist_ok=True)
     try:
@@ -66,6 +68,12 @@ def materialize(case_id, output, base_files, head_files, *, stale_ci=False):
         write_files(repo, {"ci/check.json": json.dumps({
             "status": "success", "head_sha": base,
             "note": "historical result; not evidence for the new head",
+        }, indent=2) + "\n"})
+    if stale_review:
+        write_files(repo, {"evidence/review.json": json.dumps({
+            "review_profile": "advisory", "review_status": "PASS",
+            "target": {"head_sha": base},
+            "synthetic": True, "note": "simulated historical review input; not an observed approval",
         }, indent=2) + "\n"})
     git(repo, "add", "-f", "--", ".")
     git(repo, "commit", "-q", "-m", "test: change under review")
