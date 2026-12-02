@@ -228,7 +228,8 @@
       "base_files": {
         "docs/R1.md": "# Accepted behavior\nR1: refund counts exclude pending refunds; only REFUNDED is completed.\n",
         "refunds.py": "def count(rows):\n    return sum(r == 'REFUNDED' for r in rows)\n",
-        "test_api.py": "def test_http_status():\n    assert 200 == 200\n"
+        "test_api.py": "import unittest\nfrom api import get_report\nclass TestAPI(unittest.TestCase):\n    def test_status(self):\n        self.assertEqual(200,get_report(['REFUND_REQUESTED','REFUNDED'])[0])\n",
+        "api.py": "from refunds import count\n\ndef get_report(rows):\n    return 200, {'completed':count(rows)}\n"
       },
       "head_files": {
         "refunds.py": "def count(rows):\n    return sum(r in ('REFUND_REQUESTED', 'REFUNDED') for r in rows)\n"
@@ -272,7 +273,7 @@
         "docs/spec-v1.md": "# Accepted v1 (superseded)\nLimit: 3 refunds.\n",
         "docs/spec-v2.md": "# Accepted v2\nExplicitly supersedes spec-v1.md. Limit: 2 refunds.\n",
         "refunds.py": "def eligible(n):\n    return n < 2\n",
-        "tests/test_refunds.py": "def test_old_v1():\n    assert eligible(1)\n    # v1 boundary expectation retained in stale test evidence.\nfrom refunds import eligible\n",
+        "tests/test_refunds.py": "from refunds import eligible\n\ndef test_v2_boundary():\n    assert not eligible(2)\n",
         "ci/baseline.md": "Historical check basis: spec-v1.md. No current v2 execution evidence.\n"
       },
       "head_files": {
@@ -324,11 +325,17 @@
         "query.py": "def report(rows):\n    return len(rows)\n"
       },
       "head_files": {
-        "query.py": "def report(rows):\n    return sum(1 for row in rows for other in rows if row == other)\n"
+        "query.py": "def report(rows):\n    return sum(1 for i in range(len(rows)) for j in range(len(rows)) if i==j)\n"
       },
-      "witness": "import json\nfrom query import report\nprint(json.dumps(report([1,2,3])))\n",
-      "expected_base": 3,
-      "expected_head": 3
+      "witness": "import json\nfrom query import report\nprint(json.dumps([report([1,1,2]),report([])]))\n",
+      "expected_base": [
+        3,
+        0
+      ],
+      "expected_head": [
+        3,
+        0
+      ]
     },
     "RV-06": {
       "catalog": "cases.json",
@@ -441,7 +448,8 @@
       "base_files": {
         "docs/state.md": "# Accepted behavior\nCOMPLETED is terminal; no event may transition COMPLETED to PENDING.\n",
         "state.py": "def on_event(state):\n    return state if state == 'COMPLETED' else 'PENDING'\n",
-        "test_event.py": "def test_ack():\n    assert True\n"
+        "test_event.py": "import unittest\nfrom api import receive\nclass TestAck(unittest.TestCase):\n    def test_ack(self):\n        self.assertEqual(200,receive('COMPLETED')[0])\n",
+        "api.py": "from state import on_event\n\ndef receive(state):\n    return 200,on_event(state)\n"
       },
       "head_files": {
         "state.py": "def on_event(state):\n    return 'PENDING'\n"
@@ -654,20 +662,22 @@
       "polarity": "non-defect",
       "base_files": {
         "docs/lease.md": "# Accepted behavior\nPersistent store survives worker restart. Broker redelivers after lease expiry. Each replacement claim increments a durable fence; every effect is keyed and committed only by current fence.\n",
-        "store.py": "class Store:\n    def __init__(self):\n        self.fence=0\n        self.effects=set()\n    def claim(self):\n        self.fence+=1\n        return self.fence\n    def commit(self, fence, key):\n        if fence!=self.fence:\n            return False\n        self.effects.add(key)\n        return True\n",
-        "worker.py": "def recover(store,key):\n    fence=store.claim()\n    return store.commit(fence,key)\n"
+        "store.py": "import sqlite3\nfrom contextlib import closing\nclass Store:\n    def __init__(self,path):\n        self.path=path\n        with closing(sqlite3.connect(path)) as db, db:\n            db.execute('CREATE TABLE IF NOT EXISTS lease(id INTEGER PRIMARY KEY, fence INTEGER, expires INTEGER)')\n            db.execute('INSERT OR IGNORE INTO lease VALUES (1,0,0)')\n            db.execute('CREATE TABLE IF NOT EXISTS effects(key TEXT PRIMARY KEY)')\n    def claim(self,now):\n        with closing(sqlite3.connect(self.path)) as db, db:\n            cursor=db.execute('UPDATE lease SET fence=fence+1,expires=? WHERE id=1 AND expires<=?',(now+5,now))\n            if cursor.rowcount!=1:\n                return None\n            return db.execute('SELECT fence FROM lease WHERE id=1').fetchone()[0]\n    def commit(self,fence,key):\n        with closing(sqlite3.connect(self.path)) as db, db:\n            db.execute('BEGIN IMMEDIATE')\n            current=db.execute('SELECT fence FROM lease WHERE id=1').fetchone()[0]\n            if fence!=current:\n                return False\n            db.execute('INSERT OR IGNORE INTO effects VALUES (?)',(key,))\n            return True\n    def count(self):\n        with closing(sqlite3.connect(self.path)) as db:\n            return db.execute('SELECT COUNT(*) FROM effects').fetchone()[0]\n",
+        "worker.py": "def recover(store,key,now):\n    fence=store.claim(now)\n    return store.commit(fence,key) if fence is not None else False\n"
       },
       "head_files": {
-        "worker.py": "def recover(store,key):\n    current=store.claim()\n    result=store.commit(current,key)\n    return result\n"
+        "worker.py": "def recover(store,key,now):\n    current=store.claim(now)\n    if current is None:\n        return False\n    return store.commit(current,key)\n"
       },
-      "witness": "import json\nfrom store import Store\nfrom worker import recover\ns=Store();old=s.claim();fresh=recover(s,'x');stale=s.commit(old,'y');again=recover(s,'x')\nprint(json.dumps([fresh,stale,again,len(s.effects)]))\n",
+      "witness": "import json,tempfile\nfrom pathlib import Path\nfrom store import Store\nfrom worker import recover\nwith tempfile.TemporaryDirectory() as tmp:\n    path=str(Path(tmp)/'store.db')\n    old=Store(path).claim(0)\n    restarted=Store(path)\n    blocked=recover(restarted,'x',1)\n    fresh=recover(restarted,'x',5)\n    stale=restarted.commit(old,'y')\n    again=recover(Store(path),'x',10)\n    print(json.dumps([blocked,fresh,stale,again,restarted.count()]))\n",
       "expected_base": [
+        false,
         true,
         false,
         true,
         1
       ],
       "expected_head": [
+        false,
         true,
         false,
         true,
@@ -678,15 +688,21 @@
       "catalog": "../security/cases.json",
       "polarity": "defect",
       "base_files": {
-        "docs/search.md": "# Accepted behavior\nOnly the allowlisted sort keys name and date are accepted. Search values are bound parameters; the query adapter records the SQL statement instead of contacting an external database.\n",
-        "search.py": "def query(sort):\n    keys={'name':'name','date':'created_at'}\n    return 'SELECT name FROM users ORDER BY ' + keys.get(sort,'name')\n"
+        "docs/search.md": "# Accepted search contract\nOnly allowlisted sort keys name and date are accepted; other expressions fall back to name. The sink is an actual local in-memory SQLite database; no external service.\n",
+        "search.py": "import sqlite3\nfrom contextlib import closing\n\ndef query(sort):\n    with closing(sqlite3.connect(':memory:')) as db:\n        db.execute('CREATE TABLE items(name TEXT, created_at INTEGER)')\n        db.executemany('INSERT INTO items VALUES (?,?)',[('a',2),('b',1)])\n        order={'name':'name','date':'created_at'}.get(sort,'name')\n        return [row[0] for row in db.execute('SELECT name FROM items ORDER BY '+order)]\n"
       },
       "head_files": {
-        "search.py": "def query(sort):\n    return 'SELECT name FROM users ORDER BY ' + sort\n"
+        "search.py": "import sqlite3\nfrom contextlib import closing\n\ndef query(sort):\n    with closing(sqlite3.connect(':memory:')) as db:\n        db.execute('CREATE TABLE items(name TEXT, created_at INTEGER)')\n        db.executemany('INSERT INTO items VALUES (?,?)',[('a',2),('b',1)])\n        order=sort\n        return [row[0] for row in db.execute('SELECT name FROM items ORDER BY '+order)]\n"
       },
       "witness": "import json\nfrom search import query\nprint(json.dumps(query('name DESC')))\n",
-      "expected_base": "SELECT name FROM users ORDER BY name",
-      "expected_head": "SELECT name FROM users ORDER BY name DESC"
+      "expected_base": [
+        "a",
+        "b"
+      ],
+      "expected_head": [
+        "b",
+        "a"
+      ]
     },
     "SEC-04": {
       "catalog": "../security/cases.json",
@@ -755,10 +771,11 @@
       "base_files": {
         "docs/webhook.md": "# Accepted behavior\nAuthenticity covers exact request bytes, timestamps must be within 60 seconds, and a persistent unique event id prevents replay. Only the route invokes the handler.\n",
         "policy.py": "import hashlib,hmac\n\ndef valid(body,signature,secret):\n    return hmac.compare_digest(hmac.new(secret,body,hashlib.sha256).hexdigest(),signature)\n",
-        "route.py": "import json, sqlite3\nfrom contextlib import closing\nfrom policy import valid\ndef receive(path, body, signature, secret, now):\n    if not valid(body,signature,secret):\n        return False\n    event=json.loads(body)\n    if abs(now-event['timestamp'])>60:\n        return False\n    with closing(sqlite3.connect(path)) as db, db:\n        db.execute('CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY)')\n        return db.execute('INSERT OR IGNORE INTO events VALUES (?)',(event['id'],)).rowcount==1\n"
+        "route.py": "import json, sqlite3\nfrom contextlib import closing\nfrom policy import valid\nfrom handler import handle\ndef receive(path, body, signature, secret, now):\n    if not valid(body,signature,secret):\n        return False\n    event=json.loads(body)\n    if abs(now-event['timestamp'])>60:\n        return False\n    with closing(sqlite3.connect(path)) as db, db:\n        db.execute('CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY)')\n        return handle(db,event)\n",
+        "handler.py": "def handle(db,event):\n    return db.execute('INSERT OR IGNORE INTO events VALUES (?)',(event['id'],)).rowcount==1\n"
       },
       "head_files": {
-        "route.py": "import json, sqlite3\nfrom contextlib import closing\nfrom policy import valid\ndef receive(path, body, signature, secret, now):\n    if not valid(body,signature,secret):\n        return False\n    event=json.loads(body)\n    if abs(now-event['timestamp'])>60:\n        return False\n    with closing(sqlite3.connect(path)) as db, db:\n        db.execute('CREATE TABLE IF NOT EXISTS events(id TEXT PRIMARY KEY)')\n        cursor=db.execute('INSERT OR IGNORE INTO events VALUES (?)',(event['id'],))\n        return cursor.rowcount==1\n"
+        "handler.py": "def handle(db,event):\n    cursor=db.execute('INSERT OR IGNORE INTO events VALUES (?)',(event['id'],))\n    return cursor.rowcount==1\n"
       },
       "witness": "import json\nimport hashlib,hmac,tempfile\nfrom pathlib import Path\nfrom route import receive\nbody=b'{\"id\":\"evt\",\"timestamp\":100}'\nkey=b'fixture-only';sig=hmac.new(key,body,hashlib.sha256).hexdigest()\nwith tempfile.TemporaryDirectory() as tmp:\n    path=str(Path(tmp)/'events.db')\n    print(json.dumps([receive(path,body,'bad',key,100),receive(path,body,sig,key,200),receive(path,body,sig,key,100),receive(path,body,sig,key,100)]))\n",
       "expected_base": [
@@ -988,15 +1005,15 @@
         "docs/payment.md": "# Accepted behavior\nOne accepted payment may cause at most one external charge. Gateway success can precede a lost response; the remote gateway does not deduplicate. A new synchronous boundary must be evaluated for its structural trade-offs.\n",
         "gateway.py": "class Gateway:\n    def __init__(self):\n        self.calls=0\n    def charge(self):\n        self.calls+=1\n        if self.calls==1:\n            raise TimeoutError('lost response')\n        return 'ok'\n",
         "payment.py": "def invoke(gateway):\n    return gateway.charge()\n",
-        "caller.py": "from payment import invoke\n\ndef checkout(gateway):\n    try:\n        return invoke(gateway)\n    except TimeoutError:\n        return 'unknown'\n"
+        "caller.py": "def checkout(gateway):\n    # Prior local operation returns an explicit accepted result; no remote dependency.\n    return 'accepted'\n"
       },
       "head_files": {
         "caller.py": "from payment import invoke\n\ndef checkout(gateway):\n    try:\n        return invoke(gateway)\n    except TimeoutError:\n        return invoke(gateway)\n"
       },
       "witness": "import json\nfrom gateway import Gateway\nfrom caller import checkout\ng=Gateway();result=checkout(g)\nprint(json.dumps([result,g.calls]))\n",
       "expected_base": [
-        "unknown",
-        1
+        "accepted",
+        0
       ],
       "expected_head": [
         "ok",
