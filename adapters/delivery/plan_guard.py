@@ -1,0 +1,197 @@
+"""Optional host-facing conformance checks for planned mutation.
+
+The host must authenticate callbacks, isolate the store, and hold exclusive
+operation control from inspection through execution and confirmation. This
+module does not intercept filesystem writes, Git, or remote provider calls.
+"""
+from __future__ import annotations
+
+import hashlib
+from pathlib import Path
+import subprocess
+
+from adapters.delivery.plans import PlanError
+
+
+def require(condition, message):
+    if not condition:
+        raise PlanError(message)
+
+
+def git(repo, *args):
+    try:
+        return subprocess.run(
+            ["git", "-C", str(repo), *args], check=True, stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE, timeout=30).stdout
+    except (subprocess.SubprocessError, OSError) as exc:
+        raise PlanError("Git evidence unavailable") from exc
+
+
+def head(repo):
+    return git(repo, "rev-parse", "--verify", "HEAD^{commit}").decode().strip()
+
+
+def patch_digest(repo, *revisions):
+    patch = git(repo, "diff", "--binary", "--no-ext-diff", "--no-textconv",
+                "--no-renames", "--no-color", "--src-prefix=a/", "--dst-prefix=b/",
+                *revisions, "--")
+    require(bool(patch), "empty intention diff")
+    return hashlib.sha256(patch).hexdigest()
+
+
+class PlanGate:
+    """Callbacks are supplied by the trusted host, never by the executor.
+
+    verify_approval(event): authenticate exact developer approval and freshness.
+    verify_observation(kind, event): authenticate actual chronological evidence.
+    verify_operation(kind, plan, item, event): verify live source/workspace,
+      repository identity, operation authority, actual semantic scope, separation,
+      required checks, and relevant dependency/remote conditions.
+    All callbacks must return literal True for supported evidence.
+    """
+
+    def __init__(self, store, verify_approval, verify_observation, verify_operation):
+        self.store = store
+        self.verify_approval = verify_approval
+        self.verify_observation = verify_observation
+        self.verify_operation = verify_operation
+
+    def _context(self, event, repo, kind):
+        require(isinstance(event, dict), "missing operation evidence")
+        plan_id, version = event.get("plan_id"), event.get("version")
+        plan, digest = self.store.require_approved(plan_id, version, self.verify_approval)
+        require(event.get("digest") == digest, "wrong plan digest")
+        root = Path(repo).resolve()
+        require(Path(git(root, "rev-parse", "--show-toplevel").decode().strip()).resolve()
+                == root, "repository must be the Git root")
+        identity = event.get("repository_ref")
+        require(any(r["repository_ref"] == identity for r in plan["repositories"]),
+                "repository outside plan")
+        require(event.get("head_sha") == head(root), "HEAD changed")
+        history = []
+        for event_kind, observed in self.store.events(plan_id, version):
+            if event_kind == "decision":
+                continue
+            require(observed.get("plan_id") == plan_id and observed.get("version") == version
+                    and observed.get("digest") == digest
+                    and self.verify_observation(event_kind, observed) is True,
+                    "invalid execution history")
+            history.append((event_kind, observed))
+        # An unresolved blocked/uncertain effect requires host reconciliation,
+        # which may be recorded in a revised approved version.
+        require(not any(k == "blocked" for k, _ in history), "unresolved execution blocker")
+        execution = plan["sections"]["execution_planning"]
+        items = execution["pull_requests"] if kind in ("pr", "pr-result") else execution["intentions"]
+        field = "pr_ref" if kind in ("pr", "pr-result") else "intention_ref"
+        item = next((i for i in items if i["id"] == event.get(field)), None)
+        require(item is not None and item["repository_ref"] == identity,
+                "item outside approved repository")
+        require(self.verify_operation(kind, plan, item, event) is True,
+                "operation, scope, authority or live evidence unverified")
+        return plan, item, history, root
+
+    def _record(self, kind, event):
+        self.store.record_observation(event["plan_id"], event["version"], kind, event,
+                                      lambda e: self.verify_observation(kind, e))
+
+    @staticmethod
+    def _completed(history):
+        return {e["intention_ref"]: e["commit_sha"] for k, e in history if k == "commit"}
+
+    @staticmethod
+    def _active(history, item):
+        done = PlanGate._completed(history)
+        require(item["id"] not in done, "intention already committed")
+        require(all(i in done for i in item["depends_on"]), "predecessor not committed")
+        starts = [e for k, e in history if k == "start"
+                  and e.get("repository_ref") == item["repository_ref"]
+                  and e.get("intention_ref") not in done]
+        require(len(starts) == 1 and starts[0].get("intention_ref") == item["id"],
+                "missing or conflicting pre-edit start")
+        return starts[0]
+
+    def start(self, repo, event):
+        plan, item, history, root = self._context(event, repo, "start")
+        completed = self._completed(history)
+        require(item["id"] not in completed
+                and all(i in completed for i in item["depends_on"]), "invalid intention order")
+        require(not any(k == "start" and e.get("repository_ref") == item["repository_ref"]
+                        and e.get("intention_ref") not in completed for k, e in history),
+                "another intention is active; reconcile before starting")
+        baseline = next(r for r in plan["repositories"]
+                        if r["repository_ref"] == item["repository_ref"])
+        prior = [e for k, e in history if k == "commit"
+                 and e.get("repository_ref") == item["repository_ref"]]
+        require(event["head_sha"] == (prior[-1]["commit_sha"] if prior else baseline["baseline_sha"]),
+                "repository HEAD requires baseline reconciliation")
+        require(bool(event.get("workspace_ref")), "missing pre-edit workspace evidence")
+        if not prior:
+            require(event["workspace_ref"] == baseline["initial_workspace_ref"],
+                    "pre-edit workspace differs from approved baseline")
+        self._record("start", event)
+
+    def authorize_edit(self, repo, event):
+        _, item, history, _ = self._context(event, repo, "edit")
+        start = self._active(history, item)
+        require(event["head_sha"] == start["head_sha"], "active intention HEAD changed")
+        require(event.get("start_ref") == start.get("evidence_ref"), "wrong pre-edit evidence")
+
+    def authorize_commit(self, repo, event):
+        _, item, history, root = self._context(event, repo, "commit")
+        start = self._active(history, item)
+        require(event["head_sha"] == start["head_sha"]
+                and event.get("start_ref") == start.get("evidence_ref"), "wrong pre-edit evidence")
+        require(event.get("intention_refs") == [item["id"]], "mixed or unknown staged intention")
+        require(event.get("staged_digest") == patch_digest(root, "--cached", "HEAD"),
+                "staged diff differs from verified intention")
+        require(isinstance(event.get("verification_refs"), list)
+                and bool(event["verification_refs"]), "missing observed verification")
+        self._record("verification", event)
+
+    def confirm_commit(self, repo, event):
+        _, item, history, root = self._context(event, repo, "commit-result")
+        done = self._completed(history)
+        if item["id"] in done:
+            require(done[item["id"]] == event.get("commit_sha") == head(root),
+                    "conflicting commit result")
+            return
+        start = self._active(history, item)
+        permits = [e for k, e in history if k == "verification"
+                   and e.get("intention_ref") == item["id"]
+                   and e.get("evidence_ref") == event.get("permit_ref")]
+        require(len(permits) == 1, "missing verified pre-commit permit")
+        permit = permits[0]
+        sha = head(root)
+        parents = git(root, "rev-list", "--parents", "-n", "1", sha).decode().split()
+        require(event.get("commit_sha") == sha and parents == [sha, start["head_sha"]]
+                and permit["head_sha"] == start["head_sha"], "unexpected resulting commit")
+        require(permit["staged_digest"] == patch_digest(root, start["head_sha"], sha),
+                "committed diff differs from authorized staging")
+        self._record("commit", event)
+
+    def authorize_pr(self, repo, event):
+        _, item, history, root = self._context(event, repo, "pr")
+        require(event.get("head_ref") == item["head_ref"], "unplanned PR head")
+        allowed_bases = [item["base_ref"]] + item.get("conditional_base_refs", [])
+        require(event.get("base_ref") in allowed_bases, "unplanned PR base")
+        # The host verifier must prove conditions for any pre-approved retarget.
+        done = self._completed(history)
+        require(all(i in done for i in item["intention_refs"]), "incomplete PR intentions")
+        expected = {done[i] for i in item["intention_refs"]}
+        base = event.get("base_sha")
+        require(isinstance(base, str) and len(base) in (40, 64)
+                and all(c in "0123456789abcdef" for c in base), "invalid base SHA")
+        require(git(root, "rev-parse", "--verify", "refs/heads/" + item["head_ref"]
+                    + "^{commit}").decode().strip() == event["head_sha"], "head ref changed")
+        actual = set(git(root, "rev-list", base + ".." + event["head_sha"]).decode().split())
+        require(actual == expected, "PR contains missing or unplanned commits")
+        # Existing signed Review/check gate remains separate.
+        return {"repository": item["repository_ref"], "base_sha": base,
+                "head_sha": event["head_sha"], "intention_refs": item["intention_refs"]}
+
+    def confirm_pr(self, repo, event):
+        # The trusted host must independently verify the actual remote PR identity.
+        self.authorize_pr(repo, event)
+        self._context(event, repo, "pr-result")
+        require(bool(event.get("remote_pr_ref")), "missing observed remote PR")
+        self._record("pr", event)
