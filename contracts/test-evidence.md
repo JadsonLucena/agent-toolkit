@@ -16,7 +16,7 @@ Test evidence should preserve, when known:
 * `source_refs` — relevant requirement, rule, use-case, scenario, work-item, implementation, or decision references;
 * `verification_commands` — commands or procedures actually executed;
 * `verification_environment` — material environment or configuration facts when they affect the result;
-* `provenance` — enough evidence to distinguish executed verification from assumptions or unverified claims.
+* `provenance` — enough evidence to distinguish executed verification from assumptions or unverified claims, including the material inspected revision or workspace identity and attributable result for each relevant verification. Planned or unavailable commands remain separate from executed commands.
 
 ## Scenario Coverage
 

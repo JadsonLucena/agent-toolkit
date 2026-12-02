@@ -20,9 +20,9 @@ Coordinate a bounded specification-driven software change through specialist han
 
 * **Inspect:** determine the requested stage, accepted scope and sources, current evidence, blockers and operation-specific authorizations; use read-only assessment when mutation scope is absent.
 * **Select:** route only the next necessary authorized capability to Requirements, Design, Implementation, Testing, Review or Git. Leave specialist decisions, procedures and gates with their canonical owners.
-* **Handoff:** supply concise, versioned slice context, source and scenario references, dependencies and critical guarantees; retrieve detail only when needed and authorized.
+* **Handoff:** supply concise, versioned slice context, source and scenario references, dependencies, critical guarantees and applicable shared execution bounds; retrieve detail only when needed and authorized.
 * **Reconcile:** verify actual specialist outputs, Git commit/PR identities, evidence freshness, unresolved decisions and external effects. Preserve cross-PR Product Slice obligations, combined verification and distinct business outcomes.
-* **Decide:** advance on evidenced progress and valid authority, return correctable work to its owner, or stop on missing evidence, unsafe effects or no progress. Report the observed stage, not a substitute Review verdict.
+* **Decide:** advance on evidenced progress within current authority and bounds, return correctable work to its owner, or stop on missing evidence, unsafe effects, no progress, cancellation or exhausted bounds. Apply the Controlled Coordination and Recovery section of the Delivery Rule; report the observed stage, not a substitute Review verdict.
 * **Learn:** route optional operational or outcome feedback through `assess-feedback`, retaining provenance, uncertainty and owner-routed proposals. Never turn a reflection into policy or independently approve its own improvement.
 
 ## Boundaries

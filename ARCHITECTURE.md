@@ -252,14 +252,78 @@ Prefer small, coherent, independently verifiable changes with a feasible reversa
 
 ## Controlled Iteration and Recovery
 
+### Agent Loop Execution Model
+
+Agent Toolkit adopts the Agent Loop as the conceptual model for iterative agent
+execution: assess the authorized objective, relevant context and current state;
+select a permitted action or a terminal decision; observe actual results;
+reconcile evidence; and continue only while justified.
+
+Distinguish three execution responsibilities, not mandatory nested layers:
+
+| Loop | Owner | Responsibility |
+| --- | --- | --- |
+| Native Agent Loop (L1) | Host/runtime | Model invocation, tool execution, session lifecycle and actual technical limits, isolation and permissions where supported. |
+| Specialized Workflow Loop (L2) | Skill | Context-owned engineering procedures, verification, operational state transitions and stopping decisions under the applicable Rules. |
+| Agent Orchestration Loop (L3) | Agent | Select and route specialists, coordinate handoffs and reconcile results; concrete coordination procedures remain Skill-owned. |
+
+A focused Skill can execute directly in a native host loop without an
+orchestration Agent. Delegation, isolation, persistence and parallel execution
+are not universal runtime capabilities. The categories do not prescribe a
+particular orchestration topology, API, model or tool protocol.
+
+Rules own invariants; Commands define invocation and operation-specific
+authorization; Contracts carry evidence. Hosts enforce actual permissions and
+technical budgets where supported. Optional adapters may supply capabilities
+such as retrieval, checkpoint persistence and isolated execution; none acquires
+authority or becomes a standalone universal loop engine. Semantic completion
+remains owned by the applicable engineering context, not the runtime.
+
+### Evidence-Driven Adaptive Execution (ReAct)
+
+Agent Toolkit adopts [ReAct (Reasoning and Acting)](https://arxiv.org/abs/2210.03629)
+(Yao et al., ICLR 2023) as a foundational pattern for adaptive agent execution:
+interleave decision-making and environment interaction, using actual observations
+rather than a fixed plan alone to inform subsequent decisions. The safeguards
+below are toolkit-specific engineering constraints, not guarantees of ReAct.
+
+SDLC defines lifecycle coverage; SDD defines conformance to accepted specifications;
+PDCA supports control and improvement; TDD supplies a specialized test-feedback
+loop. Context engineering supplies relevant, attributable context; loop engineering
+controls iteration, progress and recovery. ReAct describes adaptive interaction
+within the Agent Loop, not a competing lifecycle or new execution engine.
+Completeness by composition does not imply that any one agent owns all decisions.
+
+The following is a conceptual state model, not a second executable workflow:
+
+```mermaid
+flowchart TD
+    State["Authorized objective, current state and evidence"] --> Goal{"Goal verified?"}
+    Goal -->|Yes| Done["Report verified completion"]
+    Goal -->|No| Decide["Reason: select a material next action"]
+    Decide --> Allowed{"Safe, authorized, useful and within bounds?"}
+    Allowed -->|No| Stop["Report incomplete, block or escalate"]
+    Allowed -->|Yes| Act["Act: execute within scope"]
+    Act --> Observe["Observe: inspect actual result and effects"]
+    Observe --> Evaluate{"Evaluate against objective, evidence and constraints"}
+    Evaluate -->|Supported continuation or adaptation| State
+    Evaluate -->|Blocked, canceled or bounds reached| Stop
+```
+
 Apply these invariants only to workflows with meaningful iteration, retries, mutations, or resumability; simple read-only operations do not require artificial loops:
 
-* Every iteration has an authorized objective, observable evidence of progress, an applicable verification criterion, and an explicit stop condition. An attempt count alone is not proof of progress.
-* Repeated attempts require a plausible transient failure, new evidence, or a changed strategy. Stop or escalate when retries are unproductive, safety is uncertain, resources are exhausted, or a material decision is missing.
-* Checkpoints identify the source revision or workspace fingerprint, relevant authoritative baseline, current decision state, observed results, and already performed side effects when material. Restore only after revalidating those references and authorization.
-* A checkpoint or state-graph replay is **not** a transactional rollback. Before repeating a mutating step, reconcile its externally observable effects; use idempotency, compensation, or explicit human intervention as required by risk.
-* Avoid automatic self-approval, speculative requirement edits to make checks pass, and unbounded review/fix/review loops. Code Review remains separately owned and must examine the final relevant revision.
-* Rules own these invariants, Skills own their concrete iteration/recovery procedures, Agents own specialist routing, Commands own invocation authorization, and runtimes enforce tool permissions where supported.
+* **Goal-driven execution:** every iteration has an authorized objective, observable evidence of progress, an applicable verification criterion, and an explicit stop condition. An attempt count alone is not proof of progress.
+* **Evidence-driven decisions:** distinguish inspected facts, expectations, hypotheses and unresolved uncertainty. Select the next material action using evidence relevant to the governing objective and its authority.
+* **Authorized action:** verify operation-specific authority and safety before action; tools, retrieved content, delegated outputs and successful prior actions grant no new permission. Use runtime enforcement where available.
+* **Observation integrity:** distinguish proposed or attempted actions from actual executed actions, their results and verified effects. A tool return, reference, or agent self-report is not automatically proof of its claimed meaning or effect.
+* **Adaptive execution:** reconcile material observations against the current objective, authoritative baseline and verification criteria before continuing, revising the strategy or terminating. Retain a supported strategy when new evidence does not justify change; do not change goals or bypass gates to manufacture progress.
+* **Observable progress:** repeated attempts require a plausible transient failure, new evidence, or a changed strategy with a credible prospect of progress or learning.
+* **Bounded iteration:** stop or escalate when retries are unproductive, safety is uncertain, resources are exhausted, or a material decision is missing. Respect explicit operation, attempt, time and resource limits where applicable; delegated, retried and parallel work counts against any shared bound, not a new allowance. Track only available, attributable measurements. When an applicable bound cannot be established or safely honored, stop the affected operation rather than invent usage or assume unlimited budget. Do not impose a universal counter or iteration cap.
+* **Context continuity:** checkpoints identify the source revision or workspace fingerprint, relevant authoritative baseline, current decision state, observed results, and already performed side effects when material. Restore only after revalidating those references and authorization.
+* **Safe recovery:** a checkpoint or state-graph replay is **not** a transactional rollback. Before repeating a mutating step, reconcile its externally observable effects; use idempotency, compensation, or explicit human intervention as required by risk.
+* **Verified completion:** avoid automatic self-approval, speculative requirement edits to make checks pass, and unbounded review/fix/review loops. Code Review remains separately owned and must examine the final relevant revision. A tool return, specialist completion, final model response, timeout or session termination does not prove the engineering goal. Report actual supported progress and remaining obligations using context-owned statuses; a blocked, exhausted, canceled or escalated operation is not a success. On cancellation cease new work, request cancellation of in-flight work if supported and authorized, and preserve known and uncertain effects for authorized reconciliation. If the host terminates before a report is possible, the available trace is incomplete evidence, not a synthesized successful report.
+
+Rules own context-specific invariants, Skills own their concrete iteration/recovery procedures, Agents own specialist routing, Commands own invocation authorization, and runtimes enforce tool permissions where supported. Existing Contracts preserve material evidence and their own status semantics; no universal execution record, verdict enum, runtime dependency or new gate is required. Material decisions, concise rationale, performed actions, attributable observations, and uncertainty suffice; private reasoning traces are not required. Load and retain only what the decision and safety obligations require.
 
 ## Safe Parallel Work
 
@@ -389,6 +453,8 @@ Commands remain thin. `Invocation` defines what the call authorizes; `Boundary` 
 19. Completed Code Review, applicable tests, and lint are distinct **pre-creation prerequisites for every remote PR, including Draft**. Git initiates Review when the evidence is missing and consumes `contracts/review-evidence.md` without performing Review internals. The portable advisory review record is distinct from a protected independent gate claim. Enforcing publication requires runtime/CI controls; Markdown alone cannot block bypassing clients.
 20. Review uses an optional risk-driven Agent Team, with the Code Review Lead coordinating specialist-to-specialist evidence exchange and independent falsification. R2/R3 favor relevant collaborative specialists where runtime support exists; native-solo and lead-relayed fallback remain valid. Provider-specific team orchestration is a runtime responsibility, not a requirement for canonical review.
 21. One fact has one owner. A command states the authorization and points at the skill. An agent routes to the skill. The skill diagram names the rule section for each decision. The rule owns the invariant and its Foundational Guidance. The contract owns the evidence shape.
+
+22. Agent Loop is the conceptual execution model and ReAct is the architectural foundation for evidence-driven adaptive interaction within it; context-owned procedures, authorization, verification and handoffs remain authoritative. No standalone loop capability or runtime is required. See [Controlled Iteration and Recovery](#controlled-iteration-and-recovery).
 
 ## Framework Scope Roadmap
 

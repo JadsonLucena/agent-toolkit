@@ -54,7 +54,7 @@ investigation concern and still require the appropriate verification.
 * The Code Review Lead owns completeness, evidence integrity and the only final verdict. Relevant role selection and the exception for small critical R3 diffs are defined solely in `contexts/review/skills/coordinate-review-team/SKILL.md`; do not repeat the N table in other artifacts.
 * Apply the collaboration and relay protocol in `contexts/review/skills/coordinate-review-team/SKILL.md`. Preserve real evidence and transport provenance; no vendor-specific session operation is a canonical requirement.
 * Preserve authorship and provenance for each material observation, challenge, answer and unresolved conflict. Peer agreement is not proof; a specialist's finding must be source-verified and material disagreement cannot be voted away.
-* A failed team mechanism does not block an otherwise complete independent native review, but a lost mandatory file, stale target, unaddressed high-impact challenge or unverifiable evidence makes the result INCOMPLETE.
+* A failed team mechanism does not block an otherwise complete independent native review, but a lost mandatory file, stale target, unaddressed high-impact challenge or unverifiable evidence makes the result INCOMPLETE. The Lead reconciles partial or interrupted specialist investigations against frozen coverage and material findings before issuing a verdict; fallback or redispatch must remain within the applicable authorization and shared execution bounds. Exhaustion or runtime termination cannot manufacture coverage or PASS.
 
 ## Review Concerns
 

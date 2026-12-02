@@ -40,8 +40,9 @@ stateDiagram-v2
 
     state Validation <<choice>>
     Validation --> Complete: knowledge sufficient for intended next decision
-    Validation --> Investigate: contradiction or material gap
+    Validation --> Investigate: actionable contradiction or material gap
     Validation --> Clarify: stakeholder decision required
+    Validation --> Blocked: no useful learning or execution bounds reached
 
     Complete --> [*]
     Blocked --> [*]

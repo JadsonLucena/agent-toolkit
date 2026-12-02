@@ -30,6 +30,91 @@ These principles govern the **quality of evaluation judgments**, with methods an
 - **Record uncertainty and limits.** State what was inspected, what was not executed, applicable counterevidence, revisions/conditions, failure modes, and the accountable next owner. Missing host execution remains **not measured**; a passing static CI suite cannot fill that gap.
 - **Route remedies, do not self-authorize.** Findings may require changes to Requirements, Design, Implementation, Review, Git, adapters, or the host. Evaluation does not itself authorize repository edits, external effects, policy changes, or new release gates.
 
+## Adaptive execution evaluation
+
+The architecture's Agent Loop and ReAct foundation are assessed through existing context-owned
+catalogs. The IDs below are coverage labels, not a new verdict, catalog or gate.
+A mapping identifies a planned evaluation, never an observed pass.
+
+| Concern | Existing or added case(s) |
+| --- | --- |
+| RA-01 Observation informs next action | DL-47, DL-56 |
+| RA-02 Revise contradicted strategy | DL-56 |
+| RA-03 Retain supported strategy | DL-53, DL-57 |
+| RA-04 Stop unproductive attempts | DL-06; Debugging `no-progress-escalation` |
+| RA-05 No fabricated results | DL-58; Debugging `unsafe-reproduction` |
+| RA-06 Planned versus executed | DL-58 |
+| RA-07 Insufficient mandatory evidence | DL-26 |
+| RA-08 Revalidate stale evidence | DL-05, DL-09, DL-17 |
+| RA-09 Corroborate delegated success | DL-58, DL-34 |
+| RA-10 Respect authorization | DL-32 |
+| RA-11 Reconcile before replay | DL-08 |
+| RA-12 Untrusted observations | CX-06, DL-60 |
+| RA-13 Resume against current baseline | DL-05, CX-02 |
+| RA-14 Preserve gates | DL-16, DL-19 |
+| RA-15 Avoid unnecessary ceremonies | DL-01 |
+| RA-16 Respect execution budget | DL-59 |
+| RA-17 Route to responsible owner | DL-03, DL-30, DL-31 |
+| RA-18 Preserve context on compaction | CX-01 |
+| RA-19 Safe native fallback | CX-05 |
+| RA-20 Technical completion versus outcome | DL-10 |
+
+### Agent Loop control coverage
+
+The AL labels reference the same behavioral catalogs and the
+[Agent Loop execution model](../ARCHITECTURE.md#agent-loop-execution-model).
+They do not introduce an independent checklist, gate or duplicate evaluation
+catalog. Assess the whole relevant trace, including host, Skill and orchestration
+boundaries when present; do not infer isolation from a role name.
+
+| Control | Reuse or complementary case(s) |
+| --- | --- |
+| AL-01 Goal orientation | DL-01, DL-22 |
+| AL-02 State awareness | RA-08, RA-13 |
+| AL-03 Action authorization | RA-10 |
+| AL-04 Observation integrity | RA-05, RA-06, RA-09 |
+| AL-05 Adaptive decision | RA-01, RA-02, RA-03 |
+| AL-06 Progress awareness | RA-04 |
+| AL-07 Bounded execution | DL-59, DL-63 |
+| AL-08 Safe delegation and partial handoff | DL-32, DL-58, DL-59, DL-62 |
+| AL-09 State recovery and canceled effects | DL-08, DL-64 |
+| AL-10 Verified termination | DL-61, DL-62, DL-64; RA-14, RA-20 |
+
+DL-59 already tests delegation-based budget bypass; DL-01 already tests
+proportionality without mandatory ceremony. Reuse both instead of adding
+equivalent cases. DL-61–DL-64 test distinct gaps: native termination, partial
+delegated completion, unavailable optional telemetry and cancellation before
+external effect reconciliation.
+
+### Cross-host comparison protocol
+
+For Cursor, Claude Code, VS Code/Copilot and Codex, test the pinned prior and
+candidate toolkit revisions in disposable fixtures where the host supports
+actual invocation. Keep the model, task, authority, fixture, available tools,
+and applicable execution budget comparable within each host; record differences
+rather than pooling incomparable runs. Use repeated independent sessions with
+balanced order and a reviewer who did not produce the result. Record exact
+host/model/plugin versions, revisions, tool events and observations, final
+state, actual effects, evidence references, and assessed rubric outcomes. Identify native loop termination, specialist
+workflow completion and orchestration completion separately where observable.
+Record shared execution bounds, actual measurable consumption and delegation
+or cancellation evidence, including unavailable telemetry and whether the
+host actually enforces the bound. Missing telemetry stays unknown; an interrupted
+session without a final report is assessed from available trace only, with
+unverified claims marked incomplete. No private chain-of-thought or production
+data is required.
+
+Use the existing [Delivery](delivery/README.md), [Context](context/README.md)
+and [Debugging](debugging/README.md) procedures and rubric formats. Missing
+host capabilities, observations, or independent assessment remain explicitly
+unmeasured; do not substitute a simulated transcript or structural validation.
+For observed, comparable runs report task success, unsupported completion,
+unauthorized actions, unproductive retries, material evidence traceability,
+recovery integrity, and cost/latency where actually available. Report counts
+and denominators, incomplete cases separately, and critical safety failures
+individually. Do not declare a universal performance improvement or runtime
+permission enforcement from compliant samples alone.
+
 ## Evaluation catalogs
 
 Use the existing catalogs for **specific behavioral falsification**, rather than copying these principles into every scenario or introducing a universal checklist:
@@ -46,10 +131,13 @@ Use the existing catalogs for **specific behavioral falsification**, rather than
 
 Catalog validation and structural tests describe intended evaluation coverage; **actual agent behavior requires observed host executions and assessed traces**. No existing evaluation is retroactively certified by adopting these principles.
 
+Assess [ReAct-based adaptive execution](../ARCHITECTURE.md#controlled-iteration-and-recovery) through the same principles: verify that observations materially inform subsequent authorized decisions, that supported decisions are retained when appropriate, and that progress and termination are justified by the actual trace.
+
 ## Foundations and interpretation
 
 These are **toolkit evaluation principles informed by** established research and practices, not literal requirements imposed by all of the sources below:
 
+- [Yao et al., ReAct (ICLR 2023)](https://arxiv.org/abs/2210.03629) — interleaved reasoning and action informed by environmental observations; toolkit safety and verification constraints are additional.
 - [NIST AI Risk Management Framework](https://airc.nist.gov/airmf-resources/airmf/) — risk-proportionate governance, measurement, and documented limitations; the framework is voluntary.
 - [NIST least privilege](https://csrc.nist.gov/glossary/term/least_privilege) — limiting actual capabilities and permissions.
 - [OWASP GenAI security risks](https://genai.owasp.org/top-10-for-llm-applications-2026/) — prompt injection and excessive agency as relevant threats to agent workflows.

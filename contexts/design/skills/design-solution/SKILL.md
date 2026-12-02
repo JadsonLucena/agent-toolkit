@@ -34,7 +34,8 @@ flowchart TD
     Verify --> Gate{"Material decisions supported?"}
     Gate -->|Yes| Ready["Record design evidence and readiness"]
     Gate -->|Requirements ambiguity| Clarify["Return to Requirements owner"]
-    Gate -->|Technical decision unavailable| Block["Record decision-needed and stop affected slice"]
+    Gate -->|Correctable technical gap with actionable evidence or changed strategy| Drivers
+    Gate -->|Technical decision unavailable, no progress or bounds reached| Block["Record decision-needed and stop affected slice"]
     Clarify --> Block
 ```
 

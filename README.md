@@ -8,6 +8,8 @@ It provides vendor-neutral, reusable guidance spanning requirements, design, imp
 
 **The goal is not simply to generate more code, but to make AI-assisted engineering more disciplined, transparent, and reviewable.**
 
+The [Agent Loop and ReAct](ARCHITECTURE.md#controlled-iteration-and-recovery) define the conceptual execution model and its evidence-driven adaptive interaction pattern: agents use observed evidence to select, revise and verify authorized actions, complementing SDLC, specification-driven development, PDCA, test-driven development and context engineering without requiring a particular runtime.
+
 The toolkit is a collection of portable, version-controlled Markdown artifacts, **not a standalone executable agent or an automatically installed CLI**. Agent runtimes can discover or integrate the relevant artifacts; optional adapters support specific environments. Guidance alone does not prove agent behavior or enforce permissions; execution and safeguards depend on the host runtime.
 
 ## What it covers
