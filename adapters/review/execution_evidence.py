@@ -33,6 +33,34 @@ def _strings(value: Any) -> bool:
     return isinstance(value, list) and bool(value) and all(_text(x) for x in value)
 
 
+def direct_exchange_observed(events: Any, ids: set[str], review_id: str) -> bool:
+    """Check a bounded direct-peer audit for a delivered, correlated exchange."""
+    if not isinstance(events, list):
+        return False
+    requests: dict[str, dict] = {}
+    for event in events:
+        if (not isinstance(event, dict) or event.get("review_id") != review_id
+                or event.get("via") != "direct-peer" or event.get("status") != "delivered"):
+            continue
+        src, dst = event.get("sender_task_id"), event.get("recipient_task_id")
+        thread, message = event.get("thread_id"), event.get("message_id")
+        if (not _text(src) or not _text(dst) or src not in ids or dst not in ids
+                or src == dst or not _text(thread) or not _text(message)
+                or not _strings(event.get("evidence_refs"))
+                or any(":" not in ref for ref in event["evidence_refs"])
+                or not _text(event.get("subject"))):
+            continue
+        if event.get("kind") in ("question", "challenge"):
+            requests[message] = event
+        response_to = event.get("response_to")
+        if event.get("kind") == "response" and _text(response_to):
+            prior = requests.get(response_to)
+            if (prior and prior["thread_id"] == thread
+                    and src == prior["recipient_task_id"] and dst == prior["sender_task_id"]):
+                return True
+    return False
+
+
 def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = None) -> None:
     """Validate a complete PASS record; optional trusted plan binds preparation."""
     def require(condition: bool, message: str) -> None:
@@ -101,7 +129,7 @@ def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = N
     if mode == "team-live":
         require(caps["direct_peer_supported"] and peer is True
                 and transport == "observed direct-peer audit"
-                and isinstance(evidence.get("peer_threads"), list) and bool(evidence["peer_threads"]),
+                and direct_exchange_observed(evidence.get("peer_threads"), ids, evidence["review_id"]),
                 "team-live requires observed direct peer exchange")
     elif mode == "team-relayed":
         require(peer is False and transport in ("Task+resume", "Task+new Task", "Task (no relay needed)"),
@@ -112,7 +140,7 @@ def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = N
     require(not evidence.get("specialist_uncertainties"), "unresolved specialist uncertainty")
     if plan is not None:
         require(isinstance(plan, dict), "missing frozen team plan")
-        for key in ("review_id", "risk_profile", "risk_rationale", "capabilities", "capability_evidence"):
+        for key in ("review_id", "review_profile", "risk_profile", "risk_rationale", "capabilities", "capability_evidence"):
             require(evidence.get(key) == plan.get(key), f"review evidence mismatches frozen {key}")
         require(roles == set(plan.get("selected_roles", [])), "specialists mismatch frozen team plan")
         require(evidence.get("target") == plan.get("target"), "execution target mismatches frozen plan")
@@ -128,14 +156,21 @@ def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = N
     method = verification.get("mode")
     raw = evidence.get("raw_findings")
     require(isinstance(raw, list), "missing raw finding inventory")
-    require(all(isinstance(f, dict) for f in raw), "invalid raw finding inventory")
+    require(all(isinstance(f, dict) and _text(f.get("finding_id")) for f in raw), "invalid raw finding inventory")
+    if raw:
+        candidate_ids = {f["finding_id"] for f in raw}
+        dispositions = evidence.get("finding_dispositions")
+        require(len(candidate_ids) == len(raw) and isinstance(dispositions, dict)
+                and set(dispositions) == candidate_ids
+                and all(v in ("confirmed", "refuted", "deferred") for v in dispositions.values()),
+                "candidate finding disposition coverage incomplete")
     needs_verifier = risk == "R3" or (use_team and risk == "R2" and bool(raw)) or (
         use_team and risk == "R1" and any(f.get("blocking") is True
         or f.get("severity") in ("critical", "high") for f in raw)
     )
     if needs_verifier or method != "not-required":
         if use_team:
-            require(method == "isolated-agent" and _text(verification.get("task_id"))
+            require(method == "isolated-agent" and verification.get("independent") is True and _text(verification.get("task_id"))
                     and verification["task_id"] not in ids
                     and _strings(verification.get("inspected_files")),
                     "required isolated verifier missing, reused or lacks source inspection")

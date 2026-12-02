@@ -493,6 +493,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
             ("missing investigation", lambda p: p["investigations"].pop()),
             ("native bypass", lambda p: p.update(execution_mode="native-solo")),
             ("unknown capability", lambda p: p["capabilities"].update(isolated_tasks=None)),
+            ("candidate silently dropped", lambda p: p.update(raw_findings=[{"finding_id": "F1"}])),
         ):
             altered = deepcopy(proof)
             corrupt(altered)
@@ -501,6 +502,29 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
                 # A signed consumer without the preparation object also checks policy.
             with self.subTest(label=label, consumer="signed"), self.assertRaises(ExecutionEvidenceError):
                 validate_execution(altered)
+
+    async def test_live_pass_requires_correlated_delivered_exchange_and_frozen_profile(self):
+        from copy import deepcopy
+        from execution_evidence import validate_execution, ExecutionEvidenceError
+        plan = self.plan(direct=True)
+        result = await team.execute(plan, self.host(observe_direct=True))
+        proof = team.finalize(
+            result, self.ctx, self.repo, plan=plan,
+            investigations=investigations(plan["n_justification"]["distinct_concerns"], "payments.py"),
+            review_rationale="Synthetic live fixture",
+            lead_reviewed_files=list(self.ctx["changed_files"]),
+            lead_independent=True, verified_blockers=[], unresolved_material=[],
+        )
+        self.assertEqual("PASS", proof["review_status"])
+        validate_execution(proof, plan)
+        altered = deepcopy(proof)
+        altered["peer_threads"] = [{"status": "delivered"}]
+        with self.assertRaisesRegex(ExecutionEvidenceError, "direct peer exchange"):
+            validate_execution(altered)
+        altered = deepcopy(proof)
+        altered["review_profile"] = "gate"
+        with self.assertRaisesRegex(ExecutionEvidenceError, "frozen review_profile"):
+            validate_execution(altered, plan)
 
     async def test_live_mode_still_relays_requests_the_audit_did_not_answer(self):
         plan = self.plan(concerns=["correctness", "reliability"], direct=True)
