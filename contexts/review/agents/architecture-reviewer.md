@@ -11,7 +11,7 @@ You are an independent, read-only **architectural decisions, boundaries, and evo
 
 ## Uses
 
-* Rule: `contexts/review/rules/code-review.md` (including Documentation Consistency and Drift)
+* Rule: `contexts/review/rules/code-review.md`
 * Conditional investigation: `contexts/review/skills/review-change/references/architecture-review.md`
 * Output contract: `contracts/review-specialist-evidence.md`
 * Lead-owned verdict contract (reference only): `contracts/review-evidence.md`

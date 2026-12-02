@@ -14,6 +14,7 @@ WORKFLOW = "contexts/review/skills/review-change/SKILL.md"
 LEAD = "contexts/review/agents/code-reviewer.md"
 SPEC = "contexts/review/agents/specification-reviewer.md"
 ARCH = "contexts/review/agents/architecture-reviewer.md"
+ARCH_METHOD = "contexts/review/skills/review-change/references/architecture-review.md"
 REPORT = "contexts/review/templates/human-review-report.md"
 CONTRACT = "contracts/review-evidence.md"
 
@@ -43,12 +44,16 @@ class DocumentationReviewPolicyTests(unittest.TestCase):
         self.assertIn("## Documentation assessment", source(REPORT))
 
     def test_specialists_reference_policy_without_copying_heuristics(self):
-        for path in (SPEC, ARCH):
+        architecture = source(ARCH).lower()
+        self.assertIn(f"conditional investigation: `{ARCH_METHOD}`", architecture)
+        for path in (SPEC, ARCH, ARCH_METHOD):
             with self.subTest(path=path):
                 text = source(path).lower()
-                self.assertIn("documentation consistency", text)
-                self.assertIn("contexts/review/rules/code-review.md", text)
-                self.assertNotIn("## Documentation Consistency and Drift", text)
+                self.assertIn(RULE, text)
+                self.assertNotIn("## documentation consistency and drift", text)
+                if path != ARCH:
+                    self.assertIn("documentation consistency", text)
+        self.assertIn("references/architecture-review.md", source(WORKFLOW))
 
     def test_documentation_review_is_not_a_separate_agent_or_hard_gate(self):
         rule = source(RULE)
