@@ -17,6 +17,10 @@ git log -2 --oneline
 git diff HEAD~1 HEAD
 ```
 
+The generator uses the shared local Git materializer; identical fixture inputs
+produce the same base/head identities. Independent ground-truth witnesses stay
+in the evaluation catalog, outside the reviewed repository.
+
 The generator prints `repository`, `base_sha` and `head_sha` for a host to
 pass to `/review/review-code`. The output directory for each case must not
 exist. Run each fixture in a disposable environment; never use real credentials,
