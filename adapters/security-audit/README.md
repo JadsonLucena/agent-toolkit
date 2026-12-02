@@ -16,7 +16,7 @@ The upstream MIT-licensed [Cloudflare security-audit-skill](https://github.com/c
 Selection can also use **explicit, allowlisted security topics** supplied by a reviewer after examining the change's risk and trust boundaries; for example:
 ```sh
 python3 adapters/security-audit/resolve.py --changed-file src/billing/charge.ts --security-topic business-integrity
-python3 adapters/review/run_review.py --repo . --base-branch main --risk-profile R3 --concern security --security-topic business-integrity --prepare-only --out /tmp/review-context.json
+python3 adapters/review/run_review.py --repo . --base-branch main --risk-profile R3 --concern security --risk-rationale "$RISK_REASON" --no-isolated-subagents --capability-evidence "$CAPABILITY_EVIDENCE" --security-topic business-integrity --prepare-only --out /tmp/review-context.json
 ```
 The topics `authorization`, `identity`, `business-integrity`, `external-callback`, `privacy`, `secrets-delivery`, `agent-boundary`, `resource-exhaustion`, `client-side`, `memory-safety`, and `mobile-ipc` are **bounded reference hints**. Unrecognized topics are ignored with a diagnostic; they are never treated as authority. The file/concern heuristics remain active, and neither selection path establishes complete security coverage. The caller still owns the actual change-risk assessment. These options are optional and do not alter review scope or the Code Review Lead's verdict.
 

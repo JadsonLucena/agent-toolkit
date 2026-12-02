@@ -2,6 +2,18 @@
 
 Every Review execution must establish the host-neutral target and complete Git inventory **before analysis**, under `contexts/review/rules/code-review.md`. The optional executable reference integration is `adapters/review/run_review.py`, which calls `adapters/review/prepare_context.py` and sends its context to an approved host reviewer through **stdin**. The wrapper never runs a model itself or grants PR approval.
 
+The runner requires explicit risk classification, source-backed `--risk-rationale`,
+`--capability-evidence` and either observed isolated Task support
+(`--task-capable` or `--isolated-subagents`) or `--no-isolated-subagents`.
+Resolve these from the actual host and diff before invoking the examples;
+`RISK`, `RISK_REASON` and `CAPABILITY_EVIDENCE` are caller-supplied facts, not
+defaults. Native-only OCR selection does not disable required subagents.
+`prepare_context.py` remains available for read-only inventory without a verdict.
+`finalize` consumes the original frozen plan, actual material investigations and
+review rationale. Older PASS records missing mandatory execution evidence are
+not eligible for publication. The shared validator checks consistency, not
+authentication of model/tool claims.
+
 ## Configure the host runtime
 
 An authorized host may map its Review entry point to the reference runner below (the executable after `--` must be an approved reviewer that reads JSON context from stdin and returns review-evidence JSON on stdout). This integration does not, by itself, establish reviewer independence:
@@ -9,6 +21,8 @@ An authorized host may map its Review entry point to the reference runner below 
 ```bash
 python3 /path/to/agent-toolkit/adapters/review/run_review.py \
   --repo . --from main --to HEAD \
+  --risk-profile "$RISK" --risk-rationale "$RISK_REASON" \
+  --no-isolated-subagents --capability-evidence "$CAPABILITY_EVIDENCE" \
   -- /path/to/approved-reviewer [reviewer-args]
 ```
 
@@ -17,6 +31,8 @@ For single-commit review use `--commit HEAD`; for workspace changes omit `--from
 ```bash
 python3 /path/to/agent-toolkit/adapters/review/run_review.py \
   --repo . --from main --to HEAD --no-ocr \
+  --risk-profile "$RISK" --risk-rationale "$RISK_REASON" \
+  --no-isolated-subagents --capability-evidence "$CAPABILITY_EVIDENCE" \
   -- /path/to/approved-reviewer [reviewer-args]
 ```
 
@@ -43,7 +59,10 @@ Example for an R3 payment/authorization change with Cursor-like isolated Tasks:
 ```bash
 python3 /path/to/agent-toolkit/adapters/review/run_review.py \
   --repo . --from main --to HEAD \
-  --risk-profile R3 \
+  --risk-profile "$RISK" --risk-rationale "$RISK_REASON" \
+  --no-isolated-subagents --capability-evidence "$CAPABILITY_EVIDENCE" \
+  --risk-profile R3 --risk-rationale "$RISK_REASON" \
+  --capability-evidence "$CAPABILITY_EVIDENCE" \
   --concern correctness --concern reliability --concern security \
   --task-capable \
   -- /path/to/host-reviewer-with-task-api
@@ -130,6 +149,8 @@ For a host-native reviewer (regardless of IDE, model or provider) use:
 ```bash
 python3 adapters/review/run_review.py --repo . --base-branch origin/main \
   --risk-profile R3 --concern security --output-language pt-BR \
+  --risk-rationale "$RISK_REASON" --no-isolated-subagents \
+  --capability-evidence "$CAPABILITY_EVIDENCE" \
   --prepare-only --out /tmp/review-context.json
 
 # Save context_sha256 from the prepare-only stdout response in trusted host state.
@@ -169,7 +190,9 @@ remain mandatory in either profile.
 
 ```bash
 python3 adapters/review/run_review.py --repo . --no-ocr \
-  --review-profile advisory --prepare-only --out /tmp/review-context.json
+  --review-profile advisory --risk-profile "$RISK" --risk-rationale "$RISK_REASON" \
+  --no-isolated-subagents --capability-evidence "$CAPABILITY_EVIDENCE" \
+  --prepare-only --out /tmp/review-context.json
 # An authorized host reviews and supplies /tmp/review-evidence.json.
 python3 adapters/review/run_review.py --repo . \
   --validate-evidence /tmp/review-evidence.json \

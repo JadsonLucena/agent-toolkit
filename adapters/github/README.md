@@ -53,7 +53,15 @@ reviewer@example.com ssh-ed25519 <PUBLIC_KEY> comment
 ```
 
 The authorized independent reviewer produces a portable JSON file with the
-semantics of `contracts/review-evidence.md`. The signed profile includes:
+semantics of `contracts/review-evidence.md`. The signed profile includes all mandatory Review Execution Evidence and Material
+Investigation Evidence fields from the contract. The following excerpt only
+illustrates the identity and scope fields; it is **not** a valid complete PASS
+record. A signed but semantically inconsistent team allocation is rejected
+by the same execution validator used by the Review adapter. The deployment
+must protect that sibling validator with the gate itself and corroborate
+actual host capabilities, Task identities and material source observations.
+
+Identity and scope excerpt:
 
 ```json
 {
