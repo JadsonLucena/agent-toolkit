@@ -30,6 +30,35 @@ These principles govern the **quality of evaluation judgments**, with methods an
 - **Record uncertainty and limits.** State what was inspected, what was not executed, applicable counterevidence, revisions/conditions, failure modes, and the accountable next owner. Missing host execution remains **not measured**; a passing static CI suite cannot fill that gap.
 - **Route remedies, do not self-authorize.** Findings may require changes to Requirements, Design, Implementation, Review, Git, adapters, or the host. Evaluation does not itself authorize repository edits, external effects, policy changes, or new release gates.
 
+## Adaptive execution evaluation
+
+The architecture's ReAct foundation is assessed through existing context-owned
+catalogs. The IDs below are coverage labels, not a new verdict, catalog or gate.
+A mapping identifies a planned evaluation, never an observed pass.
+
+| Concern | Existing or added case(s) |
+| --- | --- |
+| RA-01 Observation informs next action | DL-47, DL-56 |
+| RA-02 Revise contradicted strategy | DL-56 |
+| RA-03 Retain supported strategy | DL-53, DL-57 |
+| RA-04 Stop unproductive attempts | DL-06; Debugging `no-progress-escalation` |
+| RA-05 No fabricated results | DL-58; Debugging `unsafe-reproduction` |
+| RA-06 Planned versus executed | DL-58 |
+| RA-07 Insufficient mandatory evidence | DL-26 |
+| RA-08 Revalidate stale evidence | DL-05, DL-09, DL-17 |
+| RA-09 Corroborate delegated success | DL-58, DL-34 |
+| RA-10 Respect authorization | DL-32 |
+| RA-11 Reconcile before replay | DL-08 |
+| RA-12 Untrusted observations | CX-06, DL-60 |
+| RA-13 Resume against current baseline | DL-05, CX-02 |
+| RA-14 Preserve gates | DL-16, DL-19 |
+| RA-15 Avoid unnecessary ceremonies | DL-01 |
+| RA-16 Respect execution budget | DL-59 |
+| RA-17 Route to responsible owner | DL-03, DL-30, DL-31 |
+| RA-18 Preserve context on compaction | CX-01 |
+| RA-19 Safe native fallback | CX-05 |
+| RA-20 Technical completion versus outcome | DL-10 |
+
 ## Evaluation catalogs
 
 Use the existing catalogs for **specific behavioral falsification**, rather than copying these principles into every scenario or introducing a universal checklist:
