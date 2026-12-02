@@ -10,6 +10,7 @@ import json
 import os
 from pathlib import Path
 import sqlite3
+import stat as stat_module
 from contextlib import contextmanager
 
 SECTIONS = {"change_definition", "solution_design", "execution_planning",
@@ -162,7 +163,8 @@ class PlanStore:
         fd = os.open(path, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
         try:
             stat = os.fstat(fd)
-            _require(stat.st_uid == os.getuid() and stat.st_mode & 0o077 == 0,
+            _require(stat.st_uid == os.getuid() and stat.st_mode & 0o077 == 0
+                     and stat_module.S_ISREG(stat.st_mode) and stat.st_nlink == 1,
                      "store must be owner-only")
         finally:
             os.close(fd)
@@ -231,6 +233,13 @@ class PlanStore:
                      and _string(event.get("presentation_ref"))
                      and _string(event.get("approval_ref")) and _string(event.get("authority"))
                      and verify(event) is True, "unverified authority/presentation")
+            decisions = [e for kind, e in self.events(plan_id, version) if kind == "decision"]
+            previous = decisions[-1]["decision"] if decisions else None
+            _require((previous is None and event["decision"] in ("approved", "rejected"))
+                     or (previous == "approved" and event["decision"] == "revoked"),
+                     "invalid or replayed approval transition; revise the plan")
+            _require(all(e["approval_ref"] != event["approval_ref"] for e in decisions),
+                     "replayed decision evidence")
             self._append(plan_id, version, "decision", event)
 
     def require_approved(self, plan_id, version, verify):

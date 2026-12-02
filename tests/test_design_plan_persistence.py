@@ -82,10 +82,12 @@ class PlanStoreTests(unittest.TestCase):
 
     def test_tampering_and_revocation(self):
         self.store.record_decision("p", 1, self.event, self.verify)
-        revoked = dict(self.event, decision="revoked")
+        revoked = dict(self.event, decision="revoked", approval_ref="revocation")
         self.store.record_decision("p", 1, revoked, lambda e: e == revoked)
         with self.assertRaises(PlanError):
             self.store.require_approved("p", 1, self.verify)
+        with self.assertRaises(PlanError):
+            self.store.record_decision("p", 1, self.event, self.verify)
         self.store.db.execute("UPDATE plans SET digest='false'")
         with self.assertRaises(PlanError):
             self.store.load("p", 1)
