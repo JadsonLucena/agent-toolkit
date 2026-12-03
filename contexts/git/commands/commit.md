@@ -31,6 +31,8 @@ This command authorizes commit creation only for the defined change scope. It do
 
 Verified atomic commits, commit identifiers, verification evidence, remaining repository state, and any blocker or unresolved semantic ambiguity.
 
+For implementation-origin changes require the approved Design Plan and verified pre-edit evidence under `contracts/design-plan.md`. Explicit post-hoc commits are limited to independently existing changes with supported provenance; unknown origin or unresolved prior blockers must not be silently bypassed.
+
 ## Boundary
 
 The staged diff and verified repository state remain authoritative for what is committed. If semantic intent or change partitioning is materially ambiguous, ask before committing. Authorization does not silently expand to adjacent Git mutations.

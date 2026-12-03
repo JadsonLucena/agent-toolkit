@@ -22,6 +22,19 @@ alwaysApply: false
 * Relate decisions to requirement, scenario, risk or existing constraint identifiers when present. Preserve authoritative versions and record decisions that still require approval.
 * A design can guide Implementation only when the material decisions governing that slice are sufficiently stable. Unresolved issues that can change an API, data contract, safety guarantee or acceptance behavior block the affected handoff, not all unrelated work.
 
+## Solution Design and Modeling
+
+* Distinguish architectural design (system/component boundaries, responsibilities, allocation, interfaces, data ownership, deployment and significant quality trade-offs) from detailed design (internal collaborations, algorithms, state, contracts and constraints). Work at the lowest sufficient abstraction; preserve consistency between views without demanding both levels or a new artifact for a local change.
+* Investigate static structure and dynamic behavior when material. Model interactions, alternatives, exceptional paths, concurrency, transaction/consistency boundaries, time and state transitions rather than describing only the happy path. Choose views/notation for the concern and consumers; use the existing project notation, preferably Mermaid for suitable textual diagrams. No mandatory UML/C4/MER/diagram catalogue.
+* Trace material accepted obligations and critical constraints to the mechanisms, responsible components/interfaces and intended verification; trace material new mechanisms back to their justification. Identify uncovered obligations, unnecessary mechanisms and design conflicts. Do not invent requirements, coverage claims or design details from missing evidence.
+* For material quality attributes, connect supported stimulus/environment and expected response to a mechanism and observable response criterion; expose unspecified thresholds as unknown rather than inventing SLOs. Assess trade-offs among quality attributes and failure modes. Design identifies assurance obligations; Testing owns derivation and observed test evidence.
+
+## Design Evaluation
+
+* Before claiming design readiness, attempt proportionate falsification of the proposed solution against authoritative requirements, existing architecture, material quality scenarios, feasibility and counterexamples. Assess static and dynamic consistency, failure paths, security and operational consequences when applicable. A completed template or human acceptance does not prove adequacy.
+* Record inspected evidence, counterevidence, residual uncertainty and verification obligations; distinguish supported reasoning, unexecuted probes and actual experimental results. A material unresolved risk or contradiction blocks the affected readiness claim. Correct technical defects, route changed business meaning to Requirements, and stop on nonprogress or bounded evidence.
+* A separate independent critique is an optional evaluation pilot for consequential decisions, not a mandatory role, command, approval or Code Review gate. Claim independence only when a separate observed context actually investigates the frozen proposal. Do not fabricate a prototype, experiment or reviewer.
+
 ## Relational Data and Derived Read Models
 
 * When a relational schema changes materially, derive dependencies and candidate keys from supported business semantics; assess normalization, lossless decomposition, dependency preservation and applicable database constraints rather than imposing a fixed normal form.
@@ -59,6 +72,13 @@ alwaysApply: false
 * Output should be compatible with `contracts/design-evidence.md` when that semantic handoff is useful.
 * Design readiness means material technical decisions for the intended slice are supported, traceable and compatible with applicable requirements. It does **not** imply implementation, successful tests, independent review, release or business outcome.
 * Escalate contradictions or gaps in authoritative business semantics to Requirements; do not silently resolve them in Design. Changes to implementation or test artifacts require separately authorized commands.
+
+## Solution Handoff and Execution Planning Boundary
+
+* Return the supported Solution Design under `contracts/design-evidence.md` and its evaluation/readiness, independently of whether execution is requested or approved. Design supplies technical strategy, safe intermediate constraints, impact, quality and verification obligations. Delivery owns cross-context execution-plan composition; Implementation, Testing and Git retain their specialist planning decisions under `contracts/design-plan.md`. No Design-owned execution approval or mandatory Coordinator intermediary for a direct entry.
+* A standalone technical design assessment needs neither an execution plan nor human execution approval. When execution planning is explicitly requested, supply the design contribution to the shared planning composition; trivial/test/documentation-only changes may reuse existing decisions or state why no new design is needed. The approved durable plan gate still precedes all implementation edits.
+* Preserve long-lived technical knowledge independently from the temporary execution baseline: identify affected ADRs, architecture/interface models and documentation to update, and include their maintenance in the authorized execution scope when necessary. Design does not silently edit repository artifacts or imply publication.
+* Return material technical drift to Design for evaluation and update; changed business semantics to Requirements; execution-only changes to their actual planning owner. Material changes to the approved execution plan require a new presented version and explicit approval before affected edits.
 
 ## Foundational Guidance
 

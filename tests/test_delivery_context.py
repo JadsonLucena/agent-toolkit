@@ -170,7 +170,7 @@ class DeliveryContextTests(unittest.TestCase):
                 "condition": condition, "owner": owner,
                 "evidence": evidence, "success": success, "failure": failure,
             }
-        self.assertEqual({f"T{i:02d}" for i in range(1, 14)}, set(rows))
+        self.assertEqual({f"T{i:02d}" for i in range(1, 14)} | {"T04A"}, set(rows))
         self.assertIn("do not run every row as a mandatory sequence", section.group(1).lower())
         self.assertIn("not a second implementation", section.group(1))
 
@@ -183,7 +183,9 @@ class DeliveryContextTests(unittest.TestCase):
         }
         # A row's columns are: condition, owner, evidence, success, failure.
         for ident, fields in {
-            "T04": ("before first code mutation", "Git", "PR Boundary", "Implementation", "Block"),
+            "T04": ("before first code mutation", "Git", "PR Boundary", "Delivery", "Block"),
+            "T03": ("material technical design", "Design", "evaluation", "designed", "unresolved"),
+            "T04A": ("before any implementation", "Delivery-owned", "verified explicit approval", "authorized implementation", "Stop before edit"),
             "T05": ("authorized bounded intention", "Implementation", "commit SHA", "implemented", "failed/unverified"),
             "T06": ("reviewed stage", "Code Review", "tests/lint", "reviewed", "self-review"),
             "T07": ("pr-prepared", "Git", "T06", "pr-prepared", "Draft"),

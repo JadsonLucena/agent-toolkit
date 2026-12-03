@@ -46,6 +46,8 @@ An ordered PR plan containing, for each proposed PR:
 * size/complexity signals and decomposition rationale;
 * the expected larger-scope state after merge.
 
+Return the PR strategy for composition into `contracts/design-plan.md`, including repository, proposed head/base, intention IDs, dependencies, safe merge state and explicit conditional retargeting when justified. A single coherent PR needs only a minimal entry; a local-only change can record no-PR rationale.
+
 ## Boundary
 
 This command is read-only.

@@ -90,7 +90,7 @@ Host-specific discovery and invocation settings belong in optional integrations.
 | Requirements | `agents/requirements-specifier.md` | Agent | Own formal requirement semantics, evidence discipline, and validation routing |
 | Requirements | `agents/backlog-planner.md` | Agent | Own backlog decomposition, traceability, dependencies, tracker alignment, and readiness boundaries |
 | Design | `rules/design.md` | Rule | Technical decision, risk, traceability, compatibility and reversible slice invariants |
-| Design | `skills/design-solution/SKILL.md` | Skill | Evidence-backed design of the next bounded implementation slice |
+| Design | `skills/design-solution/SKILL.md` | Skill | Synthesize and evaluate Solution Design for the next bounded slice |
 | Design | `commands/design-solution.md` | Command | Start scoped technical design without implementation authority |
 | Design | `agents/design-engineer.md` | Agent | Own technical design decisions and handoff integrity |
 | Debugging | `rules/debugging.md` | Rule | Evidence-based causal diagnosis, safety and read-only authority |
@@ -144,6 +144,7 @@ Host-specific discovery and invocation settings belong in optional integrations.
 | Git | `agents/git-engineer.md` | Agent | Own Git specialization, evidence discipline, operation routing, and boundaries |
 | Cross-context | `contracts/outcome-evidence.md` | Contract | Optional post-delivery outcome observations and feedback |
 | Cross-context | `contracts/design-evidence.md` | Contract | Portable technical design decisions and handoff to Implementation |
+| Cross-context | `contracts/design-plan.md` | Contract | Durable cross-context execution baseline, composed by Delivery with specialist ownership and human approval |
 | Cross-context | `contracts/debugging-evidence.md` | Contract | Portable causal findings, provenance, uncertainty and next owner |
 | Cross-context | `contracts/review-evidence.md` | Contract | Portable advisory/gate Code Review evidence and pre-PR eligibility semantics |
 | Cross-context | `contracts/review-specialist-evidence.md` | Contract | Self-contained specialist and verifier evidence |

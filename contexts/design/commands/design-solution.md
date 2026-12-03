@@ -19,6 +19,7 @@ Select the Design Engineer and design-solution procedure. Authorizes technical a
 * Skill: `contexts/design/skills/design-solution/SKILL.md`
 * Rule: `contexts/design/rules/design.md`
 * Output contract: `contracts/design-evidence.md`
+* Applicable handoff contract: `contracts/design-plan.md` when execution planning is explicitly requested
 * Optional input contract: `contracts/requirements.md`
 * Optional input contract: `contracts/work-item.md`
 
@@ -31,7 +32,7 @@ Select the Design Engineer and design-solution procedure. Authorizes technical a
 
 ## Output
 
-An evidence-backed design for the next slice, including affected boundaries and interface decisions, trade-offs as justified, recovery considerations, risks, traceable decisions, unresolved authority and explicit readiness.
+An evaluated Solution Design for the next slice, including material architectural/detail decisions, relevant static/dynamic views, quality mechanisms, traceability, trade-offs, recovery, evidence, residual uncertainty, long-lived documentation impact and technical readiness. Standalone design requires no execution approval. If execution planning is explicitly requested, hand off to the shared Design Plan composition; return the durable plan identity/version/digest and approval state separately. Plan-store writes require applicable local persistence authority; implementation still requires approved plan and operation authority.
 
 ## Boundary
 

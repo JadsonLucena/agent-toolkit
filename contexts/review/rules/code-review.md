@@ -227,3 +227,6 @@ or a numerical matrix.
 
 Drawing on Fagan's software inspections, Hoare logic and Design by Contract, ISO/IEC 25010 quality attributes, OWASP ASVS, NIST SSDF, Beck's test-first development, Bacchelli and Bird's modern code-review research, and evidence-oriented practices represented by Superpowers, BMAD, GSD, Oh My ClaudeCode, Engineering Copilot, AI Teammate, and OpenCodeReview. These references guide investigation; they are not automatic project obligations.
 
+## Approved Design Plan investigation
+
+For planned implementation, retrieve the approved plan identity/version/digest, relevant decisions, constraints, intentions and verification obligations as additional source-linked evidence. Compare actual scope and behavior against the approved baseline; challenge the plan itself where evidence disproves its safety or correctness. Requirements remains authoritative for business semantics. Unknown plan provenance or material drift in agent work is not silently accepted. Use the existing risk-selected specialist procedure and single Lead verdict; read-only retrospective review may inspect independent work without inventing plan approval. Report observed and missing conformance evidence, not a second verdict.

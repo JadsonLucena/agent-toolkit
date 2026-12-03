@@ -17,11 +17,14 @@ Perform a complete read-only review in `advisory` or `gate` profile with portabl
 * Output contract: `contracts/review-evidence.md`
 * Conditional functional correctness reference: [behavioral correctness probes](references/correctness-review.md) (risk-selected in native or specialist investigation)
 * Optional input contract: `contracts/test-basis.md`
+* Applicable input contract: `contracts/design-plan.md`
 * Optional input contract: `contracts/test-evidence.md`
 * Optional input contract: `contracts/requirements.md`
 * Optional input contract: `contracts/work-item.md`
 
 ## Working State
+
+For planned work, retain exact approved plan version/digest, affected intention/decision/verification references and execution-record provenance. Select only material sections alongside source evidence; reconcile actual changed-file inventory with the approved boundary. Do not treat the plan as a new business authority or a PASS, or claim pre-edit approval for independent retrospective work.
 
 Track the frozen execution plan and attributable material investigation records under `contracts/review-evidence.md`; target and base/head identity; change boundary and stated claims; changed/selected/reviewed/excluded/unreviewed files; applicable requirements/contract evidence; documentation_assessment and affected documents; applicable specification_conformance and authoritative baseline; risk profile and affected consumers; deterministic check results and provenance; raw and verified findings; selected collaborative team mode/roles, peer questions and resolutions when applicable; limitations and review verdict.
 

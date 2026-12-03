@@ -62,3 +62,7 @@ An automated test without a Scenario Set reference is not automatically invalid.
 The contract defines semantic relationships rather than a required test framework, file layout, tag format, report format, or serialization.
 
 Adapters may map `scenario_id` and `automation_refs` to Cucumber tags, test annotations, test-case-management identifiers, code symbols, CI reports, or other platform-specific mechanisms while preserving the canonical identity and relationships.
+
+## Approved plan linkage
+
+For work executed under a Design Plan, retain its stable ID, version/digest, relevant intention and verification-obligation references with observed test identity, scope, command and outcome. Do not claim planned verification as executed, or let the plan override accepted behavior. Record uncovered obligations or newly discovered risks explicitly.

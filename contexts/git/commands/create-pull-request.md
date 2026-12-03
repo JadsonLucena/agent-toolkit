@@ -52,6 +52,8 @@ A verified remote PR result containing:
 
 If an equivalent open PR already exists, report/reuse it instead of creating a duplicate.
 
+Consume the applicable approved `contracts/design-plan.md` PR boundary; verify intended head/base and planned intentions or explicitly eligible retrospective provenance. Missing mandatory plan evidence or unresolved prior blockers prevent remote publication, including Draft. Existing checks and Review requirements remain unchanged.
+
 ## Boundary
 
 This command authorizes remote PR creation, the necessary read-only checks, and conditional initial publication of the exact source branch under Git's remote authorization invariant.

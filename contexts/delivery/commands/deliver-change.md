@@ -33,6 +33,8 @@ Select the Delivery Coordinator and its cross-context workflow.
 * Optional input contract: `contracts/review-evidence.md`
 * Optional output contract: `contracts/outcome-evidence.md`
 
+A requested implementation target requires the approved durable `contracts/design-plan.md` before source/test/documentation/configuration edits. Preserve the already resolved target and restrictions while waiting for explicit approval of the presented version; do not ask again for an unchanged target.
+
 ## Inputs
 
 * Change objective, approved scope and current artifacts or source references.

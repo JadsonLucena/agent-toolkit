@@ -12,6 +12,7 @@ Diagnose interfering changes and, when explicitly authorized, apply the smallest
 ## Uses
 
 * Rule: `contexts/git/rules/git.md` (Intent-Preserving Conflict Resolution, Repository State, Conflict and Failure Handling, Shared Quality-Gate Discovery and Evidence).
+* Applicable contract: `contracts/design-plan.md`.
 * Optional contract: `contracts/requirements.md`.
 * Optional contract: `contracts/test-basis.md`.
 * Optional contract: `contracts/test-evidence.md`.
@@ -34,12 +35,15 @@ flowchart TD
     Decision -->|yes| Choose["Compare semantic outcomes under git.md Intent-Preserving Conflict Resolution"]
     Choose --> Permission{"Applying the chosen patch authorized?"}
     Permission -->|no: diagnose| ReportPlan["Report reasoned proposal without mutation"]
-    Permission -->|yes| Apply["Modify only approved paths, protect unrelated work"]
+    Permission -->|yes| PlanCheck{"Current approved plan or supported integration-only provenance, scope and authority?"}
+    PlanCheck -->|Yes| Apply["Modify only approved paths, protect unrelated work"]
+    PlanCheck -->|No or material drift| Reconcile["Route to responsible owner; shared planning/reapproval when needed"]
+    Reconcile --> Blocked
     Apply --> Verify["Verify exact integrated snapshot, diff, tests, invariants and actual checks"]
     Verify --> Status{"Sufficient evidence and guarantees verified?"}
     Status -->|yes| ReportVerified["Report exact resolution and evidence; no implicit continue/commit/push"]
-    Status -->|no: in-scope repair| Revise["Revise authorized patch"]
-    Revise --> Verify
+    Status -->|no: in-scope repair| Revise["Propose revised patch read-only"]
+    Revise --> PlanCheck
     Status -->|no: unsafe, unknown or out of scope| Blocked["Report failure, limitations or decision-needed; stop"]
 ```
 
@@ -54,6 +58,7 @@ Report a lightweight, portable record without inventing a new cross-context cont
 * `behavior`: previously valid behavior, intent per side, required integrated behavior and preserved/superseded invariants.
 * `decision`: one justified semantic strategy, rejected alternatives and `decision-needed` questions when applicable.
 * `verification`: actual check commands, target identity, scope and `passed` / `failed` / `not-run` / `blocked` / `stale` / justified `not-applicable` outcome, including interaction tests where material.
+* `plan_conformance`: applicable version/digest, preserved intentions, scope, reconciliation and updated evidence obligations, or supported independent-work provenance; material changes require reapproval before edits.
 * `limitations`: unreviewed effects, remaining Git operation, authorization needed and unresolved risks.
 
 The record is a recommendation or integration result, not a claim of an independent review gate.

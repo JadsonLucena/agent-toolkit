@@ -74,3 +74,81 @@ as owner-only (0600); SQLite WAL files follow the DB's local access rules.
 
 This module intentionally does **not** create an FTS index, install
 ai-memory, infer outcomes, or auto-run specialist stages.
+
+## Optional Design Plan persistence
+
+`plans.py` provides a separate private SQLite plan store (do not reuse the
+checkpoint database: its schema is deliberately strict). Supply a caller-owned
+private directory outside all source repositories and use the adapter's JSON
+encoding of the portable plan contract. Propose freezes a version; load verifies
+its digest; record_decision requires an external verifier of the exact user
+event, version/digest and prior presentation; require_approved rechecks that
+authority and the current version. Observations are separate ordered records.
+A host must supply authentic approval and observation verifiers and reconcile
+actual source and Git state. A callback that blindly returns true is not a
+trusted verifier. No tool interception, independent attestation or host
+integration is claimed by this storage API. Native hosts may use another
+durable store with equivalent semantics.
+
+## Optional host conformance gate
+
+`plan_guard.py` provides PlanGate for trusted hosts that can authenticate user
+approval and observations and control actual repository mutations. Call start
+before the first edit, authorize_edit before each write, authorize_commit after
+staging/checks and immediately before the actual commit, then confirm_commit
+against real Git parent and patch. For planned PRs, authorize_pr reconciles the
+actual local range and planned head/base; the host must verify remote refs and
+conditions and retain the existing Review/check floor. Confirm actual remote
+identity via confirm_pr. Keep exclusive control between check and effect,
+including staging, permissions and store access; reconcile uncertain effects
+instead of replaying. Semantic hunk classification, source freshness and
+operation authority must come from trusted host evidence, not a self-issued
+boolean from an untrusted agent. This module cannot intercept a raw terminal
+or editor; no supported host integration is claimed solely from these APIs.
+
+For a planned PR, start on its approved head branch. Independent PRs start from
+the approved repository baseline on their own base; subsequent intentions in a
+PR extend that PR's verified tip. A stacked PR starts from the completed,
+verified tip of its declared base PR. Unexpected base advancement or checkout
+requires reconciliation (and a new approved plan if material); local-only work
+retains the repository-wide chain. The host still authenticates workspace and
+remote evidence.
+
+### JSON structural minimums (schema 1, initial unreleased adapter)
+
+The portable contract remains representation-neutral. This optional encoding
+requires change_definition: objective, in_scope, out_of_scope, acceptance,
+source_refs (or an empty list with source_limitations); solution_design:
+constraints plus decision_refs or no_new_design_reason; execution_planning:
+strategy and existing intention/PR fields; quality_planning: verification and
+definition_of_done; operational_safety: considerations or not_applicable;
+governance: authority, change_control, provenance and limitations. Use strings
+and lists of strings as appropriate, with nonempty material obligations and
+explicit rationale for nonapplicability. Additional material fields remain
+allowed. These checks do not prove source authority, technical adequacy,
+semantic completeness or actual approval; the composing capability and host
+retain those responsibilities. Early pre-release sparse fixtures must be
+reproposed with these fields, not silently rewritten as approved versions.
+
+### Reconciliation after plan revision
+
+The approved new version may declare `execution_planning.carried_intentions`
+entries with intention_ref, source_version, source_digest, source_evidence_ref
+and commit_sha. Refer to the original authenticated commit event, not an
+intermediate carry-forward event. Keep unchanged intentions and the applicable
+original PR/chain baseline. Call reconcile_completed in dependency/commit order
+on the appropriate checked-out branch, before new edits in that repository.
+The host authenticates the reconciliation and revalidates current requirements,
+verification obligations and operation authority; the guard checks the exact
+original intention, authenticated original commit event and actual Git ancestry
+and parent chain. No synthetic start or commit is created in the new version.
+Rewrites, changed intentions or a different chain need explicit separate
+reconciliation outside this conservative adapter; never relabel old work as new.
+
+The guard also verifies completion of declared PR dependency intentions, the
+original base identity against the approved baseline or verified stacked tip,
+and the local head/base refs before PR authorization. Conditional retargeting
+requires explicitly frozen base refs and conditions; the host must authenticate
+the actual remote ref/SHA and prove the condition, and the guard checks the
+resulting exact commit range. Publication/merge state and remote authority
+remain host responsibilities. Local ancestry checks do not prove them.
