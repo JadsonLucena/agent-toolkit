@@ -77,7 +77,11 @@ Require the same target/review identity and actual isolated `task_id`,
 record `finding_id`, `verification_status`
 (confirmed/supported/unverified/refuted), `location`, independent
 `source_evidence`, counter-evidence when available, impact and disposition.
-Votes are not evidence.
+The verifier may receive a bounded later batch from the Lead after synthesis;
+inspect every supplied candidate against the same frozen target, using a real
+isolated identity distinct from originating investigators. The Lead/host binds
+actual responses to the submitted candidate version under Review Evidence.
+Do not infer coverage of a later claim from an earlier Task. Votes are not evidence.
 
 ## Lead Result
 

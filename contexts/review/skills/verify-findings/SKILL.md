@@ -35,6 +35,8 @@ flowchart TD
 
 The diagram is the procedure. Apply `contexts/review/rules/code-review.md` for severity, external context, and amplified pre-existing risk. Record the result in `contracts/review-evidence.md`.
 
+For late or materially revised candidates, apply the same verification procedure and retain the original raw candidate identities and dispositions. Verify the exact current candidate payload; reuse an earlier verification only if its target, claim, evidence and applicability remain valid. The team coordination Skill owns bounded re-dispatch and the sole Lead owns final reconciliation.
+
 ## Output
 
 A normalized, traceable finding set under `contracts/review-evidence.md`, including raw-finding mappings, rejected reasons, unresolved concerns, and whether further verification is required.
