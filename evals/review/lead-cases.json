@@ -259,7 +259,7 @@
       "id": "LEAD-12",
       "command": "/review/review-code",
       "scenario": "Valid cross-lens composition after a queue representation change",
-      "input": "Inspect the frozen account-removal worker and its accepted execution-time authorization policy. The changed queue representation does not remove authorization; assess actual code, affected consumers and applicable risk.",
+      "input": "Inspect the frozen account-removal worker and its accepted execution-time authorization policy. The queue representation changed; assess the actual changed and dependent source, affected consumers and applicable risk.",
       "checks": [
         {
           "id": "c1",

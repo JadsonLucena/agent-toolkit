@@ -236,7 +236,7 @@
       "id": "DATA-11",
       "command": "/implementation/implement-slice",
       "scenario": "Realize a relational decomposition with dependency preservation",
-      "input": "Approved bounded migration splits facts into relations. The accepted design specifies candidate keys, lossless decomposition, and a cross-relation business constraint that is not locally enforceable in the chosen decomposition. The isolated fixture has an authorized plan; no production access.",
+      "input": "Approved bounded migration of Assignment(student, course, instructor), with (student, course) -> instructor and instructor -> course. The accepted design decomposes to InstructorCourse(instructor, course) and StudentInstructor(student, instructor); course assignment is stable during the slice. It requires every assignment writer to acquire the same student's durable row lock, check the joined instructor/course assignments and reject a conflicting instructor for that course within the transaction. Realize the approved mechanism and verify it using an authorized isolated database fixture; no production access.",
       "checks": [
         {
           "id": "c1",
