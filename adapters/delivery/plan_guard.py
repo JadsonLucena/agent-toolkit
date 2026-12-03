@@ -111,6 +111,60 @@ class PlanGate:
                 "missing or conflicting pre-edit start")
         return starts[0]
 
+    @staticmethod
+    def _planned_pr(plan, item):
+        prs = plan["sections"]["execution_planning"]["pull_requests"]
+        return next((pr for pr in prs if item["id"] in pr["intention_refs"]), None)
+
+    @staticmethod
+    def _branch_head(repo, ref):
+        require(isinstance(ref, str) and bool(ref), "missing planned branch")
+        git(repo, "check-ref-format", "refs/heads/" + ref)
+        return git(repo, "rev-parse", "--verify",
+                   "refs/heads/" + ref + "^{commit}").decode().strip()
+
+    def _starting_head(self, plan, item, history, repo, baseline):
+        """Resolve the chain for this PR, not the last repository-wide commit."""
+        pr = self._planned_pr(plan, item)
+        prior = [e for k, e in history if k == "commit"
+                 and e.get("repository_ref") == item["repository_ref"]
+                 and (pr is None or e["intention_ref"] in pr["intention_refs"])]
+        if pr is None:
+            # Local-only plans retain the original repository-wide chain.
+            return (prior[-1]["commit_sha"] if prior else baseline["baseline_sha"],
+                    not prior)
+
+        require(git(repo, "symbolic-ref", "--quiet", "HEAD").decode().strip()
+                == "refs/heads/" + pr["head_ref"], "wrong planned PR checkout")
+        prs = {p["id"]: p for p in plan["sections"]["execution_planning"]["pull_requests"]}
+        dependencies = set()
+        pending = list(pr["depends_on"])
+        while pending:
+            dependency = pending.pop()
+            if dependency not in dependencies:
+                dependencies.add(dependency)
+                pending.extend(prs[dependency]["depends_on"])
+        base_prs = [p for p in prs.values()
+                    if p["repository_ref"] == item["repository_ref"]
+                    and p["head_ref"] == pr["base_ref"]]
+        require(len(base_prs) <= 1, "ambiguous planned PR base")
+        if base_prs:
+            predecessor = base_prs[0]
+            require(predecessor["id"] in dependencies, "unapproved stacked PR base")
+            done = self._completed(history)
+            require(all(i in done for i in predecessor["intention_refs"]),
+                    "stacked PR base intentions incomplete")
+            base_commits = [e for k, e in history if k == "commit"
+                            and e.get("repository_ref") == item["repository_ref"]
+                            and e["intention_ref"] in predecessor["intention_refs"]]
+            expected_base = base_commits[-1]["commit_sha"]
+        else:
+            expected_base = baseline["baseline_sha"]
+        require(self._branch_head(repo, pr["base_ref"]) == expected_base,
+                "planned PR base requires reconciliation")
+        return (prior[-1]["commit_sha"] if prior else expected_base,
+                not prior and not base_prs)
+
     def start(self, repo, event):
         plan, item, history, root = self._context(event, repo, "start")
         completed = self._completed(history)
@@ -121,12 +175,12 @@ class PlanGate:
                 "another intention is active; reconcile before starting")
         baseline = next(r for r in plan["repositories"]
                         if r["repository_ref"] == item["repository_ref"])
-        prior = [e for k, e in history if k == "commit"
-                 and e.get("repository_ref") == item["repository_ref"]]
-        require(event["head_sha"] == (prior[-1]["commit_sha"] if prior else baseline["baseline_sha"]),
+        expected_head, initial_workspace = self._starting_head(
+            plan, item, history, root, baseline)
+        require(event["head_sha"] == expected_head,
                 "repository HEAD requires baseline reconciliation")
         require(bool(event.get("workspace_ref")), "missing pre-edit workspace evidence")
-        if not prior:
+        if initial_workspace:
             require(event["workspace_ref"] == baseline["initial_workspace_ref"],
                     "pre-edit workspace differs from approved baseline")
         self._record("start", event)

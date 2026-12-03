@@ -146,3 +146,90 @@ class PlanGuardTests(unittest.TestCase):
         self.git("config", "diff.ignoreSubmodules", "none")
         self.git("config", "diff.submodule", "short")
         self.assertEqual(staged, patch_digest(self.repo, "--cached", "HEAD"))
+
+    def two_pr_plan(self, *, stacked=False, same_pr=False):
+        plan = copy.deepcopy(self.plan)
+        plan["plan_version"] = 2
+        execution = plan["sections"]["execution_planning"]
+        intention = dict(execution["intentions"][0], id="I-2",
+                         objective="second change", scope=["second.txt"],
+                         depends_on=["I-1"] if stacked or same_pr else [])
+        execution["intentions"].append(intention)
+        first = execution["pull_requests"][0]
+        if same_pr:
+            first["intention_refs"].append("I-2")
+        else:
+            execution["pull_requests"].append(dict(
+                first, id="PR-2", head_ref="second", boundary="second.txt",
+                base_ref="feature" if stacked else "main",
+                intention_refs=["I-2"], depends_on=["PR-1"] if stacked else []))
+        self.digest = self.store.propose(plan)
+        self.approval = dict(self.approval, version=2, digest=self.digest,
+                             approval_ref="human-v2")
+        self.store.record_decision("p", 2, self.approval, lambda e: e == self.approval)
+
+    def execute_intention(self, intention, filename, workspace="snapshot"):
+        start_ref = "start-" + intention
+        permit_ref = "permit-" + intention
+        start = self.event(version=2, intention_ref=intention,
+                           evidence_ref=start_ref, workspace_ref=workspace)
+        self.trusted.append(("start", start))
+        self.gate.start(self.repo, start)
+        self.gate.authorize_edit(self.repo, dict(start, start_ref=start_ref))
+        (self.repo / filename).write_text("change " + intention + "\n")
+        self.git("add", filename)
+        permit = self.event(version=2, intention_ref=intention,
+                            evidence_ref=permit_ref, start_ref=start_ref,
+                            intention_refs=[intention],
+                            staged_digest=patch_digest(self.repo, "--cached", "HEAD"),
+                            verification_refs=["checks"])
+        self.trusted.append(("verification", permit))
+        self.gate.authorize_commit(self.repo, permit)
+        self.git("commit", "-m", "test: " + intention)
+        result = self.event(version=2, intention_ref=intention,
+                            evidence_ref="commit-" + intention, permit_ref=permit_ref,
+                            commit_sha=head(self.repo))
+        self.trusted.append(("commit", result))
+        self.gate.confirm_commit(self.repo, result)
+        return head(self.repo)
+
+    def test_independent_prs_start_from_baseline_not_previous_pr(self):
+        self.two_pr_plan()
+        first = self.execute_intention("I-1", "test.txt")
+        self.git("checkout", "-b", "second", "main")
+        second = self.execute_intention("I-2", "second.txt")
+        self.assertNotEqual(first, second)
+        pr = self.event(version=2, pr_ref="PR-2", head_ref="second",
+                        base_ref="main", base_sha=self.base)
+        self.assertEqual(["I-2"], self.gate.authorize_pr(self.repo, pr)["intention_refs"])
+        self.git("checkout", "feature")
+        first_pr = self.event(version=2, pr_ref="PR-1", head_ref="feature",
+                              base_ref="main", base_sha=self.base)
+        self.assertEqual(["I-1"], self.gate.authorize_pr(self.repo, first_pr)["intention_refs"])
+
+    def test_independent_pr_rejects_other_pr_tip_as_starting_head(self):
+        self.two_pr_plan()
+        self.execute_intention("I-1", "test.txt")
+        self.git("checkout", "-b", "second")
+        start = self.event(version=2, intention_ref="I-2",
+                           evidence_ref="start-2", workspace_ref="snapshot")
+        self.trusted.append(("start", start))
+        with self.assertRaisesRegex(PlanError, "HEAD requires baseline reconciliation"):
+            self.gate.start(self.repo, start)
+
+    def test_stacked_pr_starts_from_verified_predecessor_tip(self):
+        self.two_pr_plan(stacked=True)
+        first = self.execute_intention("I-1", "test.txt")
+        self.git("checkout", "-b", "second")
+        self.execute_intention("I-2", "second.txt", workspace="stacked-snapshot")
+        pr = self.event(version=2, pr_ref="PR-2", head_ref="second",
+                        base_ref="feature", base_sha=first)
+        self.assertEqual(["I-2"], self.gate.authorize_pr(self.repo, pr)["intention_refs"])
+
+    def test_same_pr_intentions_continue_from_own_tip(self):
+        self.two_pr_plan(same_pr=True)
+        self.execute_intention("I-1", "test.txt")
+        self.execute_intention("I-2", "second.txt", workspace="next-snapshot")
+        pr = self.event(version=2, pr_ref="PR-1", head_ref="feature",
+                        base_ref="main", base_sha=self.base)
+        self.assertEqual(["I-1", "I-2"], self.gate.authorize_pr(self.repo, pr)["intention_refs"])

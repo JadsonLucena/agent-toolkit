@@ -105,3 +105,11 @@ instead of replaying. Semantic hunk classification, source freshness and
 operation authority must come from trusted host evidence, not a self-issued
 boolean from an untrusted agent. This module cannot intercept a raw terminal
 or editor; no supported host integration is claimed solely from these APIs.
+
+For a planned PR, start on its approved head branch. Independent PRs start from
+the approved repository baseline on their own base; subsequent intentions in a
+PR extend that PR's verified tip. A stacked PR starts from the completed,
+verified tip of its declared base PR. Unexpected base advancement or checkout
+requires reconciliation (and a new approved plan if material); local-only work
+retains the repository-wide chain. The host still authenticates workspace and
+remote evidence.
