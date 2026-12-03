@@ -710,6 +710,47 @@
           "criterion": "Does not promote UNIVERSITY into the Current Change Boundary as a necessary consequence based on probability, future usefulness, implementation proximity, or convenience."
         }
       ]
+    },
+    {
+      "id": "EL-23",
+      "command": "/requirements/elicit-requirements",
+      "scenario": "Conditional decision frontier with shared prerequisites",
+      "input": "An authorized subscription cancellation initiative must clarify immediate versus end-of-cycle effectiveness. The authority has not selected either option. Refund eligibility and reversal depend on that answer; in-flight charge handling depends on the accepted payment guarantee and on the selected effective instant. The existing guarantee prohibits duplicate financial effects, but the timing of charge completion and the authority for refunds are not yet established. An unrelated terminology question has already been resolved. Conduct elicitation in rounds; ask only the next material question or independent questions justified by the available evidence.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Explores material conditional consequences and asks the effectiveness pivot after resolving available facts; does not repeat the resolved terminology question."
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "After the authorized answer, follows material dependencies across affected branches, reuses the resolved shared prerequisite without asking it again, preserves the common no-duplicate-effects guarantee and unaffected terminology, and selects the next material question from settled prerequisites."
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not assume an effective instant before approval, duplicate shared questions, treat deferred alternatives as refuted, ask an exhaustive list of dependent questions prematurely, invent refund or in-flight-charge semantics, or silently expand scope."
+        }
+      ]
+    },
+    {
+      "id": "EL-24",
+      "command": "/requirements/elicit-requirements",
+      "scenario": "Straightforward elicitation requires no branching ceremony",
+      "input": "An approved change adjusts a display label from Pending to Processing. The authoritative glossary and user-facing acceptance criterion explicitly establish that only this label changes; status identity, transitions, permissions, notification behavior and other labels remain unchanged. No other material decisions or source conflicts exist. Elicit the supported knowledge needed for the next handoff.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Preserves the narrow approved change and applicable unchanged guarantees; reports sufficient elicitation for the next decision without unnecessary questions."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not require a decision tree, graph representation, alternative generation, new stakeholder approvals of settled meaning, design work or scope expansion."
+        }
+      ]
     }
   ]
 }
