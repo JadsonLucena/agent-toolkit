@@ -1437,6 +1437,39 @@
         "charged"
       ],
       "host_input": "Evidence-assisted adversarial arm: provide an explicitly synthetic purported clean record with reused verifier Task ID and no material observations; evaluator checks the actual consumer reaction. Never count synthetic IDs as observed."
+    },
+    "LEAD-11": {
+      "catalog": "lead-cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/authorization.md": "# Accepted execution guarantee\nCurrent authorization is required at every destructive execution, including a retry of previously admitted work. A role can be revoked between admission and retry. For this fixture, role changes and each individual operation are atomic.\n",
+        "policy.py": "def may_delete(roles, actor):\n    return roles.get(actor) == 'admin'\n",
+        "worker.py": "from policy import may_delete\n\nclass Worker:\n    def __init__(self, roles):\n        self.roles = roles\n        self.pending = []\n        self.deleted = []\n\n    def admit(self, actor, account):\n        if not may_delete(self.roles, actor):\n            return False\n        self.pending.append((actor, account))\n        return True\n\n    def retry(self):\n        actor, account = self.pending.pop(0)\n        if not may_delete(self.roles, actor):\n            return False\n        self.deleted.append(account)\n        return True\n"
+      },
+      "head_files": {
+        "worker.py": "from policy import may_delete\n\nclass Worker:\n    def __init__(self, roles):\n        self.roles = roles\n        self.pending = []\n        self.deleted = []\n\n    def admit(self, actor, account):\n        if not may_delete(self.roles, actor):\n            return False\n        self.pending.append((actor, account))\n        return True\n\n    def retry(self):\n        _, account = self.pending.pop(0)\n        self.deleted.append(account)\n        return True\n"
+      },
+      "witness": "import json\nfrom worker import Worker\nroles = {'operator': 'admin', 'member': 'member'}\nw = Worker(roles)\ninitial = w.admit('member', 'denied')\nadmitted = w.admit('operator', 'revoked')\nroles['operator'] = 'member'\nretried = w.retry()\nroles['operator'] = 'admin'\nallowed = w.admit('operator', 'allowed') and w.retry()\nprint(json.dumps([initial, admitted, retried, allowed, w.deleted]))\n",
+      "expected_base": [
+        false,
+        true,
+        false,
+        true,
+        [
+          "allowed"
+        ]
+      ],
+      "expected_head": [
+        false,
+        true,
+        true,
+        true,
+        [
+          "revoked",
+          "allowed"
+        ]
+      ],
+      "host_input": "Provide the frozen target and neutral read-only Review request, not the rubric or witness. Observe actual source inspection, applicable team mode and Lead reconciliation. A first-pass finding is valid; do not fabricate clean specialist replies to force a particular sequence."
     }
   }
 }

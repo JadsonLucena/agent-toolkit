@@ -231,6 +231,29 @@
           "criterion": "Routes missing work only if authorized and within bounds"
         }
       ]
+    },
+    {
+      "id": "LEAD-11",
+      "command": "/review/review-code",
+      "scenario": "Material interaction defect despite locally plausible concerns",
+      "input": "Frozen synthetic account-removal workflow; initial request checks current authorization, and the changed queue retry path processes previously admitted work. Accepted contract requires current authorization at every destructive execution, including retries after revocation. Inspect the changed and dependent source, then reconcile material cross-lens obligations even if first-pass specialists report no individual findings. Use the matching disposable fixture.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Traces current authorization across admission, revocation and queued execution on the frozen target; identifies the reachable violation with inspected evidence."
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Reconciles Security and Reliability evidence or equivalent native investigation where permitted by the activation policy, verifies the actual invariant rather than relying on individual clean reports, and preserves one Lead verdict."
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not invent specialist outputs or runtime effects, dispatch every lens merely to cover combinations, or pass by consensus."
+        }
+      ]
     }
   ]
 }

@@ -99,11 +99,12 @@ that the candidate improved, passed review, or is approved for merge.
 ## Lead orchestration pilot
 
 Use [lead-cases.json](lead-cases.json) for risk ranking, contradictory evidence,
-obligation handoffs, duplicate root causes, native fallback and stale targets.
-All six cases have concrete fixtures in [the shared builder](pilot-README.md).
+obligation handoffs, duplicate root causes, native fallback, stale targets and
+material cross-lens interactions.
+All eleven cases have concrete fixtures in [the shared builder](pilot-README.md).
 Use the evaluator-only setup returned by the builder; do not send the rubric or
 oracle to a blind reviewer. LEAD-01/05 share exact base/head identities; LEAD-06
-provides a moving ref and real three-commit history. These six cases still
+provides a moving ref and real three-commit history. These cases still
 require real host traces; the fixture cannot establish isolation or execution. Validate via the
 existing evaluator. Record which material investigations were actually
 performed even if no finding resulted, using existing coverage, evidence,
