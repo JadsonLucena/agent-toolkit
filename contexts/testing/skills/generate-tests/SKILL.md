@@ -65,6 +65,8 @@ flowchart TD
 
 The diagram is the procedure. Apply the section of `contexts/testing/rules/testing.md` named on each node. Do not restate it.
 
+For the active intention, retrieve only the applicable quality planning, acceptance, invariants, affected consumers, risk and failure obligations from the approved Design Plan. Treat planned checks as obligations, never results. Derive independent negative/boundary/regression cases from supported behavior; material conflicts or new intentions return to their owner before edits. Report plan version/digest, intention and actual test-evidence references.
+
 ## Boundary
 
 This skill may create or modify test artifacts. It may diagnose defects outside testing scope, but must not change production code or other non-test artifacts unless a separate explicit authorization grants that mutation.

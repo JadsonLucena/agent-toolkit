@@ -195,3 +195,7 @@ cannot change a blocker or high/critical finding may be marked `material: false`
 A PASS requires full coverage, applicable checks and no material unknowns;
 gate PASS additionally requires verified independence and approved signed
 evidence. Consensus is not proof.
+
+## Approved plan linkage
+
+When planned implementation is the target, retain the approved plan identity/version/digest and material assessed decision, intention, boundary and verification-obligation references in the existing investigations and specification-conformance evidence. Distinguish observed conformance, violation and unverified provenance; use the single existing verdict policy. A plan approval does not prove correctness or independent review, and a retrospective review must not invent pre-edit evidence. Pre-PR consumption retains all existing eligibility conditions.
