@@ -76,6 +76,25 @@ class DesignPlanGateTests(unittest.TestCase):
         self.assertIn("FinalPlanGate -->|No| Blocked", pr)
         self.assertIn("FinalPlanGate -->|Yes| CreateRemotePR", pr)
 
+    def test_publication_revalidates_before_each_remote_effect(self):
+        pr = self.read("contexts/git/skills/manage-pull-request/SKILL.md")
+        self.assertIn("CreationGate -->|authorized and publishable| PrePublishPlanGate", pr)
+        self.assertIn("PrePublishPlanGate -->|Yes| EnsureHead", pr)
+        self.assertIn("PrePublishPlanGate -->|No| Blocked", pr)
+        self.assertNotIn("CreationGate -->|authorized and publishable| EnsureHead", pr)
+        self.assertIn("VerifyRemoteHead --> FinalPlanGate", pr)
+        self.assertIn("FinalPlanGate -->|Yes| CreateRemotePR", pr)
+
+    def test_conflict_resolution_reconciles_before_initial_and_revised_patch(self):
+        skill = self.read("contexts/git/skills/resolve-merge-conflicts/SKILL.md")
+        self.assertIn("Permission -->|yes| PlanCheck", skill)
+        self.assertIn("PlanCheck -->|Yes| Apply", skill)
+        self.assertIn("PlanCheck -->|No or material drift| Reconcile", skill)
+        self.assertIn("Reconcile --> Blocked", skill)
+        self.assertIn("Revise --> PlanCheck", skill)
+        self.assertNotIn("Permission -->|yes| Apply", skill)
+        self.assertIn("Permission -->|no: diagnose| ReportPlan", skill)
+
     def test_delivery_has_approval_transition(self):
         text = self.read("contexts/delivery/skills/coordinate-delivery/references/transition-contract.md")
         self.assertIn("| T04A |", text)

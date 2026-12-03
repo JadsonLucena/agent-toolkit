@@ -11,7 +11,7 @@ Diagnose and, when separately authorized, resolve Git merge/rebase/cherry-pick i
 
 ## Invocation
 
-Default to read-only `diagnose` mode. `apply` mode requires explicit authorization for selected conflicted or directly affected files. Staging resolved files requires distinct permission. Non-destructive checks run only when allowed by repository/runtime policy. Diagnosing or applying never authorizes continuing an active Git operation.
+Default to read-only `diagnose` mode. `apply` mode requires explicit authorization for selected conflicted or directly affected files and current plan reconciliation or supported integration-only retrospective provenance under Git's Intent-Preserving Conflict Resolution rule. Staging resolved files requires distinct permission. Non-destructive checks run only when allowed by repository/runtime policy. Diagnosing or applying never authorizes continuing an active Git operation.
 
 ## Uses
 
@@ -19,6 +19,7 @@ Default to read-only `diagnose` mode. `apply` mode requires explicit authorizati
 * Skill: `contexts/git/skills/resolve-merge-conflicts/SKILL.md`
 * Rule: `contexts/git/rules/git.md`
 * Rule: `contexts/git/rules/gitflow.md` when applicable
+* Applicable contract: `contracts/design-plan.md`
 * Optional contract: `contracts/requirements.md`
 * Optional contract: `contracts/test-basis.md`
 * Optional contract: `contracts/test-evidence.md`

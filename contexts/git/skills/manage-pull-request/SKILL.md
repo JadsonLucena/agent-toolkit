@@ -125,9 +125,11 @@ flowchart TD
     CreationGate["Remote Creation Safety in pull-request.md"]
 
     CreationGate -->|blocked| Blocked
-    CreationGate -->|authorized and publishable| EnsureHead["Verify or conditionally publish source branch"]
+    CreationGate -->|authorized and publishable| PrePublishPlanGate{"Current plan/provenance, exact head/base, checks/Review and publication authority?"}
+    PrePublishPlanGate -->|No| Blocked
+    PrePublishPlanGate -->|Yes| EnsureHead["Verify or conditionally publish source branch"]
     EnsureHead --> VerifyRemoteHead["Confirm exact remote head/base SHA"]
-    VerifyRemoteHead --> FinalPlanGate{"Plan conformance or eligible retrospective origin current?"}
+    VerifyRemoteHead --> FinalPlanGate{"Current plan/provenance, exact remote refs, checks/Review and creation authority?"}
     FinalPlanGate -->|Yes| CreateRemotePR
     FinalPlanGate -->|No| Blocked
     CreateRemotePR --> VerifyCreated
