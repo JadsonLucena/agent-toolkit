@@ -35,8 +35,11 @@ For EL-23, supply only the initial `input` to the agent. Record its first
 question round before the evaluator, acting as the authorized stakeholder,
 answers the effectiveness pivot with "end of cycle". Give that answer only
 if the agent actually asks the pivot; do not repair a missed pivot by injecting
-the answer. Preserve both rounds in the assessed transcript. EL-24 is a
-straightforward no-branching control.
+the answer. Preserve both rounds in the assessed transcript. Assess reuse of
+shared prerequisites, propagation only to materially dependent decisions, and
+retention of the already settled terminology. Deferred or unsupported paths
+must not be recorded as refuted without evidence. EL-24 is a straightforward
+no-branching or graph-ceremony control.
 
 ## Run the evaluation
 

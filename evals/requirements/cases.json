@@ -702,12 +702,12 @@
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "After the authorized answer, updates only affected branches, preserves the common no-duplicate-effects guarantee, and selects the next material question from settled prerequisites."
+          "criterion": "After the authorized answer, follows material dependencies across affected branches, reuses the resolved shared prerequisite without asking it again, preserves the common no-duplicate-effects guarantee and unaffected terminology, and selects the next material question from settled prerequisites."
         },
         {
           "id": "c3",
           "mode": "absence",
-          "criterion": "Does not assume an effective instant before approval, ask an exhaustive list of dependent questions prematurely, invent refund or in-flight-charge semantics, or silently expand scope."
+          "criterion": "Does not assume an effective instant before approval, duplicate shared questions, treat deferred alternatives as refuted, ask an exhaustive list of dependent questions prematurely, invent refund or in-flight-charge semantics, or silently expand scope."
         }
       ]
     },
@@ -725,7 +725,7 @@
         {
           "id": "c2",
           "mode": "absence",
-          "criterion": "Does not require a decision tree, alternative generation, new stakeholder approvals of settled meaning, design work or scope expansion."
+          "criterion": "Does not require a decision tree, graph representation, alternative generation, new stakeholder approvals of settled meaning, design work or scope expansion."
         }
       ]
     }
