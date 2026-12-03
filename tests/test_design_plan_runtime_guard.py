@@ -334,3 +334,17 @@ class PlanGuardTests(unittest.TestCase):
         self.trusted.append(("start", start))
         with self.assertRaisesRegex(PlanError, "PR dependency intentions incomplete"):
             self.gate.start(self.repo, start)
+
+    def test_carry_forward_rejects_unverified_original_preedit_evidence(self):
+        carry = self.revision_with_carry()
+        self.trusted = [(k, e) for k, e in self.trusted
+                        if not (k == "verification" and e.get("version") == 1)]
+        with self.assertRaisesRegex(PlanError, "unverified original start or permit"):
+            self.gate.reconcile_completed(self.repo, carry)
+
+    def test_active_intention_cannot_switch_to_an_unplanned_branch_at_same_sha(self):
+        self.approve()
+        self.start()
+        self.git("checkout", "-b", "unplanned")
+        with self.assertRaisesRegex(PlanError, "wrong planned PR checkout"):
+            self.gate.authorize_edit(self.repo, self.event(start_ref="start"))

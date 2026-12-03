@@ -87,6 +87,11 @@ class PlanGate:
         item = next((i for i in items if i["id"] == event.get(field)), None)
         require(item is not None and item["repository_ref"] == identity,
                 "item outside approved repository")
+        if kind in ("edit", "commit", "commit-result"):
+            planned_pr = self._planned_pr(plan, item)
+            if planned_pr is not None:
+                require(git(root, "symbolic-ref", "--quiet", "HEAD").decode().strip()
+                        == "refs/heads/" + planned_pr["head_ref"], "wrong planned PR checkout")
         require(self.verify_operation(kind, plan, item, event) is True,
                 "operation, scope, authority or live evidence unverified")
         return plan, item, history, root
@@ -189,10 +194,15 @@ class PlanGate:
                             if i["id"] == item["id"]), None)
         require(source_item == item, "changed intention cannot be carried forward")
         source_events = self.store.events(plan["plan_id"], source_version)
-        matches = [e for k, e in source_events if k == "commit"
+        matches = [(n, e) for n, (k, e) in enumerate(source_events) if k == "commit"
                    and e.get("evidence_ref") == declared["source_evidence_ref"]]
         require(len(matches) == 1, "missing or ambiguous original commit evidence")
-        original = matches[0]
+        index, original = matches[0]
+        before_commit = source_events[:index]
+        decisions = [e for k, e in before_commit if k == "decision"]
+        require(bool(decisions) and decisions[-1].get("decision") == "approved"
+                and decisions[-1].get("digest") == source_digest,
+                "original commit lacks historical approval")
         require(original.get("plan_id") == plan["plan_id"]
                 and original.get("version") == source_version
                 and original.get("digest") == source_digest
@@ -201,6 +211,29 @@ class PlanGate:
                 and original.get("commit_sha") == declared["commit_sha"]
                 and self.verify_observation("commit", original) is True,
                 "unverified original commit evidence")
+        starts = [(n, e) for n, (k, e) in enumerate(before_commit)
+                  if k == "start" and e.get("intention_ref") == item["id"]]
+        permits = [(n, e) for n, (k, e) in enumerate(before_commit)
+                   if k == "verification" and e.get("intention_ref") == item["id"]
+                   and e.get("evidence_ref") == original.get("permit_ref")]
+        require(len(starts) == len(permits) == 1, "missing original start or permit")
+        start_index, source_start = starts[0]
+        permit_index, source_permit = permits[0]
+        earlier_decisions = [e for k, e in before_commit[:start_index] if k == "decision"]
+        require(start_index < permit_index < index and bool(earlier_decisions)
+                and earlier_decisions[-1].get("decision") == "approved"
+                and earlier_decisions[-1].get("digest") == source_digest
+                and source_start.get("evidence_ref") == source_permit.get("start_ref")
+                and source_start.get("head_sha") == source_permit.get("head_sha")
+                and source_permit.get("intention_refs") == [item["id"]],
+                "inconsistent original chronology")
+        for kind, observed in (("start", source_start), ("verification", source_permit)):
+            require(observed.get("plan_id") == plan["plan_id"]
+                    and observed.get("version") == source_version
+                    and observed.get("digest") == source_digest
+                    and observed.get("repository_ref") == item["repository_ref"]
+                    and self.verify_observation(kind, observed) is True,
+                    "unverified original start or permit")
         # The host verifies current source/quality obligations and authorization;
         # the local guard proves that the unchanged commit is on the approved chain.
         baseline = next(r for r in plan["repositories"]
@@ -208,7 +241,11 @@ class PlanGate:
         expected_parent, _ = self._starting_head(plan, item, history, root, baseline)
         sha = declared["commit_sha"]
         parents = git(root, "rev-list", "--parents", "-n", "1", sha).decode().split()
-        require(parents == [sha, expected_parent], "carried commit differs from approved chain")
+        require(parents == [sha, expected_parent]
+                and source_start.get("head_sha") == expected_parent,
+                "carried commit differs from approved chain")
+        require(source_permit.get("staged_digest") == patch_digest(root, expected_parent, sha),
+                "carried commit differs from original verified staging")
         git(root, "merge-base", "--is-ancestor", sha, event["head_sha"])
         self._record("carry-forward", event)
 
