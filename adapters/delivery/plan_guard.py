@@ -33,7 +33,8 @@ def head(repo):
 
 def patch_digest(repo, *revisions):
     patch = git(repo, "diff", "--binary", "--no-ext-diff", "--no-textconv",
-                "--no-renames", "--no-color", "--src-prefix=a/", "--dst-prefix=b/",
+                "--no-renames", "--no-color", "--ignore-submodules=none",
+                "--submodule=short", "--src-prefix=a/", "--dst-prefix=b/",
                 *revisions, "--")
     require(bool(patch), "empty intention diff")
     return hashlib.sha256(patch).hexdigest()

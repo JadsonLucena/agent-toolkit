@@ -119,3 +119,30 @@ class PlanGuardTests(unittest.TestCase):
         self.trusted.append(("commit", result))
         with self.assertRaises(PlanError):
             self.gate.confirm_commit(self.repo, result)
+
+    def test_gitlink_diff_ignores_local_submodule_diff_configuration(self):
+        self.approve()
+        self.start()
+        # Real gitlink, without network or a checked-out submodule.
+        self.git("config", "diff.ignoreSubmodules", "all")
+        self.git("config", "diff.submodule", "log")
+        self.git("update-index", "--add", "--cacheinfo",
+                 "160000," + self.base + ",dependency")
+        permit = self.event(evidence_ref="permit", start_ref="start",
+                            intention_refs=["I-1"],
+                            staged_digest=patch_digest(self.repo, "--cached", "HEAD"),
+                            verification_refs=["gitlink coverage"])
+        self.trusted.append(("verification", permit))
+        self.gate.authorize_commit(self.repo, permit)
+        self.git("commit", "-m", "chore: add dependency pointer")
+        result = self.event(evidence_ref="commit", permit_ref="permit",
+                            commit_sha=head(self.repo))
+        self.trusted.append(("commit", result))
+        self.gate.confirm_commit(self.repo, result)
+        # A pointer update must be visible too, not just a new gitlink.
+        self.git("update-index", "--cacheinfo",
+                 "160000," + head(self.repo) + ",dependency")
+        staged = patch_digest(self.repo, "--cached", "HEAD")
+        self.git("config", "diff.ignoreSubmodules", "none")
+        self.git("config", "diff.submodule", "short")
+        self.assertEqual(staged, patch_digest(self.repo, "--cached", "HEAD"))
