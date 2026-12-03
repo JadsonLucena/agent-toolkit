@@ -360,6 +360,14 @@ available evidence, uncertainty, dependencies, reversibility, and consequence:
   distinct options or hypotheses when uncertainty warrants it; distinguish hard
   constraints from trade-offs, preserve unresolved paths, and reconsider
   affected choices when evidence changes their premises.
+* **Graph-based synthesis and reconciliation (GoT-inspired):** when material
+  concerns have shared premises, evidence or obligations, relate and combine
+  supported intermediate results; inspect their interactions, preserve unresolved
+  contradictions, and re-evaluate dependent conclusions when a premise changes.
+  Preserve applicable unaffected evidence. Distinguish dependency, support,
+  contradiction, realization and impact; adjacency alone establishes neither
+  causality nor authority. Use only the smallest sufficient transient working
+  state; no graph representation or persistence is mandatory.
 * **Evidence-driven interaction (ReAct):** obtain authorized observations and
   adapt the next material action through the existing Agent Loop.
 
@@ -372,11 +380,14 @@ reconciles evidence across concerns. Execution planning composes the existing
 second planning authority. The owning context remains responsible for the
 coherence and sufficiency of its handoff. Apply the existing iteration,
 authorization, verification and safe parallel work constraints; exploration
-cannot grant permission or bypass approval and change control.
+cannot grant permission or bypass approval and change control. Cycles in
+investigation or refinement do not authorize cyclic execution dependencies,
+reopening unaffected decisions, or indefinite iteration.
 
 The conceptual foundations are [Chain-of-Thought (Wei et al., 2022)](https://arxiv.org/abs/2201.11903),
 [Skeleton-of-Thought (Ning et al., 2024)](https://arxiv.org/abs/2307.15337)
-and [Tree of Thoughts (Yao et al., 2023)](https://arxiv.org/abs/2305.10601),
+[Tree of Thoughts (Yao et al., 2023)](https://arxiv.org/abs/2305.10601)
+and [Graph of Thoughts (Besta et al., 2024)](https://arxiv.org/abs/2308.09687),
 alongside ReAct. This is an engineering adaptation, not a claim of implementing
 their formal algorithms or reproducing their experimental results.
 
