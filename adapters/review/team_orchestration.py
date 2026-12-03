@@ -808,6 +808,8 @@ async def reconcile_candidates(plan: dict[str, Any], result: dict[str, Any],
         raise TeamPlanningError("late candidate batch exceeds bounded size")
     if not additions:
         return result
+    if result.get("candidate_reconciliation_blocked"):
+        raise TeamPlanningError("previous candidate reconciliation stopped; retain its evidence")
     if not isinstance(reason, str) or not reason.strip():
         raise TeamPlanningError("late candidate reconciliation needs material evidence rationale")
     repo = Path(plan["repository"]).resolve()
@@ -821,8 +823,8 @@ async def reconcile_candidates(plan: dict[str, Any], result: dict[str, Any],
     if fresh["target"] != plan["target"] or fresh["changed_files"] != plan["changed_files"]:
         raise TeamPlanningError("late candidate target is stale")
     prior = result.get("candidate_reconciliations", [])
-    if not isinstance(prior, list) or len(prior) >= MAX_VERIFICATION_ROUNDS - 1:
-        raise TeamPlanningError("late candidate reconciliation budget exhausted")
+    if not isinstance(prior, list):
+        raise TeamPlanningError("invalid prior candidate reconciliation record")
     candidates = deepcopy(result["raw_findings"])
     seen = _distinct_candidate_ids(candidates)
     for candidate in additions:
@@ -844,6 +846,13 @@ async def reconcile_candidates(plan: dict[str, Any], result: dict[str, Any],
     out = {**result, "raw_findings": candidates,
            "candidate_reconciliations": [*prior, {"reason": reason,
                "finding_ids": [f["finding_id"] for f in additions]}]}
+    def blocked(message: str) -> dict:
+        # Retain newly discovered candidates even when verification fails.
+        return {**out, "candidate_reconciliation_blocked": True,
+                "unresolved_questions": [*out["unresolved_questions"], message]}
+
+    if len(prior) >= MAX_VERIFICATION_ROUNDS - 1:
+        return blocked("late candidate reconciliation budget exhausted")
     if not _verifier_needed(plan, candidates):
         return out
     verification = result["independent_verification"]
@@ -851,7 +860,7 @@ async def reconcile_candidates(plan: dict[str, Any], result: dict[str, Any],
         return {**out, "independent_verification": {
             "mode": "native-second-pass", "independent": False, "completed": False}}
     if host is None or not plan["capabilities"]["isolated_tasks"]:
-        raise TeamPlanningError("required isolated verifier unavailable")
+        return blocked("required isolated verifier unavailable for late candidates")
     rounds = deepcopy(verification.get("verification_rounds", []))
     covered = {item["finding_id"]: item for round_ in rounds
                for item in round_["verified_findings"]}
@@ -861,11 +870,14 @@ async def reconcile_candidates(plan: dict[str, Any], result: dict[str, Any],
     if not pending:
         return out
     if len(rounds) >= MAX_VERIFICATION_ROUNDS:
-        raise TeamPlanningError("candidate verification budget exhausted")
+        return blocked("candidate verification budget exhausted")
     excluded = {m["task_id"] for m in result["team_members"]}
     excluded.update(r["task_id"] for r in rounds)
     excluded.update(f["source_task_id"] for f in candidates if f.get("source_task_id"))
-    verifier, record = await _verify_candidate_batch(plan, host, pending, excluded)
+    try:
+        verifier, record = await _verify_candidate_batch(plan, host, pending, excluded)
+    except Exception as exc:
+        return blocked(f"late candidate verification failed ({type(exc).__name__})")
     return {**out, "verifier": verifier,
             "independent_verification": _verification_summary([*rounds, record])}
 

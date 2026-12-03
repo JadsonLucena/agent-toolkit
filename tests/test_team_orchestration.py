@@ -170,6 +170,19 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
                                              second["raw_findings"][1]]}
         self.assertEqual("INCOMPLETE", finalize(changed, {"F1": "refuted", "F2": "refuted"})["review_status"])
 
+        async def failed_batch(requests):
+            raise RuntimeError("fixture unavailable")
+        host.task_batch = failed_batch
+        blocked = await team.reconcile_candidates(plan, second, host, additions=[candidate("F3")],
+                                                  reason="third material fixture interaction")
+        self.assertTrue(blocked["candidate_reconciliation_blocked"])
+        self.assertEqual(["F1", "F2", "F3"], [f["finding_id"] for f in blocked["raw_findings"]])
+        self.assertEqual("INCOMPLETE", finalize(blocked, {
+            "F1": "refuted", "F2": "refuted", "F3": "deferred"})["review_status"])
+        with self.assertRaises(team.TeamPlanningError):
+            await team.reconcile_candidates(plan, blocked, host, additions=[candidate("F4")],
+                                            reason="would exceed stopped investigation")
+
     async def test_r0_native_zero_lenses(self):
         plan = self.plan("R0", ["correctness"], tasks=True)
         self.assertEqual([], plan["selected_roles"])
