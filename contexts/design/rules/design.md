@@ -41,6 +41,12 @@ alwaysApply: false
 * Treat materialization and denormalization as evidence-backed access and consistency trade-offs, not as default remedies for JOINs. Preserve source-of-truth ownership, freshness requirements, maintenance/recovery obligations and measured costs where material.
 * Keep persistence schemas and domain models conceptually distinct: relational tables, ORM records and materialized projections do not mechanically define domain entities, aggregate boundaries or API resources. Avoid unnecessary mapping layers for simple cases.
 
+## Security Design Decisions
+
+* For material security risks, establish protected assets/properties, actors, trust boundaries, reachable threat paths and existing controls from supported sources before selecting controls. Distinguish business authorization policy from its technical realization; unresolved entitlement returns to Requirements.
+* Relate selected controls to threatened properties, assumptions, residual risk and verification obligations. Consider safe defaults, least privilege, failure behavior and complementary controls proportionate to the threat; do not infer security from a pattern name, a compliance label or a single control.
+* Apply `skills/design-solution/references/security-design.md` selectively; use the existing Output Contracts and Protected Data guidance for disclosure, and preserve accepted authority and evidence through Design Evidence.
+
 ## Output Contracts and Protected Data
 
 * When a slice exposes or changes information across a trust or consumer boundary, derive public response fields, authorized audiences, purpose and necessary transformations from accepted behavior and applicable protection constraints. Omit unnecessary properties before considering masking; masking or a Presenter does not confer authorization.

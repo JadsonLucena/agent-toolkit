@@ -44,6 +44,8 @@ Apply the named sections in `contexts/design/rules/design.md`; do not copy their
 
 For a relational schema or derived read-model change, consult the relevant parts of [relational data design guidance](references/relational-data-design.md) only when dependencies, normalization, decompositions, indexing, materialization or denormalization are material to the decision; do not impose relational techniques on unrelated storage. Keep evidence and decisions in the existing `contracts/design-evidence.md` handoff.
 
+For material security risks, consult [security design guidance](references/security-design.md) to trace threats to controls and verification obligations. Preserve material decisions, assumptions and residual risk in Design Evidence; Review independently investigates realized controls.
+
 Select [design modeling](references/design-modeling.md), [quality attribute scenarios](references/quality-attributes.md) and [design evaluation](references/design-evaluation.md) for material concerns; use the smallest sufficient representation/evaluation for a local change. An observed independent critique may be consumed where explicitly authorized; it is not required for readiness or represented as Code Review.
 
 This diagram terminates at technical readiness or a technical blocker. Standalone read-only Design neither persists an execution plan nor requests execution approval. For an explicitly requested execution plan, pass the evaluated design to the shared composition in the Design Plan Contract; Delivery owns composition, and direct entry may apply that same read-only planning contract without requiring the Coordinator. Present the completed plan and its approval status only when that separate planning operation was requested. Never infer edit authority.
