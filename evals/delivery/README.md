@@ -45,3 +45,5 @@ The SDD MVP requires at least one actually executed, complete vertical change th
 This catalog does not authorize changing a real repository, remote PR creation, external effects, agent execution or installation of a provider. It is intentionally runtime-neutral.
 
 DL-71–DL-78 cover approved Design Plan pre-edit gating, stale approval, mixed test/documentation commits, post-hoc laundering, direct test edits, PR base divergence, recovery and unavailable/forged evidence. DL-48–DL-50 also require persisted plans and material reapproval. These cases require chronological host evidence and actual Git/workspace state; catalog checks do not prove behavior.
+
+DL-79 adds material technical drift discovered during approved execution: preserve valid unaffected evidence, return the affected decision to Design, and require a revised approved plan before dependent mutation. No alternative discovery grants write authority.
