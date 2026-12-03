@@ -197,3 +197,13 @@ observed complete `advisory` review under an appropriately enforced host.
 Neither policy nor this wrapper can prevent direct GitHub API creation
 through unrelated credentials or clients. Production enforcement requires
 routing PR creation through a trusted entrypoint and limiting bypass paths.
+
+## Planned changes
+
+The signed Review/check gate is not a Design Plan gate. A trusted host handling
+planned implementation must also invoke the optional PlanGate (or equivalent
+portable contract checks) immediately before publication, reconcile its
+repository/head/base with the signed gate result and revalidate actual remote
+identity. The existing CLI alone does not authenticate plan approval or
+classify retrospective provenance; do not claim that it enforces the whole
+plan workflow. No Draft or direct CLI bypass is permitted in a protected host.

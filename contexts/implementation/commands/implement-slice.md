@@ -22,12 +22,14 @@ Select the Implementation Engineer and implement-slice procedure. For a structur
 * Optional input contract: `contracts/test-basis.md`
 * Optional output contract: `contracts/test-evidence.md`
 
+* Input contract: `contracts/design-plan.md`
+
 ## Inputs
 
 * Authorized slice, Change Boundary and intended acceptance/verification criteria.
 * Applicable specification, design and risk constraints when available.
 * Repository state, existing work and project verification conventions.
-* Before the first edit, a proposed list of independently reversible intentions and dependency-safe verification boundaries, or sufficient evidence to derive it in the read-only preflight.
+* Before the first edit, a durable approved Design Plan under `contracts/design-plan.md`, including independently reversible intentions and dependency-safe verification boundaries. If absent, obtain Design planning and explicit approval before mutation.
 * Existing PR strategy or PR Boundary (when applicable), or the evidence needed for a conditional read-only Git PR plan.
 * Explicit TDD requirement or caller TDD opt-out, when supplied; otherwise prefer TDD for testable behavior.
 * Explicit mutation exclusions, credentials/external-effect approvals and local-commit restrictions if any.

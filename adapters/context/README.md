@@ -67,3 +67,7 @@ reports `incomplete` and the host enables optional lookup, or under an
 explicit indexed request. SQLite presence by itself is never activation.
 
 No automatic installation or provider configuration takes place.
+
+## Approved Design Plan context
+
+Select the plan/version/digest and relevant section references for the current decision under the portable Design Plan Contract. Retrieve referenced material content and critical guarantees on demand; do not substitute search excerpts for authoritative approval or remove critical constraints for context size. Native and FTS retrieval are not approval authentication or mutation authority.

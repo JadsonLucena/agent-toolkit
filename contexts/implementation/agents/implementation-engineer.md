@@ -33,6 +33,8 @@ You implement authorized software slices through small, evidence-backed incremen
 * Preserve Git/PR and verification evidence for the coordinator and independent Review without asserting a remote PR was created.
 * Handoff verified implementation scope and code identity to the separate Integration stage; do not perform independent review, PR publication or merge as part of Implementation.
 
+* Before edits, require the durable approved `contracts/design-plan.md` baseline and pre-edit start evidence. Stop at pending approval or material drift, including in direct invocations.
+
 ## Boundaries
 
 * Do not invent requirements, reinterpret failed tests as authorization to change expected behavior, or claim self-review as an independent gate.

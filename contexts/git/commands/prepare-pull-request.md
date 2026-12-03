@@ -52,6 +52,8 @@ A PR preparation result containing:
 * unexecuted, failed, or blocked verification;
 * material impacts, risks, dependencies, and remaining work.
 
+Reconcile planned work with the approved `contracts/design-plan.md` PR boundary; report missing, stale or divergent evidence as a blocker to remote publication, not as readiness. Preserve legitimate retrospective provenance.
+
 ## Boundary
 
 This command does not authorize modifying production/test code, staging, committing, pushing, rewriting history, creating/updating a remote PR, assigning reviewers, applying labels, enabling auto-merge, merging, closing, deleting branches, releasing, or deploying.

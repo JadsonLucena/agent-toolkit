@@ -35,6 +35,11 @@ Neither term overrides a Requirements Change Boundary, a project's established s
 * If implementation already exists without prior planning, assess decomposition during `prepare`; report scope or split findings without claiming pre-implementation planning took place.
 * The assessment itself is **read-only**. It does not authorize implementation, branch creation, commits, push, PR publication, merge, or release. For an evidently single coherent review unit, proceed without a separate formal plan; preserve rationale when material.
 
+## Approved Plan Conformance
+
+* For planned implementation, consume the approved `contracts/design-plan.md` PR entry and reconcile actual repository, head/base, intention and commit coverage, dependencies, boundary and applicable verification before prepare/create. A changed destination or material boundary requires new approval unless it is a verified transition already explicitly approved in the plan. A local preparation may disclose gaps, but remote publication remains blocked on unresolved plan conformance.
+* Record actual PR identity and observed head/base after creation; do not replace pre-publication tests/lint, Review evidence, explicit operation authority or repository protections. A separately authorized retrospective assessment of independently existing work remains possible without inventing pre-edit planning; preserve provenance and known blockers.
+
 ## PR Boundary
 
 Before preparing or creating a PR, establish a PR Boundary containing, when relevant:

@@ -75,3 +75,5 @@ Only test and production edits within the authorized Implementation slice; no up
 ## Stop Conditions
 
 Stop when the expected behavior is ambiguous, RED cannot be demonstrated for its expected reason, required verification is unavailable, retry has no new progress, or the next fix requires unapproved scope or side effects.
+
+Before RED or any other edit, require the parent Implementation's approved `contracts/design-plan.md` and active intention/start evidence; do not treat the TDD cycle as authority to edit a newly discovered intention. Return material drift to Design via the parent before further affected edits.

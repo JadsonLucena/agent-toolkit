@@ -43,3 +43,5 @@ The first invocation validates the fixture catalog only and explicitly evaluates
 The SDD MVP requires at least one actually executed, complete vertical change through implementation and applicable review with source/revision evidence, and truthful state/authorization boundaries. A v1.0 quality claim additionally requires representative negative-path runs and independent assessment. The outcomes may be pending where production observation is unavailable.
 
 This catalog does not authorize changing a real repository, remote PR creation, external effects, agent execution or installation of a provider. It is intentionally runtime-neutral.
+
+DL-71–DL-78 cover approved Design Plan pre-edit gating, stale approval, mixed test/documentation commits, post-hoc laundering, direct test edits, PR base divergence, recovery and unavailable/forged evidence. DL-48–DL-50 also require persisted plans and material reapproval. These cases require chronological host evidence and actual Git/workspace state; catalog checks do not prove behavior.

@@ -157,3 +157,7 @@ Foundational references used to shape this rule include:
 * Mike Cohn (2009), *Succeeding with Agile: Software Development Using Scrum*.
 
 These references inform test structure, feedback, maintainability, behavior orientation, and test-level heuristics; they do not make TDD, BDD, Gherkin, a specific test pyramid distribution, or a particular framework mandatory.
+
+## Approved Test Mutation
+
+Before creating or changing repository test artifacts, consume the approved durable `contracts/design-plan.md` and active intention, including pre-edit start evidence. Direct test-only work uses a proportional minimal plan; missing approval or material drift stops edits. Read-only test analysis and running authorized checks do not require new plan approval. Testing owns test derivation and verification, not business semantics or approval.

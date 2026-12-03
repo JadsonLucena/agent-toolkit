@@ -15,6 +15,7 @@ Produce enough technical decisions and interface detail to implement the next bo
 * Input contract: `contracts/requirements.md` when available
 * Input contract: `contracts/work-item.md` when available
 * Output contract: `contracts/design-evidence.md`
+* Output contract: `contracts/design-plan.md`
 
 ## Working State
 
@@ -32,7 +33,11 @@ flowchart TD
     Compare --> Design["Small, Reversible Design: define interfaces and safe slice"]
     Design --> Verify["Completion and Handoff: reconcile against requirements and constraints"]
     Verify --> Gate{"Material decisions supported?"}
-    Gate -->|Yes| Ready["Record design evidence and readiness"]
+    Gate -->|Yes| Compose["Compose proportional Design Plan and reconcile obligations"]
+    Compose --> Persist["Persist exact version and present to developer"]
+    Persist --> Approval{"Explicit approval of this version verified?"}
+    Approval -->|Yes| Ready["Record approved plan reference and readiness"]
+    Approval -->|Pending/rejected/unavailable| Block
     Gate -->|Requirements ambiguity| Clarify["Return to Requirements owner"]
     Gate -->|Correctable technical gap with actionable evidence or changed strategy| Drivers
     Gate -->|Technical decision unavailable, no progress or bounds reached| Block["Record decision-needed and stop affected slice"]
@@ -42,6 +47,8 @@ flowchart TD
 Apply the named sections in `contexts/design/rules/design.md`; do not copy their invariants into this procedure. Analyze independent concerns in parallel only when evidence and contract reconciliation are possible. For an HTTP API contract or behavioral change, load only the relevant sections of [HTTP API design guidance](references/http-api-design.md) before selecting the design; distinguish applicable protocol semantics from optional architecture and provider conventions. For an output boundary, public response shape, field disclosure or sensitive-data transformation, select only the relevant [output contracts and data protection guidance](references/output-contracts-and-data-protection.md), including for non-HTTP interfaces. For a collection-query change involving pagination, sorting, filtering, field projection or related resource expansion, consult [collection query design guidance](references/collection-query-design.md) only for the relevant concerns. For material refactoring or legacy displacement, load `references/refactoring-options.md` as [conditional selection guidance](references/refactoring-options.md); keep the selected strategy, compared alternatives and preservation obligations in the existing `contracts/design-evidence.md` handoff rather than inventing a second design contract.
 
 For a relational schema or derived read-model change, consult the relevant parts of [relational data design guidance](references/relational-data-design.md) only when dependencies, normalization, decompositions, indexing, materialization or denormalization are material to the decision; do not impose relational techniques on unrelated storage. Keep evidence and decisions in the existing `contracts/design-evidence.md` handoff.
+
+Use [design planning guidance](references/design-planning.md) to compose the plan. Standalone read-only design assessment may return decisions without requesting implementation approval; when planning an implementation, return the persisted plan even if pending approval and stop affected mutation.
 
 ## Output
 

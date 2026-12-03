@@ -19,6 +19,7 @@ Select the Design Engineer and design-solution procedure. Authorizes technical a
 * Skill: `contexts/design/skills/design-solution/SKILL.md`
 * Rule: `contexts/design/rules/design.md`
 * Output contract: `contracts/design-evidence.md`
+* Output contract: `contracts/design-plan.md`
 * Optional input contract: `contracts/requirements.md`
 * Optional input contract: `contracts/work-item.md`
 
@@ -31,7 +32,7 @@ Select the Design Engineer and design-solution procedure. Authorizes technical a
 
 ## Output
 
-An evidence-backed design for the next slice, including affected boundaries and interface decisions, trade-offs as justified, recovery considerations, risks, traceable decisions, unresolved authority and explicit readiness.
+An evidence-backed design for the next slice, including affected boundaries and interface decisions, trade-offs as justified, recovery considerations, risks, traceable decisions, unresolved authority and explicit readiness. For intended implementation, present the durable Design Plan before any edit and report its exact version, digest, approval status and next action; plan-store writes require applicable local persistence authority.
 
 ## Boundary
 

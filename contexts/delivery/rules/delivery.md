@@ -20,6 +20,11 @@ alwaysApply: false
 * Freeze and revalidate applicable source baseline, changed-file state, tests, review target and approvals before consuming evidence. Invalidate only affected downstream claims when authoritative inputs change.
 * Apply the architecture's Entry-Point Invariance and Cross-Invocation Continuity: preserve known Change/PR Boundary, source/scenario references, current checks, Review evidence, unresolved blockers, applicable shared bounds, restrictions and uncertain effects across Commands. Reconcile them with the new operation and actual target; do not silently erase them or grant authority on command switch. A later unambiguous user instruction can change a prior restriction only for its explicitly authorized operation. Recover only relevant available evidence; do not invent session history or require Delivery as intermediary for a direct Git operation.
 
+## Design Plan Approval Gate
+
+* Before any implementation mutation require the durable approved `contracts/design-plan.md` version, even for minimal design. Preserve the requested target_stage and permissions across the approval boundary; pending approval stops edits, not read-only investigation. No redundant confirmation of already clear operation intent after approval. An approved plan does not grant new operation authority.
+* Route material drift to Design (or Requirements for changed meaning) and reconcile actual source/workspace and execution records on resume and command switch. Never waive missing approval due to a later command, downstream target or checkpoint. Apply Git's planned-intention and PR conformance policies without substituting Delivery for the specialist.
+
 ## Pre-Implementation PR Strategy and Git Handoffs
 
 * On a composite initiative with plausible independent or stacked PRs, route the Git Engineer's read-only `contexts/git/skills/manage-pull-request/SKILL.md` `plan` mode **before the first implementation mutation**, following `contexts/git/rules/pull-request.md`. Reuse a current plan when valid; do not impose ceremony on a single coherent PR.
@@ -47,6 +52,8 @@ alwaysApply: false
 * Context reduction must never remove relevant domain, security, privacy, financial, authorization, compatibility, data-integrity or operability guarantees required for the slice. If a critical source is missing, inaccessible, contradictory or stale, expose that limitation and stop or escalate the affected decision instead of guessing.
 * At every material handoff or resumption, compare source baselines, shared contracts, repository revisions and decision authority. Invalidate only affected derived evidence when upstream meaning changes; do not substitute an old summary for a newly authorized source.
 * Context selection and retrieval do not authorize broader investigation, source mutation, secret access or external data transfer; platform/tool permissions remain authoritative.
+
+For the next authorized decision, pass plan/version/digest and relevant section references selectively under the Design Plan Contract. Do not drop critical constraints. Reconcile actual intention and commit/PR bindings, planned verification obligations, and technical Definition of Done before claiming completion; a planned check is not an observed result.
 
 ## Product Slice Continuity and Completion Evidence
 

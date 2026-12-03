@@ -89,3 +89,27 @@ actual source and Git state. A callback that blindly returns true is not a
 trusted verifier. No tool interception, independent attestation or host
 integration is claimed by this storage API. Native hosts may use another
 durable store with equivalent semantics.
+
+## Optional host conformance gate
+
+`plan_guard.py` provides PlanGate for trusted hosts that can authenticate user
+approval and observations and control actual repository mutations. Call start
+before the first edit, authorize_edit before each write, authorize_commit after
+staging/checks and immediately before the actual commit, then confirm_commit
+against real Git parent and patch. For planned PRs, authorize_pr reconciles the
+actual local range and planned head/base; the host must verify remote refs and
+conditions and retain the existing Review/check floor. Confirm actual remote
+identity via confirm_pr. Keep exclusive control between check and effect,
+including staging, permissions and store access; reconcile uncertain effects
+instead of replaying. Semantic hunk classification, source freshness and
+operation authority must come from trusted host evidence, not a self-issued
+boolean from an untrusted agent. This module cannot intercept a raw terminal
+or editor; no supported host integration is claimed solely from these APIs.
+
+For a planned PR, start on its approved head branch. Independent PRs start from
+the approved repository baseline on their own base; subsequent intentions in a
+PR extend that PR's verified tip. A stacked PR starts from the completed,
+verified tip of its declared base PR. Unexpected base advancement or checkout
+requires reconciliation (and a new approved plan if material); local-only work
+retains the repository-wide chain. The host still authenticates workspace and
+remote evidence.

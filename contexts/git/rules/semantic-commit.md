@@ -77,7 +77,7 @@ alwaysApply: false
 
 An **atomic intention** is the smallest meaningful change with one identifiable reason to accept or revert it, a coherent observable outcome, and enough associated verification to judge that outcome. It may include production code, tests and documentation. A card, task, work item, PR, release, file or individual RED/GREEN/REFACTOR cycle is **not** itself a commit boundary.
 
-**Before the first source or test edit**, inspect the entire authorized change, existing behavior and working-tree state. Enumerate candidate intentions in a brief working-state plan: purpose, affected behavior, verification, meaningful independent reversal, dependency order and proposed valid intermediate state. Even when there is only one intention, identify it; no permanent planning document is required. Unknown scope is a reason to investigate, not to assume the entire card is indivisible.
+**Before the first source or test edit**, inspect the entire authorized change, existing behavior and working-tree state. Enumerate candidate intentions in a durable approved Design Plan under `contracts/design-plan.md`: purpose, affected behavior, verification, meaningful independent reversal, dependency order and proposed valid intermediate state. Even when there is only one intention, identify it and persist/present it before editing; no tracked application document is required. Unknown scope is a reason to investigate, not to assume the entire card is indivisible.
 
 Apply this **separation test** before implementation and again to the staged diff:
 
@@ -109,6 +109,12 @@ Several TDD cycles may belong to one intention only when they jointly establish 
 * Commit each preidentified or newly discovered completed intention once its staged unit satisfies the Pre-Commit Verification in `contexts/git/rules/git.md`, before starting a separable next intention. Do not accumulate completed intentions in the working tree awaiting a later commit request.
 * Do not commit an incomplete intention, unrelated pre-existing working-tree or staged changes, or work belonging to the next intention. If the current unit cannot be verified, stop rather than proceeding.
 * A later explicit request to commit remaining authorized changes still follows Atomicity; it does not authorize a snapshot commit combining separable intentions.
+
+## Commit Plan Conformance
+
+* For agent implementation, require approved plan version/digest and verifiable pre-edit intention start; compare actual staged hunks and unstaged changes to exactly one active intention, reapply separation test, check predecessor completion, verification and safe intermediate state. Missing approval, pre-edit evidence, unknown scope, mixed intentions or stale evidence blocks commit; split staging or obtain a revised approved plan before new edits. An approved overly broad intention never waives atomicity.
+* Record the verified actual SHA against the intention in the execution record, not in the semantic commit message. Do not advance until a failed or uncertain handoff is reconciled.
+* Explicit retrospective commit requests for independently existing human/external work may reconstruct a post-hoc partition with observed provenance. Do not use that path to regularize agent edits lacking the mandatory pre-edit plan or to clear known blockers. Unknown provenance blocks until resolved.
 
 ## Quality Guardrails
 

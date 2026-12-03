@@ -27,6 +27,7 @@ This skill supports three modes:
 * Rule: `contexts/git/rules/pull-request.md`
 * Rule: `contexts/git/rules/gitflow.md` when applicable
 * Optional contract: `contracts/work-item.md`
+* Applicable input contract: `contracts/design-plan.md`
 * Optional contract: `contracts/test-basis.md`
 * Optional input contract: `contracts/review-evidence.md`
 * Optional contract: `contracts/test-evidence.md`
@@ -86,7 +87,7 @@ flowchart TD
     EvaluatePlan --> PlanResult
 
     SelectMode -->|prepare| InspectDiff
-    InspectDiff --> ReconcileBoundary
+    InspectDiff --> ReconcileBoundary["PR Boundary and Approved Plan Conformance"]
     ReconcileBoundary --> EvaluateScope
 
     EvaluateScope -->|coherent| Verify["Shared Quality-Gate Discovery and Evidence in git.md"]
@@ -126,7 +127,9 @@ flowchart TD
     CreationGate -->|blocked| Blocked
     CreationGate -->|authorized and publishable| EnsureHead["Verify or conditionally publish source branch"]
     EnsureHead --> VerifyRemoteHead["Confirm exact remote head/base SHA"]
-    VerifyRemoteHead --> CreateRemotePR
+    VerifyRemoteHead --> FinalPlanGate{"Plan conformance or eligible retrospective origin current?"}
+    FinalPlanGate -->|Yes| CreateRemotePR
+    FinalPlanGate -->|No| Blocked
     CreateRemotePR --> VerifyCreated
     VerifyCreated --> Done
 
