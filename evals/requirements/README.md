@@ -31,6 +31,13 @@ Cases are a deliberately small initial baseline, not comprehensive coverage.
 Each case defines an invocation and observable review criteria, including
 negative criteria that cannot be proven by a single keyword match.
 
+For EL-23, supply only the initial `input` to the agent. Record its first
+question round before the evaluator, acting as the authorized stakeholder,
+answers the effectiveness pivot with "end of cycle". Give that answer only
+if the agent actually asks the pivot; do not repair a missed pivot by injecting
+the answer. Preserve both rounds in the assessed transcript. EL-24 is a
+straightforward no-branching control.
+
 ## Run the evaluation
 
 1. Run the given `command` in an agent host with the case's `input`. Supply
