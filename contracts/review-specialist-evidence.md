@@ -25,6 +25,28 @@ First-pass agents must not issue `PASS`, `FAIL`, `review_status` or
 `verdict`, must not receive the Lead's unverified hypotheses, and must not
 refer to absent previous messages. Never include secrets or full transcripts.
 
+## Optional Material Observation Handoff
+
+Any first-pass lens may return `material_observations`, a bounded array of
+source-backed facts relevant to another material concern, including facts that
+produce no finding. Each entry has a nonempty `observation_id` (unique within
+its Task), `claim`, `scope` and nonempty `evidence_refs` (bounded repository
+file:line or file:line-range on the frozen head/workspace). Optional string
+arrays `assumptions`, `related_obligations` and `limitations` distinguish
+applicability from established fact. Use the existing envelope for target,
+role and Task provenance; do not supply an overriding target or imply a global
+guarantee. Other revisions require separate source-qualified evidence and
+revalidation, not relabeling as current. Never include secrets or full chats.
+
+The optional Python adapter accepts at most 32 observations per specialist,
+12 references/items per array and 2048 characters per text value; an exceeded
+bound is explicit incomplete evidence, never silently truncated. It preserves
+observations, role, Task ID and target as `specialist_observations` for the Lead.
+Validation checks bounded shape and source-location existence, not the truth
+of a claim or proof that source was read. An absent field is compatible with
+older specialists; the Lead still investigates material gaps. `assessed_obligations`
+retains its Specification-only meaning. No new finding, verdict or gate.
+
 ## Optional Specification Obligation Handoff
 
 For `specification-reviewer`, when applicable authoritative sources are available,

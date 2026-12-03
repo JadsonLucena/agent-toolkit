@@ -129,6 +129,11 @@ same snapshot:
   behavior, and provenance; never forward whole transcripts, irrelevant
   context or secrets.
 
+Retain optional `material_observations` from any lens under the Specialist
+Evidence Contract, bound to its role, Task and frozen target. Preserve their
+limitations and independently inspect material claims; a missing optional
+array does not establish that no relevant observations exist.
+
 When material obligations span concerns, relate source-backed observations
 (including positive observations and assessed obligations with no candidate)
 from the same frozen target. Investigate whether their interaction introduces

@@ -1,0 +1,81 @@
+"""Deterministic handoff regressions; fake host does not establish isolation."""
+import asyncio
+import copy
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "adapters/review"))
+import team_orchestration as team
+
+
+class MaterialObservationTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.repo = Path(self.tmp.name)
+        def git(*args):
+            return subprocess.check_output(["git", *args], cwd=self.repo, text=True).strip()
+        git("init")
+        git("config", "user.name", "Fixture")
+        git("config", "user.email", "fixture@example.test")
+        (self.repo / "service.py").write_text("value = 1\n")
+        (self.repo / "dependency.py").write_text("allowed = True\n")
+        git("add", ".")
+        git("commit", "-m", "fixture")
+        head = git("rev-parse", "HEAD")
+        self.plan = {
+            "review_id": "r", "repository": str(self.repo), "target": {"head_sha": head},
+            "scope": {}, "changed_files": ["service.py"], "risk_profile": "R1",
+            "risk_rationale": "local fixture", "capability_evidence": "fake fixture",
+            "selected_roles": ["security-reviewer"],
+            "role_assignments": {"security-reviewer": {"reason": "security"}},
+            "execution_mode": "team-relayed", "capabilities": {
+                "task_available": True, "isolated_tasks": True, "direct_peer_supported": False},
+            "n_justification": {}, "omitted_roles": {}, "verifier_required": False,
+            "lead_implemented_change": False,
+        }
+        self.reply = {
+            "review_id": "r", "repository": str(self.repo), "target": self.plan["target"],
+            "verified_head_sha": head, "role": "security-reviewer", "task_id": "task-1",
+            "reviewed_files": ["service.py"], "candidate_findings": [],
+            "uncertainties": [], "relay_requests": [],
+            "material_observations": [{"observation_id": "O1", "claim": "dependency is inspected",
+                                      "scope": "admission", "evidence_refs": ["dependency.py:1"],
+                                      "limitations": ["retry not assessed"]}],
+        }
+
+    def test_finding_free_unchanged_dependency_reaches_lead(self):
+        reply = self.reply
+        class Host:
+            async def task_batch(self, requests):
+                return [reply]
+        result = asyncio.run(team.execute(self.plan, Host()))
+        self.assertEqual([], result["raw_findings"])
+        entry = result["specialist_observations"][0]
+        self.assertEqual("security-reviewer", entry["role"])
+        self.assertEqual("task-1", entry["task_id"])
+        self.assertEqual(self.plan["target"], entry["target"])
+        self.assertEqual(reply["material_observations"], entry["observations"])
+        self.assertIsNone(result["review_status"])
+
+    def test_legacy_response_and_invalid_observations(self):
+        legacy = copy.deepcopy(self.reply)
+        del legacy["material_observations"]
+        team._validate_first_pass([legacy], self.plan)
+        original = self.reply["material_observations"][0]
+        for bad in (
+            [{**original, "evidence_refs": []}],
+            [{**original, "evidence_refs": ["missing.py:1"]}],
+            [{**original, "evidence_refs": ["../escape:1"]}],
+            [{**original, "target": {"head_sha": "b" * 40}}],
+            [original, original],
+            [original] * 33,
+        ):
+            with self.subTest(bad=bad), self.assertRaises(team.TeamPlanningError):
+                team._validate_first_pass([{**self.reply, "material_observations": bad}], self.plan)
+        with self.assertRaises(team.TeamPlanningError):
+            team._validate_first_pass([{**self.reply, "verified_head_sha": "b" * 40}], self.plan)

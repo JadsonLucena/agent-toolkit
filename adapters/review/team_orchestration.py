@@ -7,6 +7,7 @@ does not spawn models itself or manufacture an independent PASS.
 from __future__ import annotations
 
 import asyncio
+import re
 import uuid
 from pathlib import Path
 from typing import Any, Protocol
@@ -21,6 +22,9 @@ from execution_evidence import (
 REQUEST_KINDS = {"question", "challenge", "escalation"}
 SUPPORTED_KINDS = REQUEST_KINDS | {"observation", "response", "resolution"}
 MAX_RELAY_REQUESTS = 30
+MAX_MATERIAL_OBSERVATIONS = 32
+MAX_OBSERVATION_ITEMS = 12
+MAX_OBSERVATION_TEXT = 2048
 AGENT_DIR = Path(__file__).resolve().parents[2] / "contexts" / "review" / "agents"
 TESTING_QUALITY_RULE = AGENT_DIR.parent.parent / "testing" / "rules" / "testing.md"
 # Supply shared methods to the assigned specialist from the installed toolkit.
@@ -367,6 +371,59 @@ def _validate_specification_obligations(obligations: Any) -> None:
             raise TeamPlanningError("unverified specification obligation lacks limitations")
 
 
+def _validate_material_observations(observations: Any, plan: dict[str, Any]) -> None:
+    """Bound optional assertions and check source locations, not semantic truth."""
+    if not isinstance(observations, list) or len(observations) > MAX_MATERIAL_OBSERVATIONS:
+        raise TeamPlanningError("material_observations must be a bounded array")
+    allowed = {"observation_id", "claim", "scope", "evidence_refs",
+               "assumptions", "related_obligations", "limitations"}
+    seen: set[str] = set()
+    repo = Path(plan["repository"]).resolve()
+    target = plan["target"]
+
+    def bounded_text(value: Any) -> bool:
+        return isinstance(value, str) and bool(value.strip()) and len(value) <= MAX_OBSERVATION_TEXT
+
+    for item in observations:
+        if not isinstance(item, dict) or set(item) - allowed:
+            raise TeamPlanningError("invalid material observation fields")
+        if not all(bounded_text(item.get(key)) for key in ("observation_id", "claim", "scope")):
+            raise TeamPlanningError("material observation lacks bounded identity/claim/scope")
+        ident = item["observation_id"]
+        if ident in seen:
+            raise TeamPlanningError("duplicate material observation identity")
+        seen.add(ident)
+        for key in ("evidence_refs", "assumptions", "related_obligations", "limitations"):
+            values = item.get(key, [])
+            if (not isinstance(values, list) or len(values) > MAX_OBSERVATION_ITEMS
+                    or not all(bounded_text(value) for value in values)):
+                raise TeamPlanningError("material observation contains invalid or excessive references")
+        if not item.get("evidence_refs"):
+            raise TeamPlanningError("material observation lacks evidence references")
+        for ref in item["evidence_refs"]:
+            path, sep, lines = ref.rpartition(":")
+            if (not sep or not path or path.startswith(("/", "-")) or "\\" in path
+                    or ".." in Path(path).parts or ".git" in Path(path).parts
+                    or any(ord(ch) < 32 for ch in path)
+                    or not re.fullmatch(r"[1-9][0-9]*(?:-[1-9][0-9]*)?", lines)):
+                raise TeamPlanningError("material observation requires a bounded repository file:line reference")
+            numbers = [int(n) for n in lines.split("-")]
+            if len(numbers) == 2 and numbers[1] < numbers[0]:
+                raise TeamPlanningError("material observation line range reversed")
+            try:
+                if target.get("workspace_fingerprint_sha256"):
+                    source = (repo / path).resolve()
+                    if not source.is_relative_to(repo) or not source.is_file():
+                        raise TeamPlanningError("material observation source is not in workspace")
+                else:
+                    head = target.get("head_sha", "")
+                    if not re.fullmatch(r"[0-9a-fA-F]{40}|[0-9a-fA-F]{64}", head):
+                        raise TeamPlanningError("invalid material observation target")
+                    git_bytes(["cat-file", "-e", f"{head}:{path}"], cwd=repo, timeout=30)
+            except (GitScopeError, OSError, ValueError) as exc:
+                raise TeamPlanningError("material observation source unavailable at frozen target") from exc
+
+
 def _validate_first_pass(replies: list[dict[str, Any]], plan: dict[str, Any]) -> dict[str, dict[str, Any]]:
     roles = plan["selected_roles"]
     if not isinstance(replies, list) or len(replies) != len(roles):
@@ -398,6 +455,8 @@ def _validate_first_pass(replies: list[dict[str, Any]], plan: dict[str, Any]) ->
         for item in reply["uncertainties"]:
             if not isinstance(item, str) or not item.strip():
                 raise TeamPlanningError("specialist uncertainties must be self-contained text")
+        if "material_observations" in reply:
+            _validate_material_observations(reply["material_observations"], plan)
         if "assessed_obligations" in reply:
             if role != "specification-reviewer":
                 raise TeamPlanningError("only specification reviewer may provide assessed_obligations")
@@ -688,6 +747,11 @@ async def execute(
         "specialist_coverage": sorted({p for reply in grouped.values() for p in reply["reviewed_files"]}),
         "raw_findings": [f for reply in grouped.values() for f in reply["candidate_findings"]],
         "specialist_uncertainties": [u for reply in grouped.values() for u in reply["uncertainties"]],
+        "specialist_observations": [
+            {"role": role, "task_id": reply["task_id"], "target": dict(plan["target"]),
+             "observations": reply["material_observations"]}
+            for role, reply in grouped.items() if "material_observations" in reply
+        ],
         "specialist_obligations": [
             {"role": role, "obligations": reply["assessed_obligations"]}
             for role, reply in grouped.items() if "assessed_obligations" in reply

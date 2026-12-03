@@ -105,7 +105,11 @@ protocol: `task_batch(requests)`, `resume(task_id, message)`, and optional
 the first batch, validates common target and distinct task IDs, enforces
 R0=0, R1=0–1, R2=2–4, R3=3–5 specialists plus conditional/mandatory
 isolated verifier, relays bounded evidence threads, and returns only
-candidate evidence until the lead reconciles every file.
+candidate evidence until the lead reconciles every file. Optional bounded
+`material_observations` from any lens are retained in `specialist_observations`
+with actual role, Task ID and target. The adapter checks shape and source
+locations, not claim truth; the Lead independently investigates applicable
+observations, including those without findings.
 
 `run_review.py` forwards the frozen `team_plan` to the reviewer and
 checks team/risk identity and the minimum evidence for a claimed `PASS`.
