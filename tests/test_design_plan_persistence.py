@@ -14,18 +14,24 @@ def example():
         "repositories": [{"repository_ref": "r", "baseline_sha": "a" * 40,
                           "initial_workspace_ref": "snapshot"}],
         "sections": {
-            "change_definition": {"objective": "change"},
-            "solution_design": {"decision": "bounded"},
+            "change_definition": {"objective": "change", "in_scope": ["test"],
+                "out_of_scope": ["docs"], "acceptance": ["regression covered"],
+                "source_refs": ["supported test behavior"]},
+            "solution_design": {"constraints": ["preserve behavior"],
+                                "no_new_design_reason": "test-only change"},
             "execution_planning": {
+                "strategy": "isolated regression test",
                 "intentions": [{"id": "I-1", "objective": "change",
                     "observable_change": "regression coverage", "scope": ["test"],
                     "out_of_scope": ["docs"], "verification": ["unit tests"],
                     "reversal_boundary": "remove test", "depends_on": [],
                     "valid_intermediate_state": "green", "repository_ref": "r"}],
                 "pull_requests": [], "no_pr_reason": "local only"},
-            "quality_planning": {"done": "tests pass"},
+            "quality_planning": {"verification": ["unit tests"],
+                                 "definition_of_done": ["tests pass"]},
             "operational_safety": {"not_applicable": "test only"},
-            "governance": {"authority": "developer"}}}
+            "governance": {"authority": "developer", "change_control": "reapprove drift",
+                           "provenance": ["accepted change"], "limitations": []}}}
 
 
 class PlanStoreTests(unittest.TestCase):
@@ -110,3 +116,26 @@ class PlanStoreTests(unittest.TestCase):
         with sqlite3.connect(other) as db:
             self.assertEqual([("unrelated",)], db.execute(
                 "SELECT name FROM sqlite_master WHERE type='table'").fetchall())
+
+    def test_sections_require_minimum_content_not_just_nonempty_objects(self):
+        for section in self.plan["sections"]:
+            with self.subTest(section=section):
+                plan = copy.deepcopy(self.plan)
+                plan["sections"][section] = {"placeholder": "nonempty"}
+                with self.assertRaises(PlanError):
+                    validate(plan)
+
+    def test_proportional_design_and_source_limitations(self):
+        plan = copy.deepcopy(self.plan)
+        change = plan["sections"]["change_definition"]
+        change["source_refs"] = []
+        with self.assertRaises(PlanError):
+            validate(plan)
+        change["source_limitations"] = "explicit small correction, no external spec"
+        validate(plan)
+        design = plan["sections"]["solution_design"]
+        del design["no_new_design_reason"]
+        with self.assertRaises(PlanError):
+            validate(plan)
+        design["decision_refs"] = ["evaluated design decision"]
+        validate(plan)

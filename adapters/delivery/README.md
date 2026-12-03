@@ -113,3 +113,19 @@ verified tip of its declared base PR. Unexpected base advancement or checkout
 requires reconciliation (and a new approved plan if material); local-only work
 retains the repository-wide chain. The host still authenticates workspace and
 remote evidence.
+
+### JSON structural minimums (schema 1, initial unreleased adapter)
+
+The portable contract remains representation-neutral. This optional encoding
+requires change_definition: objective, in_scope, out_of_scope, acceptance,
+source_refs (or an empty list with source_limitations); solution_design:
+constraints plus decision_refs or no_new_design_reason; execution_planning:
+strategy and existing intention/PR fields; quality_planning: verification and
+definition_of_done; operational_safety: considerations or not_applicable;
+governance: authority, change_control, provenance and limitations. Use strings
+and lists of strings as appropriate, with nonempty material obligations and
+explicit rationale for nonapplicability. Additional material fields remain
+allowed. These checks do not prove source authority, technical adequacy,
+semantic completeness or actual approval; the composing capability and host
+retain those responsibilities. Early pre-release sparse fixtures must be
+reproposed with these fields, not silently rewritten as approved versions.

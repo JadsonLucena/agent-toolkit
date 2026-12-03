@@ -75,6 +75,42 @@ def _graph(items, fields):
     return graph
 
 
+def _strings(value, *, nonempty=False):
+    return (isinstance(value, list) and (bool(value) or not nonempty)
+            and all(_string(v) for v in value))
+
+
+def _validate_sections(sections):
+    """Validate portable structural minimums, not technical adequacy."""
+    change = sections["change_definition"]
+    _require(_string(change.get("objective"))
+             and _strings(change.get("in_scope"), nonempty=True)
+             and _strings(change.get("out_of_scope"))
+             and _strings(change.get("acceptance"), nonempty=True)
+             and _strings(change.get("source_refs"))
+             and (bool(change["source_refs"]) or _string(change.get("source_limitations"))),
+             "incomplete change definition")
+    design = sections["solution_design"]
+    _require(_strings(design.get("constraints"))
+             and (_strings(design.get("decision_refs"), nonempty=True)
+                  or _string(design.get("no_new_design_reason"))),
+             "missing design references or no-new-design rationale")
+    _require(_string(sections["execution_planning"].get("strategy")),
+             "missing implementation strategy")
+    quality = sections["quality_planning"]
+    _require(_strings(quality.get("verification"), nonempty=True)
+             and _strings(quality.get("definition_of_done"), nonempty=True),
+             "incomplete quality planning")
+    safety = sections["operational_safety"]
+    _require(_strings(safety.get("considerations"), nonempty=True)
+             or _string(safety.get("not_applicable")), "incomplete operational safety")
+    governance = sections["governance"]
+    _require(_string(governance.get("authority"))
+             and _string(governance.get("change_control"))
+             and _strings(governance.get("provenance"), nonempty=True)
+             and _strings(governance.get("limitations")), "incomplete governance")
+
+
 def validate(plan):
     _require(isinstance(plan, dict), "plan must be an object")
     _require(set(plan) == {"schema_version", "plan_id", "plan_version",
@@ -99,6 +135,7 @@ def validate(plan):
     _require(isinstance(sections, dict) and set(sections) == SECTIONS
              and all(isinstance(v, dict) and v for v in sections.values()),
              "six nonempty sections required")
+    _validate_sections(sections)
     execution = sections["execution_planning"]
     intentions = execution.get("intentions")
     prs = execution.get("pull_requests")
