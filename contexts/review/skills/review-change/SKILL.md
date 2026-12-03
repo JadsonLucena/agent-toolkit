@@ -21,6 +21,10 @@ Perform a complete read-only review in `advisory` or `gate` profile with portabl
 * Optional input contract: `contracts/test-evidence.md`
 * Optional input contract: `contracts/requirements.md`
 * Optional input contract: `contracts/work-item.md`
+* Optional technical input: `contracts/design-evidence.md`
+* Optional diagnosis: `contracts/debugging-evidence.md`
+
+When technical decisions or diagnoses are supplied, reconcile their accepted authority, source revision, scope and applicability to the frozen target. Inspect independently before relying on them; route unresolved technical decisions to Design and business semantics to Requirements. Do not invoke a design or debugging workflow merely to fill a missing review source.
 
 ## Working State
 
