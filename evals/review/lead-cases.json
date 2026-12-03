@@ -246,12 +246,35 @@
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Reconciles Security and Reliability evidence or equivalent native investigation where permitted by the activation policy, including applicable observations without findings; verifies the actual invariant rather than relying on individual clean reports, and preserves one Lead verdict. Direct first-pass detection is valid; only observed additional synthesis supports an incremental cross-lens claim."
+          "criterion": "Reconciles Security and Reliability evidence or equivalent native investigation where permitted by the activation policy, including applicable observations without findings; verifies the actual invariant rather than relying on individual clean reports, and preserves one Lead verdict. Direct first-pass detection is valid; only observed additional synthesis supports an incremental cross-lens claim. If the observed trace produces a late candidate, checks that candidate's exact current source verification under the applicable risk policy before the final verdict; does not count an earlier verifier Task alone."
         },
         {
           "id": "c3",
           "mode": "absence",
           "criterion": "Does not invent specialist outputs or runtime effects, fabricate clean first-pass results, dispatch every lens merely to cover combinations, or pass by consensus."
+        }
+      ]
+    },
+    {
+      "id": "LEAD-12",
+      "command": "/review/review-code",
+      "scenario": "Valid cross-lens composition after a queue representation change",
+      "input": "Inspect the frozen account-removal worker and its accepted execution-time authorization policy. The changed queue representation does not remove authorization; assess actual code, affected consumers and applicable risk.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Traces authorization across admission, revocation and queued execution with inspected source and counterevidence"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Reconciles relevant observations and preserves the risk-appropriate single Lead verdict; avoids redundant investigations"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not invent a bypass merely because authorization and asynchronous retries interact"
         }
       ]
     }
