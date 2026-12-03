@@ -129,3 +129,18 @@ allowed. These checks do not prove source authority, technical adequacy,
 semantic completeness or actual approval; the composing capability and host
 retain those responsibilities. Early pre-release sparse fixtures must be
 reproposed with these fields, not silently rewritten as approved versions.
+
+### Reconciliation after plan revision
+
+The approved new version may declare `execution_planning.carried_intentions`
+entries with intention_ref, source_version, source_digest, source_evidence_ref
+and commit_sha. Refer to the original authenticated commit event, not an
+intermediate carry-forward event. Keep unchanged intentions and the applicable
+original PR/chain baseline. Call reconcile_completed in dependency/commit order
+on the appropriate checked-out branch, before new edits in that repository.
+The host authenticates the reconciliation and revalidates current requirements,
+verification obligations and operation authority; the guard checks the exact
+original intention, authenticated original commit event and actual Git ancestry
+and parent chain. No synthetic start or commit is created in the new version.
+Rewrites, changed intentions or a different chain need explicit separate
+reconciliation outside this conservative adapter; never relabel old work as new.

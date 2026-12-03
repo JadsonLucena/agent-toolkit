@@ -233,3 +233,65 @@ class PlanGuardTests(unittest.TestCase):
         pr = self.event(version=2, pr_ref="PR-1", head_ref="feature",
                         base_ref="main", base_sha=self.base)
         self.assertEqual(["I-1", "I-2"], self.gate.authorize_pr(self.repo, pr)["intention_refs"])
+
+    def revision_with_carry(self, *, changed=False, source_ref="commit"):
+        self.approve()
+        self.start()
+        permit = self.stage()
+        self.gate.authorize_commit(self.repo, permit)
+        self.git("commit", "-m", "test: regression")
+        first = self.event(evidence_ref="commit", permit_ref="permit", commit_sha=head(self.repo))
+        self.trusted.append(("commit", first))
+        self.gate.confirm_commit(self.repo, first)
+        plan = copy.deepcopy(self.plan)
+        plan["plan_version"] = 2
+        execution = plan["sections"]["execution_planning"]
+        entry = {"intention_ref": "I-1", "source_version": 1, "source_digest": self.digest,
+                 "source_evidence_ref": source_ref, "commit_sha": first["commit_sha"]}
+        execution["carried_intentions"] = [entry]
+        second = dict(execution["intentions"][0], id="I-2", objective="follow-up",
+                      scope=["second.txt"], depends_on=["I-1"])
+        execution["intentions"].append(second)
+        execution["pull_requests"][0]["intention_refs"].append("I-2")
+        if changed:
+            execution["intentions"][0]["objective"] = "different obligation"
+        self.digest = self.store.propose(plan)
+        self.approval = dict(self.approval, version=2, digest=self.digest, approval_ref="human-v2")
+        self.approve_revision()
+        carry = self.event(version=2, **entry, evidence_ref="reconciliation")
+        self.trusted.append(("carry-forward", carry))
+        return carry
+
+    def approve_revision(self):
+        self.store.record_decision("p", 2, self.approval, lambda e: e == self.approval)
+
+    def test_carry_forward_preserves_original_commit_and_resumes(self):
+        carry = self.revision_with_carry()
+        start = self.event(version=2, intention_ref="I-2",
+                           evidence_ref="start-2", workspace_ref="next")
+        with self.assertRaisesRegex(PlanError, "reconcile carried intentions"):
+            self.gate.start(self.repo, start)
+        self.gate.reconcile_completed(self.repo, carry)
+        with self.assertRaisesRegex(PlanError, "order or replay"):
+            self.gate.reconcile_completed(self.repo, carry)
+        self.execute_intention("I-2", "second.txt", workspace="next")
+        pr = self.event(version=2, pr_ref="PR-1", head_ref="feature",
+                        base_ref="main", base_sha=self.base)
+        self.assertEqual(["I-1", "I-2"], self.gate.authorize_pr(self.repo, pr)["intention_refs"])
+        self.assertTrue(any(k == "commit" for k, _ in self.store.events("p", 1)))
+        self.assertEqual(1, len([e for k, e in self.store.events("p", 2) if k == "carry-forward"]))
+
+    def test_carry_forward_rejects_changed_intention(self):
+        carry = self.revision_with_carry(changed=True)
+        with self.assertRaisesRegex(PlanError, "changed intention"):
+            self.gate.reconcile_completed(self.repo, carry)
+
+    def test_carry_forward_rejects_missing_original_evidence(self):
+        carry = self.revision_with_carry(source_ref="invented")
+        with self.assertRaisesRegex(PlanError, "original commit evidence"):
+            self.gate.reconcile_completed(self.repo, carry)
+
+    def test_carry_forward_rejects_substituted_commit(self):
+        carry = self.revision_with_carry()
+        with self.assertRaisesRegex(PlanError, "not explicitly approved"):
+            self.gate.reconcile_completed(self.repo, dict(carry, commit_sha=self.base))

@@ -97,7 +97,7 @@ class PlanGate:
 
     @staticmethod
     def _completed(history):
-        return {e["intention_ref"]: e["commit_sha"] for k, e in history if k == "commit"}
+        return {e["intention_ref"]: e["commit_sha"] for k, e in history if k in ("commit", "carry-forward")}
 
     @staticmethod
     def _active(history, item):
@@ -126,7 +126,7 @@ class PlanGate:
     def _starting_head(self, plan, item, history, repo, baseline):
         """Resolve the chain for this PR, not the last repository-wide commit."""
         pr = self._planned_pr(plan, item)
-        prior = [e for k, e in history if k == "commit"
+        prior = [e for k, e in history if k in ("commit", "carry-forward")
                  and e.get("repository_ref") == item["repository_ref"]
                  and (pr is None or e["intention_ref"] in pr["intention_refs"])]
         if pr is None:
@@ -154,7 +154,7 @@ class PlanGate:
             done = self._completed(history)
             require(all(i in done for i in predecessor["intention_refs"]),
                     "stacked PR base intentions incomplete")
-            base_commits = [e for k, e in history if k == "commit"
+            base_commits = [e for k, e in history if k in ("commit", "carry-forward")
                             and e.get("repository_ref") == item["repository_ref"]
                             and e["intention_ref"] in predecessor["intention_refs"]]
             expected_base = base_commits[-1]["commit_sha"]
@@ -165,9 +165,58 @@ class PlanGate:
         return (prior[-1]["commit_sha"] if prior else expected_base,
                 not prior and not base_prs)
 
+    def reconcile_completed(self, repo, event):
+        """Bind a prior actual commit to a newly approved plan, without rewriting history."""
+        plan, item, history, root = self._context(event, repo, "carry-forward")
+        declared = next((entry for entry in plan["sections"]["execution_planning"]
+                         .get("carried_intentions", [])
+                         if entry["intention_ref"] == item["id"]), None)
+        require(declared is not None and all(event.get(k) == v for k, v in declared.items()),
+                "carry-forward not explicitly approved")
+        done = self._completed(history)
+        require(item["id"] not in done and all(i in done for i in item["depends_on"]),
+                "invalid carry-forward order or replay")
+        require(not any(k == "start" and e.get("repository_ref") == item["repository_ref"]
+                        and e.get("intention_ref") not in done for k, e in history),
+                "active intention must be reconciled first")
+        source_version = declared["source_version"]
+        source_plan, source_digest = self.store.load(plan["plan_id"], source_version)
+        require(source_digest == declared["source_digest"], "carry-forward source digest mismatch")
+        source_item = next((i for i in source_plan["sections"]["execution_planning"]["intentions"]
+                            if i["id"] == item["id"]), None)
+        require(source_item == item, "changed intention cannot be carried forward")
+        source_events = self.store.events(plan["plan_id"], source_version)
+        matches = [e for k, e in source_events if k == "commit"
+                   and e.get("evidence_ref") == declared["source_evidence_ref"]]
+        require(len(matches) == 1, "missing or ambiguous original commit evidence")
+        original = matches[0]
+        require(original.get("plan_id") == plan["plan_id"]
+                and original.get("version") == source_version
+                and original.get("digest") == source_digest
+                and original.get("intention_ref") == item["id"]
+                and original.get("repository_ref") == item["repository_ref"]
+                and original.get("commit_sha") == declared["commit_sha"]
+                and self.verify_observation("commit", original) is True,
+                "unverified original commit evidence")
+        # The host verifies current source/quality obligations and authorization;
+        # the local guard proves that the unchanged commit is on the approved chain.
+        baseline = next(r for r in plan["repositories"]
+                        if r["repository_ref"] == item["repository_ref"])
+        expected_parent, _ = self._starting_head(plan, item, history, root, baseline)
+        sha = declared["commit_sha"]
+        parents = git(root, "rev-list", "--parents", "-n", "1", sha).decode().split()
+        require(parents == [sha, expected_parent], "carried commit differs from approved chain")
+        git(root, "merge-base", "--is-ancestor", sha, event["head_sha"])
+        self._record("carry-forward", event)
+
     def start(self, repo, event):
         plan, item, history, root = self._context(event, repo, "start")
         completed = self._completed(history)
+        intentions = plan["sections"]["execution_planning"]["intentions"]
+        repo_ids = {i["id"] for i in intentions if i["repository_ref"] == item["repository_ref"]}
+        carried = {e["intention_ref"] for e in plan["sections"]["execution_planning"]
+                   .get("carried_intentions", [])}
+        require((carried & repo_ids) <= completed.keys(), "reconcile carried intentions before new edits")
         require(item["id"] not in completed
                 and all(i in completed for i in item["depends_on"]), "invalid intention order")
         require(not any(k == "start" and e.get("repository_ref") == item["repository_ref"]

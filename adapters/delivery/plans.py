@@ -143,6 +143,23 @@ def validate(plan):
     pg = _graph(prs, PR_FIELDS)
     _require(bool(ig), "at least one intention required")
     by_id = {i["id"]: i for i in intentions}
+    carried = execution.get("carried_intentions", [])
+    _require(isinstance(carried, list), "invalid carried intentions")
+    carried_ids = set()
+    for entry in carried:
+        _require(isinstance(entry, dict)
+                 and set(entry) == {"intention_ref", "source_version", "source_digest",
+                                    "source_evidence_ref", "commit_sha"}
+                 and _string(entry["intention_ref"]) and entry["intention_ref"] in ig
+                 and entry["intention_ref"] not in carried_ids
+                 and type(entry["source_version"]) is int
+                 and 0 < entry["source_version"] < plan["plan_version"]
+                 and _sha(entry["commit_sha"])
+                 and isinstance(entry["source_digest"], str)
+                 and len(entry["source_digest"]) == 64 and _sha(entry["source_digest"])
+                 and _string(entry["source_evidence_ref"]),
+                 "invalid carry-forward declaration")
+        carried_ids.add(entry["intention_ref"])
     membership = {}
     for i in intentions:
         _require(i["repository_ref"] in names, "unknown intention repository")
@@ -326,7 +343,7 @@ class PlanStore:
 
     def record_observation(self, plan_id, version, kind, evidence, verify):
         """Append authenticated observed evidence, not an authorization or replay."""
-        _require(kind in ("start", "verification", "commit", "pr", "deviation", "blocked"),
+        _require(kind in ("start", "verification", "commit", "carry-forward", "pr", "deviation", "blocked"),
                  "unknown observation")
         with self._transaction():
             _, d = self.load(plan_id, version)
