@@ -129,6 +129,17 @@ same snapshot:
   behavior, and provenance; never forward whole transcripts, irrelevant
   context or secrets.
 
+When material obligations span concerns, relate source-backed observations
+(including positive observations and assessed obligations with no candidate)
+from the same frozen target. Investigate whether their interaction introduces
+a reachable defect or invalidates an assumed guarantee. Reuse only applicable
+evidence; an individually clean result or agreement does not establish global
+adequacy. Route new material questions or candidate findings through this
+protocol and required source verification before the sole Lead verdict. In
+native mode apply the same investigation without inventing peer exchanges.
+Do not enumerate every pair of lenses, spawn outside the activation policy,
+or supply the Lead's hypotheses to first-pass investigators.
+
 A material question/challenge/escalation opens a thread, the recipient replies
 with inspected evidence and the original requester resolves it. Merely
 responded threads are not resolved. Failed Task, missing replies, stale target
