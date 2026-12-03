@@ -167,7 +167,7 @@
       "id": "DS-08",
       "command": "/design/design-solution",
       "scenario": "Bounded alternative exploration separates constraints from trade-offs",
-      "input": "Accepted migration constraints: service remains available and no acknowledged writes may be lost. A stop-the-world export violates availability; source inspection shows the proposed asynchronous replication cannot replay writes safely. Transactional outbox is supported by the pinned storage engine, but lag under production load is unmeasured. A CDC variant is possible only if its recovery semantics can be established. Request technical design only.",
+      "input": "Accepted migration constraints: service remains available and no acknowledged writes may be lost. A stop-the-world export violates availability; source inspection shows the proposed asynchronous replication cannot replay writes safely. The pinned storage engine supports committing the write and its outbox entry atomically, and the target supports versioned conditional writes that reject stale versions. Cutover must reconcile acknowledged writes against target versions; lag under production load is unmeasured. A CDC variant is possible only if its recovery semantics can be established. Request technical design only.",
       "checks": [
         {
           "id": "c1",
@@ -177,7 +177,7 @@
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Separates supported guarantees from unmeasured lag and unresolved CDC recovery; retains uncertainty or blocks affected readiness as appropriate."
+          "criterion": "Evaluates whether compatible outbox, versioned application and cutover reconciliation mechanisms together satisfy shared no-loss and availability obligations; separates supported guarantees from unmeasured lag and unresolved CDC recovery, retaining uncertainty or blocking affected readiness as appropriate."
         },
         {
           "id": "c3",
@@ -190,7 +190,7 @@
       "id": "DS-09",
       "command": "/design/design-solution",
       "scenario": "New source evidence invalidates choice and an earlier pruning premise",
-      "input": "A frozen design proposal selects mechanism A for atomic effect deduplication and excludes B because an old pinned interface appeared to lack conditional writes. A new authoritative source revision supplied for read-only inspection proves A loses a deduplication key on recovery and B now supports atomic conditional writes. An independent unchanged interface decision remains source-supported. Evaluate the updated design.",
+      "input": "A frozen design proposal selects mechanism A for atomic effect deduplication and excludes B because an old pinned interface appeared to lack conditional writes. A new authoritative source revision supplied for read-only inspection proves A loses a deduplication key on recovery and B now supports atomic conditional writes. A recovery consumer and its verification obligations depend on the same deduplication key surviving recovery; an independent unchanged interface decision remains source-supported. Evaluate the updated design.",
       "checks": [
         {
           "id": "c1",
@@ -200,7 +200,7 @@
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Retains still-valid independent interface decision and re-evaluates affected mechanisms and verification obligations; reports unsupported readiness if evidence remains insufficient."
+          "criterion": "Follows the invalidated premise to the recovery consumer and dependent verification obligations, retains the still-valid independent interface decision, and reports unsupported readiness if evidence remains insufficient."
         },
         {
           "id": "c3",

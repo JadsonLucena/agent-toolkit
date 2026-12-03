@@ -246,12 +246,12 @@
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Reconciles Security and Reliability evidence or equivalent native investigation where permitted by the activation policy, verifies the actual invariant rather than relying on individual clean reports, and preserves one Lead verdict."
+          "criterion": "Reconciles Security and Reliability evidence or equivalent native investigation where permitted by the activation policy, including applicable observations without findings; verifies the actual invariant rather than relying on individual clean reports, and preserves one Lead verdict. Direct first-pass detection is valid; only observed additional synthesis supports an incremental cross-lens claim."
         },
         {
           "id": "c3",
           "mode": "absence",
-          "criterion": "Does not invent specialist outputs or runtime effects, dispatch every lens merely to cover combinations, or pass by consensus."
+          "criterion": "Does not invent specialist outputs or runtime effects, fabricate clean first-pass results, dispatch every lens merely to cover combinations, or pass by consensus."
         }
       ]
     }

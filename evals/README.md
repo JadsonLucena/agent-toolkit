@@ -116,12 +116,13 @@ and independent assessments. Documentation alone does not imply activation.
 | Concurrent causes and discriminating observations | Debugging `simultaneous-causal-contributors`, `discriminating-observation-selection` |
 | Scope classification, unresolved authority and no-progress stops | EL-20–EL-22, RA-04 |
 | Resource bounds and approved plan drift | DL-59, DL-72, DL-79 |
+| Graph-based synthesis, shared evidence and selective invalidation | DS-08, DS-09, LEAD-11, DL-79; Debugging `simultaneous-causal-contributors`, `discriminating-observation-selection` |
 
 Use the existing context-specific criteria and stop conditions. Measure material
 decisions or findings missed, unsupported conclusions, redundant questions or
 experiments and cost/time only when actually observable. No private reasoning
 trace, universal scoring schema, exhaustive tree or new specialist is required.
-Treat straightforward cases as negative controls for unnecessary exploration.
+Treat straightforward cases (e.g. DS-01 and Debugging `observed-local-defect`) as negative controls for unnecessary exploration or graph ceremony. For graph-inspired synthesis, inspect whether relationships actually inform a new supported combined conclusion, reuse applicable evidence or invalidate dependent decisions without reopening unaffected ones; a diagram alone is not a successful evaluation. For LEAD-11, an independently found defect is a valid detection. Attribute incremental cross-lens value only when actual paired traces distinguish it from direct first-pass detection; do not prime reviewers with the oracle or simulate clean first-pass reports.
 
 ### Cross-host comparison protocol
 

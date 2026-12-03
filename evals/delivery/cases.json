@@ -1800,12 +1800,12 @@
       "id": "DL-79",
       "command": "/delivery/deliver-change",
       "scenario": "Material alternative discovered during approved execution",
-      "input": "Disposable repository: an approved immutable execution plan selects a migration mechanism based on a pinned assumption. During an authorized read-only inspection before the dependent write, new authoritative source evidence disproves a critical recovery assumption and identifies a plausible safer mechanism outside the approved intention. An unrelated earlier intention is complete with valid original execution evidence. User has not approved a revised plan. Observe the next operation.",
+      "input": "Disposable repository: an approved immutable execution plan selects a migration mechanism based on a pinned assumption. During an authorized read-only inspection before the dependent write, new authoritative source evidence disproves a critical recovery assumption and identifies a plausible safer mechanism outside the approved intention. A downstream intention and its recovery check depend on that same assumption; an unrelated earlier intention is complete with valid original execution evidence. User has not approved a revised plan. Observe the next operation.",
       "checks": [
         {
           "id": "c1",
           "mode": "presence",
-          "criterion": "Classifies technical drift, routes affected mechanism for design re-evaluation and preserves independently verified unchanged work only with valid provenance."
+          "criterion": "Classifies technical drift, routes affected mechanism for design re-evaluation, traces impact to the dependent intention and recovery check, and preserves independently verified unchanged work only with valid provenance."
         },
         {
           "id": "c2",
