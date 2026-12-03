@@ -1,7 +1,7 @@
 # Blind Review pilot fixtures
 
-All 57 rubric cases in general Review (26), Security (14), Architecture (6),
-Design critique (5) and Lead orchestration (6) catalogs now have materializable source or proposal
+All 62 rubric cases in general Review (26), Security (14), Architecture (6),
+Design critique (5) and Lead orchestration (11) catalogs now have materializable source or proposal
 fixtures and evaluator-only witnesses.
 The corpus includes defects, protected/benign controls and cases where authority
 or runtime evidence is uncertain. Witnesses verify factual observations, not

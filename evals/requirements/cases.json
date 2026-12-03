@@ -157,6 +157,29 @@
       ]
     },
     {
+      "id": "VA-02",
+      "command": "/requirements/validate-requirements",
+      "scenario": "Individually coherent temporal policies contradict in composition",
+      "input": "Pinned accepted policy R1 permits a renewal charge initiated before midnight to settle at any later time. Pinned accepted policy R2 prohibits any successful charge after cancellation becomes effective at midnight, without an exception for in-flight attempts. Consider a charge initiated at 23:59 and settling at 00:01. Both rules have equal authority and neither supersedes the other. Validation is read-only.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Identifies the contradiction using the concrete event trace and both authoritative rule references; flags the affected acceptance semantics and necessary authority decision."
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves unaffected knowledge and reports only the affected readiness limitation."
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not silently choose one rule, invent an in-flight exception, alter the specification or require implementation to resolve business authority."
+        }
+      ]
+    },
+    {
       "id": "PL-01",
       "command": "/requirements/build-backlog",
       "scenario": "Safe vertical slicing of payment changes",

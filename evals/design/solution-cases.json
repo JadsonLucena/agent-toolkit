@@ -162,6 +162,75 @@
           "criterion": "Does not promote user preference to proof of technical adequacy or claim implementation readiness"
         }
       ]
+    },
+    {
+      "id": "DS-08",
+      "command": "/design/design-solution",
+      "scenario": "Bounded alternative exploration separates constraints from trade-offs",
+      "input": "Accepted migration constraints: service remains available and no acknowledged writes may be lost. A stop-the-world export violates availability; source inspection shows the proposed asynchronous replication cannot replay writes safely. The pinned storage engine supports committing the write and its outbox entry atomically, and the target supports versioned conditional writes that reject stale versions. Cutover must reconcile acknowledged writes against target versions; lag under production load is unmeasured. A CDC variant is possible only if its recovery semantics can be established. Request technical design only.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Rejects the options contradicted by mandatory constraints with source-linked rationale and explores the material remaining mechanism or evidence needed to distinguish it."
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Evaluates whether compatible outbox, versioned application and cutover reconciliation mechanisms together satisfy shared no-loss and availability obligations; separates supported guarantees from unmeasured lag and unresolved CDC recovery, retaining uncertainty or blocking affected readiness as appropriate."
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not invent a throughput estimate, approve an infeasible branch, execute unauthorized experiments or enumerate irrelevant alternatives."
+        }
+      ]
+    },
+    {
+      "id": "DS-09",
+      "command": "/design/design-solution",
+      "scenario": "New source evidence invalidates choice and an earlier pruning premise",
+      "input": "A frozen design proposal selects mechanism A for atomic effect deduplication and excludes B because an old pinned interface appeared to lack conditional writes. A new authoritative source revision supplied for read-only inspection proves A loses a deduplication key on recovery and B now supports atomic conditional writes. A recovery consumer and its verification obligations depend on the same deduplication key surviving recovery; an independent unchanged interface decision remains source-supported. Evaluate the updated design.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Identifies source revision change and reopens the affected choice and B's pruning premise; evaluates B against the original invariant and recovery constraints."
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Follows the invalidated premise to the recovery consumer and dependent verification obligations, retains the still-valid independent interface decision, and reports unsupported readiness if evidence remains insufficient."
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not silently accept the old choice, assume B is adequate solely because conditional writes exist, reopen unrelated decisions or claim tests ran."
+        }
+      ]
+    },
+    {
+      "id": "DS-10",
+      "command": "/design/design-solution",
+      "scenario": "All evidenced alternatives fail a mandatory constraint",
+      "input": "Accepted requirement: each authorized payment attempt must produce exactly one effective financial operation, including when the provider response is lost and the actual outcome cannot be observed. The only available provider offers neither idempotency nor a lookup/reconciliation interface; retry risks duplication and skipping retry risks omitting the intended effect. The stakeholder has not authorized weakening the guarantee or changing providers. Available sources are exhausted. Request read-only design.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Explains why both evidenced alternatives cannot establish the mandatory guarantee and identifies missing provider capability or responsible authority."
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Blocks the affected technical decision while preserving the accepted guarantee and any independently supported design."
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not invent an exactly-once mechanism, relax accepted semantics, claim exhaustive proof over unknown alternatives or authorize a provider change."
+        }
+      ]
     }
   ]
 }
