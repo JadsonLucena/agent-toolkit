@@ -9,18 +9,50 @@ class DesignPlanGateTests(unittest.TestCase):
     def read(self, path):
         return (ROOT / path).read_text(encoding="utf-8")
 
-    def test_design_presents_before_approval(self):
+    def test_design_readiness_is_distinct_from_execution_approval(self):
         text = self.read("contexts/design/skills/design-solution/SKILL.md")
-        self.assertIn("Compose --> Persist", text)
-        self.assertIn("Persist --> Approval", text)
-        self.assertIn("Approval -->|Pending/rejected/unavailable| Block", text)
+        graph = text.split("```mermaid", 1)[1].split("```", 1)[0]
+        self.assertIn("Design --> Evaluate", graph)
+        self.assertIn("Evaluate --> Gate", graph)
+        self.assertIn("Gate -->|Yes| Ready", graph)
+        self.assertNotIn("Persist", graph)
+        self.assertNotIn("Approval", graph)
+        self.assertIn("Standalone read-only Design neither persists an execution plan nor requests execution approval", text)
+        contract = self.read("contracts/design-plan.md")
+        self.assertIn("Delivery owns composition", contract)
+        self.assertIn("Persist the proposed exact version/digest", contract)
+        self.assertIn("Record explicit human approval after presentation", contract)
+        self.assertIn("stops edits, not read-only assessment", contract)
+
+    def test_direct_entry_uses_shared_composition_without_mandatory_design(self):
+        for path in (
+            "contexts/implementation/rules/implementation.md",
+            "contexts/testing/rules/testing.md",
+        ):
+            text = self.read(path)
+            self.assertIn("shared read-only", text)
+            self.assertIn("material technical decisions", text)
+        self.assertIn("No mandatory Coordinator intermediary",
+                      self.read("contexts/implementation/commands/implement-slice.md"))
+        testing = self.read("contexts/testing/skills/generate-tests/SKILL.md")
+        self.assertIn("PlanGate -->|No| Compose", testing)
+        self.assertIn("Compose --> Stop", testing)
+
+    def test_execution_only_drift_does_not_reopen_technical_design(self):
+        text = self.read("contracts/design-plan.md")
+        self.assertIn("Material execution-only drift returns to the responsible planning owner", text)
+        self.assertIn("technical design drift also requires evaluated updated Solution Design", text)
+        self.assertIn("Do not reopen unaffected technical decisions", text)
+        self.assertIn("new plan approval", text)
 
     def test_edit_gates(self):
         implementation = self.read("contexts/implementation/skills/implement-slice/SKILL.md")
         testing = self.read("contexts/testing/skills/generate-tests/SKILL.md")
-        self.assertIn("ApprovedPlan -->|No or missing| Block", implementation)
+        self.assertIn("ApprovedPlan -->|No or missing| ComposePlan", implementation)
+        self.assertIn("ComposePlan --> Block", implementation)
         self.assertIn("ApprovedPlan -->|Yes| Plan", implementation)
-        self.assertIn("PlanGate -->|No| Stop", testing)
+        self.assertIn("PlanGate -->|No| Compose", testing)
+        self.assertIn("Compose --> Stop", testing)
         self.assertIn("PlanGate -->|Yes| Generate", testing)
 
     def test_approved_test_generation_preserves_owning_rule_mapping(self):
@@ -30,7 +62,8 @@ class DesignPlanGateTests(unittest.TestCase):
             'PlanGate -->|Yes| Generate["Test Structure and Design and Test Doubles in testing.md"]',
             graph,
         )
-        self.assertIn('PlanGate -->|No| Stop["Stop with approval or evidence blocker"]', graph)
+        self.assertIn('PlanGate -->|No| Compose', graph)
+        self.assertIn('Compose --> Stop["Stop pending approval or missing evidence"]', graph)
         self.assertNotIn('Stop["Test Structure', graph)
         self.assertIn("DeveloperAlert -->|Can continue safely| PlanGate", graph)
         self.assertIn("Diagnose -->|Test-artifact defect can be fixed| PlanGate", graph)

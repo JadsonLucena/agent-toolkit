@@ -15,11 +15,11 @@ Produce enough technical decisions and interface detail to implement the next bo
 * Input contract: `contracts/requirements.md` when available
 * Input contract: `contracts/work-item.md` when available
 * Output contract: `contracts/design-evidence.md`
-* Output contract: `contracts/design-plan.md`
+* Applicable handoff contract: `contracts/design-plan.md` when execution planning is explicitly requested
 
 ## Working State
 
-Maintain only material source baseline/Change Boundary, candidate slice, constraints, affected owners and interfaces, evidence and unknowns, alternatives and rationale, decision authority, compatibility/recovery needs, and readiness.
+Maintain only material source baseline/Change Boundary, candidate slice, constraints, affected owners and interfaces, architecture/detail and static/dynamic views where needed, quality scenarios and obligation-to-mechanism references, evidence and unknowns, alternatives and rationale, evaluation dispositions, decision authority, compatibility/recovery and durable-documentation needs, and technical readiness.
 
 ## Workflow
 
@@ -30,14 +30,10 @@ flowchart TD
     Drivers --> Options{"Material alternative or unknown?"}
     Options -->|Yes| Compare["Technical Decision Integrity: compare options and gather evidence"]
     Options -->|No| Design
-    Compare --> Design["Small, Reversible Design: define interfaces and safe slice"]
-    Design --> Verify["Completion and Handoff: reconcile against requirements and constraints"]
-    Verify --> Gate{"Material decisions supported?"}
-    Gate -->|Yes| Compose["Compose proportional Design Plan and reconcile obligations"]
-    Compose --> Persist["Persist exact version and present to developer"]
-    Persist --> Approval{"Explicit approval of this version verified?"}
-    Approval -->|Yes| Ready["Record approved plan reference and readiness"]
-    Approval -->|Pending/rejected/unavailable| Block
+    Compare --> Design["Solution Design and Modeling: define sufficient static/dynamic views and mechanisms"]
+    Design --> Evaluate["Design Evaluation: falsify against sources, risks and quality scenarios"]
+    Evaluate --> Gate{"Material technical obligations supported?"}
+    Gate -->|Yes| Ready["Return Solution Design, evaluation evidence and readiness"]
     Gate -->|Requirements ambiguity| Clarify["Return to Requirements owner"]
     Gate -->|Correctable technical gap with actionable evidence or changed strategy| Drivers
     Gate -->|Technical decision unavailable, no progress or bounds reached| Block["Record decision-needed and stop affected slice"]
@@ -48,11 +44,13 @@ Apply the named sections in `contexts/design/rules/design.md`; do not copy their
 
 For a relational schema or derived read-model change, consult the relevant parts of [relational data design guidance](references/relational-data-design.md) only when dependencies, normalization, decompositions, indexing, materialization or denormalization are material to the decision; do not impose relational techniques on unrelated storage. Keep evidence and decisions in the existing `contracts/design-evidence.md` handoff.
 
-Use [design planning guidance](references/design-planning.md) to compose the plan. Standalone read-only design assessment may return decisions without requesting implementation approval; when planning an implementation, return the persisted plan even if pending approval and stop affected mutation.
+Select [design modeling](references/design-modeling.md), [quality attribute scenarios](references/quality-attributes.md) and [design evaluation](references/design-evaluation.md) for material concerns; use the smallest sufficient representation/evaluation for a local change. An observed independent critique may be consumed where explicitly authorized; it is not required for readiness or represented as Code Review.
+
+This diagram terminates at technical readiness or a technical blocker. Standalone read-only Design neither persists an execution plan nor requests execution approval. For an explicitly requested execution plan, pass the evaluated design to the shared composition in the Design Plan Contract; Delivery owns composition, and direct entry may apply that same read-only planning contract without requiring the Coordinator. Present the completed plan and its approval status only when that separate planning operation was requested. Never infer edit authority.
 
 ## Output
 
-Produce `contracts/design-evidence.md`-compatible decisions, alternatives when material, interface/behavior realization, risks, relevant assumptions, source references, verification needs, and explicit readiness for the intended slice. Record unresolved issues rather than manufacturing decisions.
+Return a Solution Design compatible with `contracts/design-evidence.md`: source-bound drivers, supported decisions, architecture/detail and static/dynamic views where needed, rationale/trade-offs, responsibility/contract realization, quality mechanisms, traceability, technical evaluation evidence and residual risks, verification obligations, durable documentation impact, and explicit readiness for the intended slice. Record unresolved issues rather than manufacturing decisions. When execution planning is requested, return the distinct plan reference/version/digest and approval state from the shared planning handoff; do not equate design readiness with plan approval.
 
 ## Boundary
 

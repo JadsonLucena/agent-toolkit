@@ -43,7 +43,8 @@ flowchart TD
 
     Review -->|No material issue| PlanGate{"Approved durable plan and active intention verified?"}
     PlanGate -->|Yes| Generate["Test Structure and Design and Test Doubles in testing.md"]
-    PlanGate -->|No| Stop["Stop with approval or evidence blocker"]
+    PlanGate -->|No| Compose["Apply shared read-only execution-plan composition; present or report blocker"]
+    Compose --> Stop["Stop pending approval or missing evidence"]
     Review -->|Material issue| DeveloperAlert
 
     DeveloperAlert -->|Can continue safely| PlanGate
@@ -65,7 +66,7 @@ flowchart TD
 
 The diagram is the procedure. Apply the section of `contexts/testing/rules/testing.md` named on each node. Do not restate it.
 
-For the active intention, retrieve only the applicable quality planning, acceptance, invariants, affected consumers, risk and failure obligations from the approved Design Plan. Treat planned checks as obligations, never results. Derive independent negative/boundary/regression cases from supported behavior; material conflicts or new intentions return to their owner before edits. Report plan version/digest, intention and actual test-evidence references.
+For a direct test-only mutation without a current approved plan, contribute test strategy, obligations and candidate test intentions to the shared composition in the Design Plan Contract; no new technical Design is needed unless the change raises a material technical decision. Do not edit until explicit approval is verified. For the active intention, retrieve only the applicable quality planning, acceptance, invariants, affected consumers, risk and failure obligations from the approved Design Plan. Treat planned checks as obligations, never results. Derive independent negative/boundary/regression cases from supported behavior; material conflicts or new intentions return to their owner before edits. Report plan version/digest, intention and actual test-evidence references.
 
 ## Boundary
 

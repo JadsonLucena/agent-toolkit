@@ -14,8 +14,8 @@ alwaysApply: false
 
 ## Approved Pre-Edit Plan Gate
 
-* Apply `contracts/design-plan.md` before **any** source, test, documentation or configuration edit, including direct commands and RED. Recover exact durable version/digest, verified human approval after presentation, source/workspace reconciliation, authorized intention and satisfied dependencies; record pre-edit start evidence. If missing, request Design in read-only planning mode and stop before editing pending approval. Neither implementation authority nor a command switch substitutes for plan approval.
-* Stop before editing a new or materially changed intention; return to Design for a new version and reapproval (Requirements for changed business meaning). Do not rewrite approved history or regularize agent edits retrospectively. Record nonmaterial adjustments and observed evidence separately. Reconcile actual state and unresolved effects before resuming.
+* Apply `contracts/design-plan.md` before **any** source, test, documentation or configuration edit, including direct commands and RED. Recover exact durable version/digest, verified human approval after presentation, source/workspace reconciliation, authorized intention and satisfied dependencies; record pre-edit start evidence. If missing, apply the shared read-only planning composition in the Design Plan Contract: contribute implementation strategy and candidate intentions, obtain material technical decisions from Design and applicable Testing/Git contributions, then stop before editing pending explicit approval. A direct invocation does not require the Coordinator. Neither implementation authority nor a command switch substitutes for plan approval.
+* Stop before editing a new or materially changed intention; return to the actual planning owner and recompose for a new version and reapproval (Design for technical design drift; Requirements for changed business meaning). Do not rewrite approved history or regularize agent edits retrospectively. Record nonmaterial adjustments and observed evidence separately. Reconcile actual state and unresolved effects before resuming.
 
 ## Safe Implementation
 

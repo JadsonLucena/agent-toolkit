@@ -72,3 +72,7 @@ author findings as additional detection. Repeat cases with different proposal
 variants if feasible and report the denominators and limits. A critique with
 no new supported risk is a valid outcome, not an instruction to invent one.
 No agent or design gate is introduced; actual runs remain unmeasured.
+
+## Solution Design behavioral evaluations
+
+The separate [solution design catalog](solution-cases.json) evaluates the existing Design capability and its execution-planning handoffs (DS-01–DS-07). It tests read-only technical readiness without approval, dynamic behavior and quality scenarios, traceability, proportionate minimal plans, execution-only drift, durable knowledge and material blockers. Run the existing evaluator with this catalog. Catalog validation is structural only; actual host observations and independent scoring are required to claim behavior. This does not activate or replace the independent critique pilot above.

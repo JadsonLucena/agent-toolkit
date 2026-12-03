@@ -45,7 +45,8 @@ class AtomicIntentionPolicyTests(unittest.TestCase):
             'PartitionGate -->|No or unclear| Block',
             'PartitionGate -->|Yes| ApprovedPlan',
             'ApprovedPlan -->|Yes| Plan',
-            'ApprovedPlan -->|No or missing| Block',
+            'ApprovedPlan -->|No or missing| ComposePlan',
+            'ComposePlan --> Block',
             'Plan --> Test',
             'Repartition -->|Yes| Partition',
         ):

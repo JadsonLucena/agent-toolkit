@@ -41,7 +41,8 @@ flowchart TD
     Partition --> PartitionGate{"Separation test supports planned units and valid intermediate states?"}
     PartitionGate -->|No or unclear| Block
     PartitionGate -->|Yes| ApprovedPlan{"Durable plan, explicit approval and current intention valid?"}
-    ApprovedPlan -->|No or missing| Block
+    ApprovedPlan -->|No or missing| ComposePlan["Shared read-only execution-plan composition: present version or report blocker"]
+    ComposePlan --> Block
     ApprovedPlan -->|Yes| Plan["Choose next approved atomic intention and record pre-edit start"]
     Plan --> Test{"TDD required or preferred for supported behavior?"}
     Test -->|Yes and feasible| TDD["test-driven-development: RED/GREEN/REFACTOR"]
@@ -93,7 +94,7 @@ When an accepted change affects outward data, trace the authorized audience, pur
 
 ## Pre-Edit Atomic Intention Plan
 
-The `ApprovedPlan` gate validates the persisted approved version (request Design and stop if missing), and records intention start before edits. Material repartition must return to Design and require new approval, not merely change working state. The `Partition` gate precedes **all production and test edits**, including TDD RED. Before executing the first edit, identify each candidate intention by its purpose, expected observable change, verification, meaningful revert boundary, dependency order and a valid intermediate repository state. For a single clearly indivisible change, a brief one-item plan is sufficient. A PR plan or work item is not evidence that a card contains only one intention. When an unexpected independent change appears, preserve the current unit without mixing the new work, re-run the Git separation test and get the first intention verified/committed before editing the next. Do not use task-level commits or external TDD cadence to override Git atomicity.
+The `ApprovedPlan` gate validates the persisted approved version (apply shared read-only composition and stop pending approval if missing), and records intention start before edits. Material repartition returns to its actual planning owner and shared composition for a revised approved version; technical drift returns to Design for evaluation. Do not merely change working state. The `Partition` gate precedes **all production and test edits**, including TDD RED. Before executing the first edit, identify each candidate intention by its purpose, expected observable change, verification, meaningful revert boundary, dependency order and a valid intermediate repository state. For a single clearly indivisible change, a brief one-item plan is sufficient. A PR plan or work item is not evidence that a card contains only one intention. When an unexpected independent change appears, preserve the current unit without mixing the new work, re-run the Git separation test and get the first intention verified/committed before editing the next. Do not use task-level commits or external TDD cadence to override Git atomicity.
 
 ## Test Strategy Selection
 

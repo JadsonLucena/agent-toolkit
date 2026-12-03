@@ -32,7 +32,7 @@ This command selects the Test Engineer and test-generation workflow. It authoriz
 
 Production-ready tests, test strategy, traceability to supported behavior, and `contracts/test-evidence.md`-compatible scenario coverage when stable scenario identities exist, plus regression/verification evidence, material gaps, blockers, and unresolved ambiguity.
 
-Before any test-artifact edit, apply the approved-plan gate under `contracts/design-plan.md`; direct test-only work may use a minimal plan. Analysis or running existing tests remains read-only with respect to implementation.
+Before any test-artifact edit, apply the approved-plan gate under `contracts/design-plan.md`; direct test-only work may use a minimal plan composed under the shared read-only procedure without artificial technical design or a mandatory Coordinator. Analysis or running existing tests remains read-only with respect to implementation.
 
 ## Boundary
 

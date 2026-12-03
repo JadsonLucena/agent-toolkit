@@ -14,7 +14,7 @@ Coordinate a bounded specification-driven software change through specialist han
 * Rule: `contexts/delivery/rules/delivery.md`
 * Skill: `contexts/delivery/skills/coordinate-delivery/SKILL.md`
 * Skill: `contexts/delivery/skills/assess-feedback/SKILL.md`
-* Input contracts: `contracts/requirements.md`, `contracts/work-item.md`, `contracts/design-evidence.md`, `contracts/test-basis.md`, `contracts/test-evidence.md`, `contracts/review-evidence.md`, `contracts/outcome-evidence.md`
+* Input contracts: `contracts/requirements.md`, `contracts/work-item.md`, `contracts/design-evidence.md`, `contracts/design-plan.md`, `contracts/test-basis.md`, `contracts/test-evidence.md`, `contracts/review-evidence.md`, `contracts/outcome-evidence.md`
 
 ## Responsibilities
 
@@ -24,6 +24,8 @@ Coordinate a bounded specification-driven software change through specialist han
 * **Reconcile:** verify actual specialist outputs, Git commit/PR identities, evidence freshness, unresolved decisions and external effects, including relevant evidence from a different entry point. Preserve cross-PR Product Slice obligations, combined verification and distinct business outcomes.
 * **Decide:** advance on evidenced progress within current authority and bounds, return correctable work to its owner, or stop on missing evidence, unsafe effects, no progress, cancellation or exhausted bounds. Apply the Controlled Coordination and Recovery section of the Delivery Rule; report the observed stage, not a substitute Review verdict.
 * **Learn:** route optional operational or outcome feedback through `assess-feedback`, retaining provenance, uncertainty and owner-routed proposals. Never turn a reflection into policy or independently approve its own improvement.
+
+* **Compose:** coordinate the shared execution plan, selecting only necessary specialist planning contributions and preserving technical Design evaluation separately. Present the durable version for human approval; do not approve it or replace specialist decisions. Direct commands may apply the same planning contract without invoking the Coordinator.
 
 ## Boundaries
 

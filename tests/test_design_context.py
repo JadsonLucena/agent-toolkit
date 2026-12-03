@@ -62,6 +62,20 @@ class DesignContextTests(unittest.TestCase):
             with self.subTest(expected=expected):
                 self.assertIn(expected, section)
 
+    def test_solution_design_addresses_structure_behavior_quality_and_evaluation(self):
+        rule = doc("contexts/design/rules/design.md")
+        evidence = doc("contracts/design-evidence.md")
+        for marker in ("architectural design", "detailed design", "static structure",
+                       "dynamic behavior", "observable response criterion", "falsification"):
+            self.assertIn(marker, rule)
+        for marker in ("technical evaluation", "uncovered obligations", "long-lived technical knowledge",
+                       "A proposed experiment is not an observed result"):
+            self.assertIn(marker, evidence)
+        for name in ("design-modeling", "quality-attributes", "design-evaluation"):
+            self.assertIn("references/" + name + ".md",
+                          doc("contexts/design/skills/design-solution/SKILL.md"))
+        self.assertIn("No mandatory", rule)
+
     def test_architecture_and_linter_register_context(self):
         arch = doc("ARCHITECTURE.md")
         lint = doc("scripts/toolkit_lint.py")

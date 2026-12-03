@@ -20,10 +20,14 @@ alwaysApply: false
 * Freeze and revalidate applicable source baseline, changed-file state, tests, review target and approvals before consuming evidence. Invalidate only affected downstream claims when authoritative inputs change.
 * Apply the architecture's Entry-Point Invariance and Cross-Invocation Continuity: preserve known Change/PR Boundary, source/scenario references, current checks, Review evidence, unresolved blockers, applicable shared bounds, restrictions and uncertain effects across Commands. Reconcile them with the new operation and actual target; do not silently erase them or grant authority on command switch. A later unambiguous user instruction can change a prior restriction only for its explicitly authorized operation. Recover only relevant available evidence; do not invent session history or require Delivery as intermediary for a direct Git operation.
 
-## Design Plan Approval Gate
+## Execution Plan Composition and Approval Gate
 
-* Before any implementation mutation require the durable approved `contracts/design-plan.md` version, even for minimal design. Preserve the requested target_stage and permissions across the approval boundary; pending approval stops edits, not read-only investigation. No redundant confirmation of already clear operation intent after approval. An approved plan does not grant new operation authority.
-* Route material drift to Design (or Requirements for changed meaning) and reconcile actual source/workspace and execution records on resume and command switch. Never waive missing approval due to a later command, downstream target or checkpoint. Apply Git's planned-intention and PR conformance policies without substituting Delivery for the specialist.
+* Own composition and lifecycle of the shared execution baseline under `contracts/design-plan.md`, distinct from the evaluated Solution Design. Select the required source-bound specialist contributions, reconcile dependencies and Definition of Done, persist and present the exact plan for human approval. Reuse the same shared composition for direct entry without requiring a Coordinator or duplicating specialist rules. No new Planning context.
+* Select Design for a requested technical design target or material technical decisions/changed technical constraints; a minimal plan for a trivial/test/documentation change can record why no new design is needed. Standalone `designed` means technical readiness only; no execution approval or mutation is inferred.
+* Use the Solution Design as a versioned contribution and preserve durable design/ADR/interface documentation separately from the operational plan. Technical evaluation is not human approval or Code Review.
+
+* Before any implementation mutation require the durable approved `contracts/design-plan.md` version, even when no new design is needed. Preserve the requested target_stage and permissions across the approval boundary; pending approval stops edits, not read-only investigation. No redundant confirmation of already clear operation intent after approval. An approved plan does not grant new operation authority.
+* Route material drift to the responsible planning owner (Design for technical changes; Requirements for changed meaning) and reconcile actual source/workspace and execution records on resume and command switch. Never waive missing approval due to a later command, downstream target or checkpoint. Apply Git's planned-intention and PR conformance policies without substituting Delivery for the specialist.
 
 ## Pre-Implementation PR Strategy and Git Handoffs
 

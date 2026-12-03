@@ -183,8 +183,9 @@ class DeliveryContextTests(unittest.TestCase):
         }
         # A row's columns are: condition, owner, evidence, success, failure.
         for ident, fields in {
-            "T04": ("before first code mutation", "Git", "PR Boundary", "Design", "Block"),
-            "T04A": ("before any implementation", "Design/Delivery", "verified explicit approval", "authorized implementation", "Stop before edit"),
+            "T04": ("before first code mutation", "Git", "PR Boundary", "Delivery", "Block"),
+            "T03": ("material technical design", "Design", "evaluation", "designed", "unresolved"),
+            "T04A": ("before any implementation", "Delivery-owned", "verified explicit approval", "authorized implementation", "Stop before edit"),
             "T05": ("authorized bounded intention", "Implementation", "commit SHA", "implemented", "failed/unverified"),
             "T06": ("reviewed stage", "Code Review", "tests/lint", "reviewed", "self-review"),
             "T07": ("pr-prepared", "Git", "T06", "pr-prepared", "Draft"),
