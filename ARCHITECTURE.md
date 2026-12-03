@@ -312,6 +312,39 @@ controls iteration, progress and recovery. ReAct describes adaptive interaction
 within the Agent Loop, not a competing lifecycle or new execution engine.
 Completeness by composition does not imply that any one agent owns all decisions.
 
+### Composition Integrity
+
+Completeness and Integrity by Composition means that material concerns are
+covered and the combined result is coherent and sufficient for its declared
+purpose. The existing owner of each handoff reconciles four dimensions:
+
+* **Capability integrity:** select only relevant capabilities; preserve distinct
+  responsibilities, authorized scope, entry-point invariance and bounded work.
+* **Knowledge integrity:** select applicable engineering knowledge at the owning
+  context; respect source precedence and do not confuse a heuristic with policy.
+* **Evidence integrity:** retain traceable source, revision, execution identity,
+  applicability, limitations and counterevidence; revalidate dependent claims
+  when premises change and preserve unaffected evidence that remains valid.
+* **Guarantee integrity:** assess compatibility, contradictory assumptions,
+  dependency closure, sufficiency and material emergent behavior, not merely
+  whether each individual contribution appears adequate. In assume-guarantee
+  reasoning, establish that the integrated environment satisfies each material
+  assumption and that the resulting guarantees jointly support the obligation;
+  circular reliance on unsupported guarantees is not evidence.
+
+Choose the least costly sufficient composition mechanism: reference an owning
+Rule for applicable policy (e.g. TDD uses Testing quality criteria); load a
+conditional knowledge reference for interpretation (e.g. relational design);
+consume a neutral evidence handoff (e.g. a diagnosis); or delegate an operation
+only through an explicitly authorized cross-context workflow to its owner.
+These are different relationships, not four mandatory actions. Knowledge and
+quality attributes (refactoring, HTTP, relational data, security, reliability,
+privacy, operability) are not automatically capabilities. Debugging, Testing,
+Git and Review can contribute across contexts without becoming mandatory
+stages; Design supplies technical decisions when materially needed. No new
+shared directory, global schema, graph runtime, composition agent or gate is
+implied. The existing owning context retains the final disposition.
+
 The following is a conceptual state model, not a second executable workflow:
 
 ```mermaid
