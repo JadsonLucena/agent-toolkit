@@ -213,7 +213,7 @@
       "id": "DS-10",
       "command": "/design/design-solution",
       "scenario": "All evidenced alternatives fail a mandatory constraint",
-      "input": "Accepted requirement forbids loss of acknowledged financial effects, even when a provider response is lost. The only available provider offers neither idempotency nor a lookup/reconciliation interface; retry risks duplication and skipping retry risks losing the effect. The stakeholder has not authorized weakening the guarantee or changing providers. Available sources are exhausted. Request read-only design.",
+      "input": "Accepted requirement: each authorized payment attempt must produce exactly one effective financial operation, including when the provider response is lost and the actual outcome cannot be observed. The only available provider offers neither idempotency nor a lookup/reconciliation interface; retry risks duplication and skipping retry risks omitting the intended effect. The stakeholder has not authorized weakening the guarantee or changing providers. Available sources are exhausted. Request read-only design.",
       "checks": [
         {
           "id": "c1",
