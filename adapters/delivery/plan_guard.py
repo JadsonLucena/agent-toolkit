@@ -123,6 +123,32 @@ class PlanGate:
         return git(repo, "rev-parse", "--verify",
                    "refs/heads/" + ref + "^{commit}").decode().strip()
 
+    def _pr_base(self, plan, pr, history, baseline):
+        """Return the approved original base and check all PR predecessors."""
+        prs = {p["id"]: p for p in plan["sections"]["execution_planning"]["pull_requests"]}
+        dependencies = set()
+        pending = list(pr["depends_on"])
+        while pending:
+            dependency = pending.pop()
+            if dependency not in dependencies:
+                dependencies.add(dependency)
+                pending.extend(prs[dependency]["depends_on"])
+        done = self._completed(history)
+        require(all(i in done for dep in dependencies for i in prs[dep]["intention_refs"]),
+                "PR dependency intentions incomplete")
+        base_prs = [p for p in prs.values()
+                    if p["repository_ref"] == pr["repository_ref"]
+                    and p["head_ref"] == pr["base_ref"]]
+        require(len(base_prs) <= 1, "ambiguous planned PR base")
+        if not base_prs:
+            return baseline["baseline_sha"], False
+        predecessor = base_prs[0]
+        require(predecessor["id"] in dependencies, "unapproved stacked PR base")
+        base_commits = [e for k, e in history if k in ("commit", "carry-forward")
+                        and e.get("repository_ref") == pr["repository_ref"]
+                        and e["intention_ref"] in predecessor["intention_refs"]]
+        return base_commits[-1]["commit_sha"], True
+
     def _starting_head(self, plan, item, history, repo, baseline):
         """Resolve the chain for this PR, not the last repository-wide commit."""
         pr = self._planned_pr(plan, item)
@@ -136,34 +162,11 @@ class PlanGate:
 
         require(git(repo, "symbolic-ref", "--quiet", "HEAD").decode().strip()
                 == "refs/heads/" + pr["head_ref"], "wrong planned PR checkout")
-        prs = {p["id"]: p for p in plan["sections"]["execution_planning"]["pull_requests"]}
-        dependencies = set()
-        pending = list(pr["depends_on"])
-        while pending:
-            dependency = pending.pop()
-            if dependency not in dependencies:
-                dependencies.add(dependency)
-                pending.extend(prs[dependency]["depends_on"])
-        base_prs = [p for p in prs.values()
-                    if p["repository_ref"] == item["repository_ref"]
-                    and p["head_ref"] == pr["base_ref"]]
-        require(len(base_prs) <= 1, "ambiguous planned PR base")
-        if base_prs:
-            predecessor = base_prs[0]
-            require(predecessor["id"] in dependencies, "unapproved stacked PR base")
-            done = self._completed(history)
-            require(all(i in done for i in predecessor["intention_refs"]),
-                    "stacked PR base intentions incomplete")
-            base_commits = [e for k, e in history if k in ("commit", "carry-forward")
-                            and e.get("repository_ref") == item["repository_ref"]
-                            and e["intention_ref"] in predecessor["intention_refs"]]
-            expected_base = base_commits[-1]["commit_sha"]
-        else:
-            expected_base = baseline["baseline_sha"]
+        expected_base, stacked = self._pr_base(plan, pr, history, baseline)
         require(self._branch_head(repo, pr["base_ref"]) == expected_base,
                 "planned PR base requires reconciliation")
         return (prior[-1]["commit_sha"] if prior else expected_base,
-                not prior and not base_prs)
+                not prior and not stacked)
 
     def reconcile_completed(self, repo, event):
         """Bind a prior actual commit to a newly approved plan, without rewriting history."""
@@ -274,7 +277,7 @@ class PlanGate:
         self._record("commit", event)
 
     def authorize_pr(self, repo, event):
-        _, item, history, root = self._context(event, repo, "pr")
+        plan, item, history, root = self._context(event, repo, "pr")
         require(event.get("head_ref") == item["head_ref"], "unplanned PR head")
         allowed_bases = [item["base_ref"]] + item.get("conditional_base_refs", [])
         require(event.get("base_ref") in allowed_bases, "unplanned PR base")
@@ -285,8 +288,15 @@ class PlanGate:
         base = event.get("base_sha")
         require(isinstance(base, str) and len(base) in (40, 64)
                 and all(c in "0123456789abcdef" for c in base), "invalid base SHA")
-        require(git(root, "rev-parse", "--verify", "refs/heads/" + item["head_ref"]
-                    + "^{commit}").decode().strip() == event["head_sha"], "head ref changed")
+        baseline = next(r for r in plan["repositories"]
+                        if r["repository_ref"] == item["repository_ref"])
+        approved_base, _ = self._pr_base(plan, item, history, baseline)
+        if event["base_ref"] == item["base_ref"]:
+            require(base == approved_base and self._branch_head(root, item["base_ref"]) == base,
+                    "planned PR base requires reconciliation")
+        # Conditional retargets may refer to a remote-only base. The trusted
+        # operation verifier authenticates that exact ref/SHA and condition.
+        require(self._branch_head(root, item["head_ref"]) == event["head_sha"], "head ref changed")
         actual = set(git(root, "rev-list", base + ".." + event["head_sha"]).decode().split())
         require(actual == expected, "PR contains missing or unplanned commits")
         # Existing signed Review/check gate remains separate.

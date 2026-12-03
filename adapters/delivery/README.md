@@ -144,3 +144,11 @@ original intention, authenticated original commit event and actual Git ancestry
 and parent chain. No synthetic start or commit is created in the new version.
 Rewrites, changed intentions or a different chain need explicit separate
 reconciliation outside this conservative adapter; never relabel old work as new.
+
+The guard also verifies completion of declared PR dependency intentions, the
+original base identity against the approved baseline or verified stacked tip,
+and the local head/base refs before PR authorization. Conditional retargeting
+requires explicitly frozen base refs and conditions; the host must authenticate
+the actual remote ref/SHA and prove the condition, and the guard checks the
+resulting exact commit range. Publication/merge state and remote authority
+remain host responsibilities. Local ancestry checks do not prove them.

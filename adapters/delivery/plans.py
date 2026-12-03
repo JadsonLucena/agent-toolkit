@@ -161,6 +161,7 @@ def validate(plan):
                  "invalid carry-forward declaration")
         carried_ids.add(entry["intention_ref"])
     membership = {}
+    head_refs = set()
     for i in intentions:
         _require(i["repository_ref"] in names, "unknown intention repository")
         for field in ("objective", "observable_change", "reversal_boundary",
@@ -175,6 +176,19 @@ def validate(plan):
         for field in ("objective", "boundary", "head_ref", "base_ref", "safe_merge_state"):
             _require(_string(pr[field]), "empty PR field: " + field)
         _require(pr["head_ref"] != pr["base_ref"], "same PR head/base")
+        ref = (pr["repository_ref"], pr["head_ref"])
+        _require(ref not in head_refs, "duplicate planned PR head")
+        head_refs.add(ref)
+        conditional = pr.get("conditional_base_refs", [])
+        _require(_strings(conditional)
+                 and len(set(conditional)) == len(conditional)
+                 and pr["head_ref"] not in conditional and pr["base_ref"] not in conditional,
+                 "invalid conditional PR base")
+        if conditional:
+            conditions = pr.get("conditional_base_conditions")
+            _require(isinstance(conditions, dict) and set(conditions) == set(conditional)
+                     and all(_string(v) for v in conditions.values()),
+                     "conditional PR base needs approved conditions")
         _require(isinstance(pr["verification"], list) and bool(pr["verification"])
                  and all(_string(v) for v in pr["verification"]), "missing PR checks")
         ids = pr["intention_refs"]
@@ -188,6 +202,18 @@ def validate(plan):
     if pg:
         _require(set(membership) == set(ig), "unassigned intentions")
         _require(not execution.get("no_pr_reason"), "contradictory PR strategy")
+        for pr in prs:
+            frontier = list(pg[pr["id"]])
+            ancestors = set()
+            while frontier:
+                dep = frontier.pop()
+                if dep not in ancestors:
+                    ancestors.add(dep)
+                    frontier.extend(pg[dep])
+            for other in prs:
+                if (other["repository_ref"] == pr["repository_ref"]
+                        and other["head_ref"] == pr["base_ref"]):
+                    _require(other["id"] in ancestors, "undeclared stacked PR base dependency")
         for i, deps in ig.items():
             allowed = {membership[i]}
             frontier = [membership[i]]

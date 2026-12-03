@@ -295,3 +295,42 @@ class PlanGuardTests(unittest.TestCase):
         carry = self.revision_with_carry()
         with self.assertRaisesRegex(PlanError, "not explicitly approved"):
             self.gate.reconcile_completed(self.repo, dict(carry, commit_sha=self.base))
+
+    def test_pr_rejects_same_range_but_unapproved_base_identity(self):
+        self.approve()
+        self.start()
+        permit = self.stage()
+        self.gate.authorize_commit(self.repo, permit)
+        self.git("commit", "-m", "test: change")
+        result = self.event(evidence_ref="commit", permit_ref="permit", commit_sha=head(self.repo))
+        self.trusted.append(("commit", result))
+        self.gate.confirm_commit(self.repo, result)
+        self.git("checkout", "main")
+        (self.repo / "other.txt").write_text("unrelated base advancement")
+        self.git("add", "other.txt")
+        self.git("commit", "-m", "unrelated base advance")
+        moved = head(self.repo)
+        self.git("checkout", "feature")
+        pr = self.event(pr_ref="PR-1", head_ref="feature", base_ref="main", base_sha=moved)
+        with self.assertRaisesRegex(PlanError, "base requires reconciliation"):
+            self.gate.authorize_pr(self.repo, pr)
+        with self.assertRaisesRegex(PlanError, "base requires reconciliation"):
+            self.gate.authorize_pr(self.repo, dict(pr, base_sha=self.base))
+
+    def test_pr_dependency_blocks_start_even_without_intention_dependency(self):
+        plan = copy.deepcopy(self.plan)
+        plan["plan_version"] = 2
+        execution = plan["sections"]["execution_planning"]
+        execution["intentions"].append(dict(execution["intentions"][0],
+                                            id="I-2", scope=["second.txt"]))
+        execution["pull_requests"].append(dict(execution["pull_requests"][0],
+            id="PR-2", head_ref="second", intention_refs=["I-2"], depends_on=["PR-1"]))
+        self.digest = self.store.propose(plan)
+        self.approval = dict(self.approval, version=2, digest=self.digest, approval_ref="human-v2")
+        self.approve_revision()
+        self.git("checkout", "-b", "second", "main")
+        start = self.event(version=2, intention_ref="I-2", evidence_ref="start-2",
+                           workspace_ref="snapshot")
+        self.trusted.append(("start", start))
+        with self.assertRaisesRegex(PlanError, "PR dependency intentions incomplete"):
+            self.gate.start(self.repo, start)

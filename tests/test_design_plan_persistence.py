@@ -139,3 +139,26 @@ class PlanStoreTests(unittest.TestCase):
             validate(plan)
         design["decision_refs"] = ["evaluated design decision"]
         validate(plan)
+
+    def test_pr_structure_rejects_duplicate_heads_and_unapproved_stack(self):
+        plan = copy.deepcopy(self.plan)
+        execution = plan["sections"]["execution_planning"]
+        del execution["no_pr_reason"]
+        execution["intentions"].append(dict(execution["intentions"][0], id="I-2"))
+        pr = {"id": "P-1", "repository_ref": "r", "objective": "change",
+              "boundary": "test", "head_ref": "feature", "base_ref": "main",
+              "intention_refs": ["I-1"], "depends_on": [], "verification": ["tests"],
+              "safe_merge_state": "green"}
+        second = dict(pr, id="P-2", intention_refs=["I-2"])
+        execution["pull_requests"] = [pr, second]
+        with self.assertRaisesRegex(PlanError, "duplicate planned PR head"):
+            validate(plan)
+        second.update(head_ref="second", base_ref="feature")
+        with self.assertRaisesRegex(PlanError, "undeclared stacked PR base dependency"):
+            validate(plan)
+        second["depends_on"] = ["P-1"]
+        second["conditional_base_refs"] = ["main"]
+        with self.assertRaisesRegex(PlanError, "needs approved conditions"):
+            validate(plan)
+        second["conditional_base_conditions"] = {"main": "P-1 merged and range verified"}
+        validate(plan)
