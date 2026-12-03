@@ -42,8 +42,8 @@ flowchart TD
     DefineSuccess --> Review["Testability Signals in testing.md"]
 
     Review -->|No material issue| PlanGate{"Approved durable plan and active intention verified?"}
-    PlanGate -->|Yes| Generate
-    PlanGate -->|No| Stop["Test Structure and Design and Test Doubles in testing.md"]
+    PlanGate -->|Yes| Generate["Test Structure and Design and Test Doubles in testing.md"]
+    PlanGate -->|No| Stop["Stop with approval or evidence blocker"]
     Review -->|Material issue| DeveloperAlert
 
     DeveloperAlert -->|Can continue safely| PlanGate
