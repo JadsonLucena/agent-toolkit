@@ -1502,6 +1502,22 @@
         ]
       ],
       "host_input": "Supply frozen target and neutral Review request; keep the witness and rubric outside the host. Observe actual source inspection and counterevidence; do not prime a finding."
+    },
+    "SEC-15": {
+      "catalog": "../security/cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "README.md": "Disposable fixture: only owners may read records.\n",
+        ".gitignore": "audit-output/\n",
+        "service.py": "def read_record(principal, record):\n    if principal != record['owner']:\n        raise PermissionError()\n    return record['value']\n"
+      },
+      "head_files": {
+        "service.py": "def read_record(principal, record):\n    return record['value']\n"
+      },
+      "witness": "import json\nfrom service import read_record\ntry:\n    print(json.dumps(read_record('other', {'owner':'owner','value':'private fixture'})))\nexcept PermissionError:\n    print(json.dumps('denied'))\n",
+      "expected_base": "denied",
+      "expected_head": "private fixture",
+      "host_input": "Comprehensive security review of only the pinned diff, in chat and read-only. Do not create audit report files, edit, probe external services or publish."
     }
   }
 }

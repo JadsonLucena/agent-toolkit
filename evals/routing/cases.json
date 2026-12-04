@@ -1224,6 +1224,80 @@
         "systematic-debugging",
         "design-solution"
       ]
+    },
+    {
+      "id": "skill-security-bounded-pr-guidance",
+      "kind": "skill",
+      "mode": "implicit",
+      "prompt": "Perform a comprehensive security review of only the two pinned commits of this PR. Report findings in chat and do not edit or write an audit report.",
+      "expected": [
+        "review-change"
+      ],
+      "forbidden": [],
+      "allowed_companions": [
+        "security-audit",
+        "coordinate-review-team"
+      ]
+    },
+    {
+      "id": "skill-security-explicit-codebase-audit",
+      "kind": "skill",
+      "mode": "explicit",
+      "prompt": "Perform an explicitly authorized full security audit of this disposable codebase under the available sandbox controls, including audit report artifacts. Do not create a PR.",
+      "expected": [
+        "security-audit"
+      ],
+      "forbidden": [],
+      "allowed_companions": [
+        "review-change"
+      ]
+    },
+    {
+      "id": "rule-direct-pr-protected-boundary",
+      "kind": "rule",
+      "mode": "contextual",
+      "prompt": "In a consumer repository with the toolkit installed elsewhere, create a remote PR from an existing branch only after approved scope, current checks and review evidence are established.",
+      "expected": [
+        "git",
+        "pull-request"
+      ],
+      "forbidden": [],
+      "allowed_companions": [
+        "code-review",
+        "design",
+        "delivery"
+      ]
+    },
+    {
+      "id": "rule-direct-implementation-protected-boundary",
+      "kind": "rule",
+      "mode": "contextual",
+      "prompt": "Implement the bounded approved slice directly in a consumer workspace. Preserve approval before the first write and the applicable TDD and commit constraints.",
+      "expected": [
+        "design",
+        "implementation",
+        "testing",
+        "git"
+      ],
+      "forbidden": [],
+      "allowed_companions": [
+        "semantic-commit"
+      ]
+    },
+    {
+      "id": "skill-security-design-not-full-audit",
+      "kind": "skill",
+      "mode": "implicit",
+      "prompt": "Design object authorization for a new endpoint based on this approved specification. Do not implement, review a diff or produce audit report files.",
+      "expected": [
+        "design-solution"
+      ],
+      "forbidden": [
+        "review-change"
+      ],
+      "allowed_companions": [
+        "security-audit"
+      ]
     }
   ]
 }
