@@ -13,7 +13,7 @@ The upstream MIT-licensed [Cloudflare security-audit-skill](https://github.com/c
 
 `python3 adapters/security-audit/resolve.py --changed-file src/auth/session.py` verifies the local skill and returns applicability hints with status available, unavailable, rejected, or disabled. It does not execute validators, scripts, subagents, installations, network requests, or reviews.
 
-Selection can also use **explicit, allowlisted security topics** supplied by a reviewer after examining the change's risk and trust boundaries; for example:
+Selection can also use **explicit, allowlisted security topics** supplied by an authorized Design or Review consumer after examining material risks and trust boundaries; for example:
 ```sh
 python3 adapters/security-audit/resolve.py --changed-file src/billing/charge.ts --security-topic business-integrity
 python3 adapters/review/run_review.py --repo . --base-branch main --risk-profile R3 --concern security --risk-rationale "$RISK_REASON" --no-isolated-subagents --capability-evidence "$CAPABILITY_EVIDENCE" --security-topic business-integrity --prepare-only --out /tmp/review-context.json
@@ -22,7 +22,17 @@ The topics `authorization`, `identity`, `business-integrity`, `external-callback
 
 `adapters/review/prepare_context.py` embeds this result in `optional_helpers.security_audit` after Git inventory preparation. The Security Reviewer reads selected references as **guidance only**; native findings must be independently source-verified. The Code Review Lead retains the single verdict. Failure or irrelevance of this helper does not reduce native coverage.
 
-The upstream full audit workflow requires separate explicit authorization and is not automatically invoked by ordinary review.
+### Design consumer (guidance only)
+
+During material security design, apply `contexts/design/skills/design-solution/references/security-design.md`. The same resolver supports concept-stage designs without changed files or a frozen Review context. For example, from the trusted installed toolkit root (not an arbitrary target checkout):
+
+```sh
+python3 adapters/security-audit/resolve.py --security-topic authorization --security-topic business-integrity
+```
+
+Use only the verified root and relevant `selected_references` when the resolver returns `status=available`, `mode=guidance`. Topics are selected from material assets, threat paths and design decisions; file hints are optional. Record applicable source identity, references, constraints and intended verification in the existing Design Evidence handoff. Do not interpret `review_performed=false` as an incomplete Design or a successful review. On disabled, rejected, unavailable or inaccessible guidance, retain applicable native Design obligations and explicitly report any material evidence gap; do not install, fetch or load an unverified substitute. If native evidence suffices, the missing helper alone does not block readiness.
+
+The upstream full audit workflow requires separate explicit authorization and is not automatically invoked by ordinary Design or Review. Guidance use does not authorize audit phases, vendor script execution, target execution, creation of audit artifacts or delegation outside the owning context.
 
 ## Validation
 
