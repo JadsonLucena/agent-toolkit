@@ -130,9 +130,15 @@ same snapshot:
   context or secrets.
 
 Retain optional `material_observations` from any lens under the Specialist
-Evidence Contract, bound to its role, Task and frozen target. Preserve their
-limitations and independently inspect material claims; a missing optional
-array does not establish that no relevant observations exist.
+Evidence Contract, bound to its role, Task and frozen target. Respect each
+specialist's initial priority order, then reassess relevance across lenses:
+an initially secondary observation may become critical through an interaction.
+Consume the most consequential evidence first when a real constraint applies;
+retrieve deferred material evidence only through an available authorized
+mechanism, retaining unresolved transfer gaps under the existing verdict policy.
+Do not discard material observations because of their initial rank or low
+confidence. Preserve limitations and independently inspect material claims;
+a missing optional array does not establish that no relevant observations exist.
 
 When material obligations span concerns, relate source-backed observations
 (including positive observations and assessed obligations with no candidate)

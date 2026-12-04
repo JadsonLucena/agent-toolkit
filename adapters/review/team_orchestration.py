@@ -22,9 +22,6 @@ from execution_evidence import (
 REQUEST_KINDS = {"question", "challenge", "escalation"}
 SUPPORTED_KINDS = REQUEST_KINDS | {"observation", "response", "resolution"}
 MAX_RELAY_REQUESTS = 30
-MAX_MATERIAL_OBSERVATIONS = 32
-MAX_OBSERVATION_ITEMS = 12
-MAX_OBSERVATION_TEXT = 2048
 AGENT_DIR = Path(__file__).resolve().parents[2] / "contexts" / "review" / "agents"
 TESTING_QUALITY_RULE = AGENT_DIR.parent.parent / "testing" / "rules" / "testing.md"
 # Supply shared methods to the assigned specialist from the installed toolkit.
@@ -410,32 +407,35 @@ def _observation_source_bytes(repo: Path, target: dict[str, Any], path: str) -> 
 
 
 def _validate_material_observations(observations: Any, plan: dict[str, Any]) -> None:
-    """Bound optional assertions and check source locations, not semantic truth."""
-    if not isinstance(observations, list) or len(observations) > MAX_MATERIAL_OBSERVATIONS:
-        raise TeamPlanningError("material_observations must be a bounded array")
+    """Validate material assertions without imposing arbitrary evidence quotas."""
+    if not isinstance(observations, list):
+        raise TeamPlanningError("material_observations must be an array")
     allowed = {"observation_id", "claim", "scope", "evidence_refs",
                "assumptions", "related_obligations", "limitations"}
     seen: set[str] = set()
     repo = Path(plan["repository"]).resolve()
     target = plan["target"]
+    # One validation, one target: retain only counts, not source contents.
+    # Never reuse these across validations or target revisions.
+    line_counts: dict[str, int] = {}
 
-    def bounded_text(value: Any) -> bool:
-        return isinstance(value, str) and bool(value.strip()) and len(value) <= MAX_OBSERVATION_TEXT
+    def nonempty_text(value: Any) -> bool:
+        return isinstance(value, str) and bool(value.strip())
 
     for item in observations:
         if not isinstance(item, dict) or set(item) - allowed:
             raise TeamPlanningError("invalid material observation fields")
-        if not all(bounded_text(item.get(key)) for key in ("observation_id", "claim", "scope")):
-            raise TeamPlanningError("material observation lacks bounded identity/claim/scope")
+        if not all(nonempty_text(item.get(key)) for key in ("observation_id", "claim", "scope")):
+            raise TeamPlanningError("material observation lacks identity/claim/scope")
         ident = item["observation_id"]
         if ident in seen:
             raise TeamPlanningError("duplicate material observation identity")
         seen.add(ident)
         for key in ("evidence_refs", "assumptions", "related_obligations", "limitations"):
             values = item.get(key, [])
-            if (not isinstance(values, list) or len(values) > MAX_OBSERVATION_ITEMS
-                    or not all(bounded_text(value) for value in values)):
-                raise TeamPlanningError("material observation contains invalid or excessive references")
+            if (not isinstance(values, list)
+                    or not all(nonempty_text(value) for value in values)):
+                raise TeamPlanningError("material observation contains invalid references or text items")
         if not item.get("evidence_refs"):
             raise TeamPlanningError("material observation lacks evidence references")
         for ref in item["evidence_refs"]:
@@ -445,17 +445,21 @@ def _validate_material_observations(observations: Any, plan: dict[str, Any]) -> 
                     or any(ord(ch) < 32 for ch in path)
                     or not re.fullmatch(r"[1-9][0-9]*(?:-[1-9][0-9]*)?", lines)):
                 raise TeamPlanningError("material observation requires a bounded repository file:line reference")
-            numbers = [int(n) for n in lines.split("-")]
+            try:
+                numbers = [int(n) for n in lines.split("-")]
+            except ValueError as exc:
+                raise TeamPlanningError("invalid material observation line number") from exc
             if len(numbers) == 2 and numbers[1] < numbers[0]:
                 raise TeamPlanningError("material observation line range reversed")
-            try:
-                content = _observation_source_bytes(repo, target, path)
-            except (GitScopeError, OSError, ValueError) as exc:
-                raise TeamPlanningError("material observation source unavailable at frozen target") from exc
-            # LF-delimited source lines: an unterminated final line counts,
-            # but a trailing newline does not create a phantom extra line.
-            line_count = content.count(b"\n") + int(bool(content) and not content.endswith(b"\n"))
-            if numbers[-1] > line_count:
+            if path not in line_counts:
+                try:
+                    content = _observation_source_bytes(repo, target, path)
+                except (GitScopeError, OSError, ValueError) as exc:
+                    raise TeamPlanningError("material observation source unavailable at frozen target") from exc
+                # LF-delimited source lines: an unterminated final line counts,
+                # but a trailing newline does not create a phantom extra line.
+                line_counts[path] = content.count(b"\n") + int(bool(content) and not content.endswith(b"\n"))
+            if numbers[-1] > line_counts[path]:
                 raise TeamPlanningError("material observation line range exceeds source length")
 
 
@@ -782,6 +786,8 @@ async def execute(
         "specialist_coverage": sorted({p for reply in grouped.values() for p in reply["reviewed_files"]}),
         "raw_findings": [f for reply in grouped.values() for f in reply["candidate_findings"]],
         "specialist_uncertainties": [u for reply in grouped.values() for u in reply["uncertainties"]],
+        # Preserve each specialist's supplied priority order and all accepted
+        # observations. The Lead, not this adapter, assesses global relevance.
         "specialist_observations": [
             {"role": role, "task_id": reply["task_id"], "target": dict(plan["target"]),
              "observations": reply["material_observations"]}

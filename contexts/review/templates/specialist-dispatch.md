@@ -19,9 +19,13 @@ coverage and self-contained findings; no approval or final verdict.
 For each issue include `finding_id`, `location` (file:line), `claim`,
 `trigger`, `evidence`, `consequence`, `severity` and `confidence`.
 Declare uncertainties and targeted cross-lens `relay_requests` separately.
-When useful, return bounded `material_observations` under the Specialist Evidence
-Contract, including relevant observations without a finding; cite inspected
-source locations and distinguish assumptions and limitations.
+When useful, return material `material_observations` under the Specialist
+Evidence Contract, including relevant observations without a finding. Cite
+inspected source locations, distinguish assumptions and limitations, and order
+observations by decision relevance, potential impact and shared dependencies.
+Preserve distinct material observations rather than fitting arbitrary quotas.
+If an established resource constraint applies, follow that contract's
+prioritized disclosure, evidence retention and explicit uncertainty policy.
 Never write "see previous message" or refer to missing transcript content.
 
 The separate verifier receives candidate IDs after the first pass and must
