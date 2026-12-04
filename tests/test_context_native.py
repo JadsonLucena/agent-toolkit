@@ -325,6 +325,62 @@ class NativeContextTests(unittest.TestCase):
         with self.assertRaises(ContextError):
             search_sources(self.repo, "needle", ["."], cursor=first["next_cursor"])
 
+    def test_large_tracked_inventory_is_streamed_and_resumable(self):
+        # Real Git index with >2 MiB of paths, without creating thousands
+        # of worktree files. Early real hits must survive the large inventory.
+        blob = subprocess.check_output(["git", "rev-parse", "HEAD:design.md"],
+                                       cwd=self.repo).strip()
+        records = b"".join(b"100644 " + blob + b"\tzz/" + b"x" * 200
+                           + f"/{i:05d}.md".encode() + b"\x00" for i in range(11000))
+        subprocess.run(["git", "update-index", "-z", "--index-info"], cwd=self.repo,
+                       input=records, check=True)
+        self.assertGreater(len(subprocess.check_output(["git", "ls-files", "-z"],
+                                                        cwd=self.repo)), 2 * 1024 * 1024)
+        (self.repo / "design.md").write_text("needle first\n")
+        (self.repo / "rules.md").write_text("needle second\n")
+        first = search_sources(self.repo, "needle", ["."], scan_files=1)
+        self.assertEqual("incomplete", first["status"])
+        self.assertEqual(["design.md#L1"], [x["ref"] for x in first["results"]])
+        second = search_sources(self.repo, "needle", ["."], scan_files=1,
+                                cursor=first["next_cursor"])
+        self.assertEqual(["rules.md#L1"], [x["ref"] for x in second["results"]])
+        self.assertEqual(2, second["next_cursor"]["file_index"])
+        # A changed entry beyond the current page must invalidate the cursor.
+        subprocess.run(["git", "update-index", "--force-remove", "--",
+                        "zz/" + "x" * 200 + "/10999.md"], cwd=self.repo, check=True)
+        with self.assertRaises(ContextError):
+            search_sources(self.repo, "needle", ["."], cursor=second["next_cursor"])
+
+    def test_inventory_stream_preserves_nul_paths_and_legacy_identity(self):
+        import hashlib
+        from io import BytesIO
+        from unittest.mock import patch
+        names = [b"a", b"a", b"b\npath", b"c\xff"]
+        with patch.object(native, "INVENTORY_READ_CHUNK", 8):
+            stream = BytesIO(b"\x00".join(names) + b"\x00")
+            self.assertEqual((hashlib.sha256(b"\x00".join(sorted(set(names)))).hexdigest(), 3),
+                             native._inventory_identity(stream))
+            self.assertEqual(sorted(set(names)), list(native._inventory_paths(stream)))
+        for payload in (b"z\x00a\x00", b"a", b"\x00"):
+            with self.subTest(payload=payload), self.assertRaises(ContextError):
+                list(native._inventory_paths(BytesIO(payload)))
+
+    def test_inventory_timeout_is_explicit_and_has_no_unbound_cursor(self):
+        from unittest.mock import patch
+        original = subprocess.run
+
+        def run(args, **kwargs):
+            if args[:2] == ["git", "ls-files"]:
+                raise subprocess.TimeoutExpired(args, kwargs["timeout"])
+            return original(args, **kwargs)
+
+        with patch.object(native.subprocess, "run", side_effect=run):
+            result = search_sources(self.repo, "authorization", ["."], inventory_seconds=1)
+        self.assertEqual("incomplete", result["status"])
+        self.assertIn("timed out", result["reason"])
+        self.assertEqual([], result["results"])
+        self.assertNotIn("next_cursor", result)
+
     def test_search_is_explicitly_scoped_and_non_authoritative(self):
         response = search_sources(self.repo, "authorization", ["."])
         self.assertEqual(response["status"], "complete")

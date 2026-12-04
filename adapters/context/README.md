@@ -71,8 +71,18 @@ re-read material hits. `total_skipped_files` carries skipped-file counts
 across the continuation; a terminal page cannot claim complete coverage
 when an earlier page skipped sources.
 A changed tracked inventory or partial-file content invalidates continuation.
-The separate inventory and individual-file safety ceilings still fail
-explicitly; narrow the scope or use authorized indexed retrieval when needed.
+The inventory is streamed through a private temporary file, containing path
+metadata only, and hashed incrementally in Git index order. It is closed
+after the request; no persistent index, repository write or full path list
+in Python memory is required. There is no fixed total inventory byte or
+file-count ceiling. Each page rebuilds and hashes the scoped inventory to
+validate the same cursor binding, so enumeration and temporary storage still
+scale with the inventory size. The Git enumeration command has a separate
+configurable timeout (`--inventory-seconds`, default 10 seconds); failure or
+unavailable temporary storage returns explicit incompleteness without an
+unbound cursor. The individual-file and individual-path safety bounds remain.
+Narrow the scope or use authorized indexed retrieval when resources are
+insufficient.
 
 The separate optional [SQLite FTS5 adapter](FTS5.md) is **not called by this
 native entrypoint**. Its default auto mode also stays native-only; it can use
