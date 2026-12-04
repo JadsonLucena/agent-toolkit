@@ -125,9 +125,13 @@ for source-backed late candidates before `finalize`. Use distinct candidate
 IDs, explicit discovery origin and actual originating Task ID when delegated;
 material revisions preserve the original and may link a superseded ID. This
 append-only helper validates the frozen target and preserves every accepted
-candidate in the Lead-supplied order. Each late isolated verifier request defaults to 32 uncovered candidates;
-the host may select a different positive batch size and per-call verification
-budget (default three rounds). The round count is not a lifetime evidence
+candidate in the supplied order. Both initial and late isolated verification
+use the same coverage engine: each request defaults to 32 uncovered candidates.
+The host may select a different positive batch size and per-call verification
+budget (default three rounds) in either `execute` or `reconcile_candidates`.
+An R3 review with no candidates still requires its independent empty-inventory
+source inspection. Initial verification failures retain the specialist inventory,
+completed rounds and pending IDs in a stopped record, not a clean verdict. The round count is not a lifetime evidence
 limit. The Lead retains the checkpoint and may call
 `reconcile_candidates(..., additions=[], reason=..., verification_budget=...)`
 to continue pending work. Same target and candidate digests are required.

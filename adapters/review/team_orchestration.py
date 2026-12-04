@@ -734,6 +734,8 @@ async def _verify_candidate_batch(plan: dict, host: TaskRuntime, candidates: lis
 async def execute(
     plan: dict[str, Any], host: TaskRuntime | None,
     *, independent_lead: bool = False, relay_budget: int = DEFAULT_RELAY_BATCH,
+    batch_size: int = DEFAULT_CANDIDATE_BATCH,
+    verification_budget: int = DEFAULT_VERIFICATION_BUDGET,
 ) -> dict[str, Any]:
     """Execute selected specialists with an approved Task-capable host.
 
@@ -741,6 +743,8 @@ async def execute(
     The lead must do an independent full-file reconciliation afterward.
     """
     _positive_budget(relay_budget, "relay_budget")
+    _positive_budget(batch_size, "batch_size")
+    _positive_budget(verification_budget, "verification_budget")
     pending_relay: list[tuple[str, Any]] = []
     roles = plan["selected_roles"]
     grouped: dict[str, dict] = {}
@@ -779,16 +783,7 @@ async def execute(
             pending_relay = outstanding[relay_budget:]
     candidates = [f for item in grouped.values() for f in item["candidate_findings"]]
     _distinct_candidate_ids(candidates)
-    verifier: dict[str, Any] | None = None
-    verification = {"mode": "not-required"}
-    if _verifier_needed(plan, candidates):
-        if host is None or not plan["capabilities"]["isolated_tasks"]:
-            verification = {"mode": "native-second-pass", "independent": False, "completed": False}
-        else:
-            verifier, record = await _verify_candidate_batch(
-                plan, host, candidates, {v["task_id"] for v in grouped.values()})
-            verification = _verification_summary([record])
-    return {
+    result = {
         "review_id": plan["review_id"], "repository": plan["repository"],
         "target": plan["target"], "scope": plan["scope"],
         "review_profile": plan.get("review_profile", "advisory"),
@@ -813,7 +808,8 @@ async def execute(
         },
         "peer_threads": ledger, "unresolved_questions": unresolved,
         "pending_relay_requests": deepcopy(pending_relay),
-        "independent_verification": verification,
+        "independent_verification": {"mode": "not-required"},
+        "candidate_verification_pending": [],
         "n_justification": {**plan["n_justification"], "omitted_roles": plan["omitted_roles"]},
         "specialist_coverage": sorted({p for reply in grouped.values() for p in reply["reviewed_files"]}),
         "raw_findings": [f for reply in grouped.values() for f in reply["candidate_findings"]],
@@ -829,10 +825,13 @@ async def execute(
             {"role": role, "obligations": reply["assessed_obligations"]}
             for role, reply in grouped.items() if "assessed_obligations" in reply
         ],
-        "verifier": verifier,
+        "verifier": None,
         "lead_implemented_change": plan["lead_implemented_change"],
         "review_status": None,  # Lead only; consensus cannot approve.
     }
+    return await _process_candidate_verification(plan, result, host,
+                                                 batch_size=batch_size,
+                                                 verification_budget=verification_budget)
 
 
 def _assert_checkpoint_target(plan: dict[str, Any], result: dict[str, Any]) -> None:
@@ -927,34 +926,47 @@ async def reconcile_candidates(plan: dict[str, Any], result: dict[str, Any],
            "candidate_reconciliations": [*prior, *([{"reason": reason,
                "finding_ids": [f["finding_id"] for f in additions]}] if additions else [])],
            "candidate_verification_pending": []}
+    return await _process_candidate_verification(plan, out, host,
+                                                 batch_size=batch_size,
+                                                 verification_budget=verification_budget)
+
+
+async def _process_candidate_verification(
+    plan: dict[str, Any], result: dict[str, Any], host: TaskRuntime | None,
+    *, batch_size: int, verification_budget: int,
+) -> dict[str, Any]:
+    """One coverage engine for first-pass, late and resumed candidates."""
+    out = {**result}
+    candidates = out["raw_findings"]
+
     def blocked(message: str) -> dict:
-        # Retain newly discovered candidates even when verification fails.
         return {**out, "candidate_reconciliation_blocked": True,
                 "unresolved_questions": [*out["unresolved_questions"], message]}
 
     if not _verifier_needed(plan, candidates):
         return out
-    verification = result["independent_verification"]
     if plan["execution_mode"] == "native-solo":
         return {**out, "independent_verification": {
             "mode": "native-second-pass", "independent": False, "completed": False}}
-    if host is None or not plan["capabilities"]["isolated_tasks"]:
-        return blocked("required isolated verifier unavailable for late candidates")
-    rounds = deepcopy(verification.get("verification_rounds", []))
+    rounds = deepcopy(out["independent_verification"].get("verification_rounds", []))
     covered = {item["finding_id"]: item for round_ in rounds
                for item in round_["verified_findings"]}
     pending = [f for f in candidates if f["finding_id"] not in covered
                or covered[f["finding_id"]].get("candidate_digest") != candidate_digest(f)
                or covered[f["finding_id"]].get("verification_status") == "unverified"]
-    if not pending:
+    out["candidate_verification_pending"] = [f["finding_id"] for f in pending]
+    # R3 requires an independent source inspection even with no candidates.
+    # A successfully completed empty round satisfies only this obligation.
+    empty_required = not candidates and not rounds
+    if not pending and not empty_required:
         return out
-    excluded = {m["task_id"] for m in result["team_members"]}
+    if host is None or not plan["capabilities"]["isolated_tasks"]:
+        return blocked("required isolated verifier unavailable")
+    excluded = {m["task_id"] for m in out["team_members"]}
     excluded.update(r["task_id"] for r in rounds)
     excluded.update(f["source_task_id"] for f in candidates if f.get("source_task_id"))
-    # Each iteration consumes a host budget unit and must make evidence
-    # progress. A pause preserves every candidate and completed round.
     remaining = verification_budget
-    while pending:
+    while pending or empty_required:
         out["candidate_verification_pending"] = [f["finding_id"] for f in pending]
         if remaining == 0:
             return out
@@ -964,17 +976,20 @@ async def reconcile_candidates(plan: dict[str, Any], result: dict[str, Any],
             verifier, record = await _verify_candidate_batch(plan, host, batch, excluded)
             _assert_checkpoint_target(plan, out)
         except Exception as exc:
-            return blocked(f"late candidate verification failed ({type(exc).__name__})")
+            return blocked(f"candidate verification failed ({type(exc).__name__})")
         rounds.append(record)
         excluded.add(record["task_id"])
         out = {**out, "verifier": verifier,
                "independent_verification": _verification_summary(rounds)}
+        remaining -= 1
+        if empty_required:
+            empty_required = False
+            continue
         resolved = {item["finding_id"] for item in record["verified_findings"]
                     if item["verification_status"] != "unverified"}
         if not resolved:
             return blocked("candidate verification made no material coverage progress")
         pending = [f for f in pending if f["finding_id"] not in resolved]
-        remaining -= 1
     out["candidate_verification_pending"] = []
     return out
 
