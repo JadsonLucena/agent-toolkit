@@ -125,16 +125,27 @@ for source-backed late candidates before `finalize`. Use distinct candidate
 IDs, explicit discovery origin and actual originating Task ID when delegated;
 material revisions preserve the original and may link a superseded ID. This
 append-only helper validates the frozen target and preserves every accepted
-candidate in the Lead-supplied order. Each isolated verifier request contains
-at most 32 uncovered candidates, with at most four total verification rounds
-and the existing three-call reconciliation bound. Larger inventories are
-processed incrementally until the applicable budget is reached, never silently
-truncated. Recheck the target between batches. If stopped, the accumulated
-inventory and completed rounds remain available; PASS still requires complete
-verification. No automatic severity-based pruning or invented ranking. Risk/concern changes require the canonical plan
-reconciliation before further dispatch. Failed or exhausted late verification
-returns the accumulated candidate inventory with an unresolved obligation and
-a stop marker; do not continue from an earlier successful result. Invalid
+candidate in the Lead-supplied order. Each late isolated verifier request defaults to 32 uncovered candidates;
+the host may select a different positive batch size and per-call verification
+budget (default three rounds). The round count is not a lifetime evidence
+limit. The Lead retains the checkpoint and may call
+`reconcile_candidates(..., additions=[], reason=..., verification_budget=...)`
+to continue pending work. Same target and candidate digests are required.
+A round with no newly verified candidate stops automatic processing; a
+failed/stale verification requires explicit recovery/replanning, not a blind
+retry. Pauses preserve pending IDs and completed rounds; PASS requires
+complete coverage. The host owns resource authorization and checkpoint
+custody, not the implementation agent. No automatic severity-based pruning.
+
+`execute(..., relay_budget=30)` processes up to that many pending requests per
+call, preserving every undispatched request. Use
+`resume_relay(plan, result, host, relay_budget=...)` with the latest trusted
+checkpoint to continue. Failed attempted threads remain unresolved and are
+not automatically replayed. Direct-peer audit retention is separate: retain
+all relevant delivered metadata, not entire transcripts, within the enclosing
+evidence transport budget. An oversized evidence record fails explicitly;
+never use a preview as complete material evidence. Risk/concern changes
+require canonical plan reconciliation before further dispatch. Invalid
 inputs and stale targets still raise an error. Neither establishes PASS. The host performs actual
 synthesis and source investigation, not this adapter. Native second-pass
 verification of candidates is supplied to `finalize` as

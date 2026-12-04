@@ -141,6 +141,27 @@ class ReviewTeamTransportTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(TeamError, "budget"):
             await bus.send("a", "b", "observation", "two", ["x:2"])
 
+    async def test_open_thread_reserves_response_and_resolution_slots(self):
+        bus = PeerBus({"a", "b"}, "head", "base", max_messages=3)
+        request = await bus.send("a", "b", "question", "question", ["x:1"],
+                                 requested_action="inspect")
+        with self.assertRaisesRegex(TeamError, "budget"):
+            await bus.send("a", "b", "observation", "unrelated", ["x:2"])
+        response = await bus.send("b", "a", "response", "answer", ["x:1"],
+                                  response_to=request["message_id"])
+        await bus.send("a", "b", "resolution", "resolved", ["x:1"],
+                       response_to=response["message_id"])
+        self.assertEqual(3, len(bus.ledger))
+        self.assertEqual("resolved", bus.threads[request["thread_id"]]["status"])
+
+    async def test_new_thread_is_not_opened_without_capacity_for_completion(self):
+        bus = PeerBus({"a", "b"}, "head", "base", max_messages=2)
+        with self.assertRaisesRegex(TeamError, "budget"):
+            await bus.send("a", "b", "question", "question", ["x:1"],
+                           requested_action="inspect")
+        self.assertEqual([], bus.ledger)
+        self.assertEqual({}, bus.threads)
+
     async def test_question_requires_explicit_requested_action(self):
         bus = PeerBus({"a", "b"}, "head", "base")
         with self.assertRaisesRegex(TeamError, "requested_action"):

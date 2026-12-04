@@ -57,8 +57,19 @@ is performed. The adapter is not a persistent execution checkpoint.
 
 Native search is a bounded literal scan of Git-tracked UTF-8 files under
 explicit scopes. Search hits only suggest candidate sources; they are not
-complete evidence. The scan has fixed file and result ceilings, and reports
-incomplete/truncated results rather than asserting exhaustive coverage.
+complete evidence. The scan uses configurable per-page file, byte and elapsed-time budgets
+(default 2,000 files, 32 MiB and 10 seconds, with at least one bounded file
+attempt), and a bounded result page. A `truncated` page includes
+`next_cursor` when work remains. Save that object as JSON and pass
+`--cursor /path/to/cursor.json` with the original query/scopes; optionally
+set `--scan-files`, `--scan-bytes`, and `--scan-seconds`. The cursor binds
+repository, HEAD, query, scopes, tracked path inventory and any partially
+read file digest. It is not authenticated, a complete workspace snapshot,
+or an authorization grant. Keep it under caller custody, accumulate skipped
+file diagnostics across pages, and independently re-read material hits.
+A changed tracked inventory or partial-file content invalidates continuation.
+The separate inventory and individual-file safety ceilings still fail
+explicitly; narrow the scope or use authorized indexed retrieval when needed.
 
 The separate optional [SQLite FTS5 adapter](FTS5.md) is **not called by this
 native entrypoint**. Its default auto mode also stays native-only; it can use

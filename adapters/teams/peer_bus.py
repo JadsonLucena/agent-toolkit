@@ -55,8 +55,6 @@ class PeerBus:
             raise TeamError("stale review target")
         if review_id is not None and review_id != self.review_id:
             raise TeamError("stale review identity")
-        if len(self.ledger) >= self.max_messages:
-            raise TeamError("message budget exceeded")
         if requested_action is not None and (not isinstance(requested_action, str) or len(requested_action) > 2000):
             raise TeamError("invalid requested_action")
         if kind in OPEN_REQUESTS and not (requested_action and requested_action.strip()):
@@ -94,6 +92,13 @@ class PeerBus:
             if thread_id is not None or response_to is not None:
                 raise TeamError("standalone observations must not impersonate thread resolution")
             thread_id = uuid.uuid4().hex
+        # Reserve the response and resolution slots when opening a thread.
+        # Unrelated observations cannot consume another thread's reservation.
+        reserved = sum(2 if t["status"] == "open" else 1 if t["status"] == "responded" else 0
+                       for t in self.threads.values())
+        extra = 3 if kind in OPEN_REQUESTS else 0 if kind in ("response", "resolution") else 1
+        if len(self.ledger) + reserved + extra > self.max_messages:
+            raise TeamError("message budget exceeded; preserve capacity for pending threads")
         message_id = uuid.uuid4().hex
         message = {
             "review_id": self.review_id, "target_head_sha": self.head_sha,

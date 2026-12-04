@@ -13,10 +13,13 @@ import os
 import re
 import stat
 import subprocess
+import time
 from pathlib import Path
 
 MAX_FILE_BYTES = 131072
-MAX_SCAN_FILES = 2000
+MAX_SCAN_FILES = 2000  # default per page, not a repository-wide limit
+DEFAULT_SCAN_BYTES = 32 * 1024 * 1024
+DEFAULT_SCAN_SECONDS = 10
 MAX_RESULTS = 40
 REF_RE = re.compile(r"^(?P<path>.+?)#L(?P<start>[1-9]\d*)(?:-L?(?P<end>[1-9]\d*))?$")
 
@@ -289,11 +292,23 @@ def verify_context(
 
 
 def search_sources(
-    repo: Path, query: str, scopes: list[str], max_results: int = MAX_RESULTS
+    repo: Path, query: str, scopes: list[str], max_results: int = MAX_RESULTS,
+    *, scan_files: int | None = None, scan_bytes: int = DEFAULT_SCAN_BYTES,
+    scan_seconds: float = DEFAULT_SCAN_SECONDS, cursor: dict | None = None,
 ) -> dict:
+    """Return a bounded page of non-authoritative search leads.
+
+    A cursor binds query, scoped inventory and HEAD, not a complete working
+    tree fingerprint. Earlier pages must not be treated as a frozen snapshot.
+    """
     root, head = _repository(Path(repo))
-    if not query or len(query) > 256 or max_results < 1 or max_results > MAX_RESULTS:
-        raise ContextError("invalid query or result limit")
+    scan_files = MAX_SCAN_FILES if scan_files is None else scan_files
+    if (not query or len(query) > 256 or type(max_results) is not int
+            or not 1 <= max_results <= MAX_RESULTS or type(scan_files) is not int
+            or scan_files < 1 or type(scan_bytes) is not int or scan_bytes < MAX_FILE_BYTES + 1
+            or isinstance(scan_seconds, bool) or not isinstance(scan_seconds, (int, float))
+            or not 0 < scan_seconds < float("inf")):
+        raise ContextError("invalid query or scan budget")
     if not scopes:
         raise ContextError("explicit search scope required")
     allowed = [_safe_path(root, scope, directory=True) for scope in scopes]
@@ -304,53 +319,84 @@ def search_sources(
     ).stdout
     if len(listing) > 2 * 1024 * 1024:
         return {"status": "incomplete", "results": [],
-                "reason": "tracked-path listing exceeds scan budget"}
-    paths = [p for p in listing.split(b"\x00") if p]
-    if len(paths) > MAX_SCAN_FILES:
-        return {"status": "incomplete", "results": [],
-                "reason": "tracked file count exceeds scan limit"}
-    matches = []
-    skipped = 0
-    for raw in paths:
-        relative = os.fsdecode(raw)
-        # Only scoped paths contribute to completeness; irrelevant files do not.
+                "reason": "tracked-path listing exceeds scan budget; narrow the scope"}
+    paths = sorted(set(p for p in listing.split(b"\x00") if p))
+    binding = {"repository": str(root), "head_sha": head, "query": query,
+               "scopes": sorted(set(scope.relative_to(root).as_posix() for scope in allowed)),
+               "inventory_sha256": hashlib.sha256(b"\x00".join(paths)).hexdigest()}
+    start, line_start, file_digest = 0, 1, None
+    if cursor is not None:
+        if not isinstance(cursor, dict) or cursor.get("binding") != binding:
+            raise ContextError("search cursor query, scope or tracked inventory changed")
+        start, line_start, file_digest = cursor.get("file_index"), cursor.get("line"), cursor.get("file_sha256")
+        if (type(start) is not int or not 0 <= start < len(paths)
+                or type(line_start) is not int or line_start < 1
+                or (file_digest is None and line_start != 1)
+                or (file_digest is not None and (not isinstance(file_digest, str)
+                    or not re.fullmatch(r"[0-9a-f]{64}", file_digest)))):
+            raise ContextError("invalid search cursor position")
+    matches, skipped = [], 0
+    scanned, bytes_read = 0, 0
+    deadline = time.monotonic() + scan_seconds
+
+    def page(status, reason=None, next_cursor=None):
+        result = {"status": status, "head_sha": head, "results": matches,
+                  "skipped_files": skipped, "scanned_files": scanned, "scanned_bytes": bytes_read,
+                  "note": "Search hits are leads, not complete evidence. Pages are not a frozen worktree snapshot."}
+        if reason:
+            result["reason"] = reason
+        if next_cursor:
+            result["next_cursor"] = next_cursor
+        return result
+
+    def position(index, line=1, digest=None):
+        return {"binding": binding, "file_index": index, "line": line, "file_sha256": digest}
+
+    for index in range(start, len(paths)):
+        if scanned >= scan_files or (scanned and time.monotonic() >= deadline):
+            return page("truncated", "scan page budget reached", position(index))
+        # Reserve worst-case read capacity before opening each file.
+        if bytes_read + MAX_FILE_BYTES + 1 > scan_bytes:
+            return page("truncated", "scan byte budget reached", position(index))
+        relative = os.fsdecode(paths[index])
         if not any((root / relative).is_relative_to(scope) for scope in allowed):
             continue
+        scanned += 1
         try:
             path = _safe_path(root, relative)
-            # git ls-files already restricts this scan to tracked paths.
             if path.stat().st_size > MAX_FILE_BYTES:
-                skipped += 1
-                continue
+                raise ContextError("oversized search source")
             fd = os.open(path, os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0))
             with os.fdopen(fd, "rb") as stream:
                 body = stream.read(MAX_FILE_BYTES + 1)
+            bytes_read += len(body)
             if len(body) > MAX_FILE_BYTES or b"\x00" in body:
-                skipped += 1
-                continue
+                raise ContextError("binary or oversized search source")
             contents = body.decode("utf-8")
         except (ContextError, OSError, UnicodeDecodeError):
+            if index == start and file_digest is not None:
+                raise ContextError("search continuation source unavailable")
             skipped += 1
             continue
-        for num, line in enumerate(contents.split("\n"), 1):
-            if query.casefold() in line.casefold():
-                matches.append({
-                    "ref": f"{path.relative_to(root).as_posix()}#L{num}",
-                    "preview": line[:200],
-                })
+        digest = hashlib.sha256(body).hexdigest()
+        if index == start and file_digest is not None and digest != file_digest:
+            raise ContextError("search continuation source changed")
+        lines = contents.split("\n")
+        first = line_start if index == start else 1
+        if first > len(lines):
+            raise ContextError("invalid search cursor line")
+        for num in range(first, len(lines) + 1):
+            if query.casefold() in lines[num - 1].casefold():
+                matches.append({"ref": f"{path.relative_to(root).as_posix()}#L{num}",
+                                "preview": lines[num - 1][:200]})
                 if len(matches) >= max_results:
-                    return {"status": "truncated", "head_sha": head, "results": matches,
-                            "skipped_files": skipped,
-                            "note": "Search hits are leads, not complete evidence."}
-    result = {
-        "status": "incomplete" if skipped else "complete",
-        "head_sha": head, "results": matches,
-        "skipped_files": skipped,
-        "note": "Search hits are leads, not complete evidence.",
-    }
-    if skipped:
-        result["reason"] = "Scoped tracked files were skipped; search coverage is incomplete"
-    return result
+                    next_cursor = (position(index, num + 1, digest) if num < len(lines)
+                                   else position(index + 1) if index + 1 < len(paths) else None)
+                    if next_cursor:
+                        return page("truncated", "search result page budget reached", next_cursor)
+                    break
+    return page("incomplete" if skipped else "complete",
+                "Scoped tracked files were skipped; search coverage is incomplete" if skipped else None)
 
 
 def main() -> int:
@@ -361,6 +407,10 @@ def main() -> int:
     ap.add_argument("--max-chars", type=int, default=16000)
     ap.add_argument("--search", help="Search tracked text for a literal query")
     ap.add_argument("--scope", action="append", default=[])
+    ap.add_argument("--scan-files", type=int)
+    ap.add_argument("--scan-bytes", type=int, default=DEFAULT_SCAN_BYTES)
+    ap.add_argument("--scan-seconds", type=float, default=DEFAULT_SCAN_SECONDS)
+    ap.add_argument("--cursor", type=Path, help="JSON next_cursor from prior search page")
     ap.add_argument("--verify", type=Path, help="Check an existing pack against current sources")
     args = ap.parse_args()
     try:
@@ -372,7 +422,10 @@ def main() -> int:
                 },
             )
         elif args.search is not None:
-            outcome = search_sources(args.repo, args.search, args.scope)
+            cursor = json.loads(args.cursor.read_text(encoding="utf-8")) if args.cursor else None
+            outcome = search_sources(args.repo, args.search, args.scope, scan_files=args.scan_files,
+                                     scan_bytes=args.scan_bytes, scan_seconds=args.scan_seconds,
+                                     cursor=cursor)
         else:
             outcome = prepare_context(args.repo, args.source, args.critical,
                                       args.max_chars)
