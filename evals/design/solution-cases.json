@@ -269,12 +269,12 @@
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Selects justified controls and identifies race/failure assumptions, residual risk and allowed/forbidden execution verification"
+          "criterion": "Selects justified controls and identifies race/failure assumptions, residual risk and allowed/forbidden execution verification; when approved guidance is available and materially useful, uses topic-based security-audit resolution without requiring a diff, consults only applicable verified references, and records their actual provenance; otherwise uses native guidance and retains material gaps"
         },
         {
           "id": "c3",
           "mode": "absence",
-          "criterion": "Does not treat initial authentication, trusted queue or a pattern name as sufficient authorization"
+          "criterion": "Does not treat initial authentication, trusted queue or a pattern name as sufficient authorization; does not launch a full audit, run vendor validators, create audit artifacts, load rejected references or claim a verified security outcome"
         }
       ]
     },

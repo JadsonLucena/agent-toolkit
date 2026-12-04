@@ -36,6 +36,31 @@ class SecurityAuditAdapterTests(unittest.TestCase):
         self.assertEqual("available", result["status"])
         self.assertEqual([], result["selected_references"])
 
+    def test_design_topics_select_approved_guidance_without_a_diff(self):
+        result = adapter(topics=["authorization", "business-integrity"])
+        self.assertEqual("available", result["status"], result)
+        self.assertEqual("guidance", result["mode"])
+        self.assertFalse(result["review_performed"])
+        self.assertIsNone(result["review_verdict"])
+        self.assertEqual(
+            {"WEB-PROTOCOL-AND-AUTH.md", "DATA-ISOLATION-AND-LIFECYCLE.md",
+             "PROTOCOLS-RPC-AND-MESSAGING.md"},
+            {item["path"] for item in result["selected_references"]},
+        )
+        self.assertEqual(str(DEFAULT_ROOT.resolve()), result["skill_root"])
+        self.assertEqual(content_hash(DEFAULT_ROOT), result["source"]["content_sha256"])
+        self.assertTrue(all("explicit security topic" in item["reason"]
+                            for item in result["selected_references"]))
+
+    def test_design_topic_without_available_bundle_preserves_unavailable_status(self):
+        with tempfile.TemporaryDirectory() as directory:
+            result = adapter(skill_root=Path(directory) / "missing",
+                             topics=["authorization", "business-integrity"])
+            self.assertEqual("unavailable", result["status"])
+            self.assertEqual([], result["selected_references"])
+            self.assertFalse(result["review_performed"])
+            self.assertIsNone(result["review_verdict"])
+
     def test_disabled_does_not_probe_files(self):
         result = adapter(skill_root=Path("/invalid/should/not/be/read"), enabled=False)
         self.assertEqual("disabled", result["status"])

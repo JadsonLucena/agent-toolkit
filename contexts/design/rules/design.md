@@ -45,7 +45,7 @@ alwaysApply: false
 
 * For material security risks, establish protected assets/properties, actors, trust boundaries, reachable threat paths and existing controls from supported sources before selecting controls. Distinguish business authorization policy from its technical realization; unresolved entitlement returns to Requirements.
 * Relate selected controls to threatened properties, assumptions, residual risk and verification obligations. Consider safe defaults, least privilege, failure behavior and complementary controls proportionate to the threat; do not infer security from a pattern name, a compliance label or a single control.
-* Apply `skills/design-solution/references/security-design.md` selectively; use the existing Output Contracts and Protected Data guidance for disclosure, and preserve accepted authority and evidence through Design Evidence.
+* Apply `skills/design-solution/references/security-design.md` selectively, including approved external security knowledge when materially useful and available. Such knowledge is guidance, not another policy, decision authority or proof of security; preserve native obligations and use the existing Output Contracts and Protected Data guidance for disclosure. Preserve accepted authority and evidence through Design Evidence.
 
 ## Output Contracts and Protected Data
 
