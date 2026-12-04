@@ -97,6 +97,34 @@ class CrossProcessReviewBindingTests(unittest.TestCase):
         self.assertEqual("PASS", outcome["review_status"])
         self.assertEqual(trusted_receipt, outcome["review_evidence"]["context_sha256"])
 
+    def test_contradictory_pass_and_omitted_candidate_are_rejected(self):
+        context, receipt = self.prepare()
+        self.evidence(context)
+        evidence = json.loads(self.evidence_file.read_text())
+        candidate = {"finding_id": "C1", "severity": "high", "blocking": True}
+        import hashlib
+        digest = hashlib.sha256(json.dumps(candidate, sort_keys=True,
+                                separators=(",", ":")).encode()).hexdigest()
+        evidence["raw_findings"] = [candidate]
+        evidence["finding_dispositions"] = {"C1": "confirmed"}
+        evidence["independent_verification"]["candidate_verifications"] = [{
+            "finding_id": "C1", "candidate_digest": digest,
+            "verification_status": "confirmed", "location": "service.py:1",
+            "source_evidence": "Fixture inspected source"}]
+        blocker = {"id": "F1", "raw_source_ids": ["C1"],
+                   "blocks_review": True, "lead_confirmed": True,
+                   "verification_status": "confirmed"}
+        for findings in ([blocker], []):
+            with self.subTest(findings=findings):
+                evidence["findings"] = findings
+                self.evidence_file.write_text(json.dumps(evidence))
+                outcome = self.validate(receipt)
+                self.assertEqual(2, outcome.returncode, outcome.stdout + outcome.stderr)
+        evidence["findings"] = [{**blocker, "blocks_review": False}]
+        self.evidence_file.write_text(json.dumps(evidence))
+        outcome = self.validate(receipt)
+        self.assertEqual(0, outcome.returncode, outcome.stdout + outcome.stderr)
+
     def test_no_trusted_receipt_refuses_validation(self):
         context, _ = self.prepare()
         self.evidence(context)
