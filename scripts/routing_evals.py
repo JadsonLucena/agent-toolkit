@@ -14,13 +14,15 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 KINDS = ("skill", "agent", "command", "rule")
 MODES = ("implicit", "explicit", "contextual")
-HOSTS = ("cursor", "codex", "gemini-cli", "claude-code")
+HOSTS = ("cursor", "codex", "gemini-cli", "claude-code", "vscode-copilot")
 
 
 def capability_inventory(root: Path) -> dict[str, set[str]]:
     inventory: dict[str, set[str]] = {kind: set() for kind in KINDS}
     paths = {
-        "skill": root.glob("contexts/*/skills/*/SKILL.md"),
+        # The pinned external security skill is registered separately from canonical contexts.
+        "skill": [*root.glob("contexts/*/skills/*/SKILL.md"),
+                  *root.glob(".agents/skills/security-audit/SKILL.md")],
         "agent": root.glob("contexts/*/agents/*.md"),
         "command": root.glob("contexts/*/commands/*.md"),
         "rule": root.glob("contexts/*/rules/*.md"),

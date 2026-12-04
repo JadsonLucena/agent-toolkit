@@ -200,3 +200,7 @@ These are **toolkit evaluation principles informed by** established research and
 - [AWS Builders' Library: idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/) — safe retry and effects that code rollback cannot necessarily undo.
 
 Never present a toolkit-specific policy (such as requiring review before remote PR creation, or independent gate attestation in a protected adapter) as an external standard's universal mandate.
+
+### Audit follow-up: installed-host and scope evidence
+
+Use the existing routing and Security/Delivery rubrics for bounded security reviews, installed Rule resolution and revocation at publication. Keep fixture receipts and independent evaluators outside the agent workspace. For each host/version distinguish registered, discoverable, loaded and applied (with actual event or source-read reference and observed effect); record not-run/unsupported when instrumentation is absent. The routing scorer measures activation, not full-audit mode or semantic compliance. Use the [security boundary fixture](routing/README.md#installed-consumer-and-security-scope-fixture) for actual before/after repository evidence, together with chronological tool traces. A zero-net-change workspace is not evidence that no external or reverted effect occurred. No host has been measured by this change.

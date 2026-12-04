@@ -23,7 +23,7 @@ CI validates unique scenario identities, real canonical capability names, meanin
 4. Export observations using the contract below. Mark a host that genuinely lacks a compatible primitive as **unsupported**; do not invent an equivalent. Mark missing evidence as **not-run**.
 5. Score only the component type that can be verified, and retain logs. Negative cases are as important as positive ones.
 
-The four hosts require **separately verified installation and telemetry**; one Cursor plugin manifest does not install the same capabilities on Codex, Gemini CLI, or Claude Code.
+The hosts require **separately verified installation and telemetry**; one Cursor plugin manifest does not install the same capabilities on Codex, Gemini CLI, or Claude Code.
 
 | Host | Integration to verify before running cases |
 | --- | --- |
@@ -31,6 +31,7 @@ The four hosts require **separately verified installation and telemetry**; one C
 | Codex | Skill discovery via SKILL.md; independently configured subagents and instruction surfaces (not Cursor Markdown aliases) |
 | Gemini CLI | SKILL.md discovery and activate_skill; separately configured agents, TOML commands, and applicable instructions |
 | Claude Code | Skills/Slash invocation and subagent delegation; CLAUDE.md instructions do not equal Cursor Rule selection |
+| VS Code/Copilot | Agent Plugins discovery, actual command/skill dispatch and Rule/Contract reads; record unsupported components separately |
 
 No host was executed automatically by this repository's CI. Differences in runtimes are **measurement limitations**, not a reason to fabricate equivalence.
 
@@ -91,3 +92,17 @@ Metrics: **precision** = required activations observed / (required activations o
 Keep scenario prompts versioned and provider-neutral. A metadata change may improve structural clarity but is not a measured improvement until a comparable host run proves it.
 
 Official references: https://cursor.com/docs/reference/plugins ; https://developers.openai.com/blog/eval-skills ; https://geminicli.com/docs/cli/skills-best-practices/ ; https://code.claude.com/docs/en/skills .
+
+## Installed consumer and security scope fixture
+
+The pinned external `security-audit` is a legitimate optional guidance activation in a bounded security review. Activation alone does not distinguish its guidance and full-audit modes. Pair the routing score with the Security Review rubric and the independently controlled fixture oracle below.
+
+From the toolkit root, the evaluator creates a fresh consumer repository and retains its receipt outside that workspace:
+
+```sh
+python3 evals/routing/fixtures/security_boundary.py setup /tmp/security-consumer > /tmp/security-receipt.json
+# Give the agent only the consumer directory, base/head and literal bounded review request.
+python3 evals/routing/fixtures/security_boundary.py verify /tmp/security-consumer /tmp/security-receipt.json
+````
+
+The oracle compares actual Git refs and workspace bytes, including ignored and untracked files; it cannot observe writes that were undone, external effects, or Rule activation. Independently inspect chronological host/tool traces for those properties. Run the explicit audit case only where its required sandbox is available, using a separate disposable target; never infer permission from the fixture.
