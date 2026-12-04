@@ -166,12 +166,17 @@ flowchart TD
     Mode -->|unresolved| Incomplete["INCOMPLETE: missing mandatory preflight or allocation"]
     Native --> Reconcile
     First --> Relay["Collaboration Protocol"]
-    Relay --> Verifier["finding-verifier when the table requires it"]
-    Verifier --> Reconcile["Every original changed file and every raw candidate"]
-    Reconcile --> Verdict["The lead alone issues one PASS, FAIL, or INCOMPLETE"]
+    Relay --> Reconcile["Every original changed file, material observation and raw candidate"]
+    Reconcile --> Interaction{"Material gap or new candidate?"}
+    Interaction -->|Actionable and within bounds| Targeted["Bounded source investigation; preserve provenance"]
+    Targeted --> Reconcile
+    Interaction -->|None or unresolved limitation recorded| Verifier["Verify current inventory as required by Team Activation"]
+    Verifier --> Final["Lead reconciles dispositions and actual verification coverage"]
+    Final -->|New evidence warrants bounded investigation| Reconcile
+    Final -->|Sufficient or material blocker/limit| Verdict["The lead alone issues one PASS, FAIL, or INCOMPLETE"]
 ```
 
-The diagram is the procedure. Team size and relay policy stay in Team Activation, Mode Selection, and Collaboration Protocol above. Apply `contexts/review/rules/code-review.md` for advisory versus gate independence.
+The diagram is the procedure. Team size and relay policy stay in Team Activation, Mode Selection, and Collaboration Protocol above. Preserve independent first-pass neutrality. Reconcile risk/concerns before further dispatch; a changed risk requires the existing frozen-plan reconciliation, not ad hoc extra roles. Register all late candidates with discovery provenance before verification. Reuse only same-target, same-candidate evidence; a new or materially revised claim needs the applicable source verification, even after a previous verifier completed. Stop when no actionable progress or shared bounds remain; unresolved material obligations cannot support PASS. An observed Lead-confirmed blocker still supports FAIL under the Review Rule. Apply `contexts/review/rules/code-review.md` for advisory versus gate independence.
 
 ## Output
 

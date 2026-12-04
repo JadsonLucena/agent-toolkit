@@ -128,6 +128,61 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         host._target = dict(self.ctx["target"])
         return host
 
+    async def test_late_candidate_requires_current_verification_and_reuses_prior_round(self):
+        plan = self.plan()
+        host = self.host()
+        original = host.task_batch
+        async def batch(requests):
+            replies = await original(requests)
+            if requests[0]["role"] == "finding-verifier":
+                replies[0]["task_id"] = f"verifier-{len(host.batches)}"
+                replies[0]["verified_findings"] = [
+                    {"finding_id": f["finding_id"], "verification_status": "refuted",
+                     "location": f["location"], "source_evidence": "Inspected fixture source"}
+                    for f in requests[0]["findings_to_falsify"]]
+            return replies
+        host.task_batch = batch
+        result = await team.execute(plan, host)
+        def candidate(ident):
+            return {"finding_id": ident, "location": "payments.py:1",
+                    "claim": "Potential fixture defect", "trigger": "fixture",
+                    "evidence": "payments.py:1", "consequence": "fixture",
+                    "severity": "high", "confidence": "medium",
+                    "discovery_origin": "lead-synthesis"}
+        def finalize(record, dispositions):
+            return team.finalize(record, self.ctx, self.repo, plan=plan,
+                investigations=investigations(plan["n_justification"]["distinct_concerns"],
+                                              self.ctx["changed_files"][0]),
+                review_rationale="Synthetic fixture review",
+                lead_reviewed_files=list(self.ctx["changed_files"]),
+                lead_independent=True, verified_blockers=[], unresolved_material=[],
+                finding_dispositions=dispositions)
+        incomplete = {**result, "raw_findings": [candidate("F1")]}
+        self.assertEqual("INCOMPLETE", finalize(incomplete, {"F1": "refuted"})["review_status"])
+        first = await team.reconcile_candidates(plan, result, host, additions=[candidate("F1")],
+                                                reason="material fixture interaction")
+        self.assertEqual("PASS", finalize(first, {"F1": "refuted"})["review_status"])
+        second = await team.reconcile_candidates(plan, first, host, additions=[candidate("F2")],
+                                                 reason="second material fixture interaction")
+        self.assertEqual(["F2"], [f["finding_id"] for f in host.batches[-1][0]["findings_to_falsify"]])
+        self.assertEqual("PASS", finalize(second, {"F1": "refuted", "F2": "refuted"})["review_status"])
+        changed = {**second, "raw_findings": [{**second["raw_findings"][0], "claim": "changed"},
+                                             second["raw_findings"][1]]}
+        self.assertEqual("INCOMPLETE", finalize(changed, {"F1": "refuted", "F2": "refuted"})["review_status"])
+
+        async def failed_batch(requests):
+            raise RuntimeError("fixture unavailable")
+        host.task_batch = failed_batch
+        blocked = await team.reconcile_candidates(plan, second, host, additions=[candidate("F3")],
+                                                  reason="third material fixture interaction")
+        self.assertTrue(blocked["candidate_reconciliation_blocked"])
+        self.assertEqual(["F1", "F2", "F3"], [f["finding_id"] for f in blocked["raw_findings"]])
+        self.assertEqual("INCOMPLETE", finalize(blocked, {
+            "F1": "refuted", "F2": "refuted", "F3": "deferred"})["review_status"])
+        with self.assertRaises(team.TeamPlanningError):
+            await team.reconcile_candidates(plan, blocked, host, additions=[candidate("F4")],
+                                            reason="would exceed stopped investigation")
+
     async def test_r0_native_zero_lenses(self):
         plan = self.plan("R0", ["correctness"], tasks=True)
         self.assertEqual([], plan["selected_roles"])

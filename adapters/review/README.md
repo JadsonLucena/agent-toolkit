@@ -119,6 +119,25 @@ needs progressive disclosure, it must supply an authorized, recoverable
 handoff mechanism and report unresolved gaps; this adapter does not implement
 automatic paging or an evidence store.
 
+After `execute`, the authorized host Lead may call
+`await reconcile_candidates(plan, result, host, additions=..., reason=...)`
+for source-backed late candidates before `finalize`. Use distinct candidate
+IDs, explicit discovery origin and actual originating Task ID when delegated;
+material revisions preserve the original and may link a superseded ID. This
+append-only helper validates the frozen target, limits late batches to 32
+candidates and at most three reconciliation calls/four verification rounds,
+and dispatches only uncovered or unresolved candidates when policy requires
+isolated verification. Risk/concern changes require the canonical plan
+reconciliation before further dispatch. Failed or exhausted late verification
+returns the accumulated candidate inventory with an unresolved obligation and
+a stop marker; do not continue from an earlier successful result. Invalid
+inputs and stale targets still raise an error. Neither establishes PASS. The host performs actual
+synthesis and source investigation, not this adapter. Native second-pass
+verification of candidates is supplied to `finalize` as
+`native_candidate_verifications` with exact candidate digests, source evidence
+and classification. The shared validator checks final inventory coverage and
+bindings, not host authenticity.
+
 `run_review.py` forwards the frozen `team_plan` to the reviewer and
 checks team/risk identity and the minimum evidence for a claimed `PASS`.
 The runner **cannot itself invoke Cursor's internal Task API**: the approved

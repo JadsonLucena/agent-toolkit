@@ -7,6 +7,7 @@ does not spawn models itself or manufacture an independent PASS.
 from __future__ import annotations
 
 import asyncio
+from copy import deepcopy
 import re
 import uuid
 from pathlib import Path
@@ -18,6 +19,7 @@ from git_scope import GitScopeError, MAX_OUTPUT_BYTES, git as git_bytes, git_inv
 from execution_evidence import (
     CONCERN_ROLES, CONCERN_ALIASES, CONCERN_CHOICES, BOUNDS,
     ExecutionEvidenceError, validate_execution, find_direct_exchange,
+    candidate_digest, MAX_VERIFICATION_ROUNDS,
 )
 REQUEST_KINDS = {"question", "challenge", "escalation"}
 SUPPORTED_KINDS = REQUEST_KINDS | {"observation", "response", "resolution"}
@@ -665,6 +667,70 @@ def _audit_covers_request(
     return False
 
 
+def _distinct_candidate_ids(candidates: list[dict]) -> set[str]:
+    ids = {f["finding_id"] for f in candidates}
+    if len(ids) != len(candidates):
+        raise TeamPlanningError("duplicate candidate identity across investigations")
+    return ids
+
+
+def _verifier_needed(plan: dict, candidates: list[dict]) -> bool:
+    return bool(plan["verifier_required"] or (
+        plan["execution_mode"] == "team-relayed" and (
+            (plan["risk_profile"] == "R2" and candidates)
+            or (plan["risk_profile"] == "R1" and any(
+                f.get("blocking") is True or f.get("severity") in ("critical", "high")
+                for f in candidates)))))
+
+
+def _verification_summary(rounds: list[dict]) -> dict:
+    latest = rounds[-1]
+    return {"mode": "isolated-agent", "independent": True,
+            "task_id": latest["task_id"], "inspected_files": latest["inspected_files"],
+            "verification_rounds": rounds}
+
+
+async def _verify_candidate_batch(plan: dict, host: TaskRuntime, candidates: list[dict],
+                                  excluded_task_ids: set[str]) -> tuple[dict, dict]:
+    ids = _distinct_candidate_ids(candidates)
+    # Preserve exact submitted claims before any host callback can mutate them.
+    bindings = {f["finding_id"]: candidate_digest(f) for f in candidates}
+    request = _assignment(plan, "finding-verifier",
+                          purpose="independent source falsification",
+                          findings=deepcopy(candidates))
+    response = await host.task_batch([request])
+    if not isinstance(response, list) or len(response) != 1 or not isinstance(response[0], dict):
+        raise TeamPlanningError("isolated verifier did not return a result")
+    verifier = response[0]
+    _check_target(verifier, plan)
+    if (verifier.get("role") != "finding-verifier"
+            or not isinstance(verifier.get("task_id"), str) or not verifier["task_id"]
+            or verifier["task_id"] in excluded_task_ids
+            or verifier.get("verification_method") != "source-inspection"
+            or not isinstance(verifier.get("inspected_files"), list)
+            or not verifier["inspected_files"]
+            or not isinstance(verifier.get("verified_findings"), list)
+            or verifier.get("verified_head_sha") != plan["target"]["head_sha"]):
+        raise TeamPlanningError("verifier was not independently isolated or source-based")
+    _paths(verifier["inspected_files"], set(plan["changed_files"]))
+    verified = verifier["verified_findings"]
+    if len(verified) != len(ids):
+        raise TeamPlanningError("verifier did not inspect every distinct candidate")
+    for item in verified:
+        _validate_verified_finding(item, ids)
+    if {item["finding_id"] for item in verified} != ids:
+        raise TeamPlanningError("verifier omitted/duplicated candidate")
+    record = {
+        "review_id": plan["review_id"], "repository": plan["repository"],
+        "target": deepcopy(plan["target"]), "task_id": verifier["task_id"],
+        "verification_method": "source-inspection",
+        "inspected_files": list(verifier["inspected_files"]),
+        "verified_findings": [{**deepcopy(item), "candidate_digest": bindings[item["finding_id"]]}
+                              for item in verified],
+    }
+    return verifier, record
+
+
 async def execute(
     plan: dict[str, Any], host: TaskRuntime | None,
     *, independent_lead: bool = False,
@@ -708,55 +774,17 @@ async def execute(
         if outstanding or execution_mode != "team-live":
             relayed, unresolved = await _relay(plan, grouped, host, outstanding)
             ledger = [*ledger, *relayed]
-    material = any(v["candidate_findings"] for v in grouped.values())
-    r1_blocker = any(
-        isinstance(f, dict) and (
-            f.get("blocking") is True
-            or f.get("severity") in ("critical", "high")
-        )
-        for v in grouped.values() for f in v["candidate_findings"]
-    )
-    verifier_needed = plan["verifier_required"] or (
-        plan["risk_profile"] == "R2" and material
-    ) or (plan["risk_profile"] == "R1" and r1_blocker)
+    candidates = [f for item in grouped.values() for f in item["candidate_findings"]]
+    _distinct_candidate_ids(candidates)
     verifier: dict[str, Any] | None = None
     verification = {"mode": "not-required"}
-    if verifier_needed:
+    if _verifier_needed(plan, candidates):
         if host is None or not plan["capabilities"]["isolated_tasks"]:
-            # The lead must still execute and document a separate falsification
-            # pass. Merely selecting this fallback does NOT count as verified.
             verification = {"mode": "native-second-pass", "independent": False, "completed": False}
         else:
-            # Verifier receives raw findings but must inspect sources, not votes.
-            request = _assignment(plan, "finding-verifier",
-                                  purpose="independent source falsification",
-                                  findings=[f for item in grouped.values() for f in item["candidate_findings"]])
-            response = await host.task_batch([request])
-            if len(response) != 1 or not isinstance(response[0], dict):
-                raise TeamPlanningError("isolated verifier did not return a result")
-            verifier = response[0]
-            _check_target(verifier, plan)
-            if (verifier.get("role") != "finding-verifier"
-                    or verifier.get("task_id") in {v["task_id"] for v in grouped.values()}
-                    or not verifier.get("task_id")
-                    or verifier.get("verification_method") != "source-inspection"
-                    or not isinstance(verifier.get("inspected_files"), list)
-                    or not verifier.get("inspected_files")
-                    or not isinstance(verifier.get("verified_findings"), list)
-                    or verifier.get("verified_head_sha") != plan["target"]["head_sha"]):
-                raise TeamPlanningError("verifier was not independently isolated or source-based")
-            _paths(verifier["inspected_files"], set(plan["changed_files"]))
-            candidates = [f for item in grouped.values() for f in item["candidate_findings"]]
-            candidate_ids = {f["finding_id"] for f in candidates}
-            verified = verifier["verified_findings"]
-            if len(candidate_ids) != len(candidates) or len(verified) != len(candidate_ids):
-                raise TeamPlanningError("verifier did not inspect every distinct candidate")
-            for item in verified:
-                _validate_verified_finding(item, candidate_ids)
-            if {item["finding_id"] for item in verified} != candidate_ids:
-                raise TeamPlanningError("verifier omitted/duplicated candidate")
-            verification = {"mode": "isolated-agent", "independent": True,
-                            "task_id": verifier["task_id"], "inspected_files": verifier["inspected_files"]}
+            verifier, record = await _verify_candidate_batch(
+                plan, host, candidates, {v["task_id"] for v in grouped.values()})
+            verification = _verification_summary([record])
     return {
         "review_id": plan["review_id"], "repository": plan["repository"],
         "target": plan["target"], "scope": plan["scope"],
@@ -803,11 +831,104 @@ async def execute(
     }
 
 
+async def reconcile_candidates(plan: dict[str, Any], result: dict[str, Any],
+                               host: TaskRuntime | None, *, additions: list[dict[str, Any]],
+                               reason: str) -> dict[str, Any]:
+    """Append late candidates and verify uncovered claims before finalization.
+
+    The authorized Lead supplies actual source-backed discoveries. This adapter
+    does not invent a synthesis or classify a new risk. If risk/concerns change,
+    reconcile/refreeze under the existing policy before calling this function.
+    """
+    for key in ("review_id", "repository", "target", "changed_files", "risk_profile"):
+        if result.get(key) != plan.get(key):
+            raise TeamPlanningError("late candidate reconciliation target/plan changed")
+    if result.get("review_status") is not None:
+        raise TeamPlanningError("cannot modify a finalized review")
+    if not isinstance(additions, list) or len(additions) > 32:
+        raise TeamPlanningError("late candidate batch exceeds bounded size")
+    if not additions:
+        return result
+    if result.get("candidate_reconciliation_blocked"):
+        raise TeamPlanningError("previous candidate reconciliation stopped; retain its evidence")
+    if not isinstance(reason, str) or not reason.strip():
+        raise TeamPlanningError("late candidate reconciliation needs material evidence rationale")
+    repo = Path(plan["repository"]).resolve()
+    scope = plan["scope"]
+    try:
+        fresh = git_inventory(repo=repo, timeout=30, from_ref=scope.get("base_ref"),
+                              to_ref=scope.get("head_ref"), commit_ref=scope.get("commit_ref"),
+                              base_branch=scope.get("base_branch"))
+    except (GitScopeError, OSError) as exc:
+        raise TeamPlanningError("cannot verify frozen reconciliation target") from exc
+    if fresh["target"] != plan["target"] or fresh["changed_files"] != plan["changed_files"]:
+        raise TeamPlanningError("late candidate target is stale")
+    prior = result.get("candidate_reconciliations", [])
+    if not isinstance(prior, list):
+        raise TeamPlanningError("invalid prior candidate reconciliation record")
+    candidates = deepcopy(result["raw_findings"])
+    seen = _distinct_candidate_ids(candidates)
+    for candidate in additions:
+        _validate_finding(candidate, set(plan["changed_files"]), repo=repo,
+                          head=plan["target"]["head_sha"])
+        if candidate["finding_id"] in seen:
+            raise TeamPlanningError("late or revised candidate requires a distinct identity")
+        origin = candidate.get("discovery_origin")
+        if origin not in ("lead-synthesis", "peer-collaboration", "targeted-investigation"):
+            raise TeamPlanningError("late candidate lacks discovery provenance")
+        if origin != "lead-synthesis" and (
+                not isinstance(candidate.get("source_task_id"), str) or not candidate["source_task_id"].strip()):
+            raise TeamPlanningError("delegated candidate lacks actual Task identity")
+        supersedes = candidate.get("supersedes_finding_id")
+        if supersedes is not None and supersedes not in seen:
+            raise TeamPlanningError("revised candidate refers to unknown prior identity")
+        candidates.append(deepcopy(candidate))
+        seen.add(candidate["finding_id"])
+    out = {**result, "raw_findings": candidates,
+           "candidate_reconciliations": [*prior, {"reason": reason,
+               "finding_ids": [f["finding_id"] for f in additions]}]}
+    def blocked(message: str) -> dict:
+        # Retain newly discovered candidates even when verification fails.
+        return {**out, "candidate_reconciliation_blocked": True,
+                "unresolved_questions": [*out["unresolved_questions"], message]}
+
+    if len(prior) >= MAX_VERIFICATION_ROUNDS - 1:
+        return blocked("late candidate reconciliation budget exhausted")
+    if not _verifier_needed(plan, candidates):
+        return out
+    verification = result["independent_verification"]
+    if plan["execution_mode"] == "native-solo":
+        return {**out, "independent_verification": {
+            "mode": "native-second-pass", "independent": False, "completed": False}}
+    if host is None or not plan["capabilities"]["isolated_tasks"]:
+        return blocked("required isolated verifier unavailable for late candidates")
+    rounds = deepcopy(verification.get("verification_rounds", []))
+    covered = {item["finding_id"]: item for round_ in rounds
+               for item in round_["verified_findings"]}
+    pending = [f for f in candidates if f["finding_id"] not in covered
+               or covered[f["finding_id"]].get("candidate_digest") != candidate_digest(f)
+               or covered[f["finding_id"]].get("verification_status") == "unverified"]
+    if not pending:
+        return out
+    if len(rounds) >= MAX_VERIFICATION_ROUNDS:
+        return blocked("candidate verification budget exhausted")
+    excluded = {m["task_id"] for m in result["team_members"]}
+    excluded.update(r["task_id"] for r in rounds)
+    excluded.update(f["source_task_id"] for f in candidates if f.get("source_task_id"))
+    try:
+        verifier, record = await _verify_candidate_batch(plan, host, pending, excluded)
+    except Exception as exc:
+        return blocked(f"late candidate verification failed ({type(exc).__name__})")
+    return {**out, "verifier": verifier,
+            "independent_verification": _verification_summary([*rounds, record])}
+
+
 def finalize(
     result: dict[str, Any], context: dict[str, Any], repo: Path,
     *, lead_reviewed_files: list[str], lead_independent: bool,
     verified_blockers: list[Any], unresolved_material: list[Any],
     native_second_pass_evidence: list[str] | None = None,
+    native_candidate_verifications: list[dict[str, Any]] | None = None,
     finding_dispositions: dict[str, str] | None = None,
     plan: dict[str, Any] | None = None,
     investigations: list[dict[str, Any]] | None = None,
@@ -867,6 +988,7 @@ def finalize(
                 **result, "independent_verification": {
                     "mode": "native-second-pass", "independent": False, "completed": True,
                     "source_evidence": list(native_second_pass_evidence),
+                    "candidate_verifications": deepcopy(native_candidate_verifications or []),
                 },
             }
     result = {**result, "investigations": investigations, "review_rationale": review_rationale,
