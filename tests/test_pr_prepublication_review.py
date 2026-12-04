@@ -5,7 +5,13 @@ these tests cannot establish that a model executed them.
 """
 
 from pathlib import Path
+from contextlib import redirect_stdout
+from io import StringIO
+import json
 import unittest
+from unittest.mock import patch
+
+from adapters.github import guarded_pr
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -66,9 +72,31 @@ class PrPrepublicationReviewTests(unittest.TestCase):
         adapter = read("adapters/github/guarded_pr.py")
         self.assertNotIn("def guard_unsigned_draft(", adapter)
         self.assertIn("all PRs including Draft require --evidence and --signature", adapter)
-        self.assertIn("info = guard(args.repo", adapter)
         self.assertIn("verify_signature(evidence_bytes, signature_bytes", adapter)
         self.assertIn("evidence_bytes = read_bytes(evidence_path)", adapter)
+
+        # Exercise the CLI authorization boundary instead of depending on a
+        # particular spelling of the internal guard call. No SSH or remote
+        # tools are needed for this negative-path test.
+        args = ["--base", "main", "--head", "feature", "--trust-policy", "policy.json",
+                "--create", "--title", "Fixture", "--body-file", "body.md"]
+        for draft in ([], ["--draft"]):
+            for evidence in ([], ["--evidence", "review.json", "--signature", "review.sig"]):
+                with self.subTest(draft=bool(draft), evidence=bool(evidence)):
+                    out = StringIO()
+                    with patch.object(guarded_pr, "_prepare_guard",
+                                      side_effect=guarded_pr.GateError("fixture gate denied")) as prepare, \
+                            patch.object(guarded_pr, "_publish_verified") as publish, redirect_stdout(out):
+                        rc = guarded_pr.main(args + draft + evidence)
+                    self.assertEqual(2, rc)
+                    self.assertEqual("blocked", json.loads(out.getvalue())["status"])
+                    publish.assert_not_called()
+                    if evidence:
+                        prepare.assert_called_once()
+                        self.assertEqual("fixture gate denied", json.loads(out.getvalue())["reason"])
+                    else:
+                        prepare.assert_not_called()
+                        self.assertIn("--evidence and --signature", json.loads(out.getvalue())["reason"])
 
     def test_ci_runs_on_branch_push_before_pr_creation(self):
         workflow = read(".github/workflows/toolkit-validation.yml")

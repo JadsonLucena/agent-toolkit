@@ -19,7 +19,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 # Import the installed toolkit's sibling validator, not the reviewed repository.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "review"))
@@ -309,11 +309,17 @@ def recheck_checkout(
         raise GateError("repository changed during verification")
     remote_head(repo, remote, head_ref, head, "head")
     remote_head(repo, remote, base_ref, base, "base")
-    if commit(repo, base_ref) != base:
-        raise GateError("base changed during verification")
+    if commit(repo, base_ref) != base or commit(repo, head_ref) != head:
+        raise GateError("base or head changed during verification")
     if read_bytes(external_path(trust_policy_path, repo, "trust policy")) != state["original_policy"]:
         raise GateError("trusted policy changed during verification")
-    if read_bytes(Path(state["policy"]["allowed_signers_file"])) != state["original_allowed_signers"]:
+    # Resolve protected paths and remote binding again, not just their previous
+    # byte snapshots. A policy path may now resolve to a different signer file.
+    policy, checks, original_policy = load_trust_policy(trust_policy_path, repo, remote)
+    if (original_policy != state["original_policy"] or policy != state["policy"]
+            or checks != state["checks"]):
+        raise GateError("trusted policy changed during verification")
+    if read_bytes(Path(policy["allowed_signers_file"])) != state["original_allowed_signers"]:
         raise GateError("trusted reviewer keys changed during verification")
 
 
@@ -350,11 +356,13 @@ def run_checks(state: dict[str, Any], timeout: int) -> list[str]:
     return completed
 
 
-def guard(
+def _prepare_guard(
     repo: Path, base_ref: str, head_ref: str, evidence_path: Path,
     signature_path: Path, trust_policy_path: Path,
     *, remote: str = "origin", timeout: int = 300,
-) -> dict[str, Any]:
+    authorize: Callable[[dict[str, Any]], None] | None = None,
+) -> tuple[dict[str, Any], Callable[[], None]]:
+    """Return the receipt and a closure bound to the original trusted inputs."""
     state = require_checkout(repo, base_ref, head_ref, trust_policy_path, remote)
     repo, policy, base, head = state["repo"], state["policy"], state["base"], state["head"]
     actual = changed_paths(repo, base, head)
@@ -367,20 +375,42 @@ def guard(
     )
     verify_signature(evidence_bytes, signature_bytes, reviewer, policy["allowed_signers_file"], repo)
     completed = run_checks(state, timeout)
-    recheck_checkout(state, base_ref, head_ref, remote, trust_policy_path)
-    # Recheck exact bytes, not parsed JSON equality; an equivalent rewrite or
-    # swapped signature after trusted verification still invalidates the inputs.
-    if evidence_bytes != read_bytes(evidence_path) or signature_bytes != read_bytes(signature_path):
-        raise GateError("review evidence or signature changed during verification")
-    # Signer authorization has a time boundary: even with unchanged evidence,
-    # valid-before in allowed_signers may expire while checks run. Re-verify
-    # the original frozen buffers immediately before authorizing publication.
-    verify_signature(evidence_bytes, signature_bytes, reviewer, policy["allowed_signers_file"], repo)
-    return {
+    def revalidate() -> None:
+        recheck_checkout(state, base_ref, head_ref, remote, trust_policy_path)
+        # Compare exact bytes against the original snapshots, never accept
+        # substituted evidence, signatures, or trust inputs on a later pass.
+        if evidence_bytes != read_bytes(evidence_path) or signature_bytes != read_bytes(signature_path):
+            raise GateError("review evidence or signature changed during verification")
+        # Unchanged bytes do not prove current signer authorization: OpenSSH
+        # valid-before may expire during checks or trusted host callbacks.
+        verify_signature(evidence_bytes, signature_bytes, reviewer, policy["allowed_signers_file"], repo)
+
+    revalidate()
+    receipt = {
         "repository": policy["github_repository"], "reviewer": reviewer,
         "base_sha": base, "head_sha": head, "changed_files": sorted(actual),
         "checks_passed": completed, "signed_review_verified": True,
     }
+    if authorize is not None:
+        # Trusted host integration only; not a CLI flag or replacement for
+        # signed Review. Check the approved plan after potentially long checks.
+        authorize(dict(receipt))
+        revalidate()
+    return receipt, revalidate
+
+
+def guard(
+    repo: Path, base_ref: str, head_ref: str, evidence_path: Path,
+    signature_path: Path, trust_policy_path: Path,
+    *, remote: str = "origin", timeout: int = 300,
+    authorize: Callable[[dict[str, Any]], None] | None = None,
+) -> dict[str, Any]:
+    """Non-mutating preflight; its receipt is not a durable publication grant."""
+    receipt, _ = _prepare_guard(repo, base_ref, head_ref, evidence_path,
+                                signature_path, trust_policy_path, remote=remote,
+                                timeout=timeout, authorize=authorize)
+    return receipt
+
 
 def verify_created_pr(
     created_url: str, expected: dict[str, Any], base_ref: str, head_ref: str,
@@ -408,6 +438,42 @@ def verify_created_pr(
     return {"created_pr_url": created_url.strip(), "pr_number": number, "remote_verified": True}
 
 
+def _publish_verified(
+    info: dict[str, Any], repo: Path, base_ref: str, head_ref: str,
+    title: str, body_file: Path, draft: bool, remote: str, timeout: int,
+    *, revalidate: Callable[[], None],
+) -> dict[str, Any]:
+    """Internal publication step; requires the original guard's revalidation closure."""
+    repo = repo.resolve()
+    require_safe_index(repo)
+    if (commit(repo, "HEAD") != info["head_sha"]
+            or commit(repo, base_ref) != info["base_sha"]
+            or commit(repo, head_ref) != info["head_sha"]
+            or git(repo, "status", "--porcelain=v1", "--untracked-files=all")):
+        raise GateError("repository changed before publication")
+    remote_head(repo, remote, base_ref, info["base_sha"], "base")
+    remote_head(repo, remote, head_ref, info["head_sha"], "head")
+    cmd = ["gh", "pr", "create", "--repo", info["repository"],
+           "--base", base_ref, "--head", head_ref,
+           "--title", title, "--body-file", str(body_file.resolve())]
+    if draft:
+        cmd.append("--draft")
+    # Last pre-effect check, after ref queries and all host authorization
+    # callbacks. Keep denial outside the uncertain-creation exception handler.
+    revalidate()
+    try:
+        created_url = invoke(cmd, repo, timeout)
+    except GateError as exc:
+        return {"status": "creation_failed_or_unknown", "reason": str(exc)}
+    try:
+        observed = verify_created_pr(created_url, info, base_ref, head_ref, title,
+                                     draft, repo, timeout)
+    except GateError as exc:
+        return {"status": "created_unverified", "created_pr_url": created_url,
+                "reason": str(exc)}
+    return {"status": "passed", **info, **observed}
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--repo", type=Path, default=Path.cwd())
@@ -431,29 +497,22 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.evidence is None or args.signature is None:
             raise GateError("all PRs including Draft require --evidence and --signature")
-        info = guard(args.repo, args.base, args.head, args.evidence, args.signature,
-                     args.trust_policy, remote=args.remote, timeout=args.timeout)
+        info, revalidate = _prepare_guard(
+            args.repo, args.base, args.head, args.evidence, args.signature,
+            args.trust_policy, remote=args.remote, timeout=args.timeout)
     except GateError as exc:
         print(json.dumps({"status": "blocked", "reason": str(exc)}))
         return 2
     if args.create:
-        cmd = ["gh", "pr", "create", "--repo", info["repository"],
-               "--base", args.base, "--head", args.head,
-               "--title", args.title, "--body-file", str(args.body_file.resolve())]
-        if args.draft:
-            cmd.append("--draft")
         try:
-            created_url = invoke(cmd, args.repo.resolve(), args.timeout)
+            outcome = _publish_verified(info, args.repo, args.base, args.head,
+                                        args.title, args.body_file, args.draft,
+                                        args.remote, args.timeout, revalidate=revalidate)
         except GateError as exc:
-            print(json.dumps({"status": "creation_failed_or_unknown", "reason": str(exc)}))
-            return 3
-        try:
-            info.update(verify_created_pr(created_url, info, args.base, args.head,
-                                          args.title, args.draft, args.repo.resolve(), args.timeout))
-        except GateError as exc:
-            print(json.dumps({"status": "created_unverified", "created_pr_url": created_url,
-                              "reason": str(exc)}))
-            return 3
+            print(json.dumps({"status": "blocked", "reason": str(exc)}))
+            return 2
+        print(json.dumps(outcome, sort_keys=True))
+        return 0 if outcome["status"] == "passed" else 3
     print(json.dumps({"status": "passed", **info}, sort_keys=True))
     return 0
 

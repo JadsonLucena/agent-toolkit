@@ -19,11 +19,20 @@ from git_scope import GitScopeError, MAX_OUTPUT_BYTES, git as git_bytes, git_inv
 from execution_evidence import (
     CONCERN_ROLES, CONCERN_ALIASES, CONCERN_CHOICES, BOUNDS,
     ExecutionEvidenceError, validate_execution, find_direct_exchange,
-    candidate_digest, MAX_VERIFICATION_ROUNDS, validate_finding_integrity,
+    candidate_digest, validate_finding_integrity,
 )
 REQUEST_KINDS = {"question", "challenge", "escalation"}
 SUPPORTED_KINDS = REQUEST_KINDS | {"observation", "response", "resolution"}
-MAX_RELAY_REQUESTS = 30
+DEFAULT_RELAY_BATCH = 30
+DEFAULT_CANDIDATE_BATCH = 32
+DEFAULT_VERIFICATION_BUDGET = 3
+
+
+def _positive_budget(value: int, name: str) -> int:
+    if type(value) is not int or value < 1:
+        raise TeamPlanningError(f"{name} must be a positive host-supplied integer")
+    return value
+
 AGENT_DIR = Path(__file__).resolve().parents[2] / "contexts" / "review" / "agents"
 TESTING_QUALITY_RULE = AGENT_DIR.parent.parent / "testing" / "rules" / "testing.md"
 # Supply shared methods to the assigned specialist from the installed toolkit.
@@ -486,8 +495,6 @@ def _validate_first_pass(replies: list[dict[str, Any]], plan: dict[str, Any]) ->
         for field in ("candidate_findings", "uncertainties", "relay_requests"):
             if not isinstance(reply.get(field), list):
                 raise TeamPlanningError(f"specialist omitted {field} array")
-        if len(reply["relay_requests"]) > MAX_RELAY_REQUESTS:
-            raise TeamPlanningError("too many peer requests")
         for finding in reply["candidate_findings"]:
             _validate_finding(
                 finding, inventory,
@@ -568,8 +575,6 @@ async def _relay(
     unresolved: list[str] = []
     if pending is None:
         pending = [(role, req) for role, reply in grouped.items() for req in reply["relay_requests"]]
-    if len(pending) > MAX_RELAY_REQUESTS:
-        raise TeamPlanningError("peer relay budget exceeded")
     for sender, request in pending:
         if not isinstance(request, dict) or request.get("kind") not in REQUEST_KINDS:
             raise TeamPlanningError("invalid cross-specialist request")
@@ -605,25 +610,20 @@ async def _relay(
     return ledger, unresolved
 
 
-def _bounded_direct_audit(events: Any, grouped: dict[str, dict], review_id: str) -> list[dict]:
-    """Retain a qualifying exchange and bounded metadata in original audit order."""
-    exchange = find_direct_exchange(events, {v["task_id"] for v in grouped.values()}, review_id)
-    if exchange is None:
+def _direct_audit(events: Any, grouped: dict[str, dict], review_id: str) -> list[dict]:
+    """Preserve delivered metadata, not full transcripts or arbitrary prefixes."""
+    ids = {v["task_id"] for v in grouped.values()}
+    if find_direct_exchange(events, ids, review_id) is None:
         return []
-    # Reserve both witness events before filling the remaining audit capacity.
-    # A late response must not be discarded by a prefix-only truncation.
-    required = set(exchange)
-    other = [
-        i for i, event in enumerate(events)
-        if i not in required and isinstance(event, dict)
-        and event.get("review_id") == review_id
-        and event.get("via") == "direct-peer"
-        and event.get("status") == "delivered"
-    ][:MAX_RELAY_REQUESTS - len(required)]
     keys = ("review_id", "thread_id", "message_id", "kind", "status",
             "sender_task_id", "recipient_task_id", "via", "evidence_refs", "subject", "response_to")
-    return [{key: events[i][key] for key in keys if key in events[i]}
-            for i in sorted(required.union(other))]
+    return [{key: deepcopy(event[key]) for key in keys if key in event}
+            for event in events if isinstance(event, dict)
+            and event.get("review_id") == review_id
+            and event.get("via") == "direct-peer" and event.get("status") == "delivered"
+            and isinstance(event.get("sender_task_id"), str)
+            and isinstance(event.get("recipient_task_id"), str)
+            and event.get("sender_task_id") in ids and event.get("recipient_task_id") in ids]
 
 
 def _audit_covers_request(
@@ -733,13 +733,15 @@ async def _verify_candidate_batch(plan: dict, host: TaskRuntime, candidates: lis
 
 async def execute(
     plan: dict[str, Any], host: TaskRuntime | None,
-    *, independent_lead: bool = False,
+    *, independent_lead: bool = False, relay_budget: int = DEFAULT_RELAY_BATCH,
 ) -> dict[str, Any]:
     """Execute selected specialists with an approved Task-capable host.
 
     This returns *candidate evidence* only, not a final review verdict.
     The lead must do an independent full-file reconciliation afterward.
     """
+    _positive_budget(relay_budget, "relay_budget")
+    pending_relay: list[tuple[str, Any]] = []
     roles = plan["selected_roles"]
     grouped: dict[str, dict] = {}
     ledger: list[dict] = []
@@ -762,7 +764,7 @@ async def execute(
                 observed = []
             # Select the mode from the retained, host-observed audit witness;
             # never copy entire model transcripts or secret-bearing bodies.
-            ledger = _bounded_direct_audit(observed, grouped, plan["review_id"])
+            ledger = _direct_audit(observed, grouped, plan["review_id"])
             if ledger:
                 execution_mode = "team-live"
         outstanding = [
@@ -772,8 +774,9 @@ async def execute(
             if not _audit_covers_request(role, request, grouped, observed, plan["review_id"])
         ]
         if outstanding or execution_mode != "team-live":
-            relayed, unresolved = await _relay(plan, grouped, host, outstanding)
+            relayed, unresolved = await _relay(plan, grouped, host, outstanding[:relay_budget])
             ledger = [*ledger, *relayed]
+            pending_relay = outstanding[relay_budget:]
     candidates = [f for item in grouped.values() for f in item["candidate_findings"]]
     _distinct_candidate_ids(candidates)
     verifier: dict[str, Any] | None = None
@@ -809,6 +812,7 @@ async def execute(
             "real_peer_delivery_observed": execution_mode == "team-live",
         },
         "peer_threads": ledger, "unresolved_questions": unresolved,
+        "pending_relay_requests": deepcopy(pending_relay),
         "independent_verification": verification,
         "n_justification": {**plan["n_justification"], "omitted_roles": plan["omitted_roles"]},
         "specialist_coverage": sorted({p for reply in grouped.values() for p in reply["reviewed_files"]}),
@@ -831,38 +835,73 @@ async def execute(
     }
 
 
+def _assert_checkpoint_target(plan: dict[str, Any], result: dict[str, Any]) -> None:
+    """Check trusted caller-held checkpoint binding; not checkpoint authentication."""
+    for key in ("review_id", "repository", "target", "changed_files", "risk_profile"):
+        if result.get(key) != plan.get(key):
+            raise TeamPlanningError("continuation target/plan changed")
+    if result.get("review_status") is not None:
+        raise TeamPlanningError("cannot resume a finalized review")
+    scope = plan["scope"]
+    try:
+        fresh = git_inventory(repo=Path(plan["repository"]).resolve(), timeout=30,
+                              from_ref=scope.get("base_ref"), to_ref=scope.get("head_ref"),
+                              commit_ref=scope.get("commit_ref"), base_branch=scope.get("base_branch"))
+    except (GitScopeError, OSError) as exc:
+        raise TeamPlanningError("cannot verify frozen continuation target") from exc
+    if fresh["target"] != plan["target"] or fresh["changed_files"] != plan["changed_files"]:
+        raise TeamPlanningError("continuation target is stale")
+
+
+async def resume_relay(plan: dict[str, Any], result: dict[str, Any], host: TaskRuntime,
+                       *, relay_budget: int = DEFAULT_RELAY_BATCH) -> dict[str, Any]:
+    """Continue undispatched requests, never replay attempted/failed threads.
+
+    The protected host owns checkpoint custody and the budget. This is not a
+    persistent queue or a permission to resume from an agent-edited record.
+    """
+    _positive_budget(relay_budget, "relay_budget")
+    _assert_checkpoint_target(plan, result)
+    pending = result.get("pending_relay_requests", [])
+    if not pending:
+        return result
+    grouped = {member["role"]: member for member in result["team_members"]}
+    if set(grouped) != set(plan["selected_roles"]):
+        raise TeamPlanningError("continuation specialist allocation changed")
+    relayed, unresolved = await _relay(plan, grouped, host, pending[:relay_budget])
+    _assert_checkpoint_target(plan, result)
+    ledger = [*result["peer_threads"], *relayed]
+    coordination = dict(result["coordination"])
+    if result["execution_mode"] == "team-relayed":
+        coordination["transport"] = ("Task+new Task" if any(
+            item.get("transport") == "Task+new Task" for item in ledger) else "Task+resume")
+    return {**result, "peer_threads": ledger, "coordination": coordination,
+            "pending_relay_requests": deepcopy(pending[relay_budget:]),
+            "unresolved_questions": [*result["unresolved_questions"], *unresolved]}
+
+
 async def reconcile_candidates(plan: dict[str, Any], result: dict[str, Any],
                                host: TaskRuntime | None, *, additions: list[dict[str, Any]],
-                               reason: str) -> dict[str, Any]:
+                               reason: str, batch_size: int = DEFAULT_CANDIDATE_BATCH,
+                               verification_budget: int = DEFAULT_VERIFICATION_BUDGET) -> dict[str, Any]:
     """Append late candidates and verify uncovered claims before finalization.
 
     The authorized Lead supplies actual source-backed discoveries. This adapter
     does not invent a synthesis or classify a new risk. If risk/concerns change,
     reconcile/refreeze under the existing policy before calling this function.
     """
-    for key in ("review_id", "repository", "target", "changed_files", "risk_profile"):
-        if result.get(key) != plan.get(key):
-            raise TeamPlanningError("late candidate reconciliation target/plan changed")
-    if result.get("review_status") is not None:
-        raise TeamPlanningError("cannot modify a finalized review")
-    if not isinstance(additions, list) or len(additions) > 32:
-        raise TeamPlanningError("late candidate batch exceeds bounded size")
-    if not additions:
-        return result
+    _positive_budget(batch_size, "batch_size")
+    _positive_budget(verification_budget, "verification_budget")
+    _assert_checkpoint_target(plan, result)
+    if not isinstance(additions, list):
+        raise TeamPlanningError("late candidates must be an array")
     if result.get("candidate_reconciliation_blocked"):
         raise TeamPlanningError("previous candidate reconciliation stopped; retain its evidence")
+    if not additions and not result.get("candidate_verification_pending"):
+        return result
     if not isinstance(reason, str) or not reason.strip():
         raise TeamPlanningError("late candidate reconciliation needs material evidence rationale")
     repo = Path(plan["repository"]).resolve()
-    scope = plan["scope"]
-    try:
-        fresh = git_inventory(repo=repo, timeout=30, from_ref=scope.get("base_ref"),
-                              to_ref=scope.get("head_ref"), commit_ref=scope.get("commit_ref"),
-                              base_branch=scope.get("base_branch"))
-    except (GitScopeError, OSError) as exc:
-        raise TeamPlanningError("cannot verify frozen reconciliation target") from exc
-    if fresh["target"] != plan["target"] or fresh["changed_files"] != plan["changed_files"]:
-        raise TeamPlanningError("late candidate target is stale")
     prior = result.get("candidate_reconciliations", [])
     if not isinstance(prior, list):
         raise TeamPlanningError("invalid prior candidate reconciliation record")
@@ -885,15 +924,14 @@ async def reconcile_candidates(plan: dict[str, Any], result: dict[str, Any],
         candidates.append(deepcopy(candidate))
         seen.add(candidate["finding_id"])
     out = {**result, "raw_findings": candidates,
-           "candidate_reconciliations": [*prior, {"reason": reason,
-               "finding_ids": [f["finding_id"] for f in additions]}]}
+           "candidate_reconciliations": [*prior, *([{"reason": reason,
+               "finding_ids": [f["finding_id"] for f in additions]}] if additions else [])],
+           "candidate_verification_pending": []}
     def blocked(message: str) -> dict:
         # Retain newly discovered candidates even when verification fails.
         return {**out, "candidate_reconciliation_blocked": True,
                 "unresolved_questions": [*out["unresolved_questions"], message]}
 
-    if len(prior) >= MAX_VERIFICATION_ROUNDS - 1:
-        return blocked("late candidate reconciliation budget exhausted")
     if not _verifier_needed(plan, candidates):
         return out
     verification = result["independent_verification"]
@@ -910,17 +948,35 @@ async def reconcile_candidates(plan: dict[str, Any], result: dict[str, Any],
                or covered[f["finding_id"]].get("verification_status") == "unverified"]
     if not pending:
         return out
-    if len(rounds) >= MAX_VERIFICATION_ROUNDS:
-        return blocked("candidate verification budget exhausted")
     excluded = {m["task_id"] for m in result["team_members"]}
     excluded.update(r["task_id"] for r in rounds)
     excluded.update(f["source_task_id"] for f in candidates if f.get("source_task_id"))
-    try:
-        verifier, record = await _verify_candidate_batch(plan, host, pending, excluded)
-    except Exception as exc:
-        return blocked(f"late candidate verification failed ({type(exc).__name__})")
-    return {**out, "verifier": verifier,
-            "independent_verification": _verification_summary([*rounds, record])}
+    # Each iteration consumes a host budget unit and must make evidence
+    # progress. A pause preserves every candidate and completed round.
+    remaining = verification_budget
+    while pending:
+        out["candidate_verification_pending"] = [f["finding_id"] for f in pending]
+        if remaining == 0:
+            return out
+        try:
+            _assert_checkpoint_target(plan, out)
+            batch = pending[:batch_size]
+            verifier, record = await _verify_candidate_batch(plan, host, batch, excluded)
+            _assert_checkpoint_target(plan, out)
+        except Exception as exc:
+            return blocked(f"late candidate verification failed ({type(exc).__name__})")
+        rounds.append(record)
+        excluded.add(record["task_id"])
+        out = {**out, "verifier": verifier,
+               "independent_verification": _verification_summary(rounds)}
+        resolved = {item["finding_id"] for item in record["verified_findings"]
+                    if item["verification_status"] != "unverified"}
+        if not resolved:
+            return blocked("candidate verification made no material coverage progress")
+        pending = [f for f in pending if f["finding_id"] not in resolved]
+        remaining -= 1
+    out["candidate_verification_pending"] = []
+    return out
 
 
 def finalize(
@@ -963,6 +1019,10 @@ def finalize(
         reasons.append("lead did not reconcile complete Git file inventory")
     if context["target"].get("workspace_multiple_versions"):
         reasons.append("distinct staged/worktree versions cannot establish complete coverage")
+    if result.get("pending_relay_requests"):
+        reasons.append("material relay requests remain pending; resume collaboration")
+    if result.get("candidate_verification_pending") or result.get("candidate_reconciliation_blocked"):
+        reasons.append("material candidate verification remains pending or stopped")
     if result["specialist_uncertainties"]:
         reasons.append("specialist uncertainty requires lead disposition")
     raw = result.get("raw_findings", [])

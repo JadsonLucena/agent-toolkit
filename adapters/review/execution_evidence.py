@@ -35,9 +35,6 @@ def _strings(value: Any) -> bool:
     return isinstance(value, list) and bool(value) and all(_text(x) for x in value)
 
 
-MAX_VERIFICATION_ROUNDS = 4
-
-
 def candidate_digest(candidate: dict[str, Any]) -> str:
     """Bind the exact candidate payload, not just its reusable identifier."""
     return hashlib.sha256(json.dumps(candidate, sort_keys=True, ensure_ascii=False,
@@ -72,8 +69,8 @@ def _validate_candidate_verification(evidence: dict, verification: dict,
         rounds = verification.get("verification_rounds")
         if not raw and rounds is None:
             return  # existing empty-candidate records remain compatible
-        if not isinstance(rounds, list) or not rounds or len(rounds) > MAX_VERIFICATION_ROUNDS:
-            raise ExecutionEvidenceError("missing or excessive candidate verification rounds")
+        if not isinstance(rounds, list) or not rounds:
+            raise ExecutionEvidenceError("missing candidate verification rounds")
         covered: dict[str, str] = {}
         seen_tasks = set(first_pass_ids)
         seen_tasks.update(item["source_task_id"] for item in raw
@@ -301,7 +298,10 @@ def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = N
                 "team-relayed lacks Task/relay provenance")
     else:
         require(peer is False and transport == "none", "native-solo cannot claim team transport")
-    require(not evidence.get("unresolved_collaboration"), "unresolved material collaboration")
+    require(not evidence.get("unresolved_collaboration") and not evidence.get("pending_relay_requests"),
+            "unresolved material collaboration")
+    require(not evidence.get("candidate_verification_pending") and not evidence.get("candidate_reconciliation_blocked"),
+            "material candidate verification pending or stopped")
     require(not evidence.get("specialist_uncertainties"), "unresolved specialist uncertainty")
     if plan is not None:
         require(isinstance(plan, dict), "missing frozen team plan")
