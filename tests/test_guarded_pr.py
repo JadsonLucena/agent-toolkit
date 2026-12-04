@@ -11,7 +11,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "adapters" / "github"))
@@ -128,6 +128,19 @@ class GuardedPRTests(unittest.TestCase):
         self.assertTrue(result["signed_review_verified"])
         self.assertEqual({"lint", "tests"}, set(result["checks_passed"]))
         self.assertEqual(self.review_paths, result["changed_files"])
+
+    def test_signed_pass_with_confirmed_blocker_or_omitted_candidate_is_blocked(self):
+        candidate = {"finding_id": "C1", "severity": "high", "blocking": True}
+        blocker = {"id": "F1", "raw_source_ids": ["C1"],
+                   "verification_status": "confirmed", "lead_confirmed": True,
+                   "blocks_review": True, "disposition": "fix"}
+        for findings in ([blocker], []):
+            with self.subTest(findings=findings):
+                self.write_evidence(raw_findings=[candidate],
+                                    finding_dispositions={"C1": "confirmed"},
+                                    findings=findings)
+                with self.assertRaises(gate.GateError):
+                    self.preflight()
 
     def test_signed_pass_without_execution_metadata_is_blocked(self):
         self.write_evidence(risk_profile=None)
@@ -335,6 +348,84 @@ class GuardedPRTests(unittest.TestCase):
                 self.preflight()
         self.assertEqual(2, len(verified))
         self.assertEqual(verified[0], verified[1])
+
+    def planned_publication(self, plan, mock_invoke):
+        from adapters.github import planned_pr
+        event = {"base_ref": "main", "head_ref": "feature", "repository_ref": "fixture"}
+        with patch.object(planned_pr, "guarded_pr", gate), patch.object(
+                gate, "invoke", side_effect=mock_invoke):
+            return planned_pr.publish_planned_pr(
+                plan, event, repository_binding=lambda *_: "org/repo",
+                observe_pr=lambda event, outcome: {**event, "remote_pr_ref": outcome["created_pr_url"]},
+                repo=self.repo, base_ref="main", head_ref="feature", evidence_path=self.evidence,
+                signature_path=self.signature, trust_policy_path=self.check_policy,
+                title="Add feature", body_file=self.body)
+
+    def test_final_plan_authorization_cannot_outlive_signer_validity(self):
+        original = gate.verify_signature
+        checked = []
+        expired = False
+        plan = Mock()
+
+        def authorize(*args):
+            nonlocal expired
+            if plan.authorize_pr.call_count == 2:
+                expired = True
+            return {"repository": "fixture", "base_sha": self.base, "head_sha": self.head}
+
+        def verify(evidence, signature, reviewer, signers, repo):
+            checked.append((evidence, signature))
+            if expired:
+                raise gate.GateError("review evidence signature is invalid or signer is unauthorized")
+            return original(evidence, signature, reviewer, signers, repo)
+
+        plan.authorize_pr.side_effect = authorize
+        seen, mock_invoke = self.gh_mock()
+        with patch.object(gate, "verify_signature", side_effect=verify):
+            outcome = self.planned_publication(plan, mock_invoke)
+        self.assertEqual("blocked", outcome["status"])
+        self.assertIn("signer is unauthorized", outcome["reason"])
+        self.assertEqual(2, plan.authorize_pr.call_count)
+        self.assertEqual(4, len(checked))
+        self.assertTrue(all(pair == checked[0] for pair in checked))
+        self.assertEqual([], seen)
+        plan.confirm_pr.assert_not_called()
+
+    def test_final_plan_authorization_cannot_replace_frozen_trust_inputs(self):
+        for path in (self.evidence, self.signature, self.check_policy, self.allowed_signers):
+            with self.subTest(path=path.name):
+                original = path.read_bytes()
+                plan = Mock()
+
+                def authorize(*args):
+                    if plan.authorize_pr.call_count == 2:
+                        path.write_bytes(original + b" ")
+                    return {"repository": "fixture", "base_sha": self.base, "head_sha": self.head}
+
+                plan.authorize_pr.side_effect = authorize
+                seen, mock_invoke = self.gh_mock()
+                try:
+                    outcome = self.planned_publication(plan, mock_invoke)
+                    self.assertEqual("blocked", outcome["status"])
+                    self.assertIn("changed during verification", outcome["reason"])
+                    self.assertEqual([], seen)
+                    plan.confirm_pr.assert_not_called()
+                finally:
+                    path.write_bytes(original)
+
+    def test_final_authorization_and_signed_review_allow_publication_when_current(self):
+        plan = Mock()
+        plan.authorize_pr.return_value = {
+            "repository": "fixture", "base_sha": self.base, "head_sha": self.head}
+        seen, mock_invoke = self.gh_mock()
+        with patch.object(gate, "run_checks", wraps=gate.run_checks) as checks:
+            outcome = self.planned_publication(plan, mock_invoke)
+        self.assertEqual("passed", outcome["status"])
+        self.assertTrue(outcome["plan_confirmed"])
+        self.assertEqual(["create", "verify"], seen)
+        self.assertEqual(2, plan.authorize_pr.call_count)
+        checks.assert_called_once()
+        plan.confirm_pr.assert_called_once()
 
     def test_nested_remote_branch_matches_only_exact_ref(self):
         git(self.remote, "update-ref", "refs/heads/x/feature", self.head)

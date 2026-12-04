@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from git_scope import GitScopeError, git_inventory
-from execution_evidence import ExecutionEvidenceError, validate_execution
+from execution_evidence import ExecutionEvidenceError, validate_execution, validate_finding_integrity
 
 MAX_EVIDENCE_BYTES = 4 * 1024 * 1024
 
@@ -25,7 +25,11 @@ def read_json(path: Path) -> dict[str, Any]:
     try:
         if path.stat().st_size > MAX_EVIDENCE_BYTES:
             raise EvidenceError("review evidence/context exceeds size limit")
-        value = json.loads(path.read_text(encoding="utf-8"))
+        with path.open("rb") as stream:
+            payload = stream.read(MAX_EVIDENCE_BYTES + 1)
+        if len(payload) > MAX_EVIDENCE_BYTES:
+            raise EvidenceError("review evidence/context exceeds size limit")
+        value = json.loads(payload.decode("utf-8"))
     except (OSError, UnicodeError, ValueError) as exc:
         raise EvidenceError("cannot read review evidence/context JSON") from exc
     if not isinstance(value, dict):
@@ -160,6 +164,8 @@ def validate_evidence(
     if verdict == "FAIL" and any(item.get("lead_confirmed") is not True for item in blockers):
         raise EvidenceError("confirmed blocking finding requires lead_confirmed=true and direct source inspection")
     if verdict == "PASS":
+        if context["target"].get("workspace_multiple_versions"):
+            raise EvidenceError("PASS cannot establish coverage of distinct staged/worktree versions")
         if (evidence.get("coverage_status") != "complete" or reviewed != expected
                 or unreviewed or blockers or material_questions):
             raise EvidenceError("reviewer claimed PASS without complete native review evidence/coverage")
@@ -167,6 +173,10 @@ def validate_evidence(
         raise EvidenceError("confirmed blockers take precedence as FAIL; retain unresolved questions")
     if verdict == "FAIL" and not blockers:
         raise EvidenceError("FAIL requires blocking findings")
+    try:
+        validate_finding_integrity(evidence)
+    except ExecutionEvidenceError as exc:
+        raise EvidenceError(str(exc)) from exc
     risk = context.get("review_risk_profile")
     plan = context.get("team_plan")
     if verdict == "PASS" and (not isinstance(plan, dict) or risk not in ("R0", "R1", "R2", "R3")):

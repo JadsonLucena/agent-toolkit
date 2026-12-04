@@ -46,6 +46,8 @@ exists, this wrapper additionally rejects differences from the protected
 check list. The protected policy, not a user-supplied manifest, selects the
 actual commands run.
 
+Checks run in a disposable local clone checked out at the exact proposed head, not in the author's working tree. Ignored local files and index flags are not copied; the protected commands must provision any required dependencies or submodules. The original checkout must also have verifiable index flags. This is source isolation, not hermetic execution, a credential sandbox, or proof against a concurrent/malicious check process; the trusted host must protect execution and Git configuration.
+
 An SSH allowed-signers file contains a principal and a public key per line:
 
 ```text
@@ -105,7 +107,12 @@ The remote ref query uses `git ls-remote <remote> refs/heads/<branch>` without
 version-dependent branch-filter options; exact returned ref and SHA are checked
 separately. The original frozen signature is verified **again after checks**
 so an OpenSSH allowed-signer validity window expiring during checks blocks
-publication, without reopening a substituted signature.
+publication, without reopening a substituted signature. Both publication
+entrypoints also revalidate the original evidence, signature and protected
+trust inputs immediately before invoking creation, after reference checks
+and any final host authorization. They do not rerun successful checks or
+accept a replacement signed record. A failed revalidation blocks creation;
+the remaining external race is subject to the trusted host's controls.
 
 **The SSH signature authenticates the signing key, not human independence by
 itself.** Trusted reviewer provisioning, private-key custody, author-to-signer
@@ -207,3 +214,21 @@ repository/head/base with the signed gate result and revalidate actual remote
 identity. The existing CLI alone does not authenticate plan approval or
 classify retrospective provenance; do not claim that it enforces the whole
 plan workflow. No Draft or direct CLI bypass is permitted in a protected host.
+
+For a host that enforces planned work, `adapters.github.planned_pr.publish_planned_pr`
+is the reference Python composition entrypoint. Supply the protected PlanGate,
+its approved operation event, a host-owned mapping of plan repository identity
+to the trusted GitHub repository, and a host callback that attests the
+observed remote PR. The function runs the signed gate, authorizes the plan
+against the same repo/head/base after checks, revalidates approval before
+creation, rechecks the original signed Review and protected trust inputs
+after that final authorization, verifies the external result and confirms
+it with PlanGate. A
+failed confirmation after creation reports `created_unverified`; an uncertain
+creation is never automatically repeated.
+
+The host decides applicability from authoritative workflow state, not an
+implementation-agent flag. It must restrict direct CLI/API access when this
+composition is required, authenticate callback observations and hold exclusive
+operation control. Reference rechecks narrow but cannot eliminate the remote
+race; GitHub does not provide an atomic plan/review/branch transaction.

@@ -183,6 +183,107 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
             await team.reconcile_candidates(plan, blocked, host, additions=[candidate("F4")],
                                             reason="would exceed stopped investigation")
 
+    async def test_large_late_candidate_inventory_is_processed_in_order_without_loss(self):
+        plan = self.plan()
+        host = self.host()
+        original = host.task_batch
+        async def batch(requests):
+            replies = await original(requests)
+            if requests[0]["role"] == "finding-verifier":
+                replies[0]["task_id"] = f"verifier-{len(host.batches)}"
+                replies[0]["verified_findings"] = [
+                    {"finding_id": f["finding_id"], "verification_status": "refuted",
+                     "location": f["location"], "source_evidence": "Inspected fixture source"}
+                    for f in requests[0]["findings_to_falsify"]]
+            return replies
+        host.task_batch = batch
+        result = await team.execute(plan, host)
+        candidates = [
+            {"finding_id": f"F{i}", "location": "payments.py:1",
+             "claim": "Potential fixture defect", "trigger": "fixture",
+             "evidence": "payments.py:1", "consequence": "fixture",
+             "severity": "high", "confidence": "medium", "discovery_origin": "lead-synthesis"}
+            for i in range(33)]
+        reconciled = await team.reconcile_candidates(plan, result, host, additions=candidates,
+                                                     reason="large fixture inventory")
+        self.assertEqual([f["finding_id"] for f in candidates],
+                         [f["finding_id"] for f in reconciled["raw_findings"]])
+        self.assertEqual([32, 1], [len(x[0]["findings_to_falsify"]) for x in host.batches
+                         if x[0]["role"] == "finding-verifier" and x[0]["findings_to_falsify"]])
+        self.assertFalse(reconciled.get("candidate_reconciliation_blocked", False))
+        # A one-round slice pauses with pending IDs, not a permanent failure.
+        more = [{**c, "finding_id": "new-" + c["finding_id"]} for c in candidates]
+        paused = await team.reconcile_candidates(plan, reconciled, host, additions=more,
+                                                  reason="budget exhaustion fixture", verification_budget=1)
+        self.assertEqual(66, len(paused["raw_findings"]))
+        self.assertEqual(["new-F32"], paused["candidate_verification_pending"])
+        resumed = await team.reconcile_candidates(plan, paused, host, additions=[],
+                                                  reason="host grants continuation", verification_budget=1)
+        self.assertEqual([], resumed["candidate_verification_pending"])
+        self.assertEqual(5, len(resumed["independent_verification"]["verification_rounds"]))
+        dispositions = {item["finding_id"]: "refuted" for item in resumed["raw_findings"]}
+        proof = team.finalize(resumed, self.ctx, self.repo, plan=plan,
+            investigations=investigations(plan["n_justification"]["distinct_concerns"], "payments.py"),
+            review_rationale="Synthetic fixture", lead_reviewed_files=list(self.ctx["changed_files"]),
+            lead_independent=True, verified_blockers=[], unresolved_material=[],
+            finding_dispositions=dispositions)
+        self.assertEqual("PASS", proof["review_status"], proof["unresolved_questions"])
+
+    async def test_relay_budget_pauses_without_discarding_and_resumes(self):
+        plan = self.plan()
+        host = self.host(requests=True)
+        original = host.task_batch
+
+        async def batch(requests):
+            replies = await original(requests)
+            for reply in replies:
+                if reply["relay_requests"]:
+                    request = reply["relay_requests"][0]
+                    reply["relay_requests"] = [{**request, "subject": f"Question {i}"} for i in range(35)]
+            return replies
+
+        host.task_batch = batch
+        paused = await team.execute(plan, host, relay_budget=30)
+        self.assertEqual(5, len(paused["pending_relay_requests"]))
+        self.assertEqual(90, len(paused["peer_threads"]))
+        proof = team.finalize(paused, self.ctx, self.repo, plan=plan,
+            investigations=investigations(plan["n_justification"]["distinct_concerns"], "payments.py"),
+            review_rationale="Synthetic fixture", lead_reviewed_files=list(self.ctx["changed_files"]),
+            lead_independent=True, verified_blockers=[], unresolved_material=[])
+        self.assertEqual("INCOMPLETE", proof["review_status"])
+        resumed = await team.resume_relay(plan, paused, host, relay_budget=5)
+        self.assertEqual([], resumed["pending_relay_requests"])
+        self.assertEqual(105, len(resumed["peer_threads"]))
+        self.assertEqual(70, len(host.resumed))
+
+    async def test_no_progress_stops_candidate_reconciliation(self):
+        plan = self.plan()
+        host = self.host()
+        original = host.task_batch
+
+        async def batch(requests):
+            replies = await original(requests)
+            if requests[0]["role"] == "finding-verifier":
+                replies[0]["task_id"] = f"verifier-{len(host.batches)}"
+                replies[0]["verified_findings"] = [
+                    {"finding_id": f["finding_id"], "verification_status": "unverified",
+                     "location": f["location"], "source_evidence": "Insufficient fixture evidence"}
+                    for f in requests[0]["findings_to_falsify"]]
+            return replies
+
+        host.task_batch = batch
+        result = await team.execute(plan, host)
+        candidate = {"finding_id": "F1", "location": "payments.py:1",
+                     "claim": "Potential fixture defect", "trigger": "fixture",
+                     "evidence": "payments.py:1", "consequence": "fixture",
+                     "severity": "high", "confidence": "medium", "discovery_origin": "lead-synthesis"}
+        stopped = await team.reconcile_candidates(plan, result, host, additions=[candidate],
+                                                  reason="fixture", verification_budget=10)
+        self.assertTrue(stopped["candidate_reconciliation_blocked"])
+        self.assertEqual(["F1"], stopped["candidate_verification_pending"])
+        self.assertIn("candidate verification made no material coverage progress", stopped["unresolved_questions"])
+        self.assertEqual(3, len(host.batches))
+
     async def test_r0_native_zero_lenses(self):
         plan = self.plan("R0", ["correctness"], tasks=True)
         self.assertEqual([], plan["selected_roles"])
@@ -330,7 +431,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
     async def test_live_audit_bound_preserves_complete_exchange_and_pass(self):
         from execution_evidence import validate_execution
 
-        limit = team.MAX_RELAY_REQUESTS
+        limit = team.DEFAULT_RELAY_BATCH
         for prefix, gap in ((limit - 2, 0), (limit - 1, 0), (limit, 0), (0, limit)):
             with self.subTest(prefix=prefix, gap=gap):
                 plan = self.plan(direct=True)
@@ -351,7 +452,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
                 result = await team.execute(plan, host)
                 self.assertEqual("team-live", result["execution_mode"])
                 ledger = result["peer_threads"]
-                self.assertEqual(limit, len(ledger))
+                self.assertEqual(prefix + gap + 2, len(ledger))
                 self.assertTrue(all("body" not in event for event in ledger))
                 messages = [event["message_id"] for event in ledger]
                 self.assertEqual(len(messages), len(set(messages)))
@@ -376,7 +477,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         async def incomplete_audit(review_id):
             request, response = await original(review_id)
             return ([{**request, "kind": "observation", "message_id": f"obs-{i}"}
-                     for i in range(team.MAX_RELAY_REQUESTS)]
+                     for i in range(team.DEFAULT_RELAY_BATCH)]
                     + [request, {**response, "response_to": "unrelated-message"}])
 
         host.direct_message_audit = incomplete_audit
