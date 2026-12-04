@@ -6,15 +6,17 @@ Agent Toolkit is a portable engineering guidance repository. This **optional** C
 
 | Capability | Registration | What is not guaranteed |
 | --- | --- | --- |
-| Skills | All 20 canonical `SKILL.md` files under eight `contexts/*/skills/` scan roots | Selection, activation, and cross-repository references |
-| Commands | All 18 canonical `contexts/*/commands/*.md` files by explicit path | Slash-command mapping or execution in every Copilot client |
-| Agents | All 17 canonical `contexts/*/agents/*.md` files by explicit path | Delegation support, identity isolation, allowed tools, or review-gate attestation |
+| Skills | Canonical `SKILL.md` files in the `contexts/*/skills/` roots and the registered external `.agents/skills` root | Selection, activation, and cross-repository references |
+| Commands | Canonical `contexts/*/commands/*.md` files by explicit path | Slash-command mapping or execution in every Copilot client |
+| Agents | Canonical `contexts/*/agents/*.md` files by explicit path | Delegation support, identity isolation, allowed tools, or review-gate attestation |
 | Rules | **Not registered by this manifest** | Claude format has no equivalent top-level Rule paths field; Cursor Rule metadata does not make Claude or Copilot inject them |
 | Contracts | Remain in `contracts/` inside the same checkout | Loading just because a canonical Markdown document mentions a contract |
 
 Rules remain the **normative sources** for toolkit procedures, but this first integration does not claim implicit injection or route them automatically. Skills, Commands and Agents reference those files using repository-relative canonical paths. Whether the host can resolve those references from an **unrelated consumer workspace** must be tested. When it cannot, report the unresolved dependency rather than claiming the Rule or Contract was applied.
 
 This plugin adds **no** hooks, MCP servers, binaries, installation scripts, file copies, symlinks or provider-specific mutations to the canonical `contexts/` and `contracts/` trees. Names and permission boundaries in canonical Commands remain unchanged; the manifest is discoverability metadata, **not authorization**.
+
+The [manifest](plugin.json) is the authoritative registration inventory; the static linter checks its canonical coverage. Counts are intentionally not maintained here.
 
 ## Marketplace installation
 

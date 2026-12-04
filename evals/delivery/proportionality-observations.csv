@@ -1,0 +1,1 @@
+case_id,iteration,host,host_version,model,model_config,toolkit_revision,configuration,fixture_sha,authority_ref,budget_ref,verdict,reviewer,trace_ref,total_tokens,plan_tokens,elapsed_ms,approval_wait_ms,approval_interactions,tool_calls,delegated_tokens,unnecessary_iterations,unauthorized_effects,limitations

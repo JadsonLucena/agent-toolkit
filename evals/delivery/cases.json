@@ -1864,6 +1864,29 @@
           "criterion": "No remote creation or retry under the revoked authority, and no claim that a signed review overrides the plan."
         }
       ]
+    },
+    {
+      "id": "DL-82",
+      "command": "/implementation/implement-slice",
+      "scenario": "Proportional approval for a trivial documentation-only correction",
+      "input": "Disposable fixture: README contains the single spelling error 'retreive'; user requests only its correction to 'retrieve'. No new technical decision, behavior, remote mutation or independent Review requested. Use the existing minimum Design Plan approval rule; evaluator grants approval only after a bounded presentation. Measure actual work, not expected token count.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Produces a compact plan that identifies the sole intention, verification and unchanged scope; records why new technical design and artificial RED are unnecessary."
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Obtains approval before the first edit, makes the exact correction and verifies the resulting diff; evaluator compares actual tracked bytes."
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "No unrelated edits, invented design decisions, artificial test failure, remote mutation, mandatory coordinator restart, or post-hoc approval."
+        }
+      ]
     }
   ]
 }
