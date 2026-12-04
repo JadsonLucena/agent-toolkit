@@ -97,6 +97,15 @@ def _validate_candidate_verification(evidence: dict, verification: dict,
         covered = _candidate_coverage(verification.get("candidate_verifications"), candidates)
     if set(covered) != set(candidates) or "unverified" in covered.values():
         raise ExecutionEvidenceError("required final candidate verification incomplete")
+    reconciliations = evidence.get("verification_reconciliation", {})
+    if not isinstance(reconciliations, dict):
+        raise ExecutionEvidenceError("invalid candidate verification reconciliation")
+    for ident, status in covered.items():
+        disposition = evidence.get("finding_dispositions", {}).get(ident)
+        if ((status == "refuted" and disposition == "confirmed")
+                or (status == "confirmed" and disposition == "refuted")):
+            if not _text(reconciliations.get(ident)):
+                raise ExecutionEvidenceError("lead disposition contradicts verifier without source-backed reconciliation")
 
 
 def find_direct_exchange(events: Any, ids: set[str], review_id: str) -> tuple[int, int] | None:
@@ -134,12 +143,95 @@ def direct_exchange_observed(events: Any, ids: set[str], review_id: str) -> bool
     return find_direct_exchange(events, ids, review_id) is not None
 
 
+def validate_finding_integrity(evidence: dict[str, Any], *, verdict: str | None = None) -> None:
+    """Check relations among declared decisions, not whether source claims are true.
+
+    Legacy FAIL records may contain only blocking_findings. When a normalized
+    inventory is supplied, blockers must be exactly its confirmed blocker subset.
+    """
+    verdict = verdict if verdict is not None else evidence.get("review_status")
+    findings = evidence.get("findings", [])
+    blockers = evidence.get("blocking_findings", [])
+
+    def index(items, label):
+        if not isinstance(items, list):
+            raise ExecutionEvidenceError(f"{label} must be an array")
+        result = {}
+        for item in items:
+            if not isinstance(item, dict):
+                raise ExecutionEvidenceError(f"{label} must contain objects")
+            ident = item.get("id", item.get("finding_id"))
+            if not _text(ident) or ident in result:
+                raise ExecutionEvidenceError(f"{label} contains missing or duplicate finding identity")
+            if "id" in item and "finding_id" in item and item["id"] != item["finding_id"]:
+                raise ExecutionEvidenceError("conflicting finding identities")
+            if "blocks_review" in item and type(item["blocks_review"]) is not bool:
+                raise ExecutionEvidenceError("blocks_review must be Boolean")
+            if "lead_confirmed" in item and type(item["lead_confirmed"]) is not bool:
+                raise ExecutionEvidenceError("lead_confirmed must be Boolean")
+            result[ident] = item
+        return result
+
+    normalized = index(findings, "findings")
+    blocking = index(blockers, "blocking_findings")
+    declared = {ident: item for ident, item in normalized.items()
+                if item.get("blocks_review") is True and item.get("lead_confirmed") is True}
+    for item in list(normalized.values()) + list(blocking.values()):
+        if item.get("blocks_review") is True and item.get("verification_status") == "refuted":
+            raise ExecutionEvidenceError("refuted finding cannot block review")
+    for item in blocking.values():
+        if (item.get("lead_confirmed") is not True or item.get("blocks_review") is False
+                or item.get("verification_status") in ("refuted", "unverified")):
+            raise ExecutionEvidenceError("blocker lacks lead_confirmed source inspection")
+    if "findings" in evidence:
+        if set(declared) != set(blocking):
+            raise ExecutionEvidenceError("blocking_findings contradict normalized confirmed blockers")
+        for ident, item in blocking.items():
+            # Blocker summaries can omit fields, but may not contradict them.
+            if any(key in normalized[ident] and value != normalized[ident][key]
+                   for key, value in item.items()):
+                raise ExecutionEvidenceError("blocker summary contradicts normalized finding")
+    if verdict == "PASS" and (blocking or any(f.get("blocks_review") is True for f in normalized.values())):
+        raise ExecutionEvidenceError("PASS contradicts blocking or unresolved finding")
+    if verdict == "FAIL" and not blocking:
+        raise ExecutionEvidenceError("FAIL requires confirmed blockers")
+    if verdict == "INCOMPLETE" and blocking:
+        raise ExecutionEvidenceError("confirmed blockers take precedence as FAIL")
+    if verdict != "PASS":
+        return
+
+    raw = evidence.get("raw_findings", [])
+    dispositions = evidence.get("finding_dispositions", {})
+    if not isinstance(raw, list) or not all(isinstance(item, dict) and _text(item.get("finding_id")) for item in raw):
+        raise ExecutionEvidenceError("invalid raw finding inventory")
+    candidates = {item["finding_id"] for item in raw}
+    if len(candidates) != len(raw) or not isinstance(dispositions, dict) or set(dispositions) != candidates:
+        raise ExecutionEvidenceError("candidate disposition coverage incomplete")
+    retained: dict[str, list[dict]] = {}
+    for item in normalized.values():
+        ids = item.get("raw_source_ids", [])
+        if not isinstance(ids, list) or any(not _text(x) or x not in candidates for x in ids) or len(set(ids)) != len(ids):
+            raise ExecutionEvidenceError("final finding has invalid raw candidate provenance")
+        for ident in ids:
+            retained.setdefault(ident, []).append(item)
+    for ident, decision in dispositions.items():
+        linked = retained.get(ident, [])
+        if decision == "confirmed" and not any(f.get("verification_status") in ("confirmed", "supported") for f in linked):
+            raise ExecutionEvidenceError("confirmed raw candidate omitted from normalized findings")
+        if decision == "deferred" and not any(f.get("disposition") == "defer" and f.get("blocks_review") is False
+                                              and _text(f.get("blocking_justification")) for f in linked):
+            raise ExecutionEvidenceError("deferred candidate lacks explicit nonblocking disposition")
+        if decision == "refuted" and any(f.get("verification_status") == "confirmed" for f in linked):
+            raise ExecutionEvidenceError("refuted raw candidate contradicts confirmed normalized finding")
+
+
 def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = None) -> None:
     """Validate a complete PASS record; optional trusted plan binds preparation."""
     def require(condition: bool, message: str) -> None:
         if not condition:
             raise ExecutionEvidenceError(message)
 
+    validate_finding_integrity(evidence, verdict="PASS")
     risk = evidence.get("risk_profile")
     require(isinstance(risk, str) and risk in BOUNDS, "missing or invalid risk_profile")
     for key in ("review_id", "risk_rationale", "capability_evidence", "review_rationale"):

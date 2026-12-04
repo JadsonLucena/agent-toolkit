@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import Any
 
 from git_scope import GitScopeError, git_inventory
-from execution_evidence import ExecutionEvidenceError, validate_execution
+from execution_evidence import ExecutionEvidenceError, validate_execution, validate_finding_integrity
 
 MAX_EVIDENCE_BYTES = 4 * 1024 * 1024
 
@@ -169,6 +169,10 @@ def validate_evidence(
         raise EvidenceError("confirmed blockers take precedence as FAIL; retain unresolved questions")
     if verdict == "FAIL" and not blockers:
         raise EvidenceError("FAIL requires blocking findings")
+    try:
+        validate_finding_integrity(evidence)
+    except ExecutionEvidenceError as exc:
+        raise EvidenceError(str(exc)) from exc
     risk = context.get("review_risk_profile")
     plan = context.get("team_plan")
     if verdict == "PASS" and (not isinstance(plan, dict) or risk not in ("R0", "R1", "R2", "R3")):
