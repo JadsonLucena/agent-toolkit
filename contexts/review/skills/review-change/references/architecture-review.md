@@ -15,6 +15,8 @@ additional gate.
 * Challenge speculative abstraction, incidental persistence-to-domain mirroring and shared models that couple otherwise independently evolving contexts **only when concrete change consequences are demonstrated**. Do not demand DDD, SOLID, CQRS, hexagonal layers or other pattern conformity by style.
 * Apply the Documentation Consistency and Drift policy in `contexts/review/rules/code-review.md` to affected architecture, deployment, configuration, migration and operational guidance; record source-grounded findings for the single Lead verdict.
 
+For material relational decomposition or migration, trace accepted dependencies, keys, ownership and preservation obligations to the actual constraints and affected consumers; investigate missing/spurious facts and incompatible intermediate states. Use the Design evidence and existing Review policy, not a preferred normal form as a finding criterion.
+
 ## Investigation Reference
 
 Discover repository-owned, versioned conventions and honor their evidence/severity policy in `contexts/review/rules/code-review.md`. For applicable architectural concerns, ask:

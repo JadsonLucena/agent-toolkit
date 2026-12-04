@@ -114,6 +114,10 @@ For approved `If-Match` concurrency contracts, check current, stale and weak val
 
 For collection queries, challenge deterministic sorting under equal keys, correct filter/authorization scope **before** pagination, stable continuation semantics under insertion/deletion/update, token tampering or changed criteria, allowed field projection, expansion depth, empty/end pages and page-size limits. An in-memory test cannot establish production index cost, consistent snapshot isolation or access control at a real database boundary. Apply only tests justified by the selected contract and concrete risks; absence of HATEOAS, keyset or a particular JSON format is not itself a failed test.
 
+## Relational Data and Migration Tests (Conditional)
+
+For material relational or derived-data changes, derive verification from accepted data semantics and design decisions. Inspect and challenge applicable keys, dependencies, constraints and preservation of facts; use representative counterexamples for missing/spurious tuples, duplicate identities, nulls and concurrency. For migrations, cover relevant backfill, mixed-version reads/writes, partial failure, restart/recovery and historical facts; check integrated intermediate states, not just the final schema. For derived data, verify freshness, source-of-truth reconciliation, replay/order and rebuild where promised. Use an isolated instance of the production database engine when database semantics determine the result. A sample or mock does not prove a functional dependency, lossless decomposition, isolation or query cost; combine appropriate analysis with observed verification. Do not require a preferred normal form, migration or database test when unrelated to the change.
+
 ## Regression and Characterization
 
 * When fixing a defect, add a regression test that fails before the fix and passes after it whenever practical; confirm the pre-fix failure is caused by the defect, not test setup, configuration, or unrelated errors.
