@@ -144,6 +144,8 @@ Each finding should include:
 
 Preserve refuted/rejected findings and their reason in a compact audit record, so consolidation never silently drops an allegation. New optional finding fields remain backward-compatible; the absence of a field never justifies claiming a mitigation.
 
+Workspace inventories distinguish staged, unstaged and untracked paths. A path with distinct index and working-tree versions cannot be counted as fully reviewed by the current per-path coverage record; reconcile the versions or report incomplete coverage. Hidden index flags make workspace freshness unverifiable. Committed comparisons remain pinned to their immutable commits.
+
 ## Verification and Review Verdict
 
 Record deterministic checks separately:

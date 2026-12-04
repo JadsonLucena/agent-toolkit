@@ -160,6 +160,8 @@ def validate_evidence(
     if verdict == "FAIL" and any(item.get("lead_confirmed") is not True for item in blockers):
         raise EvidenceError("confirmed blocking finding requires lead_confirmed=true and direct source inspection")
     if verdict == "PASS":
+        if context["target"].get("workspace_multiple_versions"):
+            raise EvidenceError("PASS cannot establish coverage of distinct staged/worktree versions")
         if (evidence.get("coverage_status") != "complete" or reviewed != expected
                 or unreviewed or blockers or material_questions):
             raise EvidenceError("reviewer claimed PASS without complete native review evidence/coverage")

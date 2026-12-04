@@ -24,6 +24,7 @@ from typing import Any
 # Import the installed toolkit's sibling validator, not the reviewed repository.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "review"))
 from execution_evidence import ExecutionEvidenceError, validate_execution
+from git_scope import GitScopeError, reject_unsafe_index
 
 REQUIRED_CHECKS = {"lint", "tests"}
 MAX_EVIDENCE_BYTES = 2_000_000
@@ -269,6 +270,13 @@ def remote_head(repo: Path, remote: str, branch: str, expected: str, what: str) 
     if matches != [[expected, full_ref]]:
         raise GateError(f"remote {what} does not match reviewed {what}")
 
+def require_safe_index(repo: Path) -> None:
+    try:
+        reject_unsafe_index(repo, 30)
+    except GitScopeError as exc:
+        raise GateError(str(exc)) from exc
+
+
 def require_checkout(
     repo: Path, base_ref: str, head_ref: str, trust_policy_path: Path, remote: str,
 ) -> dict[str, Any]:
@@ -284,6 +292,7 @@ def require_checkout(
     }
     if commit(repo, "HEAD") != state["head"]:
         raise GateError("must check out the exact proposed PR head")
+    require_safe_index(repo)
     if git(repo, "status", "--porcelain=v1", "--untracked-files=all"):
         raise GateError("dirty worktree: checks would not validate proposed head")
     remote_head(repo, remote, base_ref, state["base"], "base")
@@ -295,6 +304,7 @@ def recheck_checkout(
     state: dict[str, Any], base_ref: str, head_ref: str, remote: str, trust_policy_path: Path,
 ) -> None:
     repo, base, head = state["repo"], state["base"], state["head"]
+    require_safe_index(repo)
     if commit(repo, "HEAD") != head or git(repo, "status", "--porcelain=v1", "--untracked-files=all"):
         raise GateError("repository changed during verification")
     remote_head(repo, remote, head_ref, head, "head")
@@ -315,10 +325,28 @@ def run_checks(state: dict[str, Any], timeout: int) -> list[str]:
         env["HOME"] = home
         env["XDG_CONFIG_HOME"] = home
         env["XDG_CACHE_HOME"] = home
-        completed = []
-        for name, argv in state["checks"].items():
-            invoke(argv, state["repo"], timeout, env=env)
-            completed.append(name)
+        # Use a fresh local clone, without copying ignored files, index flags,
+        # local configuration or hooks from the author's checkout. This is
+        # source isolation, not a sandbox for executing untrusted code.
+        with tempfile.TemporaryDirectory(prefix="agent-toolkit-check-source-") as directory:
+            source = Path(directory) / "source"
+            invoke(["git", "-c", "core.hooksPath=/dev/null", "clone", "--no-local",
+                    "--no-checkout", "--", str(state["repo"]), str(source)],
+                   Path(directory), timeout, env=env)
+            invoke(["git", "-c", "core.hooksPath=/dev/null", "checkout", "--detach",
+                    state["head"]], source, timeout, env=env)
+            if commit(source, "HEAD") != state["head"]:
+                raise GateError("isolated checks source does not match proposed head")
+            completed = []
+            for name, argv in state["checks"].items():
+                require_safe_index(source)
+                if commit(source, "HEAD") != state["head"] or git(source, "status", "--porcelain=v1", "--untracked-files=no"):
+                    raise GateError("isolated tracked source changed before checks")
+                invoke(argv, source, timeout, env=env)
+                completed.append(name)
+            require_safe_index(source)
+            if commit(source, "HEAD") != state["head"] or git(source, "status", "--porcelain=v1", "--untracked-files=no"):
+                raise GateError("isolated tracked source changed during checks")
     return completed
 
 

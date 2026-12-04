@@ -43,6 +43,13 @@ def _reject_dirty_submodule(repo: Path, timeout: int) -> None:
         raise GitScopeError("dirty submodule is not a stable review target")
 
 
+def reject_unsafe_index(repo: Path, timeout: int) -> None:
+    """Reject index flags that suppress worktree inspection, including sparse checkout."""
+    flags = git(["ls-files", "-v", "-z"], cwd=repo, timeout=timeout)
+    if any(entry and not entry.startswith(b"H ") for entry in flags.split(b"\x00")):
+        raise GitScopeError("Git assume-unchanged/skip-worktree or unsupported index flags make workspace freshness unverifiable")
+
+
 def workspace_fingerprint(repo: Path, timeout: int) -> str:
     """Hash HEAD, index, tracked worktree diff, and untracked bytes read-only.
 
@@ -50,13 +57,15 @@ def workspace_fingerprint(repo: Path, timeout: int) -> str:
     A dirty submodule is rejected: its contents are absent from that hash.
     No Git writes (including write-tree), OCR imports or symlink traversal.
     """
+    reject_unsafe_index(repo, timeout)
     _reject_dirty_submodule(repo, timeout)
     digest = hashlib.sha256()
     for label, args in (
         (b"head", ["rev-parse", "--verify", "HEAD"]),
         (b"index", ["ls-files", "--stage", "-z"]),
         (b"status", ["status", "--porcelain=v1", "-z", "--untracked-files=all"]),
-        (b"tracked", ["diff", "--no-ext-diff", "--no-textconv", "--binary", "HEAD"]),
+        (b"staged", ["diff", "--cached", "--no-ext-diff", "--no-textconv", "--binary", "HEAD"]),
+        (b"unstaged", ["diff", "--no-ext-diff", "--no-textconv", "--binary"]),
     ):
         data = git(args, cwd=repo, timeout=timeout)
         digest.update(label + b"\x00" + len(data).to_bytes(8, "big") + data)
@@ -89,7 +98,8 @@ def workspace_fingerprint(repo: Path, timeout: int) -> str:
                 raise GitScopeError("unsupported untracked workspace object")
         except OSError as exc:
             raise GitScopeError(f"cannot fingerprint untracked file: {type(exc).__name__}") from exc
-        digest.update(b"untracked\x00" + raw + b"\x00" + tag + b"\x00" + payload)
+        digest.update(b"untracked\x00" + raw + b"\x00" + tag + b"\x00"
+                      + stat.S_IMODE(mode).to_bytes(4, "big") + payload)
     return digest.hexdigest()
 
 
@@ -159,11 +169,27 @@ def git_inventory(
         raw = git(["diff", "--no-ext-diff", "--no-textconv", "--no-renames",
                    "--name-only", "-z", merge_base, tip], cwd=repo, timeout=timeout)
     else:
-        raw = git(["diff", "--no-ext-diff", "--no-textconv", "--no-renames",
-                   "--name-only", "-z", "HEAD"], cwd=repo, timeout=timeout)
-        raw += git(["ls-files", "--others", "--exclude-standard", "-z"], cwd=repo, timeout=timeout)
+        fingerprint = workspace_fingerprint(repo, timeout)
+        staged = git(["diff", "--cached", "--no-ext-diff", "--no-textconv", "--no-renames",
+                      "--name-only", "-z", "HEAD"], cwd=repo, timeout=timeout)
+        unstaged = git(["diff", "--no-ext-diff", "--no-textconv", "--no-renames",
+                        "--name-only", "-z"], cwd=repo, timeout=timeout)
+        untracked = git(["ls-files", "--others", "--exclude-standard", "-z"], cwd=repo, timeout=timeout)
+        def paths(data: bytes) -> list[str]:
+            return sorted(os.fsdecode(path) for path in data.split(b"\x00") if path)
+        sources = {"staged": paths(staged), "unstaged": paths(unstaged), "untracked": paths(untracked)}
+        target["workspace_sources"] = sources
+        # The current per-path review contract cannot attest to two distinct
+        # versions of a path. Fail closed at PASS rather than discard either.
+        overlapping = sorted(set(sources["staged"]) & (set(sources["unstaged"]) | set(sources["untracked"])))
+        target["workspace_multiple_versions"] = overlapping
+        if overlapping:
+            warnings.append("Staged and worktree versions differ; reconcile before claiming complete PASS.")
+        raw = staged + unstaged + untracked
     names = [x.decode("utf-8", "surrogateescape") for x in raw.split(b"\x00") if x]
     target["workspace_unpinned"] = mode == "workspace"
     if mode == "workspace":
-        target["workspace_fingerprint_sha256"] = workspace_fingerprint(repo, timeout)
+        if fingerprint != workspace_fingerprint(repo, timeout) or head != git_commit("HEAD", repo, timeout):
+            raise GitScopeError("workspace changed while establishing review inventory")
+        target["workspace_fingerprint_sha256"] = fingerprint
     return {"mode": mode, "target": target, "changed_files": sorted(set(names)), "warnings": warnings}
