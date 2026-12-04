@@ -12,7 +12,7 @@ import uuid
 from pathlib import Path
 from typing import Any, Protocol
 
-from git_scope import GitScopeError, git as git_bytes, git_inventory
+from git_scope import GitScopeError, MAX_OUTPUT_BYTES, git as git_bytes, git_inventory
 
 # Stable semantic concerns, with one specialist per distinct investigation.
 from execution_evidence import (
@@ -371,6 +371,44 @@ def _validate_specification_obligations(obligations: Any) -> None:
             raise TeamPlanningError("unverified specification obligation lacks limitations")
 
 
+def _observation_source_bytes(repo: Path, target: dict[str, Any], path: str) -> bytes:
+    """Read a bounded regular file from the reviewed source, not a Git tree."""
+    if target.get("workspace_fingerprint_sha256"):
+        source = repo
+        for component in Path(path).parts:
+            source = source / component
+            if source.is_symlink():
+                raise TeamPlanningError("material observation source is a symlink")
+        if not source.is_file() or not source.resolve().is_relative_to(repo):
+            raise TeamPlanningError("material observation source is not a regular workspace file")
+        with source.open("rb") as stream:
+            content = stream.read(MAX_OUTPUT_BYTES + 1)
+    else:
+        head = target.get("head_sha", "")
+        if not re.fullmatch(r"[0-9a-fA-F]{40}|[0-9a-fA-F]{64}", head):
+            raise TeamPlanningError("invalid material observation target")
+        # Inspect the exact literal tree entry. Blob type alone would also
+        # accept symlinks, while cat-file -e also accepts directories.
+        entries = git_bytes(["--literal-pathspecs", "ls-tree", "-z", head, "--", path],
+                            cwd=repo, timeout=30).split(b"\x00")
+        records = [entry for entry in entries if entry]
+        if len(records) != 1:
+            raise TeamPlanningError("material observation source is not a regular commit file")
+        metadata, sep, name = records[0].partition(b"\t")
+        fields = metadata.split()
+        if (not sep or name != path.encode("utf-8", "surrogateescape")
+                or len(fields) != 3 or fields[0] not in (b"100644", b"100755")
+                or fields[1] != b"blob"):
+            raise TeamPlanningError("material observation source is not a regular commit file")
+        content = git_bytes(["cat-file", "blob", fields[2].decode("ascii")],
+                            cwd=repo, timeout=30)
+    if len(content) > MAX_OUTPUT_BYTES:
+        raise TeamPlanningError("material observation source exceeds size limit")
+    if b"\x00" in content:
+        raise TeamPlanningError("material observation source is not line-oriented text")
+    return content
+
+
 def _validate_material_observations(observations: Any, plan: dict[str, Any]) -> None:
     """Bound optional assertions and check source locations, not semantic truth."""
     if not isinstance(observations, list) or len(observations) > MAX_MATERIAL_OBSERVATIONS:
@@ -411,17 +449,14 @@ def _validate_material_observations(observations: Any, plan: dict[str, Any]) -> 
             if len(numbers) == 2 and numbers[1] < numbers[0]:
                 raise TeamPlanningError("material observation line range reversed")
             try:
-                if target.get("workspace_fingerprint_sha256"):
-                    source = (repo / path).resolve()
-                    if not source.is_relative_to(repo) or not source.is_file():
-                        raise TeamPlanningError("material observation source is not in workspace")
-                else:
-                    head = target.get("head_sha", "")
-                    if not re.fullmatch(r"[0-9a-fA-F]{40}|[0-9a-fA-F]{64}", head):
-                        raise TeamPlanningError("invalid material observation target")
-                    git_bytes(["cat-file", "-e", f"{head}:{path}"], cwd=repo, timeout=30)
+                content = _observation_source_bytes(repo, target, path)
             except (GitScopeError, OSError, ValueError) as exc:
                 raise TeamPlanningError("material observation source unavailable at frozen target") from exc
+            # LF-delimited source lines: an unterminated final line counts,
+            # but a trailing newline does not create a phantom extra line.
+            line_count = content.count(b"\n") + int(bool(content) and not content.endswith(b"\n"))
+            if numbers[-1] > line_count:
+                raise TeamPlanningError("material observation line range exceeds source length")
 
 
 def _validate_first_pass(replies: list[dict[str, Any]], plan: dict[str, Any]) -> dict[str, dict[str, Any]]:

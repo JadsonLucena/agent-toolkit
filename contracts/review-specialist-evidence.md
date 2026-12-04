@@ -42,8 +42,10 @@ The optional Python adapter accepts at most 32 observations per specialist,
 12 references/items per array and 2048 characters per text value; an exceeded
 bound is explicit incomplete evidence, never silently truncated. It preserves
 observations, role, Task ID and target as `specialist_observations` for the Lead.
-Validation checks bounded shape and source-location existence, not the truth
-of a claim or proof that source was read. An absent field is compatible with
+Validation checks bounded shape, regular source-file identity and actual line
+bounds on the frozen commit or workspace, not the truth of a claim or proof
+that source was read. Directories, symlinks, unavailable or non-line-oriented
+source, and out-of-range lines cannot support an observation. An absent field is compatible with
 older specialists; the Lead still investigates material gaps. `assessed_obligations`
 retains its Specification-only meaning. No new finding, verdict or gate.
 

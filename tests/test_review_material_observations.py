@@ -24,6 +24,11 @@ class MaterialObservationTests(unittest.TestCase):
         git("config", "user.email", "fixture@example.test")
         (self.repo / "service.py").write_text("value = 1\n")
         (self.repo / "dependency.py").write_text("allowed = True\n")
+        (self.repo / "nested").mkdir()
+        (self.repo / "nested" / "source.py").write_bytes(b"first\nsecond")
+        (self.repo / "empty.py").write_bytes(b"")
+        (self.repo / "source-link.py").symlink_to("dependency.py")
+        (self.repo / "binary.dat").write_bytes(b"a\x00b")
         git("add", ".")
         git("commit", "-m", "fixture")
         head = git("rev-parse", "HEAD")
@@ -79,3 +84,32 @@ class MaterialObservationTests(unittest.TestCase):
                 team._validate_first_pass([{**self.reply, "material_observations": bad}], self.plan)
         with self.assertRaises(team.TeamPlanningError):
             team._validate_first_pass([{**self.reply, "verified_head_sha": "b" * 40}], self.plan)
+
+    def test_references_bind_to_regular_files_and_actual_line_bounds(self):
+        original = self.reply["material_observations"][0]
+        for workspace in (False, True):
+            plan = copy.deepcopy(self.plan)
+            if workspace:
+                plan["target"]["workspace_fingerprint_sha256"] = "fixture"
+            def validate(ref):
+                reply = {**self.reply, "target": plan["target"],
+                         "material_observations": [{**original, "evidence_refs": [ref]}]}
+                return team._validate_first_pass([reply], plan)
+            for valid in ("dependency.py:1", "nested/source.py:2", "nested/source.py:1-2"):
+                with self.subTest(workspace=workspace, ref=valid):
+                    validate(valid)
+            for invalid in ("nested:1", "dependency.py:2", "dependency.py:999999",
+                            "nested/source.py:1-3", "nested/source.py:2-1",
+                            "empty.py:1", "source-link.py:1", "binary.dat:1"):
+                with self.subTest(workspace=workspace, ref=invalid), self.assertRaises(team.TeamPlanningError):
+                    validate(invalid)
+
+    def test_commit_reference_uses_frozen_content_not_worktree(self):
+        (self.repo / "dependency.py").write_text("changed\nsecond\n")
+        observation = self.reply["material_observations"][0]
+        observation["evidence_refs"] = ["dependency.py:2"]
+        with self.assertRaisesRegex(team.TeamPlanningError, "source length"):
+            team._validate_first_pass([self.reply], self.plan)
+        plan = copy.deepcopy(self.plan)
+        plan["target"]["workspace_fingerprint_sha256"] = "fixture"
+        team._validate_first_pass([{**self.reply, "target": plan["target"]}], plan)
