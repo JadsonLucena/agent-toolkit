@@ -33,13 +33,13 @@ class PlannedPRCompositionTests(unittest.TestCase):
 
     def fake_guard(self, *args, authorize, **kwargs):
         authorize(deepcopy(self.receipt))
-        return deepcopy(self.receipt)
+        return deepcopy(self.receipt), Mock()
 
     def run_case(self, *, guard=None, result=None):
         if result is None:
             result = {"status": "passed", **self.receipt, "created_pr_url": self.url,
                       "remote_verified": True, "pr_number": 99}
-        with patch.object(planned_pr.guarded_pr, "guard", side_effect=guard or self.fake_guard), \
+        with patch.object(planned_pr.guarded_pr, "_prepare_guard", side_effect=guard or self.fake_guard), \
                 patch.object(planned_pr.guarded_pr, "_publish_verified", return_value=result) as publish:
             outcome = self.call()
             return outcome, publish.call_count

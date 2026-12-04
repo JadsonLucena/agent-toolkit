@@ -107,7 +107,12 @@ The remote ref query uses `git ls-remote <remote> refs/heads/<branch>` without
 version-dependent branch-filter options; exact returned ref and SHA are checked
 separately. The original frozen signature is verified **again after checks**
 so an OpenSSH allowed-signer validity window expiring during checks blocks
-publication, without reopening a substituted signature.
+publication, without reopening a substituted signature. Both publication
+entrypoints also revalidate the original evidence, signature and protected
+trust inputs immediately before invoking creation, after reference checks
+and any final host authorization. They do not rerun successful checks or
+accept a replacement signed record. A failed revalidation blocks creation;
+the remaining external race is subject to the trusted host's controls.
 
 **The SSH signature authenticates the signing key, not human independence by
 itself.** Trusted reviewer provisioning, private-key custody, author-to-signer
@@ -216,7 +221,9 @@ its approved operation event, a host-owned mapping of plan repository identity
 to the trusted GitHub repository, and a host callback that attests the
 observed remote PR. The function runs the signed gate, authorizes the plan
 against the same repo/head/base after checks, revalidates approval before
-creation, verifies the external result and confirms it with PlanGate. A
+creation, rechecks the original signed Review and protected trust inputs
+after that final authorization, verifies the external result and confirms
+it with PlanGate. A
 failed confirmation after creation reports `created_unverified`; an uncertain
 creation is never automatically repeated.
 

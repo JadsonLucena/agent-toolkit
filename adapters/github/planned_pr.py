@@ -46,14 +46,16 @@ def publish_planned_pr(
             raise guarded_pr.GateError(str(exc)) from exc
 
     try:
-        receipt = guarded_pr.guard(repo, base_ref, head_ref, evidence_path,
-                                   signature_path, trust_policy_path, remote=remote,
-                                   timeout=timeout, authorize=authorize)
-        # Revalidate approval and operation authority after the final signed
-        # gate verification, immediately before the remote effect boundary.
+        receipt, revalidate = guarded_pr._prepare_guard(
+            repo, base_ref, head_ref, evidence_path, signature_path,
+            trust_policy_path, remote=remote, timeout=timeout, authorize=authorize)
+        # Refresh plan approval after the earlier signed verification.
+        # Publication then rechecks the original signed inputs, so this
+        # potentially lengthy host callback cannot reopen a stale grant.
         authorize(receipt)
         outcome = guarded_pr._publish_verified(receipt, repo, base_ref, head_ref,
-                                               title, body_file, draft, remote, timeout)
+                                               title, body_file, draft, remote, timeout,
+                                               revalidate=revalidate)
     except (guarded_pr.GateError, PlanError) as exc:
         return {"status": "blocked", "reason": str(exc)}
     if outcome["status"] != "passed":
