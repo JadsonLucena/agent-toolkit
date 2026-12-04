@@ -298,7 +298,8 @@ def search_sources(
         raise ContextError("explicit search scope required")
     allowed = [_safe_path(root, scope, directory=True) for scope in scopes]
     listing = subprocess.run(
-        ["git", "ls-files", "-z"], cwd=root, stdout=subprocess.PIPE,
+        ["git", "ls-files", "-z", "--", *[f":(literal){scope.relative_to(root).as_posix()}"
+                                         for scope in allowed]], cwd=root, stdout=subprocess.PIPE,
         stderr=subprocess.PIPE, timeout=10, check=True,
     ).stdout
     if len(listing) > 2 * 1024 * 1024:

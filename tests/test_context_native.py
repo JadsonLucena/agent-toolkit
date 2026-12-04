@@ -279,6 +279,16 @@ class NativeContextTests(unittest.TestCase):
         self.assertEqual("partial", outcome["status"])
         self.assertEqual([], outcome["missing_critical"])
 
+    def test_unrelated_tracked_paths_do_not_consume_scoped_file_budget(self):
+        from unittest.mock import patch
+        (self.repo / "docs").mkdir()
+        (self.repo / "docs" / "note.md").write_text("needle\n")
+        subprocess.run(["git", "add", "docs"], cwd=self.repo, check=True)
+        with patch.object(native, "MAX_SCAN_FILES", 1):
+            result = search_sources(self.repo, "needle", ["docs"])
+        self.assertEqual("complete", result["status"])
+        self.assertEqual(["docs/note.md#L1"], [x["ref"] for x in result["results"]])
+
     def test_search_is_explicitly_scoped_and_non_authoritative(self):
         response = search_sources(self.repo, "authorization", ["."])
         self.assertEqual(response["status"], "complete")

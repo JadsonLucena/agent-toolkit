@@ -183,6 +183,42 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
             await team.reconcile_candidates(plan, blocked, host, additions=[candidate("F4")],
                                             reason="would exceed stopped investigation")
 
+    async def test_large_late_candidate_inventory_is_processed_in_order_without_loss(self):
+        plan = self.plan()
+        host = self.host()
+        original = host.task_batch
+        async def batch(requests):
+            replies = await original(requests)
+            if requests[0]["role"] == "finding-verifier":
+                replies[0]["task_id"] = f"verifier-{len(host.batches)}"
+                replies[0]["verified_findings"] = [
+                    {"finding_id": f["finding_id"], "verification_status": "refuted",
+                     "location": f["location"], "source_evidence": "Inspected fixture source"}
+                    for f in requests[0]["findings_to_falsify"]]
+            return replies
+        host.task_batch = batch
+        result = await team.execute(plan, host)
+        candidates = [
+            {"finding_id": f"F{i}", "location": "payments.py:1",
+             "claim": "Potential fixture defect", "trigger": "fixture",
+             "evidence": "payments.py:1", "consequence": "fixture",
+             "severity": "high", "confidence": "medium", "discovery_origin": "lead-synthesis"}
+            for i in range(33)]
+        reconciled = await team.reconcile_candidates(plan, result, host, additions=candidates,
+                                                     reason="large fixture inventory")
+        self.assertEqual([f["finding_id"] for f in candidates],
+                         [f["finding_id"] for f in reconciled["raw_findings"]])
+        self.assertEqual([32, 1], [len(x[0]["findings_to_falsify"]) for x in host.batches
+                         if x[0]["role"] == "finding-verifier"])
+        self.assertFalse(reconciled.get("candidate_reconciliation_blocked", False))
+        # A subsequent batch exceeds the remaining verification budget. Its
+        # complete raw inventory survives even though no PASS can follow.
+        more = [{**c, "finding_id": "new-" + c["finding_id"]} for c in candidates]
+        stopped = await team.reconcile_candidates(plan, reconciled, host, additions=more,
+                                                  reason="budget exhaustion fixture")
+        self.assertEqual(66, len(stopped["raw_findings"]))
+        self.assertTrue(stopped["candidate_reconciliation_blocked"])
+
     async def test_r0_native_zero_lenses(self):
         plan = self.plan("R0", ["correctness"], tasks=True)
         self.assertEqual([], plan["selected_roles"])

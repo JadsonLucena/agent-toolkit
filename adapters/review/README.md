@@ -114,7 +114,7 @@ It checks shape and source locations, caching only line counts during each
 observation validation on one target, not claim truth. The Lead independently
 investigates material observations, including those without findings, and
 reassesses priority across lenses under the Specialist Evidence Contract.
-Existing source-read, transport and execution limits still apply. If a host
+Existing source-read, transport and execution limits still apply. Git and the subprocess reviewer now bound each captured stdout/stderr stream while reading, rather than after accumulating it; overflow fails explicitly without accepting a partial JSON record. The 8 MiB Git and 4 MiB reviewer limits are local transport limits, not model limits. On POSIX a stopped capture kills its subprocess group; other hosts must supervise descendants. This is not process sandboxing. If a host
 needs progressive disclosure, it must supply an authorized, recoverable
 handoff mechanism and report unresolved gaps; this adapter does not implement
 automatic paging or an evidence store.
@@ -124,10 +124,14 @@ After `execute`, the authorized host Lead may call
 for source-backed late candidates before `finalize`. Use distinct candidate
 IDs, explicit discovery origin and actual originating Task ID when delegated;
 material revisions preserve the original and may link a superseded ID. This
-append-only helper validates the frozen target, limits late batches to 32
-candidates and at most three reconciliation calls/four verification rounds,
-and dispatches only uncovered or unresolved candidates when policy requires
-isolated verification. Risk/concern changes require the canonical plan
+append-only helper validates the frozen target and preserves every accepted
+candidate in the Lead-supplied order. Each isolated verifier request contains
+at most 32 uncovered candidates, with at most four total verification rounds
+and the existing three-call reconciliation bound. Larger inventories are
+processed incrementally until the applicable budget is reached, never silently
+truncated. Recheck the target between batches. If stopped, the accumulated
+inventory and completed rounds remain available; PASS still requires complete
+verification. No automatic severity-based pruning or invented ranking. Risk/concern changes require the canonical plan
 reconciliation before further dispatch. Failed or exhausted late verification
 returns the accumulated candidate inventory with an unresolved obligation and
 a stop marker; do not continue from an earlier successful result. Invalid

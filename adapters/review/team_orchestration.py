@@ -24,6 +24,7 @@ from execution_evidence import (
 REQUEST_KINDS = {"question", "challenge", "escalation"}
 SUPPORTED_KINDS = REQUEST_KINDS | {"observation", "response", "resolution"}
 MAX_RELAY_REQUESTS = 30
+MAX_LATE_BATCH = 32
 AGENT_DIR = Path(__file__).resolve().parents[2] / "contexts" / "review" / "agents"
 TESTING_QUALITY_RULE = AGENT_DIR.parent.parent / "testing" / "rules" / "testing.md"
 # Supply shared methods to the assigned specialist from the installed toolkit.
@@ -845,8 +846,8 @@ async def reconcile_candidates(plan: dict[str, Any], result: dict[str, Any],
             raise TeamPlanningError("late candidate reconciliation target/plan changed")
     if result.get("review_status") is not None:
         raise TeamPlanningError("cannot modify a finalized review")
-    if not isinstance(additions, list) or len(additions) > 32:
-        raise TeamPlanningError("late candidate batch exceeds bounded size")
+    if not isinstance(additions, list):
+        raise TeamPlanningError("late candidates must be an array")
     if not additions:
         return result
     if result.get("candidate_reconciliation_blocked"):
@@ -915,12 +916,28 @@ async def reconcile_candidates(plan: dict[str, Any], result: dict[str, Any],
     excluded = {m["task_id"] for m in result["team_members"]}
     excluded.update(r["task_id"] for r in rounds)
     excluded.update(f["source_task_id"] for f in candidates if f.get("source_task_id"))
-    try:
-        verifier, record = await _verify_candidate_batch(plan, host, pending, excluded)
-    except Exception as exc:
-        return blocked(f"late candidate verification failed ({type(exc).__name__})")
-    return {**out, "verifier": verifier,
-            "independent_verification": _verification_summary([*rounds, record])}
+    # The limit applies to each verifier request, not the candidate inventory.
+    # Retain every accepted candidate, in Lead-supplied priority order. A
+    # stopped investigation retains its completed rounds and remaining IDs.
+    while pending:
+        if len(rounds) >= MAX_VERIFICATION_ROUNDS:
+            return blocked("candidate verification budget exhausted; unverified candidates retained")
+        try:
+            current = git_inventory(repo=repo, timeout=30, from_ref=scope.get("base_ref"),
+                                    to_ref=scope.get("head_ref"), commit_ref=scope.get("commit_ref"),
+                                    base_branch=scope.get("base_branch"))
+            if current["target"] != plan["target"] or current["changed_files"] != plan["changed_files"]:
+                return blocked("candidate verification target changed between batches")
+            batch = pending[:MAX_LATE_BATCH]
+            verifier, record = await _verify_candidate_batch(plan, host, batch, excluded)
+        except Exception as exc:
+            return blocked(f"late candidate verification failed ({type(exc).__name__})")
+        rounds.append(record)
+        excluded.add(record["task_id"])
+        pending = pending[len(batch):]
+        out = {**out, "verifier": verifier,
+               "independent_verification": _verification_summary(rounds)}
+    return out
 
 
 def finalize(
