@@ -19,7 +19,7 @@ from git_scope import GitScopeError, MAX_OUTPUT_BYTES, git as git_bytes, git_inv
 from execution_evidence import (
     CONCERN_ROLES, CONCERN_ALIASES, CONCERN_CHOICES, BOUNDS,
     ExecutionEvidenceError, validate_execution, find_direct_exchange,
-    candidate_digest, MAX_VERIFICATION_ROUNDS,
+    candidate_digest, MAX_VERIFICATION_ROUNDS, validate_finding_integrity,
 )
 REQUEST_KINDS = {"question", "challenge", "escalation"}
 SUPPORTED_KINDS = REQUEST_KINDS | {"observation", "response", "resolution"}
@@ -930,6 +930,8 @@ def finalize(
     native_second_pass_evidence: list[str] | None = None,
     native_candidate_verifications: list[dict[str, Any]] | None = None,
     finding_dispositions: dict[str, str] | None = None,
+    normalized_findings: list[dict[str, Any]] | None = None,
+    verification_reconciliation: dict[str, str] | None = None,
     plan: dict[str, Any] | None = None,
     investigations: list[dict[str, Any]] | None = None,
     review_rationale: str | None = None,
@@ -994,14 +996,17 @@ def finalize(
                 },
             }
     result = {**result, "investigations": investigations, "review_rationale": review_rationale,
-              "finding_dispositions": finding_dispositions or {}}
+              "finding_dispositions": finding_dispositions or {},
+              "verification_reconciliation": verification_reconciliation or {}}
+    if normalized_findings is not None:
+        result["findings"] = deepcopy(normalized_findings)
     try:
         if plan is None:
             raise ExecutionEvidenceError("missing original frozen team plan")
         if (plan.get("target") != context["target"] or plan.get("changed_files") != context["changed_files"]
                 or plan.get("repository") != context["repository"] or plan.get("review_profile") != context.get("review_profile", "advisory")):
             raise ExecutionEvidenceError("frozen team plan does not match reviewed target")
-        validate_execution(result, plan)
+        validate_execution({**result, "blocking_findings": list(verified_blockers)}, plan)
     except ExecutionEvidenceError as exc:
         reasons.append(str(exc))
     unconfirmed_blocker = bool(verified_blockers) and any(
@@ -1010,6 +1015,14 @@ def finalize(
     )
     if unconfirmed_blocker:
         reasons.append("blocking finding lacks lead-confirmed source inspection")
+    # A normalized record and its supplied blocker summary must agree. Do not
+    # invent a Lead decision or silently repair an inconsistent final record.
+    if "findings" in result and not unconfirmed_blocker:
+        try:
+            validate_finding_integrity({**result, "blocking_findings": list(verified_blockers)},
+                                       verdict="FAIL" if verified_blockers else "INCOMPLETE")
+        except ExecutionEvidenceError as exc:
+            raise TeamPlanningError(str(exc)) from exc
     if verified_blockers and not unconfirmed_blocker:
         verdict = "FAIL"  # verified, lead-confirmed blockers dominate uncertainty
     else:

@@ -129,6 +129,19 @@ class GuardedPRTests(unittest.TestCase):
         self.assertEqual({"lint", "tests"}, set(result["checks_passed"]))
         self.assertEqual(self.review_paths, result["changed_files"])
 
+    def test_signed_pass_with_confirmed_blocker_or_omitted_candidate_is_blocked(self):
+        candidate = {"finding_id": "C1", "severity": "high", "blocking": True}
+        blocker = {"id": "F1", "raw_source_ids": ["C1"],
+                   "verification_status": "confirmed", "lead_confirmed": True,
+                   "blocks_review": True, "disposition": "fix"}
+        for findings in ([blocker], []):
+            with self.subTest(findings=findings):
+                self.write_evidence(raw_findings=[candidate],
+                                    finding_dispositions={"C1": "confirmed"},
+                                    findings=findings)
+                with self.assertRaises(gate.GateError):
+                    self.preflight()
+
     def test_signed_pass_without_execution_metadata_is_blocked(self):
         self.write_evidence(risk_profile=None)
         with self.assertRaisesRegex(gate.GateError, "risk_profile"):
