@@ -11,6 +11,8 @@ import subprocess
 from pathlib import Path
 from typing import Any
 
+from bounded_process import OutputLimitError, capture
+
 MAX_OUTPUT_BYTES = 8 * 1024 * 1024
 
 
@@ -20,16 +22,14 @@ class GitScopeError(Exception):
 
 def git(args: list[str], *, cwd: Path, timeout: int) -> bytes:
     try:
-        result = subprocess.run(
-            ["git", "--no-pager", *args], cwd=cwd, stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout, check=False,
-        )
+        result = capture(["git", "--no-pager", *args], cwd=cwd,
+                         timeout=timeout, max_bytes=MAX_OUTPUT_BYTES)
+    except OutputLimitError as exc:
+        raise GitScopeError("Git inventory output exceeded size limit") from exc
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise GitScopeError(f"Git unavailable or timed out: {type(exc).__name__}") from exc
     if result.returncode:
         raise GitScopeError(f"git command failed ({result.returncode}): {args[0]}")
-    if len(result.stdout) > MAX_OUTPUT_BYTES or len(result.stderr) > MAX_OUTPUT_BYTES:
-        raise GitScopeError("Git inventory output exceeded size limit")
     return result.stdout
 
 

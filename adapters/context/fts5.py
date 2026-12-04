@@ -292,7 +292,8 @@ def _supplement_native(previous: dict, indexed: dict, max_results: int) -> dict:
         "results": combined[:max_results],
         "coverage": "partial",
         "native_hits_preserved": len(previous.get("results", [])),
-        "native_skipped_files": previous.get("skipped_files", 0),
+        "native_skipped_files": previous.get("total_skipped_files", previous.get("skipped_files", 0)),
+        **({"native_next_cursor": previous["next_cursor"]} if previous.get("next_cursor") else {}),
         "note": "Native and indexed hits are leads; incomplete scan coverage remains explicit.",
     }
 

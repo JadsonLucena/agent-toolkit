@@ -102,4 +102,7 @@ An optional indexed lookup never discards native matches from an incomplete
 scan. Auto mode combines and deduplicates native and indexed hits within the
 requested result budget, retaining an `incomplete` coverage status (or
 `truncated` if bounded). Indexed retrieval does not promote partial
-coverage to verified source completeness.
+coverage to verified source completeness. If the native scan paused on its
+file/byte/time budget, the combined result retains its `native_next_cursor`.
+Continue through the native entrypoint with the original query/scopes; do not
+treat an index lookup as consuming the remaining native scan.

@@ -17,7 +17,11 @@ request; the intended peer responds with evidence and the original requester
 **explicitly resolves** the response. Unknown IDs, mismatched participants,
 stale identities, inappropriate resolutions or unresolved threads are
 rejected. Completion cannot be reported while material questions remain open
-or merely answered but unacknowledged.
+or merely answered but unacknowledged. The host-configurable `max_messages`
+(default 500) is a hard in-process ledger budget. Opening a thread reserves
+capacity for both its response and resolution; new requests or unrelated
+observations cannot consume these slots. The bus never drops accepted
+messages or silently expands its resource budget.
 
 Example:
 

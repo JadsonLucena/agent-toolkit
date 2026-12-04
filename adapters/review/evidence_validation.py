@@ -25,7 +25,11 @@ def read_json(path: Path) -> dict[str, Any]:
     try:
         if path.stat().st_size > MAX_EVIDENCE_BYTES:
             raise EvidenceError("review evidence/context exceeds size limit")
-        value = json.loads(path.read_text(encoding="utf-8"))
+        with path.open("rb") as stream:
+            payload = stream.read(MAX_EVIDENCE_BYTES + 1)
+        if len(payload) > MAX_EVIDENCE_BYTES:
+            raise EvidenceError("review evidence/context exceeds size limit")
+        value = json.loads(payload.decode("utf-8"))
     except (OSError, UnicodeError, ValueError) as exc:
         raise EvidenceError("cannot read review evidence/context JSON") from exc
     if not isinstance(value, dict):

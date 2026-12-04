@@ -279,6 +279,52 @@ class NativeContextTests(unittest.TestCase):
         self.assertEqual("partial", outcome["status"])
         self.assertEqual([], outcome["missing_critical"])
 
+    def test_unrelated_tracked_paths_do_not_consume_scoped_file_budget(self):
+        from unittest.mock import patch
+        (self.repo / "docs").mkdir()
+        (self.repo / "docs" / "note.md").write_text("needle\n")
+        subprocess.run(["git", "add", "docs"], cwd=self.repo, check=True)
+        with patch.object(native, "MAX_SCAN_FILES", 1):
+            result = search_sources(self.repo, "needle", ["docs"])
+        self.assertEqual("complete", result["status"])
+        self.assertEqual(["docs/note.md#L1"], [x["ref"] for x in result["results"]])
+
+    def test_scan_continuation_preserves_hits_and_rejects_changed_inventory(self):
+        (self.repo / "design.md").write_text("needle design\n")
+        (self.repo / "rules.md").write_text("needle rules\n")
+        first = search_sources(self.repo, "needle", ["."], scan_files=1)
+        self.assertEqual("incomplete", first["status"])
+        second = search_sources(self.repo, "needle", ["."], scan_files=1, cursor=first["next_cursor"])
+        self.assertEqual("complete", second["status"])
+        self.assertEqual(["design.md#L1", "rules.md#L1"],
+                         [x["ref"] for x in first["results"] + second["results"]])
+        (self.repo / "new.md").write_text("needle")
+        subprocess.run(["git", "add", "new.md"], cwd=self.repo, check=True)
+        with self.assertRaises(ContextError):
+            search_sources(self.repo, "needle", ["."], cursor=first["next_cursor"])
+
+    def test_skipped_source_remains_incomplete_across_scan_pages(self):
+        (self.repo / "design.md").write_bytes(b"binary\x00needle")
+        (self.repo / "rules.md").write_text("needle rules\n")
+        first = search_sources(self.repo, "needle", ["."], scan_files=1)
+        self.assertEqual(1, first["skipped_files"])
+        second = search_sources(self.repo, "needle", ["."], cursor=first["next_cursor"])
+        self.assertEqual("incomplete", second["status"])
+        self.assertEqual(0, second["skipped_files"])
+        self.assertEqual(1, second["total_skipped_files"])
+        self.assertNotIn("next_cursor", second)
+        self.assertEqual(["rules.md#L1"], [x["ref"] for x in second["results"]])
+
+    def test_result_cursor_resumes_within_file_and_rejects_changed_source(self):
+        (self.repo / "design.md").write_text("needle first\nneedle second\n")
+        first = search_sources(self.repo, "needle", ["."], max_results=1)
+        self.assertEqual("design.md#L1", first["results"][0]["ref"])
+        second = search_sources(self.repo, "needle", ["."], cursor=first["next_cursor"])
+        self.assertEqual(["design.md#L2"], [x["ref"] for x in second["results"]])
+        (self.repo / "design.md").write_text("changed\nneedle second\n")
+        with self.assertRaises(ContextError):
+            search_sources(self.repo, "needle", ["."], cursor=first["next_cursor"])
+
     def test_search_is_explicitly_scoped_and_non_authoritative(self):
         response = search_sources(self.repo, "authorization", ["."])
         self.assertEqual(response["status"], "complete")

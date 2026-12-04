@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from bounded_process import OutputLimitError, capture
 from prepare_context import prepare_context
 from git_scope import GitScopeError, git_inventory
 from team_orchestration import TeamPlanningError, freeze, CONCERN_CHOICES
@@ -40,15 +41,12 @@ def dispatch(
     frozen_digest = context_sha256(context)
     request = json.dumps(context, ensure_ascii=False).encode("utf-8")
     try:
-        process = subprocess.run(
-            reviewer_command, cwd=repo.resolve(), input=request,
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout,
-            check=False,
-        )
+        process = capture(reviewer_command, cwd=repo.resolve(), input_bytes=request,
+                          timeout=timeout, max_bytes=MAX_RESULT_BYTES)
+    except OutputLimitError as exc:
+        raise ReviewInvocationError("reviewer output exceeds size limit; complete evidence required") from exc
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise ReviewInvocationError(f"reviewer unavailable or timed out: {type(exc).__name__}") from exc
-    if len(process.stdout) > MAX_RESULT_BYTES:
-        raise ReviewInvocationError("reviewer result exceeds size limit")
     if process.returncode:
         raise ReviewInvocationError(f"reviewer failed with exit code {process.returncode}")
     try:

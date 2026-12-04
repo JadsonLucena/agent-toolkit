@@ -75,6 +75,14 @@ class OptionalFTS5Tests(unittest.TestCase):
         self.assertTrue(result["index_used"])
         self.assertEqual(result["selection_reason"], "native_incomplete")
         self.assertEqual(result["results"][0]["ref"], "docs/a.md#L1")
+        self.assertIn("native_next_cursor", result)
+        continuation = native.search_sources(self.repo, "authorization", ["docs"],
+                                             cursor=result["native_next_cursor"])
+        # The index found a.md beyond the first native page (.env). The
+        # native cursor must still scan it; indexed hits do not prove native
+        # coverage. Consumers deduplicate by reference across backends.
+        self.assertEqual("complete", continuation["status"])
+        self.assertEqual(["docs/a.md#L1"], [hit["ref"] for hit in continuation["results"]])
 
     def test_auto_does_not_use_index_when_native_is_sufficient(self):
         self._build()

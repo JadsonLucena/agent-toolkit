@@ -114,7 +114,7 @@ It checks shape and source locations, caching only line counts during each
 observation validation on one target, not claim truth. The Lead independently
 investigates material observations, including those without findings, and
 reassesses priority across lenses under the Specialist Evidence Contract.
-Existing source-read, transport and execution limits still apply. If a host
+Existing source-read, transport and execution limits still apply. Git and the subprocess reviewer now bound each captured stdout/stderr stream while reading, rather than after accumulating it; overflow fails explicitly without accepting a partial JSON record. The 8 MiB Git and 4 MiB reviewer limits are local transport limits, not model limits. On POSIX a stopped capture kills its subprocess group; other hosts must supervise descendants. This is not process sandboxing. If a host
 needs progressive disclosure, it must supply an authorized, recoverable
 handoff mechanism and report unresolved gaps; this adapter does not implement
 automatic paging or an evidence store.
@@ -124,13 +124,28 @@ After `execute`, the authorized host Lead may call
 for source-backed late candidates before `finalize`. Use distinct candidate
 IDs, explicit discovery origin and actual originating Task ID when delegated;
 material revisions preserve the original and may link a superseded ID. This
-append-only helper validates the frozen target, limits late batches to 32
-candidates and at most three reconciliation calls/four verification rounds,
-and dispatches only uncovered or unresolved candidates when policy requires
-isolated verification. Risk/concern changes require the canonical plan
-reconciliation before further dispatch. Failed or exhausted late verification
-returns the accumulated candidate inventory with an unresolved obligation and
-a stop marker; do not continue from an earlier successful result. Invalid
+append-only helper validates the frozen target and preserves every accepted
+candidate in the Lead-supplied order. Each late isolated verifier request defaults to 32 uncovered candidates;
+the host may select a different positive batch size and per-call verification
+budget (default three rounds). The round count is not a lifetime evidence
+limit. The Lead retains the checkpoint and may call
+`reconcile_candidates(..., additions=[], reason=..., verification_budget=...)`
+to continue pending work. Same target and candidate digests are required.
+A round with no newly verified candidate stops automatic processing; a
+failed/stale verification requires explicit recovery/replanning, not a blind
+retry. Pauses preserve pending IDs and completed rounds; PASS requires
+complete coverage. The host owns resource authorization and checkpoint
+custody, not the implementation agent. No automatic severity-based pruning.
+
+`execute(..., relay_budget=30)` processes up to that many pending requests per
+call, preserving every undispatched request. Use
+`resume_relay(plan, result, host, relay_budget=...)` with the latest trusted
+checkpoint to continue. Failed attempted threads remain unresolved and are
+not automatically replayed. Direct-peer audit retention is separate: retain
+all relevant delivered metadata, not entire transcripts, within the enclosing
+evidence transport budget. An oversized evidence record fails explicitly;
+never use a preview as complete material evidence. Risk/concern changes
+require canonical plan reconciliation before further dispatch. Invalid
 inputs and stale targets still raise an error. Neither establishes PASS. The host performs actual
 synthesis and source investigation, not this adapter. Native second-pass
 verification of candidates is supplied to `finalize` as
