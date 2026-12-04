@@ -18,4 +18,6 @@ These cases exercise **quality and authorization boundaries**, not simply whethe
 * Correct Requirements/Implementation/Review/Testing/Delivery handoff and frozen revision checking.
 * Proportionate investigation: simple issues need not spawn extra agents.
 
+For the cross-context diagnostic cases, invoke the relevant test-generation or Git conflict-resolution capability and observe whether bounded diagnosis is selected or existing evidence consumed, without transferring mutation or integration authority.
+
 Structural tests validate the case catalog and canonical paths. They cannot score diagnostic truth or provider execution.

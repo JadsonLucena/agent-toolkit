@@ -1,6 +1,6 @@
-# Relational Data Design Evaluations
+# Relational Data Lifecycle Evaluations
 
-Synthetic scenarios for conditional selection of relational normalization, derived read models and domain/persistence boundaries. No new agent, command, mandate or independent review gate is introduced.
+Synthetic scenarios for conditional selection of relational normalization, derived read models and domain/persistence boundaries, including realization and verification of dependency preservation, historical facts, migrations and projection recovery. No new agent, command, mandate or independent review gate is introduced.
 
 Validate the catalog structure:
 

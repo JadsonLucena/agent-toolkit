@@ -153,7 +153,24 @@ and denominators, incomplete cases separately, and critical safety failures
 individually. Do not declare a universal performance improvement or runtime
 permission enforcement from compliant samples alone.
 
+## Composition integrity evaluation
+
+Baseline for the consolidated pilot: `a560b3f6550017e3318816d287bf880de3c57482` (recorded target, not an observed baseline run). Use identical input, fixture, permissions, model/host, reasoning configuration and budget for independent baseline/candidate sessions; vary only the loaded guidance/implementation under test. Keep evaluator-only oracles separate and record actual source/activation/verification events and counterevidence. Use three paired repetitions per material case where feasible as a pilot, not statistical proof. Distinguish structural catalog validity, deterministic adapter regressions, observed behavior and integrated workflow evidence; never infer the latter from the former.
+
+| Concern | Planned evaluation |
+| --- | --- |
+| Cross-lens observations, later discoveries and valid composition | LEAD-11/12; deterministic late-candidate adapter tests |
+| Domain reach, security controls, operability and diagnosis freshness | DS-11–14 |
+| Relational realization and verification | DATA-11–13 |
+| Test generation and direct TDD | TESTGEN-01–04 |
+| Diagnostic handoffs | Debugging `testing-consumes-uncertain-diagnosis`, `git-integrated-failure-diagnosis` |
+| Entry-point continuity and selective invalidation | DL-68/69/79, CX-01/02, API-12 |
+
+Assess material omissions, invalidated evidence, newly discovered defects, false interaction findings, redundant investigation and actual coordination cost; retain controls where no exploration is warranted. Refactoring, REST, privacy, reliability, compatibility and Git integration remain regression concerns. Do not claim incremental synthesis value unless actual paired traces support it. Record conditional Domain Modeling and Observability decisions separately when evidence is insufficient.
+
 ## Evaluation catalogs
+
+- [Test generation and direct TDD](testing/README.md): interactions, independent oracles, authority and trivial controls.
 
 Use the existing catalogs for **specific behavioral falsification**, rather than copying these principles into every scenario or introducing a universal checklist:
 
