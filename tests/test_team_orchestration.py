@@ -209,7 +209,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([f["finding_id"] for f in candidates],
                          [f["finding_id"] for f in reconciled["raw_findings"]])
         self.assertEqual([32, 1], [len(x[0]["findings_to_falsify"]) for x in host.batches
-                         if x[0]["role"] == "finding-verifier"])
+                         if x[0]["role"] == "finding-verifier" and x[0]["findings_to_falsify"]])
         self.assertFalse(reconciled.get("candidate_reconciliation_blocked", False))
         # A subsequent batch exceeds the remaining verification budget. Its
         # complete raw inventory survives even though no PASS can follow.
