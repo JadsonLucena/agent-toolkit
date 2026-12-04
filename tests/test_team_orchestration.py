@@ -284,6 +284,83 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("candidate verification made no material coverage progress", stopped["unresolved_questions"])
         self.assertEqual(3, len(host.batches))
 
+    async def test_initial_and_late_candidates_share_budget_and_checkpoint(self):
+        plan = self.plan()
+        host = self.host()
+        original = host.task_batch
+        initial = [
+            {"finding_id": f"F{i}", "location": "payments.py:1",
+             "claim": "Potential fixture defect", "trigger": "fixture",
+             "evidence": "payments.py:1", "consequence": "fixture",
+             "severity": "high", "confidence": "medium"}
+            for i in range(35)]
+
+        async def batch(requests):
+            replies = await original(requests)
+            if requests[0]["role"] == "finding-verifier":
+                replies[0]["task_id"] = f"verifier-{len(host.batches)}"
+                replies[0]["verified_findings"] = [
+                    {"finding_id": f["finding_id"], "verification_status": "refuted",
+                     "location": f["location"], "source_evidence": "Inspected fixture"}
+                    for f in requests[0]["findings_to_falsify"]]
+            else:
+                replies[0]["candidate_findings"] = initial
+            return replies
+
+        host.task_batch = batch
+        paused = await team.execute(plan, host, batch_size=16, verification_budget=1)
+        self.assertEqual(initial, paused["raw_findings"])
+        self.assertEqual([f"F{i}" for i in range(16, 35)], paused["candidate_verification_pending"])
+        self.assertEqual(16, len(host.batches[-1][0]["findings_to_falsify"]))
+        def finalize(record):
+            return team.finalize(record, self.ctx, self.repo, plan=plan,
+                investigations=investigations(plan["n_justification"]["distinct_concerns"], "payments.py"),
+                review_rationale="Synthetic fixture", lead_reviewed_files=list(self.ctx["changed_files"]),
+                lead_independent=True, verified_blockers=[], unresolved_material=[],
+                finding_dispositions={f["finding_id"]: "refuted" for f in record["raw_findings"]})
+        self.assertEqual("INCOMPLETE", finalize(paused)["review_status"])
+        late = {**initial[0], "finding_id": "late", "discovery_origin": "lead-synthesis"}
+        resumed = await team.reconcile_candidates(plan, paused, host, additions=[late],
+            reason="late fixture", batch_size=16, verification_budget=1)
+        self.assertEqual(["F32", "F33", "F34", "late"], resumed["candidate_verification_pending"])
+        completed = await team.reconcile_candidates(plan, resumed, host, additions=[],
+            reason="continue fixture", batch_size=16, verification_budget=1)
+        self.assertEqual([], completed["candidate_verification_pending"])
+        self.assertEqual([16, 16, 4], [len(x[0]["findings_to_falsify"]) for x in host.batches[1:]])
+        self.assertEqual(36, len(completed["raw_findings"]))
+        self.assertEqual(3, len(completed["independent_verification"]["verification_rounds"]))
+        self.assertEqual("PASS", finalize(completed)["review_status"])
+
+    async def test_initial_verification_failure_preserves_completed_round_and_pending(self):
+        plan = self.plan()
+        host = self.host()
+        original = host.task_batch
+        candidates = [
+            {"finding_id": f"F{i}", "location": "payments.py:1",
+             "claim": "Fixture claim", "trigger": "fixture", "evidence": "payments.py:1",
+             "consequence": "fixture", "severity": "high", "confidence": "medium"}
+            for i in range(3)]
+
+        async def batch(requests):
+            replies = await original(requests)
+            if requests[0]["role"] == "finding-verifier":
+                if len(host.batches) == 3:
+                    raise RuntimeError("fixture verifier interrupted")
+                replies[0]["verified_findings"] = [
+                    {"finding_id": f["finding_id"], "verification_status": "refuted",
+                     "location": f["location"], "source_evidence": "Inspected fixture"}
+                    for f in requests[0]["findings_to_falsify"]]
+            else:
+                replies[0]["candidate_findings"] = candidates
+            return replies
+
+        host.task_batch = batch
+        stopped = await team.execute(plan, host, batch_size=2)
+        self.assertEqual(candidates, stopped["raw_findings"])
+        self.assertEqual(["F2"], stopped["candidate_verification_pending"])
+        self.assertEqual(1, len(stopped["independent_verification"]["verification_rounds"]))
+        self.assertTrue(stopped["candidate_reconciliation_blocked"])
+
     async def test_r0_native_zero_lenses(self):
         plan = self.plan("R0", ["correctness"], tasks=True)
         self.assertEqual([], plan["selected_roles"])
@@ -546,8 +623,15 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_verifier_cannot_be_a_vote(self):
         plan = self.plan()
-        with self.assertRaisesRegex(team.TeamPlanningError, "not independently isolated or source"):
-            await team.execute(plan, self.host(bad_verifier=True))
+        result = await team.execute(plan, self.host(bad_verifier=True))
+        self.assertTrue(result["candidate_reconciliation_blocked"])
+        self.assertEqual("incomplete", result["independent_verification"]["mode"])
+        self.assertIn("candidate verification failed (TeamPlanningError)", result["unresolved_questions"])
+        proof = team.finalize(result, self.ctx, self.repo, plan=plan,
+            investigations=investigations(plan["n_justification"]["distinct_concerns"], "payments.py"),
+            review_rationale="Synthetic fixture", lead_reviewed_files=list(self.ctx["changed_files"]),
+            lead_independent=True, verified_blockers=[], unresolved_material=[])
+        self.assertEqual("INCOMPLETE", proof["review_status"])
 
     async def test_lead_only_passes_after_complete_reconciliation(self):
         plan = self.plan()
