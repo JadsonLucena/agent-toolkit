@@ -19,7 +19,7 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 # Import the installed toolkit's sibling validator, not the reviewed repository.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "review"))
@@ -354,6 +354,7 @@ def guard(
     repo: Path, base_ref: str, head_ref: str, evidence_path: Path,
     signature_path: Path, trust_policy_path: Path,
     *, remote: str = "origin", timeout: int = 300,
+    authorize: Callable[[dict[str, Any]], None] | None = None,
 ) -> dict[str, Any]:
     state = require_checkout(repo, base_ref, head_ref, trust_policy_path, remote)
     repo, policy, base, head = state["repo"], state["policy"], state["base"], state["head"]
@@ -376,11 +377,20 @@ def guard(
     # valid-before in allowed_signers may expire while checks run. Re-verify
     # the original frozen buffers immediately before authorizing publication.
     verify_signature(evidence_bytes, signature_bytes, reviewer, policy["allowed_signers_file"], repo)
-    return {
+    receipt = {
         "repository": policy["github_repository"], "reviewer": reviewer,
         "base_sha": base, "head_sha": head, "changed_files": sorted(actual),
         "checks_passed": completed, "signed_review_verified": True,
     }
+    if authorize is not None:
+        # Trusted host integration only; not a CLI flag or replacement for
+        # signed Review. Check the approved plan after potentially long checks.
+        authorize(dict(receipt))
+        recheck_checkout(state, base_ref, head_ref, remote, trust_policy_path)
+        if evidence_bytes != read_bytes(evidence_path) or signature_bytes != read_bytes(signature_path):
+            raise GateError("review evidence or signature changed during authorization")
+        verify_signature(evidence_bytes, signature_bytes, reviewer, policy["allowed_signers_file"], repo)
+    return receipt
 
 def verify_created_pr(
     created_url: str, expected: dict[str, Any], base_ref: str, head_ref: str,
@@ -406,6 +416,38 @@ def verify_created_pr(
     except (ValueError, TypeError, KeyError) as exc:
         raise GateError("created PR response is invalid or incomplete") from exc
     return {"created_pr_url": created_url.strip(), "pr_number": number, "remote_verified": True}
+
+
+def _publish_verified(
+    info: dict[str, Any], repo: Path, base_ref: str, head_ref: str,
+    title: str, body_file: Path, draft: bool, remote: str, timeout: int,
+) -> dict[str, Any]:
+    """Internal publication step; callers must obtain a fresh trusted guard receipt."""
+    repo = repo.resolve()
+    require_safe_index(repo)
+    if (commit(repo, "HEAD") != info["head_sha"]
+            or commit(repo, base_ref) != info["base_sha"]
+            or commit(repo, head_ref) != info["head_sha"]
+            or git(repo, "status", "--porcelain=v1", "--untracked-files=all")):
+        raise GateError("repository changed before publication")
+    remote_head(repo, remote, base_ref, info["base_sha"], "base")
+    remote_head(repo, remote, head_ref, info["head_sha"], "head")
+    cmd = ["gh", "pr", "create", "--repo", info["repository"],
+           "--base", base_ref, "--head", head_ref,
+           "--title", title, "--body-file", str(body_file.resolve())]
+    if draft:
+        cmd.append("--draft")
+    try:
+        created_url = invoke(cmd, repo, timeout)
+    except GateError as exc:
+        return {"status": "creation_failed_or_unknown", "reason": str(exc)}
+    try:
+        observed = verify_created_pr(created_url, info, base_ref, head_ref, title,
+                                     draft, repo, timeout)
+    except GateError as exc:
+        return {"status": "created_unverified", "created_pr_url": created_url,
+                "reason": str(exc)}
+    return {"status": "passed", **info, **observed}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -437,23 +479,15 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps({"status": "blocked", "reason": str(exc)}))
         return 2
     if args.create:
-        cmd = ["gh", "pr", "create", "--repo", info["repository"],
-               "--base", args.base, "--head", args.head,
-               "--title", args.title, "--body-file", str(args.body_file.resolve())]
-        if args.draft:
-            cmd.append("--draft")
         try:
-            created_url = invoke(cmd, args.repo.resolve(), args.timeout)
+            outcome = _publish_verified(info, args.repo, args.base, args.head,
+                                        args.title, args.body_file, args.draft,
+                                        args.remote, args.timeout)
         except GateError as exc:
-            print(json.dumps({"status": "creation_failed_or_unknown", "reason": str(exc)}))
-            return 3
-        try:
-            info.update(verify_created_pr(created_url, info, args.base, args.head,
-                                          args.title, args.draft, args.repo.resolve(), args.timeout))
-        except GateError as exc:
-            print(json.dumps({"status": "created_unverified", "created_pr_url": created_url,
-                              "reason": str(exc)}))
-            return 3
+            print(json.dumps({"status": "blocked", "reason": str(exc)}))
+            return 2
+        print(json.dumps(outcome, sort_keys=True))
+        return 0 if outcome["status"] == "passed" else 3
     print(json.dumps({"status": "passed", **info}, sort_keys=True))
     return 0
 

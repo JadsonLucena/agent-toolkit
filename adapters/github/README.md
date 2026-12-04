@@ -209,3 +209,19 @@ repository/head/base with the signed gate result and revalidate actual remote
 identity. The existing CLI alone does not authenticate plan approval or
 classify retrospective provenance; do not claim that it enforces the whole
 plan workflow. No Draft or direct CLI bypass is permitted in a protected host.
+
+For a host that enforces planned work, `adapters.github.planned_pr.publish_planned_pr`
+is the reference Python composition entrypoint. Supply the protected PlanGate,
+its approved operation event, a host-owned mapping of plan repository identity
+to the trusted GitHub repository, and a host callback that attests the
+observed remote PR. The function runs the signed gate, authorizes the plan
+against the same repo/head/base after checks, revalidates approval before
+creation, verifies the external result and confirms it with PlanGate. A
+failed confirmation after creation reports `created_unverified`; an uncertain
+creation is never automatically repeated.
+
+The host decides applicability from authoritative workflow state, not an
+implementation-agent flag. It must restrict direct CLI/API access when this
+composition is required, authenticate callback observations and hold exclusive
+operation control. Reference rechecks narrow but cannot eliminate the remote
+race; GitHub does not provide an atomic plan/review/branch transaction.
