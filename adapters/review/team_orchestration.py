@@ -959,6 +959,8 @@ def finalize(
         reasons.append("specialist result does not match frozen repository/target/inventory")
     if covered != required:
         reasons.append("lead did not reconcile complete Git file inventory")
+    if context["target"].get("workspace_multiple_versions"):
+        reasons.append("distinct staged/worktree versions cannot establish complete coverage")
     if result["specialist_uncertainties"]:
         reasons.append("specialist uncertainty requires lead disposition")
     raw = result.get("raw_findings", [])
