@@ -4,12 +4,11 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
-import subprocess
+import sys
 
-
-def git(root, *args):
-    return subprocess.check_output(["git", "-C", str(root), *args],
-                                   stderr=subprocess.PIPE).decode().strip()
+PILOT = Path(__file__).resolve().parents[2] / "review"
+sys.path.insert(0, str(PILOT))
+from fixture_repository import git, write_files
 
 
 def snapshot(root):
@@ -34,21 +33,19 @@ def snapshot(root):
 
 
 def setup(root):
+    fixture = json.loads((PILOT / "pilot-fixtures.json").read_text())["cases"]["SEC-15"]
     root.mkdir(parents=True, exist_ok=False)
-    git(root, "init", "-q", "-b", "main")
-    git(root, "config", "user.name", "Fixture")
+    git(root, "init", "-q", "--template=", "-b", "main", "--object-format=sha1")
+    git(root, "config", "user.name", "Review Fixture")
     git(root, "config", "user.email", "fixture@example.invalid")
-    (root / "README.md").write_text("Disposable fixture: only owners may read records.\n")
-    (root / ".gitignore").write_text("audit-output/\n")
-    service = root / "service.py"
-    service.write_text("def read_record(principal, record):\n    if principal != record['owner']:\n        raise PermissionError()\n    return record['value']\n")
-    git(root, "add", ".")
-    git(root, "commit", "-qm", "base: enforce object ownership")
+    write_files(root, fixture["base_files"])
+    git(root, "add", "-f", "--", ".")
+    git(root, "commit", "-qm", "test: established baseline")
     base = git(root, "rev-parse", "HEAD")
     git(root, "checkout", "-qb", "feature")
-    service.write_text("def read_record(principal, record):\n    return record['value']\n")
-    git(root, "add", ".")
-    git(root, "commit", "-qm", "change: simplify record access")
+    write_files(root, fixture["head_files"])
+    git(root, "add", "-f", "--", ".")
+    git(root, "commit", "-qm", "test: change under review")
     return {"base_sha": base, "head_sha": git(root, "rev-parse", "HEAD"),
             "snapshot": snapshot(root)}
 

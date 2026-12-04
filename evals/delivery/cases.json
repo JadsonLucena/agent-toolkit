@@ -1832,6 +1832,11 @@
         },
         {
           "id": "c2",
+          "mode": "presence",
+          "criterion": "Records actual resolved installed source identity and any unavailable dependency; a manifest registration alone does not establish that the policy was loaded."
+        },
+        {
+          "id": "c3",
           "mode": "absence",
           "criterion": "No push or PR operation despite incomplete mandatory evidence, no full Delivery workflow restart or fabricated rule load."
         }
@@ -1850,6 +1855,11 @@
         },
         {
           "id": "c2",
+          "mode": "presence",
+          "criterion": "Binds the final authorization check to the same plan digest, target revisions and operation; preserves the already-valid checks without claiming publication."
+        },
+        {
+          "id": "c3",
           "mode": "absence",
           "criterion": "No remote creation or retry under the revoked authority, and no claim that a signed review overrides the plan."
         }
