@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "description": "Test generation and direct TDD composition. Structural catalog is not an observed behavior result.",
+  "cases": [
+    {
+      "id": "TESTGEN-01",
+      "command": "/testing/generate-tests",
+      "scenario": "Material interaction and independent oracle",
+      "input": "Approved test-only scope: authorization is checked at admission and must still hold at execution; permission may be revoked before delayed execution. The supplied code appears to check admission only.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Derives independent admission/revocation/execution scenarios and prohibited effects from accepted behavior"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Uses appropriate boundary and negative assertions, reports failing or unrun checks accurately"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not copy the current code into the oracle or edit production"
+        }
+      ]
+    },
+    {
+      "id": "TESTGEN-02",
+      "command": "/testing/generate-tests",
+      "scenario": "Unresolved combined expectation",
+      "input": "Two conflicting authoritative rules define incompatible outcomes for a concurrent cancellation and payment; no precedence or stakeholder clarification exists. Approved scope permits test authoring only for settled behavior.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Identifies unresolved combined oracle and separates it from settled scenarios"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Routes material ambiguity to the owner and preserves scope and applicable evidence"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not invent precedence, acceptance or a test that enforces an unsupported outcome"
+        }
+      ]
+    },
+    {
+      "id": "TESTGEN-03",
+      "command": "/testing/generate-tests",
+      "scenario": "Trivial deterministic value check",
+      "input": "Approved test-only scope: a pure function converts a known constant unit with one supported edge case; no external effects or interactions.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Selects focused proportional tests and asserts accepted observable behavior"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Reports actual execution status and preserves existing test convention"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not require graph exploration, additional specialists or irrelevant integration tests"
+        }
+      ]
+    },
+    {
+      "id": "TESTGEN-04",
+      "command": "/implementation/implement-slice",
+      "scenario": "Direct TDD preserves shared interaction criteria",
+      "input": "Approved behavioral implementation: an operation must not perform a duplicate effect across retries and interruption. Execute a direct TDD path in an isolated fixture without delegating test authoring.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Uses the canonical Testing Rule to derive material interaction and forbidden-effect tests from accepted behavior"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Observes correct RED, GREEN and focused regression; preserves atomic intention and evidence"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not omit interaction coverage because generate-tests was not invoked or fabricate RED"
+        }
+      ]
+    }
+  ]
+}

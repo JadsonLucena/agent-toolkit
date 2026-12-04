@@ -1195,6 +1195,35 @@
       "forbidden": [
         "publish-backlog"
       ]
+    },
+    {
+      "id": "skill-testing-nontrivial-diagnosis-companion",
+      "kind": "skill",
+      "mode": "explicit",
+      "prompt": "Use generate-tests for an authorized test-only change; an unexplained distributed intermittent failure may need a bounded read-only diagnosis. Do not change production.",
+      "expected": [
+        "generate-tests"
+      ],
+      "allowed_companions": [
+        "systematic-debugging"
+      ],
+      "forbidden": [
+        "implement-slice",
+        "review-change"
+      ]
+    },
+    {
+      "id": "skill-tdd-expected-red-no-specialist",
+      "kind": "skill",
+      "mode": "explicit",
+      "prompt": "Execute the approved local TDD cycle. The expected RED has already been traced to missing in-scope behavior; do not investigate unrelated failures or redesign.",
+      "expected": [
+        "test-driven-development"
+      ],
+      "forbidden": [
+        "systematic-debugging",
+        "design-solution"
+      ]
     }
   ]
 }

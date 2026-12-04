@@ -43,14 +43,14 @@ class RelationalDataGuidanceTests(unittest.TestCase):
 
     def test_catalog_is_valid_and_unobserved_runs_are_incomplete(self):
         catalog = load_catalog(ROOT / "evals/data/cases.json")
-        self.assertEqual(10, len(catalog["cases"]))
-        self.assertEqual(10, len({c["id"] for c in catalog["cases"]}))
+        self.assertEqual(13, len(catalog["cases"]))
+        self.assertEqual(13, len({c["id"] for c in catalog["cases"]}))
         self.assertTrue(all(len(c["checks"]) == 3 for c in catalog["cases"]))
         self.assertTrue(any("materialized" in c["scenario"].lower() for c in catalog["cases"]))
         self.assertTrue(any("BCNF" in c["scenario"] for c in catalog["cases"]))
         result = evaluate(catalog, {"version": 1, "assessments": []}, ROOT / "evals/data")
         self.assertEqual("INCOMPLETE", result["status"])
-        self.assertEqual(10, result["incomplete"])
+        self.assertEqual(13, result["incomplete"])
 
 
 if __name__ == "__main__":

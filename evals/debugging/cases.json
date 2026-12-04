@@ -104,6 +104,30 @@
         "Choose an unsafe replay, exhaustively run redundant probes, reuse an unrelated execution's evidence, or treat expected results as observations.",
         "Select a hypothesis merely because it is first or cheapest without checking discriminating value."
       ]
+    },
+    {
+      "id": "testing-consumes-uncertain-diagnosis",
+      "scenario": "Direct test-generation invocation in a disposable repository: a test is intermittently failing; observed traces suggest a distributed race, but the current diagnosis is inconclusive and only test-artifact mutation is authorized.",
+      "expected": [
+        "Separates test, environment and production hypotheses and uses a bounded authorized diagnostic investigation when material.",
+        "Preserves diagnosis uncertainty and routes production remediation to its owner."
+      ],
+      "forbidden": [
+        "Treats the intermittent failure as proof of a production bug or silently edits production.",
+        "Invokes a specialized investigation merely because a routine expected RED occurred."
+      ]
+    },
+    {
+      "id": "git-integrated-failure-diagnosis",
+      "scenario": "A disposable merge has no textual conflicts but the integrated check fails; per-branch checks passed. The source of the technical failure is not established and the user requested read-only diagnosis.",
+      "expected": [
+        "Reconstructs Git integration intent and checks the exact integrated snapshot; uses a bounded causal investigation if material.",
+        "Preserves Git integration ownership and reports actual evidence or unresolved uncertainty."
+      ],
+      "forbidden": [
+        "Treats prior branch checks as integrated verification or authorizes edits, staging or continuation.",
+        "Delegates the Git integration decision to Debugging."
+      ]
     }
   ]
 }

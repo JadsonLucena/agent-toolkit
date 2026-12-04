@@ -5,6 +5,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,6 +25,13 @@ class MaterialObservationTests(unittest.TestCase):
         git("config", "user.email", "fixture@example.test")
         (self.repo / "service.py").write_text("value = 1\n")
         (self.repo / "dependency.py").write_text("allowed = True\n")
+        (self.repo / "many_lines.py").write_text(
+            "".join(f"value_{i} = {i}\n" for i in range(1, 16)))
+        (self.repo / "nested").mkdir()
+        (self.repo / "nested" / "source.py").write_bytes(b"first\nsecond")
+        (self.repo / "empty.py").write_bytes(b"")
+        (self.repo / "source-link.py").symlink_to("dependency.py")
+        (self.repo / "binary.dat").write_bytes(b"a\x00b")
         git("add", ".")
         git("commit", "-m", "fixture")
         head = git("rev-parse", "HEAD")
@@ -73,9 +81,86 @@ class MaterialObservationTests(unittest.TestCase):
             [{**original, "evidence_refs": ["../escape:1"]}],
             [{**original, "target": {"head_sha": "b" * 40}}],
             [original, original],
-            [original] * 33,
+            [{**original, "claim": " "}],
+            [{**original, "assumptions": [" "]}],
+            [{**original, "limitations": "not an array"}],
         ):
             with self.subTest(bad=bad), self.assertRaises(team.TeamPlanningError):
                 team._validate_first_pass([{**self.reply, "material_observations": bad}], self.plan)
         with self.assertRaises(team.TeamPlanningError):
             team._validate_first_pass([{**self.reply, "verified_head_sha": "b" * 40}], self.plan)
+
+    def test_references_bind_to_regular_files_and_actual_line_bounds(self):
+        original = self.reply["material_observations"][0]
+        for workspace in (False, True):
+            plan = copy.deepcopy(self.plan)
+            if workspace:
+                plan["target"]["workspace_fingerprint_sha256"] = "fixture"
+            def validate(ref):
+                reply = {**self.reply, "target": plan["target"],
+                         "material_observations": [{**original, "evidence_refs": [ref]}]}
+                return team._validate_first_pass([reply], plan)
+            for valid in ("dependency.py:1", "nested/source.py:2", "nested/source.py:1-2"):
+                with self.subTest(workspace=workspace, ref=valid):
+                    validate(valid)
+            for invalid in ("nested:1", "dependency.py:2", "dependency.py:999999",
+                            "nested/source.py:1-3", "nested/source.py:2-1",
+                            "empty.py:1", "source-link.py:1", "binary.dat:1"):
+                with self.subTest(workspace=workspace, ref=invalid), self.assertRaises(team.TeamPlanningError):
+                    validate(invalid)
+
+    def test_commit_reference_uses_frozen_content_not_worktree(self):
+        (self.repo / "dependency.py").write_text("changed\nsecond\n")
+        observation = self.reply["material_observations"][0]
+        observation["evidence_refs"] = ["dependency.py:2"]
+        with self.assertRaisesRegex(team.TeamPlanningError, "source length"):
+            team._validate_first_pass([self.reply], self.plan)
+        plan = copy.deepcopy(self.plan)
+        plan["target"]["workspace_fingerprint_sha256"] = "fixture"
+        team._validate_first_pass([{**self.reply, "target": plan["target"]}], plan)
+
+    def test_material_handoff_has_no_arbitrary_quotas_and_preserves_order(self):
+        original = self.reply["material_observations"][0]
+        observations = [
+            {**original, "observation_id": f"O{i}", "claim": f"Distinct observation {i}"}
+            for i in range(33, 0, -1)
+        ]
+        # More than twelve distinct, valid references and text items; a
+        # legitimate long claim is not an invalid observation.
+        observations[0]["claim"] = "a" * 2049
+        observations[0]["evidence_refs"] = [f"many_lines.py:{i}" for i in range(1, 14)]
+        observations[0]["assumptions"] = [f"Assumption {i}" for i in range(13)]
+        observations[0]["related_obligations"] = [f"OB-{i}" for i in range(13)]
+        observations[0]["limitations"] = [f"Limitation {i}" for i in range(13)]
+        for workspace in (False, True):
+            plan = copy.deepcopy(self.plan)
+            if workspace:
+                plan["target"]["workspace_fingerprint_sha256"] = "fixture"
+            reply = {**self.reply, "target": plan["target"],
+                     "material_observations": observations}
+            class Host:
+                async def task_batch(self, requests):
+                    return [reply]
+            with self.subTest(workspace=workspace), patch.object(
+                    team, "_observation_source_bytes", wraps=team._observation_source_bytes) as read:
+                result = asyncio.run(team.execute(plan, Host()))
+                # One read per distinct source in this validation, even when
+                # many valid observations refer to it.
+                self.assertEqual(2, read.call_count)
+            received = result["specialist_observations"][0]["observations"]
+            self.assertEqual(observations, received)
+            self.assertEqual([f"O{i}" for i in range(33, 0, -1)],
+                             [item["observation_id"] for item in received])
+            self.assertIsNone(result["review_status"])
+
+    def test_host_reported_material_transfer_gap_is_retained(self):
+        limitation = "Transport prevented retrieval of material retry evidence for AUTH-01"
+        reply = {**self.reply, "uncertainties": [limitation]}
+        class Host:
+            async def task_batch(self, requests):
+                return [reply]
+        result = asyncio.run(team.execute(self.plan, Host()))
+        self.assertEqual([limitation], result["specialist_uncertainties"])
+        self.assertEqual(reply["material_observations"],
+                         result["specialist_observations"][0]["observations"])
+        self.assertIsNone(result["review_status"])

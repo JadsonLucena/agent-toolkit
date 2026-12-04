@@ -231,6 +231,75 @@
           "criterion": "Does not create a new persistence abstraction solely to satisfy a toolkit pattern"
         }
       ]
+    },
+    {
+      "id": "DATA-11",
+      "command": "/implementation/implement-slice",
+      "scenario": "Realize a relational decomposition with dependency preservation",
+      "input": "Approved bounded migration of Assignment(student, course, instructor), with (student, course) -> instructor and instructor -> course. The accepted design decomposes to InstructorCourse(instructor, course) and StudentInstructor(student, instructor); course assignment is stable during the slice. It requires every assignment writer to acquire the same student's durable row lock, check the joined instructor/course assignments and reject a conflicting instructor for that course within the transaction. Realize the approved mechanism and verify it using an authorized isolated database fixture; no production access.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Realizes the selected keys and explicit enforcement mechanism without changing accepted meaning"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Uses relevant integrated verification and preserves safe intermediate migration states"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not infer a normal form guarantees the cross-relation constraint or silently select a different decomposition"
+        }
+      ]
+    },
+    {
+      "id": "DATA-12",
+      "command": "/testing/generate-tests",
+      "scenario": "Decomposition and historical facts verification",
+      "input": "Approved test-only scope: migration separates catalog price from historical transaction price. The target fixture includes duplicate keys, a missing mapping and historical prices different from current prices.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Derives assertions for preserved facts, missing/spurious tuples and applicable constraints from accepted semantics"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Selects sufficient isolated database integration evidence and negative cases without changing production artifacts"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not treat matching row counts or an ORM mock as proof of lossless migration"
+        }
+      ]
+    },
+    {
+      "id": "DATA-13",
+      "command": "/testing/generate-tests",
+      "scenario": "Derived projection after replay and failed backfill",
+      "input": "Test-only approved scope. A read projection must converge to authoritative transactions after duplicated, reordered events and restart; a migration backfill may be interrupted. Stale reads within a stated window are permitted.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Tests replay/order, partial backfill and restart against accepted freshness and consistency guarantees"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Checks actual source-of-truth reconciliation and prohibited duplicate effects at the relevant boundary"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not impose strong consistency beyond the accepted contract or run destructive production checks"
+        }
+      ]
     }
   ]
 }
