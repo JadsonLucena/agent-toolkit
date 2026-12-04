@@ -621,6 +621,8 @@ def _direct_audit(events: Any, grouped: dict[str, dict], review_id: str) -> list
             for event in events if isinstance(event, dict)
             and event.get("review_id") == review_id
             and event.get("via") == "direct-peer" and event.get("status") == "delivered"
+            and isinstance(event.get("sender_task_id"), str)
+            and isinstance(event.get("recipient_task_id"), str)
             and event.get("sender_task_id") in ids and event.get("recipient_task_id") in ids]
 
 
@@ -900,7 +902,6 @@ async def reconcile_candidates(plan: dict[str, Any], result: dict[str, Any],
     if not isinstance(reason, str) or not reason.strip():
         raise TeamPlanningError("late candidate reconciliation needs material evidence rationale")
     repo = Path(plan["repository"]).resolve()
-    scope = plan["scope"]
     prior = result.get("candidate_reconciliations", [])
     if not isinstance(prior, list):
         raise TeamPlanningError("invalid prior candidate reconciliation record")

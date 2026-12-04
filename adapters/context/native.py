@@ -324,13 +324,15 @@ def search_sources(
     binding = {"repository": str(root), "head_sha": head, "query": query,
                "scopes": sorted(set(scope.relative_to(root).as_posix() for scope in allowed)),
                "inventory_sha256": hashlib.sha256(b"\x00".join(paths)).hexdigest()}
-    start, line_start, file_digest = 0, 1, None
+    start, line_start, file_digest, prior_skipped = 0, 1, None, 0
     if cursor is not None:
         if not isinstance(cursor, dict) or cursor.get("binding") != binding:
             raise ContextError("search cursor query, scope or tracked inventory changed")
         start, line_start, file_digest = cursor.get("file_index"), cursor.get("line"), cursor.get("file_sha256")
+        prior_skipped = cursor.get("skipped_files", 0)
         if (type(start) is not int or not 0 <= start < len(paths)
                 or type(line_start) is not int or line_start < 1
+                or type(prior_skipped) is not int or not 0 <= prior_skipped <= start
                 or (file_digest is None and line_start != 1)
                 or (file_digest is not None and (not isinstance(file_digest, str)
                     or not re.fullmatch(r"[0-9a-f]{64}", file_digest)))):
@@ -341,7 +343,8 @@ def search_sources(
 
     def page(status, reason=None, next_cursor=None):
         result = {"status": status, "head_sha": head, "results": matches,
-                  "skipped_files": skipped, "scanned_files": scanned, "scanned_bytes": bytes_read,
+                  "skipped_files": skipped, "total_skipped_files": prior_skipped + skipped,
+                  "scanned_files": scanned, "scanned_bytes": bytes_read,
                   "note": "Search hits are leads, not complete evidence. Pages are not a frozen worktree snapshot."}
         if reason:
             result["reason"] = reason
@@ -350,14 +353,15 @@ def search_sources(
         return result
 
     def position(index, line=1, digest=None):
-        return {"binding": binding, "file_index": index, "line": line, "file_sha256": digest}
+        return {"binding": binding, "file_index": index, "line": line, "file_sha256": digest,
+                "skipped_files": prior_skipped + skipped}
 
     for index in range(start, len(paths)):
         if scanned >= scan_files or (scanned and time.monotonic() >= deadline):
-            return page("truncated", "scan page budget reached", position(index))
+            return page("incomplete", "scan page budget reached", position(index))
         # Reserve worst-case read capacity before opening each file.
         if bytes_read + MAX_FILE_BYTES + 1 > scan_bytes:
-            return page("truncated", "scan byte budget reached", position(index))
+            return page("incomplete", "scan byte budget reached", position(index))
         relative = os.fsdecode(paths[index])
         if not any((root / relative).is_relative_to(scope) for scope in allowed):
             continue
@@ -395,8 +399,9 @@ def search_sources(
                     if next_cursor:
                         return page("truncated", "search result page budget reached", next_cursor)
                     break
-    return page("incomplete" if skipped else "complete",
-                "Scoped tracked files were skipped; search coverage is incomplete" if skipped else None)
+    total_skipped = prior_skipped + skipped
+    return page("incomplete" if total_skipped else "complete",
+                "Scoped tracked files were skipped; search coverage is incomplete" if total_skipped else None)
 
 
 def main() -> int:

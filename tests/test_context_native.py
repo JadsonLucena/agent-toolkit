@@ -293,7 +293,7 @@ class NativeContextTests(unittest.TestCase):
         (self.repo / "design.md").write_text("needle design\n")
         (self.repo / "rules.md").write_text("needle rules\n")
         first = search_sources(self.repo, "needle", ["."], scan_files=1)
-        self.assertEqual("truncated", first["status"])
+        self.assertEqual("incomplete", first["status"])
         second = search_sources(self.repo, "needle", ["."], scan_files=1, cursor=first["next_cursor"])
         self.assertEqual("complete", second["status"])
         self.assertEqual(["design.md#L1", "rules.md#L1"],
@@ -302,6 +302,18 @@ class NativeContextTests(unittest.TestCase):
         subprocess.run(["git", "add", "new.md"], cwd=self.repo, check=True)
         with self.assertRaises(ContextError):
             search_sources(self.repo, "needle", ["."], cursor=first["next_cursor"])
+
+    def test_skipped_source_remains_incomplete_across_scan_pages(self):
+        (self.repo / "design.md").write_bytes(b"binary\x00needle")
+        (self.repo / "rules.md").write_text("needle rules\n")
+        first = search_sources(self.repo, "needle", ["."], scan_files=1)
+        self.assertEqual(1, first["skipped_files"])
+        second = search_sources(self.repo, "needle", ["."], cursor=first["next_cursor"])
+        self.assertEqual("incomplete", second["status"])
+        self.assertEqual(0, second["skipped_files"])
+        self.assertEqual(1, second["total_skipped_files"])
+        self.assertNotIn("next_cursor", second)
+        self.assertEqual(["rules.md#L1"], [x["ref"] for x in second["results"]])
 
     def test_result_cursor_resumes_within_file_and_rejects_changed_source(self):
         (self.repo / "design.md").write_text("needle first\nneedle second\n")

@@ -281,6 +281,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
                                                   reason="fixture", verification_budget=10)
         self.assertTrue(stopped["candidate_reconciliation_blocked"])
         self.assertEqual(["F1"], stopped["candidate_verification_pending"])
+        self.assertIn("candidate verification made no material coverage progress", stopped["unresolved_questions"])
         self.assertEqual(3, len(host.batches))
 
     async def test_r0_native_zero_lenses(self):

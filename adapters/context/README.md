@@ -59,14 +59,17 @@ Native search is a bounded literal scan of Git-tracked UTF-8 files under
 explicit scopes. Search hits only suggest candidate sources; they are not
 complete evidence. The scan uses configurable per-page file, byte and elapsed-time budgets
 (default 2,000 files, 32 MiB and 10 seconds, with at least one bounded file
-attempt), and a bounded result page. A `truncated` page includes
+attempt), and a bounded result page. Scan-budget exhaustion reports
+`incomplete`; result-page exhaustion reports `truncated`. Both include
 `next_cursor` when work remains. Save that object as JSON and pass
 `--cursor /path/to/cursor.json` with the original query/scopes; optionally
 set `--scan-files`, `--scan-bytes`, and `--scan-seconds`. The cursor binds
 repository, HEAD, query, scopes, tracked path inventory and any partially
 read file digest. It is not authenticated, a complete workspace snapshot,
-or an authorization grant. Keep it under caller custody, accumulate skipped
-file diagnostics across pages, and independently re-read material hits.
+or an authorization grant. Keep it under caller custody, retain prior page results, and independently
+re-read material hits. `total_skipped_files` carries skipped-file counts
+across the continuation; a terminal page cannot claim complete coverage
+when an earlier page skipped sources.
 A changed tracked inventory or partial-file content invalidates continuation.
 The separate inventory and individual-file safety ceilings still fail
 explicitly; narrow the scope or use authorized indexed retrieval when needed.
