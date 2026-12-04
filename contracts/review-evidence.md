@@ -91,6 +91,14 @@ When authoritative specification or other source behavior is applicable, `specif
 
 A team runtime may preserve `assessed_obligations` from the Specification specialist under `specialist_obligations`, with the actual role and source evidence. The Lead reconciles these into the existing `specification_conformance.obligations` where relevant; specialist assertions alone do not prove satisfaction or replace Lead inspection.
 
+Any lens may additionally supply ordered `material_observations` under the
+Specialist Evidence Contract. A host may retain them as `specialist_observations`
+with role, actual Task ID and frozen target, preserving every accepted observation
+and its supplied order. The Lead reassesses relevance across concerns and
+reconciles material dependencies, deferred evidence and limitations under that
+contract; absence of a candidate is not proof of satisfaction. A material
+transfer or retrieval gap cannot be treated as evidence of adequate coverage.
+
 This record supplements the usual Review findings and coverage; it does not redefine test evidence, source requirements, the review profiles, or Git preflight. Do not automatically reject a change because a formal Scenario Set is absent. A `checked` label does not imply every business outcome was observed, and a `PASS` still depends on the one existing Review verdict policy.
 
 ## Optional Debugging Handoff

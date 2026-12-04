@@ -105,7 +105,19 @@ protocol: `task_batch(requests)`, `resume(task_id, message)`, and optional
 the first batch, validates common target and distinct task IDs, enforces
 R0=0, R1=0–1, R2=2–4, R3=3–5 specialists plus conditional/mandatory
 isolated verifier, relays bounded evidence threads, and returns only
-candidate evidence until the lead reconciles every file.
+candidate evidence until the lead reconciles every file. Optional ordered
+`material_observations` from any lens are retained in `specialist_observations`
+with actual role, Task ID and target. All accepted entries and their supplied
+priority order are preserved; the adapter applies no per-observation count,
+array-length or text-length quotas and performs no semantic ranking or pruning.
+It checks shape and source locations, caching only line counts during each
+observation validation on one target, not claim truth. The Lead independently
+investigates material observations, including those without findings, and
+reassesses priority across lenses under the Specialist Evidence Contract.
+Existing source-read, transport and execution limits still apply. If a host
+needs progressive disclosure, it must supply an authorized, recoverable
+handoff mechanism and report unresolved gaps; this adapter does not implement
+automatic paging or an evidence store.
 
 `run_review.py` forwards the frozen `team_plan` to the reviewer and
 checks team/risk identity and the minimum evidence for a claimed `PASS`.
