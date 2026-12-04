@@ -625,7 +625,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         plan = self.plan()
         result = await team.execute(plan, self.host(bad_verifier=True))
         self.assertTrue(result["candidate_reconciliation_blocked"])
-        self.assertEqual("not-required", result["independent_verification"]["mode"])
+        self.assertEqual("incomplete", result["independent_verification"]["mode"])
         self.assertIn("candidate verification failed (TeamPlanningError)", result["unresolved_questions"])
         proof = team.finalize(result, self.ctx, self.repo, plan=plan,
             investigations=investigations(plan["n_justification"]["distinct_concerns"], "payments.py"),

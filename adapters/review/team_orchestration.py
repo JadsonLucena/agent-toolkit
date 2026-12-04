@@ -949,6 +949,10 @@ async def _process_candidate_verification(
         return {**out, "independent_verification": {
             "mode": "native-second-pass", "independent": False, "completed": False}}
     rounds = deepcopy(out["independent_verification"].get("verification_rounds", []))
+    if not rounds:
+        # Required work without a successful isolated inspection is not
+        # "not-required" and must not claim an independent Task identity.
+        out["independent_verification"] = {"mode": "incomplete", "independent": False}
     covered = {item["finding_id"]: item for round_ in rounds
                for item in round_["verified_findings"]}
     pending = [f for f in candidates if f["finding_id"] not in covered
