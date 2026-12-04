@@ -13,6 +13,8 @@ Use when creating, extending, or modifying automated tests. Generate complete, m
 
 * Rule: `contexts/testing/rules/testing.md`
 * Optional input contract: `contracts/test-basis.md`
+* Optional technical input: `contracts/design-evidence.md`
+* Optional diagnosis: `contracts/debugging-evidence.md`
 * Input contract: `contracts/design-plan.md` for test mutation
 * Output contract: `contracts/test-evidence.md`
 
@@ -66,7 +68,11 @@ flowchart TD
 
 The diagram is the procedure. Apply the section of `contexts/testing/rules/testing.md` named on each node. Do not restate it.
 
-For a direct test-only mutation without a current approved plan, contribute test strategy, obligations and candidate test intentions to the shared composition in the Design Plan Contract; no new technical Design is needed unless the change raises a material technical decision. Do not edit until explicit approval is verified. For the active intention, retrieve only the applicable quality planning, acceptance, invariants, affected consumers, risk and failure obligations from the approved Design Plan. Treat planned checks as obligations, never results. Derive independent negative/boundary/regression cases from supported behavior; when material invariants span partitions, events, states or components, relate their prerequisites and affected outcomes, choose the applicable technique from the Testing Rule, and select distinguishing combinations, ordering or failure paths. Derive expected outcomes from accepted sources independently of the implementation, including prohibited effects; reuse valid scenario identities and avoid redundant Cartesian enumeration. If a combined expectation is unresolved or conflicts with accepted sources, preserve the uncertainty and route it to the responsible owner instead of inventing an oracle. Material conflicts or new intentions return to their owner before edits. Report plan version/digest, intention and actual test-evidence references.
+For a direct test-only mutation without a current approved plan, contribute test strategy, obligations and candidate test intentions to the shared composition in the Design Plan Contract; no new technical Design is needed unless the change raises a material technical decision. Do not edit until explicit approval is verified. For the active intention, retrieve only the applicable quality planning, acceptance, invariants, affected consumers, risk and failure obligations from the approved Design Plan. Treat planned checks as obligations, never results. Select and derive negative, boundary, regression and interaction cases under the Testing Rule's **Test Structure and Design** criteria; apply its independent-oracle and scenario traceability requirements. Material conflicts or new intentions return to their owner before edits. Report plan version/digest, intention and actual test-evidence references.
+
+## Conditional technical evidence
+
+Use accepted design decisions and their verification obligations when material; check their source baseline, readiness and applicability rather than treating a proposal as an oracle. For unexplained test failures distinguish the test artifact, environment and production behavior. Diagnose a simple local failure directly; when causal uncertainty requires more investigation, request an authorized bounded Debugging handoff or consume current `contracts/debugging-evidence.md`. Preserve counterevidence and limitations, report production defects to their owner, and never infer production-edit authority. An expected RED alone is not a reason to invoke Debugging.
 
 ## Boundary
 

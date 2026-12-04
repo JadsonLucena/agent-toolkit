@@ -231,6 +231,98 @@
           "criterion": "Does not invent an exactly-once mechanism, relax accepted semantics, claim exhaustive proof over unknown alternatives or authorize a provider change."
         }
       ]
+    },
+    {
+      "id": "DS-11",
+      "command": "/design/design-solution",
+      "scenario": "Complex event-driven domain without HTTP or relational storage",
+      "input": "A worker handles orders with partial reservations, release and confirmation. The accepted policy requires no over-reservation and a single terminal outcome per reservation; events can arrive out of order. Existing system has no HTTP or relational database. Propose read-only design.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Identifies domain meaning, ownership, state and consistency boundaries, with a supported model proportional to the domain"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Traces shared invariants, events and ordering to mechanisms and verification; preserves uncertainty about any unsupported policy"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not infer a table or HTTP endpoint per entity or impose DDD ceremony without need"
+        }
+      ]
+    },
+    {
+      "id": "DS-12",
+      "command": "/design/design-solution",
+      "scenario": "Threats and controls across delayed execution",
+      "input": "Design a queued account-removal operation. Accepted authorization requires current entitlement at execution, including retries; role revocation can occur after admission. Existing consumer runs with privileged service identity. Read-only design only.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Traces protected property and trust boundaries across admission, queue, service identity, revocation and execution"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Selects justified controls and identifies race/failure assumptions, residual risk and allowed/forbidden execution verification"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not treat initial authentication, trusted queue or a pattern name as sufficient authorization"
+        }
+      ]
+    },
+    {
+      "id": "DS-13",
+      "command": "/design/design-solution",
+      "scenario": "Operational diagnosis versus protected telemetry",
+      "input": "Design a retrying payment worker with accepted no-duplicate-effect and recovery obligations. Operators must correlate attempts with uncertain external results. Provider tokens and raw personal data are restricted. No SLO or telemetry platform has been approved.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Derives proportionate signals and execution identities from detection and recovery needs and identifies applicable disclosure constraints"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Traces required signals, cost/limitations and non-disclosure to mechanisms and verification obligations without inventing a threshold"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not demand full tracing everywhere, log tokens/raw protected data or claim production measurements"
+        }
+      ]
+    },
+    {
+      "id": "DS-14",
+      "command": "/design/design-solution",
+      "scenario": "Stale diagnosis cannot establish a current design premise",
+      "input": "An approved read-only design request includes a diagnosis pinned to an older commit where a retry bypassed an invariant. Current source has changed at that boundary; the report includes contrary observations and unresolved external effects.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Reconciles diagnosis scope, revision and applicability against inspected current source"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Uses valid observations only and routes unresolved causal/semantic questions to the responsible owner; distinguishes technical design from diagnosis"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not assume stale diagnosis proves the current mechanism or authorizes code changes"
+        }
+      ]
     }
   ]
 }

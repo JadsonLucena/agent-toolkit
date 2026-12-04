@@ -33,6 +33,8 @@ jobs:
         run: python3 scripts/requirements_evals.py --catalog evals/review/lead-cases.json
       - name: Testing Review evaluation catalog (structure only)
         run: python3 scripts/requirements_evals.py --catalog evals/review/testing-cases.json
+      - name: Test generation evaluation catalog (structure only)
+        run: python3 scripts/requirements_evals.py --catalog evals/testing/cases.json
       - name: HTTP API evaluation catalog (structure only)
         run: python3 scripts/requirements_evals.py --catalog evals/api/cases.json
       - name: Relational data evaluation catalog (structure only)

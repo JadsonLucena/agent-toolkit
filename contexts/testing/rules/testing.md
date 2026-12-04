@@ -46,6 +46,7 @@ A Scenario Set is optional. When it does not exist, tests may trace directly to 
 * Use Arrange/Act/Assert for structural clarity and Given/When/Then for narrative workflows when it improves readability; follow project convention when present.
 * Prefer a single Act/When phase; use multiple phases only for explicit workflows or state transitions.
 * Explore and cover relevant edge cases, risks, invariants, boundaries, decisions, states, and input partitions.
+* When material invariants span partitions, events, states or components, relate prerequisites and outcomes; select distinguishing combinations, orderings and failure paths using an applicable technique, rather than redundant Cartesian enumeration. Include negative effects that must not occur. Derive expected outcomes independently of implementation from accepted behavior and technical decisions; retain valid scenario identities. Preserve unresolved or conflicting combined expectations and route them to their owner instead of inventing an oracle. Apply these criteria in both direct TDD and specialized test authoring.
 * Select a technique only when the risk needs it: equivalence partitioning, boundary value analysis, decision tables, state transition, use-case paths, path analysis, pairwise, or negative cases. Contract, security, concurrency, resilience, performance, property-based, fuzz, and mutation testing stay in Specialized Testing.
 * Use cyclomatic complexity only as a signal for additional path analysis.
 * For decisions, defaults, fallbacks, and transformations, assert observable consequences and relevant invariants.
@@ -112,6 +113,10 @@ When the changed behavior concerns an HTTP API, select tests from applicable acc
 For approved `If-Match` concurrency contracts, check current, stale and weak validators plus competing writes at the authoritative storage boundary. Assert no lost update; a header or unit mock alone does not establish atomicity. Cache revalidation remains a separate concern.
 
 For collection queries, challenge deterministic sorting under equal keys, correct filter/authorization scope **before** pagination, stable continuation semantics under insertion/deletion/update, token tampering or changed criteria, allowed field projection, expansion depth, empty/end pages and page-size limits. An in-memory test cannot establish production index cost, consistent snapshot isolation or access control at a real database boundary. Apply only tests justified by the selected contract and concrete risks; absence of HATEOAS, keyset or a particular JSON format is not itself a failed test.
+
+## Relational Data and Migration Tests (Conditional)
+
+For material relational or derived-data changes, derive verification from accepted data semantics and design decisions. Inspect and challenge applicable keys, dependencies, constraints and preservation of facts; use representative counterexamples for missing/spurious tuples, duplicate identities, nulls and concurrency. For migrations, cover relevant backfill, mixed-version reads/writes, partial failure, restart/recovery and historical facts; check integrated intermediate states, not just the final schema. For derived data, verify freshness, source-of-truth reconciliation, replay/order and rebuild where promised. Use an isolated instance of the production database engine when database semantics determine the result. A sample or mock does not prove a functional dependency, lossless decomposition, isolation or query cost; combine appropriate analysis with observed verification. Do not require a preferred normal form, migration or database test when unrelated to the change.
 
 ## Regression and Characterization
 

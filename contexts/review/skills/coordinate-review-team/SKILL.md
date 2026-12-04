@@ -129,6 +129,17 @@ same snapshot:
   behavior, and provenance; never forward whole transcripts, irrelevant
   context or secrets.
 
+Retain optional `material_observations` from any lens under the Specialist
+Evidence Contract, bound to its role, Task and frozen target. Respect each
+specialist's initial priority order, then reassess relevance across lenses:
+an initially secondary observation may become critical through an interaction.
+Consume the most consequential evidence first when a real constraint applies;
+retrieve deferred material evidence only through an available authorized
+mechanism, retaining unresolved transfer gaps under the existing verdict policy.
+Do not discard material observations because of their initial rank or low
+confidence. Preserve limitations and independently inspect material claims;
+a missing optional array does not establish that no relevant observations exist.
+
 When material obligations span concerns, relate source-backed observations
 (including positive observations and assessed obligations with no candidate)
 from the same frozen target. Investigate whether their interaction introduces
@@ -155,12 +166,17 @@ flowchart TD
     Mode -->|unresolved| Incomplete["INCOMPLETE: missing mandatory preflight or allocation"]
     Native --> Reconcile
     First --> Relay["Collaboration Protocol"]
-    Relay --> Verifier["finding-verifier when the table requires it"]
-    Verifier --> Reconcile["Every original changed file and every raw candidate"]
-    Reconcile --> Verdict["The lead alone issues one PASS, FAIL, or INCOMPLETE"]
+    Relay --> Reconcile["Every original changed file, material observation and raw candidate"]
+    Reconcile --> Interaction{"Material gap or new candidate?"}
+    Interaction -->|Actionable and within bounds| Targeted["Bounded source investigation; preserve provenance"]
+    Targeted --> Reconcile
+    Interaction -->|None or unresolved limitation recorded| Verifier["Verify current inventory as required by Team Activation"]
+    Verifier --> Final["Lead reconciles dispositions and actual verification coverage"]
+    Final -->|New evidence warrants bounded investigation| Reconcile
+    Final -->|Sufficient or material blocker/limit| Verdict["The lead alone issues one PASS, FAIL, or INCOMPLETE"]
 ```
 
-The diagram is the procedure. Team size and relay policy stay in Team Activation, Mode Selection, and Collaboration Protocol above. Apply `contexts/review/rules/code-review.md` for advisory versus gate independence.
+The diagram is the procedure. Team size and relay policy stay in Team Activation, Mode Selection, and Collaboration Protocol above. Preserve independent first-pass neutrality. Reconcile risk/concerns before further dispatch; a changed risk requires the existing frozen-plan reconciliation, not ad hoc extra roles. Register all late candidates with discovery provenance before verification. Reuse only same-target, same-candidate evidence; a new or materially revised claim needs the applicable source verification, even after a previous verifier completed. Stop when no actionable progress or shared bounds remain; unresolved material obligations cannot support PASS. An observed Lead-confirmed blocker still supports FAIL under the Review Rule. Apply `contexts/review/rules/code-review.md` for advisory versus gate independence.
 
 ## Output
 

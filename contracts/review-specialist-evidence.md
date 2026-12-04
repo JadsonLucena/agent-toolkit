@@ -25,6 +25,56 @@ First-pass agents must not issue `PASS`, `FAIL`, `review_status` or
 `verdict`, must not receive the Lead's unverified hypotheses, and must not
 refer to absent previous messages. Never include secrets or full transcripts.
 
+## Optional Material Observation Handoff
+
+Any first-pass lens may return `material_observations`, an ordered array of
+source-backed facts relevant to another material concern, including facts that
+produce no finding. Each entry has a nonempty `observation_id` (unique within
+its Task), `claim`, `scope` and nonempty `evidence_refs` (bounded repository
+file:line or file:line-range on the frozen head/workspace). Optional string
+arrays `assumptions`, `related_obligations` and `limitations` distinguish
+applicability from established fact. Use the existing envelope for target,
+role and Task provenance; do not supply an overriding target or imply a global
+guarantee. Other revisions require separate source-qualified evidence and
+revalidation, not relabeling as current. Never include secrets or full chats.
+
+Select observations by materiality and evidence sufficiency, not arbitrary
+cardinality or text-length quotas. Keep them concise, self-contained and
+nonredundant without losing distinct premises, dependencies, counterevidence
+or limitations. Order the array from the most consequential to the least for
+the current investigation: consider potential impact, decision relevance,
+shared dependencies, uncertainty reduction and cross-concern interactions.
+Do not equate weak confidence or absence of a finding with low importance.
+The order is the specialist's initial assessment, not a new risk/severity
+taxonomy; the Lead reassesses relevance during composition.
+
+Respect established host, transport and authorized resource constraints.
+If complete transmission is feasible, preserve and deliver all material
+observations. Otherwise prioritize consequential evidence for transmission;
+retain deferred material evidence and its provenance through lossless
+partitioning or authorized, verifiable retrieval where actually supported.
+Priority governs disclosure order, not permission to discard. Omit only
+information whose irrelevance or redundancy is established without losing
+material distinctions. Do not rely on inaccessible references, invent a
+retention or retrieval capability, or claim omitted evidence was assessed.
+Report any unresolved material transfer/recovery gap in existing
+`uncertainties`, identifying affected obligations and available evidence.
+The Lead applies the existing incomplete-review semantics if material
+evidence remains insufficient.
+
+The optional Python adapter preserves every accepted observation in supplied
+order, with role, Task ID and target as `specialist_observations` for the Lead.
+It does not rank, truncate or impose per-observation cardinality or text-length
+quotas. Existing applicable transport, source-read and execution bounds remain
+in force; the adapter does not implement a separate evidence store or automatic
+chunk retrieval. Validation checks shape, unique observation identity, regular
+source-file identity and actual line bounds on the frozen commit or workspace,
+not claim truth or proof of inspection. Directories, symlinks, unavailable or
+non-line-oriented source, and out-of-range lines cannot support an observation.
+An absent field remains compatible with older specialists; the Lead still
+investigates material gaps. `assessed_obligations` retains its Specification-only
+meaning. No new finding, verdict or gate.
+
 ## Optional Specification Obligation Handoff
 
 For `specification-reviewer`, when applicable authoritative sources are available,
@@ -55,7 +105,11 @@ Require the same target/review identity and actual isolated `task_id`,
 record `finding_id`, `verification_status`
 (confirmed/supported/unverified/refuted), `location`, independent
 `source_evidence`, counter-evidence when available, impact and disposition.
-Votes are not evidence.
+The verifier may receive a bounded later batch from the Lead after synthesis;
+inspect every supplied candidate against the same frozen target, using a real
+isolated identity distinct from originating investigators. The Lead/host binds
+actual responses to the submitted candidate version under Review Evidence.
+Do not infer coverage of a later claim from an earlier Task. Votes are not evidence.
 
 ## Lead Result
 

@@ -6,6 +6,8 @@ deployment must obtain those observations from a trusted host.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 from typing import Any
 
 CONCERN_ROLES = {
@@ -31,6 +33,70 @@ def _text(value: Any) -> bool:
 
 def _strings(value: Any) -> bool:
     return isinstance(value, list) and bool(value) and all(_text(x) for x in value)
+
+
+MAX_VERIFICATION_ROUNDS = 4
+
+
+def candidate_digest(candidate: dict[str, Any]) -> str:
+    """Bind the exact candidate payload, not just its reusable identifier."""
+    return hashlib.sha256(json.dumps(candidate, sort_keys=True, ensure_ascii=False,
+                                     separators=(",", ":"), allow_nan=False).encode("utf-8")).hexdigest()
+
+
+def _candidate_coverage(records: Any, candidates: dict[str, dict]) -> dict[str, str]:
+    if not isinstance(records, list):
+        raise ExecutionEvidenceError("missing candidate verification records")
+    covered: dict[str, str] = {}
+    for item in records:
+        if not isinstance(item, dict) or not _text(item.get("finding_id")):
+            raise ExecutionEvidenceError("invalid verified candidate")
+        ident = item["finding_id"]
+        if ident in covered or ident not in candidates:
+            raise ExecutionEvidenceError("unknown or duplicate verified candidate")
+        if item.get("candidate_digest") != candidate_digest(candidates[ident]):
+            raise ExecutionEvidenceError("candidate verification payload changed")
+        if (item.get("verification_status") not in ("confirmed", "supported", "unverified", "refuted")
+                or not _text(item.get("location")) or ":" not in item["location"]
+                or not _text(item.get("source_evidence"))):
+            raise ExecutionEvidenceError("candidate lacks source verification evidence")
+        covered[ident] = item["verification_status"]
+    return covered
+
+
+def _validate_candidate_verification(evidence: dict, verification: dict,
+                                     raw: list[dict], first_pass_ids: set[str]) -> None:
+    """Check coverage of current candidates; does not authenticate host claims."""
+    candidates = {item["finding_id"]: item for item in raw}
+    if verification["mode"] == "isolated-agent":
+        rounds = verification.get("verification_rounds")
+        if not raw and rounds is None:
+            return  # existing empty-candidate records remain compatible
+        if not isinstance(rounds, list) or not rounds or len(rounds) > MAX_VERIFICATION_ROUNDS:
+            raise ExecutionEvidenceError("missing or excessive candidate verification rounds")
+        covered: dict[str, str] = {}
+        seen_tasks = set(first_pass_ids)
+        seen_tasks.update(item["source_task_id"] for item in raw
+                          if _text(item.get("source_task_id")))
+        for round_ in rounds:
+            if (not isinstance(round_, dict) or not _text(round_.get("task_id"))
+                    or round_["task_id"] in seen_tasks
+                    or round_.get("review_id") != evidence.get("review_id")
+                    or round_.get("repository") != evidence.get("repository")
+                    or round_.get("target") != evidence.get("target")
+                    or round_.get("verification_method") != "source-inspection"
+                    or not _strings(round_.get("inspected_files"))):
+                raise ExecutionEvidenceError("candidate verification round is stale, reused or unsupported")
+            seen_tasks.add(round_["task_id"])
+            covered.update(_candidate_coverage(round_.get("verified_findings"), candidates))
+        if verification["task_id"] != rounds[-1]["task_id"]:
+            raise ExecutionEvidenceError("verification summary does not identify final round")
+    else:
+        if not raw and "candidate_verifications" not in verification:
+            return
+        covered = _candidate_coverage(verification.get("candidate_verifications"), candidates)
+    if set(covered) != set(candidates) or "unverified" in covered.values():
+        raise ExecutionEvidenceError("required final candidate verification incomplete")
 
 
 def find_direct_exchange(events: Any, ids: set[str], review_id: str) -> tuple[int, int] | None:
@@ -185,6 +251,14 @@ def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = N
             require(method == "native-second-pass" and verification.get("independent") is False
                     and verification.get("completed") is True and _strings(verification.get("source_evidence")),
                     "required native second pass lacks observed source evidence")
+    if needs_verifier or method != "not-required":
+        _validate_candidate_verification(evidence, verification, raw, ids)
+        # Final normalized findings may deduplicate candidates, never bypass the
+        # required verification inventory by presenting a new finding directly.
+        for finding in evidence.get("findings", []):
+            require(isinstance(finding, dict) and _strings(finding.get("raw_source_ids"))
+                    and set(finding["raw_source_ids"]) <= {f["finding_id"] for f in raw},
+                    "final finding lacks verified raw candidate provenance")
     investigations = evidence.get("investigations")
     require(isinstance(investigations, list) and bool(investigations), "missing material investigations")
     observed = set()

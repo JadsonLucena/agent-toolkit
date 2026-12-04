@@ -17,6 +17,8 @@ Diagnose interfering changes and, when explicitly authorized, apply the smallest
 * Optional contract: `contracts/test-basis.md`.
 * Optional contract: `contracts/test-evidence.md`.
 * Optional contract: `contracts/work-item.md`.
+* Optional technical evidence: `contracts/design-evidence.md`.
+* Optional diagnosis: `contracts/debugging-evidence.md`.
 
 ## Working State
 
@@ -48,6 +50,8 @@ flowchart TD
 ```
 
 The diagram is the procedure. The semantic outcome definitions and risk/safety invariants have one canonical owner in `contexts/git/rules/git.md`. Investigate further context only when it can affect a material integration decision.
+
+For material technical decisions, reconcile accepted Design Evidence with base/ours/theirs and actual consumers. When an integrated snapshot has an unexplained technical failure, reuse a current diagnosis or request a separately authorized bounded Debugging investigation if it can change the integration decision. Do not delegate Git conflict ownership, interpret a diagnosis as permission to repair, or use stale per-branch evidence as proof of integrated behavior.
 
 ## Decision Evidence
 

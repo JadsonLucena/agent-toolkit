@@ -37,7 +37,21 @@ Every PASS eligible for publication, including native-solo and advisory, must ca
 * `n_justification` — `distinct_concerns`, `selected`, `minimum`, `maximum`, `omitted_roles` with reasons, and evidence-based `priority_ranking` if the cap excludes genuine concerns; for a narrow R3 record the below-ideal justification. Selected roles match the frozen plan;
 * `coordination` — host-observed direct exchange vs Task+resume/narrow Task relay vs `transport: none` for solo; explicit `real_peer_delivery_observed` boolean;
 * `peer_threads` — bounded evidence-linked questions, challenges, responses and resolutions, without full chats. A live claim retains matching review/thread/message identities, `response_to`, sender/recipient Task IDs, `via: direct-peer`, `status: delivered`, a concise nonsecret subject and evidence refs for the correlated exchange;
-* `raw_findings` — first-pass candidate inventory (explicit empty array if none), not only confirmed findings. Preserve `finding_dispositions`, mapping each candidate ID to the Lead disposition (`confirmed`, `refuted`, `deferred`) when candidates exist; verifier activation must not be inferred from the final empty blocking-findings list.
+* `raw_findings` — complete candidate inventory, including first pass and later peer, targeted or Lead-synthesis discoveries (explicit empty array if none), not only confirmed findings. Late candidates retain `discovery_origin` and actual `source_task_id` when delegated; a materially revised candidate gets a distinct ID and may identify `supersedes_finding_id` without erasing the original. This is distinct from introduced/pre-existing finding origin. Preserve `finding_dispositions`, mapping each candidate ID to the Lead disposition (`confirmed`, `refuted`, `deferred`) when candidates exist; verifier activation must not be inferred from the final empty blocking-findings list.
+
+When the risk policy requires verification, bind each final raw candidate to
+actual source-based verification of its exact claim/evidence version. The
+Python adapter represents isolated results as bounded
+`independent_verification.verification_rounds` (actual Task ID, review/repository/target,
+source-inspection method, inspected files, verified findings with ID,
+`candidate_digest`, classification, location and source evidence). A native
+second pass uses equivalent `candidate_verifications` records, never an
+isolated Task claim. The digest is SHA-256 of compact sorted-key UTF-8 JSON
+of the submitted candidate; it binds content, not authenticity. Preserve
+applicable earlier results and inspect new or changed candidates; normalized
+findings retain their raw source IDs. Required missing/stale/unverified
+candidate coverage cannot sustain PASS. Existing empty-candidate records
+retain their applicable risk/verification requirements. No new gate.
 
 Do not serialize all agent chat transcripts or expose secrets. A team vote, helper success, or delegated file selection cannot produce `PASS` without direct coverage and verified evidence. Team results must match the same reviewed head/base; unavailable direct communication uses relay, not native fallback when isolated subagents remain available. Required interrupted work must be reconciled, not silently dropped. Apply the sole sizing and mode policy in `contexts/review/skills/coordinate-review-team/SKILL.md`.
 
@@ -90,6 +104,14 @@ When authoritative specification or other source behavior is applicable, `specif
 * `findings_refs`, `limitations` — related reviewed findings, material unknowns, inaccessible consumers and unresolved contradictions.
 
 A team runtime may preserve `assessed_obligations` from the Specification specialist under `specialist_obligations`, with the actual role and source evidence. The Lead reconciles these into the existing `specification_conformance.obligations` where relevant; specialist assertions alone do not prove satisfaction or replace Lead inspection.
+
+Any lens may additionally supply ordered `material_observations` under the
+Specialist Evidence Contract. A host may retain them as `specialist_observations`
+with role, actual Task ID and frozen target, preserving every accepted observation
+and its supplied order. The Lead reassesses relevance across concerns and
+reconciles material dependencies, deferred evidence and limitations under that
+contract; absence of a candidate is not proof of satisfaction. A material
+transfer or retrieval gap cannot be treated as evidence of adequate coverage.
 
 This record supplements the usual Review findings and coverage; it does not redefine test evidence, source requirements, the review profiles, or Git preflight. Do not automatically reject a change because a formal Scenario Set is absent. A `checked` label does not imply every business outcome was observed, and a `PASS` still depends on the one existing Review verdict policy.
 
