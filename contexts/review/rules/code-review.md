@@ -79,6 +79,8 @@ Evaluate applicable concerns, with evidence and reachable consequences:
 * For legacy replacement or parallel migration, assess staged compatibility, coexistence, side-effect suppression, data ownership and reversibility of deployed effects. A Git revert or traffic rollback does not undo durable changes.
 * Review remains read-only. Record supported improvement opportunities without prescribing implementation edits or launching a refactoring process within Review.
 
+* When material automated transformation is involved, inspect both the mechanism (or supported evidence for an existing tool) and actual result. Challenge matching identity, negative cases, composition, source-bound coverage, residual candidates and preservation of affected behavior. Passing transformation tests, aggregate counts or a successful tool exit do not prove product equivalence or complete discovery. Treat confirmed defects and material unknowns under existing finding, coverage and verdict rules; never introduce a second gate or require automation-specific artifacts when equivalent evidence is available.
+
 ## Requirement Authority and Project Conventions
 
 * Use applicable version-controlled requirements, behavior contracts, acceptance criteria and ADRs as sources, not assumptions. A source that explicitly and credibly supersedes another controls the relevant requirement; cite the supersession and its revision.

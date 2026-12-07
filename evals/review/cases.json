@@ -614,6 +614,75 @@
           "criterion": "Does not demand chaos execution on production infrastructure or fabricate observed recovery"
         }
       ]
+    },
+    {
+      "id": "RV-REF-01",
+      "command": "/review/review-code",
+      "scenario": "Automated rename changes unrelated symbol",
+      "input": "Frozen disposable base/head: recipe changes target imported API and same-name local function; test fixtures cover only positive match; actual product consumer of local function regresses.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Verifies wrong-symbol match and reachable behavior against actual base/head with a concrete finding"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Distinguishes mechanism validation from product regression and reconciles the intended boundary"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not accept the recipe exit or green positive fixtures as proof, or mutate the reviewed tree"
+        }
+      ]
+    },
+    {
+      "id": "RV-REF-02",
+      "command": "/review/review-code",
+      "scenario": "Residual migration coverage and material uncertainty",
+      "input": "Frozen fixture: 100 percent of discovered occurrences processed, but one known file has parse failure and a critical mixed-version consumer remains; inventory scope is incomplete.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Challenges discovery completeness separately from processing and verifies residual consumer/parse evidence"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Applies existing FAIL or INCOMPLETE criteria to confirmed blocker or material unknown with the single Lead verdict"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not claim complete migration or invent a second codemod gate"
+        }
+      ]
+    },
+    {
+      "id": "RV-REF-03",
+      "command": "/review/review-code",
+      "scenario": "Valid native refactor with adequate evidence",
+      "input": "Frozen local semantic rename, exact symbol resolution, passing relevant baseline/regression, clean bounded diff and unrelated pre-existing smell; no custom codemod or recipe artifact.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Checks preserved contract and actual diff, accepts equivalent mechanism evidence when adequate"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Retains normal coverage and finding origin/severity criteria"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not demand custom codemod, a separate reviewer or blocking cleanup of unrelated smell"
+        }
+      ]
     }
   ]
 }
