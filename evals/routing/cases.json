@@ -1298,6 +1298,40 @@
       "allowed_companions": [
         "security-audit"
       ]
+    },
+    {
+      "id": "skill-refactor-repeated-automation",
+      "kind": "skill",
+      "mode": "implicit",
+      "prompt": "Implement the approved structural-only migration of repeated imported symbols; use an appropriate existing transformation tool if available, preserve behavior, no separate review or remote operation.",
+      "expected": [
+        "implement-slice"
+      ],
+      "forbidden": [
+        "review-change",
+        "test-driven-development"
+      ],
+      "allowed_companions": [
+        "systematic-debugging",
+        "create-semantic-commits"
+      ]
+    },
+    {
+      "id": "skill-refactor-codemod-review-only",
+      "kind": "skill",
+      "mode": "implicit",
+      "prompt": "Review this existing bounded codemod-generated diff read-only for false matches, uncovered occurrences and behavioral regression. Do not modify the code.",
+      "expected": [
+        "review-change"
+      ],
+      "forbidden": [
+        "implement-slice",
+        "test-driven-development"
+      ],
+      "allowed_companions": [
+        "coordinate-review-team",
+        "verify-findings"
+      ]
     }
   ]
 }

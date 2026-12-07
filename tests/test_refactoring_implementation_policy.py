@@ -37,6 +37,22 @@ class RefactoringImplementationPolicyTests(unittest.TestCase):
         self.assertIn("Git's independent reversible-intention test", guide)
         self.assertIn("required integrated checks", guide)
 
+    def test_conditional_automation_preserves_ownership_and_evidence(self):
+        rule = read("contexts/implementation/rules/implementation.md")
+        skill = read("contexts/implementation/skills/implement-slice/SKILL.md")
+        guide = read("contexts/implementation/skills/implement-slice/references/automated-code-transformation.md")
+        testing = read("contexts/testing/rules/testing.md")
+        tdd = read("contexts/implementation/skills/test-driven-development/SKILL.md")
+        self.assertIn("## Automated Transformation Integrity", rule)
+        self.assertIn("(references/automated-code-transformation.md)", skill)
+        self.assertIn("only when", skill)
+        self.assertIn("## Automated Code Transformation Tests", testing)
+        self.assertIn("not a fabricated product RED", tdd)
+        for marker in ("not a required schema", "do not truncate", "actual diff",
+                       "Git's existing separation test", "do not guess",
+                       "third-party scripts", "combined output"):
+            self.assertIn(marker, guide)
+
     def test_mode_does_not_bypass_authority_or_git(self):
         skill = read("contexts/implementation/skills/implement-slice/SKILL.md")
         self.assertIn("ScopeGate -->|No or unclear| Block", skill)

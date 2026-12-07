@@ -38,6 +38,15 @@ class RefactoringRoutingPolicyTests(unittest.TestCase):
         self.assertIn("test-driven-development",
                       cases["skill-refactor-structural-no-red"]["forbidden"])
 
+    def test_automated_refactoring_keeps_existing_entry_points(self):
+        cases = {c["id"]: c for c in json.loads(read("evals/routing/cases.json"))["cases"]}
+        implementation = cases["skill-refactor-repeated-automation"]
+        review = cases["skill-refactor-codemod-review-only"]
+        self.assertEqual(["implement-slice"], implementation["expected"])
+        self.assertIn("test-driven-development", implementation["forbidden"])
+        self.assertEqual(["review-change"], review["expected"])
+        self.assertIn("implement-slice", review["forbidden"])
+
     def test_delivery_pilots_are_evidence_based(self):
         cases = {c["id"]: c for c in json.loads(read("evals/delivery/cases.json"))["cases"]}
         for n in range(52, 56):
