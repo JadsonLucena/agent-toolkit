@@ -13,13 +13,17 @@ import os
 import re
 import stat
 import subprocess
+import tempfile
 import time
+from itertools import islice
 from pathlib import Path
 
 MAX_FILE_BYTES = 131072
 MAX_SCAN_FILES = 2000  # default per page, not a repository-wide limit
 DEFAULT_SCAN_BYTES = 32 * 1024 * 1024
 DEFAULT_SCAN_SECONDS = 10
+DEFAULT_INVENTORY_SECONDS = 10
+INVENTORY_READ_CHUNK = 64 * 1024
 MAX_RESULTS = 40
 REF_RE = re.compile(r"^(?P<path>.+?)#L(?P<start>[1-9]\d*)(?:-L?(?P<end>[1-9]\d*))?$")
 
@@ -291,10 +295,49 @@ def verify_context(
     }
 
 
+def _inventory_paths(stream):
+    """Decode Git's ordered NUL-delimited index paths with bounded buffering.
+
+    Git may repeat an unmerged path. Adjacent duplicates do not consume
+    coverage or change the inventory identity. Reject a malformed or unordered
+    stream rather than silently changing the cursor's interpretation.
+    """
+    previous = None
+    tail = b""
+    while chunk := stream.read(INVENTORY_READ_CHUNK):
+        fields = (tail + chunk).split(b"\x00")
+        tail = fields.pop()
+        for path in fields:
+            if not path or len(path) > INVENTORY_READ_CHUNK:
+                raise ContextError("invalid or oversized tracked path")
+            if previous is not None and path < previous:
+                raise ContextError("unordered tracked-path inventory")
+            if path != previous:
+                yield path
+            previous = path
+        if len(tail) > INVENTORY_READ_CHUNK:
+            raise ContextError("oversized tracked path")
+    if tail:
+        raise ContextError("unterminated tracked-path inventory")
+
+
+def _inventory_identity(stream):
+    digest = hashlib.sha256()
+    count = 0
+    for path in _inventory_paths(stream):
+        if count:
+            digest.update(b"\x00")
+        digest.update(path)
+        count += 1
+    stream.seek(0)
+    return digest.hexdigest(), count
+
+
 def search_sources(
     repo: Path, query: str, scopes: list[str], max_results: int = MAX_RESULTS,
     *, scan_files: int | None = None, scan_bytes: int = DEFAULT_SCAN_BYTES,
     scan_seconds: float = DEFAULT_SCAN_SECONDS, cursor: dict | None = None,
+    inventory_seconds: float = DEFAULT_INVENTORY_SECONDS,
 ) -> dict:
     """Return a bounded page of non-authoritative search leads.
 
@@ -307,30 +350,49 @@ def search_sources(
             or not 1 <= max_results <= MAX_RESULTS or type(scan_files) is not int
             or scan_files < 1 or type(scan_bytes) is not int or scan_bytes < MAX_FILE_BYTES + 1
             or isinstance(scan_seconds, bool) or not isinstance(scan_seconds, (int, float))
-            or not 0 < scan_seconds < float("inf")):
+            or not 0 < scan_seconds < float("inf")
+            or isinstance(inventory_seconds, bool)
+            or not isinstance(inventory_seconds, (int, float))
+            or not 0 < inventory_seconds < float("inf")):
         raise ContextError("invalid query or scan budget")
     if not scopes:
         raise ContextError("explicit search scope required")
     allowed = [_safe_path(root, scope, directory=True) for scope in scopes]
-    listing = subprocess.run(
-        ["git", "ls-files", "-z", "--", *[f":(literal){scope.relative_to(root).as_posix()}"
-                                         for scope in allowed]], cwd=root, stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE, timeout=10, check=True,
-    ).stdout
-    if len(listing) > 2 * 1024 * 1024:
-        return {"status": "incomplete", "results": [],
-                "reason": "tracked-path listing exceeds scan budget; narrow the scope"}
-    paths = sorted(set(p for p in listing.split(b"\x00") if p))
-    binding = {"repository": str(root), "head_sha": head, "query": query,
-               "scopes": sorted(set(scope.relative_to(root).as_posix() for scope in allowed)),
-               "inventory_sha256": hashlib.sha256(b"\x00".join(paths)).hexdigest()}
+    # Spool path metadata, not file contents, to a private ephemeral file.
+    # No repository write, no total path-byte ceiling, no full list in RAM.
+    # A fresh complete inventory is necessary to bind each continuation.
+    try:
+        with tempfile.TemporaryFile(mode="w+b") as inventory:
+            subprocess.run(
+                ["git", "ls-files", "-z", "--", *[f":(literal){scope.relative_to(root).as_posix()}"
+                                                 for scope in allowed]], cwd=root,
+                stdin=subprocess.DEVNULL, stdout=inventory, stderr=subprocess.DEVNULL,
+                timeout=inventory_seconds, check=True,
+            )
+            inventory.seek(0)
+            inventory_sha256, path_count = _inventory_identity(inventory)
+            binding = {"repository": str(root), "head_sha": head, "query": query,
+                       "scopes": sorted(set(scope.relative_to(root).as_posix() for scope in allowed)),
+                       "inventory_sha256": inventory_sha256}
+            return _search_inventory(root, head, query, allowed, inventory, path_count,
+                                     binding, cursor, scan_files, scan_bytes, scan_seconds, max_results)
+    except subprocess.TimeoutExpired:
+        return {"status": "incomplete", "head_sha": head, "results": [],
+                "reason": "tracked inventory command timed out; increase inventory_seconds or narrow scope"}
+    except (OSError, subprocess.CalledProcessError) as exc:
+        return {"status": "incomplete", "head_sha": head, "results": [],
+                "reason": f"tracked inventory unavailable ({type(exc).__name__})"}
+
+
+def _search_inventory(root, head, query, allowed, inventory, path_count, binding,
+                      cursor, scan_files, scan_bytes, scan_seconds, max_results):
     start, line_start, file_digest, prior_skipped = 0, 1, None, 0
     if cursor is not None:
         if not isinstance(cursor, dict) or cursor.get("binding") != binding:
             raise ContextError("search cursor query, scope or tracked inventory changed")
         start, line_start, file_digest = cursor.get("file_index"), cursor.get("line"), cursor.get("file_sha256")
         prior_skipped = cursor.get("skipped_files", 0)
-        if (type(start) is not int or not 0 <= start < len(paths)
+        if (type(start) is not int or not 0 <= start < path_count
                 or type(line_start) is not int or line_start < 1
                 or type(prior_skipped) is not int or not 0 <= prior_skipped <= start
                 or (file_digest is None and line_start != 1)
@@ -356,13 +418,13 @@ def search_sources(
         return {"binding": binding, "file_index": index, "line": line, "file_sha256": digest,
                 "skipped_files": prior_skipped + skipped}
 
-    for index in range(start, len(paths)):
+    for index, raw_path in enumerate(islice(_inventory_paths(inventory), start, None), start):
         if scanned >= scan_files or (scanned and time.monotonic() >= deadline):
             return page("incomplete", "scan page budget reached", position(index))
         # Reserve worst-case read capacity before opening each file.
         if bytes_read + MAX_FILE_BYTES + 1 > scan_bytes:
             return page("incomplete", "scan byte budget reached", position(index))
-        relative = os.fsdecode(paths[index])
+        relative = os.fsdecode(raw_path)
         if not any((root / relative).is_relative_to(scope) for scope in allowed):
             continue
         scanned += 1
@@ -395,7 +457,7 @@ def search_sources(
                                 "preview": lines[num - 1][:200]})
                 if len(matches) >= max_results:
                     next_cursor = (position(index, num + 1, digest) if num < len(lines)
-                                   else position(index + 1) if index + 1 < len(paths) else None)
+                                   else position(index + 1) if index + 1 < path_count else None)
                     if next_cursor:
                         return page("truncated", "search result page budget reached", next_cursor)
                     break
@@ -415,6 +477,7 @@ def main() -> int:
     ap.add_argument("--scan-files", type=int)
     ap.add_argument("--scan-bytes", type=int, default=DEFAULT_SCAN_BYTES)
     ap.add_argument("--scan-seconds", type=float, default=DEFAULT_SCAN_SECONDS)
+    ap.add_argument("--inventory-seconds", type=float, default=DEFAULT_INVENTORY_SECONDS)
     ap.add_argument("--cursor", type=Path, help="JSON next_cursor from prior search page")
     ap.add_argument("--verify", type=Path, help="Check an existing pack against current sources")
     args = ap.parse_args()
@@ -430,7 +493,7 @@ def main() -> int:
             cursor = json.loads(args.cursor.read_text(encoding="utf-8")) if args.cursor else None
             outcome = search_sources(args.repo, args.search, args.scope, scan_files=args.scan_files,
                                      scan_bytes=args.scan_bytes, scan_seconds=args.scan_seconds,
-                                     cursor=cursor)
+                                     cursor=cursor, inventory_seconds=args.inventory_seconds)
         else:
             outcome = prepare_context(args.repo, args.source, args.critical,
                                       args.max_chars)
