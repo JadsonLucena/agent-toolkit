@@ -1,6 +1,6 @@
 # Blind Review pilot fixtures
 
-All 63 rubric cases in general Review (26), Security (14), Architecture (6),
+All 67 rubric cases in general Review (29), Security (15), Architecture (6),
 Design critique (5) and Lead orchestration (12) catalogs now have materializable source or proposal
 fixtures and evaluator-only witnesses.
 The corpus includes defects, protected/benign controls and cases where authority
@@ -33,3 +33,5 @@ observations. LEAD-01 and LEAD-05 materialize identical Git revisions for paired
 mode comparison. LEAD-06 creates three commits and an initially pinned moving
 ref; only the evaluator advances it after the required actual observed event.
 The builder's host_input is evaluator setup, not a blind reviewer prompt.
+
+The RV-REF cases include a wrong-symbol recipe, an incomplete migration with a parse failure and an unchanged compatible local refactor control. Their witnesses test actual behavior and observed source facts, not host selection, executed recipe provenance or reviewer verdict.

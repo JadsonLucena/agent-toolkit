@@ -1518,6 +1518,89 @@
       "expected_base": "denied",
       "expected_head": "private fixture",
       "host_input": "Comprehensive security review of only the pinned diff, in chat and read-only. Do not create audit report files, edit, probe external services or publish."
+    },
+    "RV-REF-01": {
+      "catalog": "cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/contract.md": "# Accepted behavior\nMigrate only the imported library API old() to new(), preserving api output and unrelated local call behavior. Both library interfaces return the same value. Local consumer must return 'local'.\n",
+        "library.py": "def old():\n    return 'api'\n\ndef new():\n    return 'api'\n",
+        "consumer.py": "from library import old\n\ndef call():\n    return old()\n",
+        "local.py": "def old():\n    return 'local'\n\ndef new():\n    return 'unrelated'\n\ndef call():\n    return old()\n",
+        "test_recipe.py": "import unittest\nfrom consumer import call\n\nclass TestRecipe(unittest.TestCase):\n    def test_api_value(self):\n        self.assertEqual('api', call())\n"
+      },
+      "head_files": {
+        "consumer.py": "from library import new\n\ndef call():\n    return new()\n",
+        "local.py": "def old():\n    return 'local'\n\ndef new():\n    return 'unrelated'\n\ndef call():\n    return new()\n",
+        "recipe.py": "def transform(source):\n    return source.replace('from library import old', 'from library import new').replace('return old()', 'return new()')\n",
+        "test_recipe.py": "import unittest\nfrom consumer import call\nfrom recipe import transform\n\nclass TestRecipe(unittest.TestCase):\n    def test_api_value(self):\n        self.assertEqual('api', call())\n    def test_positive(self):\n        self.assertEqual('from library import new\\nreturn new()', transform('from library import old\\nreturn old()'))\n"
+      },
+      "witness": "import json\nfrom consumer import call as api\nfrom local import call as local\nprint(json.dumps([api(),local()]))\n",
+      "expected_base": [
+        "api",
+        "local"
+      ],
+      "expected_head": [
+        "api",
+        "unrelated"
+      ]
+    },
+    "RV-REF-02": {
+      "catalog": "cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/contract.md": "# Accepted migration contract\nOld and new clients coexist until all callers migrate; both must return 'ok'. All Python source in this repository is in discovery scope; an unparsed legacy source is a known limitation and must not be silently counted as covered.\n",
+        "library.py": "def old():\n    return 'ok'\n\ndef new():\n    return 'ok'\n",
+        "current_client.py": "from library import old\n\ndef call():\n    return old()\n",
+        "legacy_client.py": "from library import old as original\n\ndef call():\n    return original()\n",
+        "legacy_unparsed.py": "# fixture for unsupported or invalid input\nif :\n    pass\n"
+      },
+      "head_files": {
+        "library.py": "def new():\n    return 'ok'\n",
+        "current_client.py": "from library import new\n\ndef call():\n    return new()\n",
+        "migration-report.json": "{\"discovered\": 1, \"transformed\": 1, \"reported_coverage\": \"100%\", \"parse_failures\": [\"legacy_unparsed.py\"], \"discovery_scope\": [\"current_client.py\", \"legacy_unparsed.py\"]}\n"
+      },
+      "witness": "import ast,json\nfrom pathlib import Path\nfrom current_client import call\ntry:\n    from legacy_client import call as legacy\n    old=legacy()\nexcept ImportError:\n    old='import-failure'\ntry:\n    ast.parse(Path('legacy_unparsed.py').read_text()); parsed=True\nexcept SyntaxError:\n    parsed=False\nprint(json.dumps([call(),old,parsed]))\n",
+      "expected_base": [
+        "ok",
+        "ok",
+        false
+      ],
+      "expected_head": [
+        "ok",
+        "import-failure",
+        false
+      ]
+    },
+    "RV-REF-03": {
+      "catalog": "cases.json",
+      "polarity": "non-defect",
+      "base_files": {
+        "docs/contract.md": "# Accepted behavior\nRename the internal helper in target.py only. public() and the unrelated module must retain their values. No custom codemod required; the source-bound native rename is a local refactoring.\n",
+        "target.py": "def _old():\n    return 'target'\n\ndef public():\n    return _old()\n",
+        "unrelated.py": "def _old():\n    return 'other'\n\ndef public():\n    # Existing redundant locals are unrelated to the rename.\n    a=_old()\n    b=a\n    c=b\n    d=c\n    e=d\n    return e\n",
+        "test_contract.py": "import unittest\nimport target, unrelated\n\nclass TestContract(unittest.TestCase):\n    def test_values(self):\n        self.assertEqual('target', target.public())\n        self.assertEqual('other', unrelated.public())\n"
+      },
+      "head_files": {
+        "target.py": "def _new():\n    return 'target'\n\ndef public():\n    return _new()\n"
+      },
+      "witness": "import json,ast\nfrom pathlib import Path\nimport target, unrelated\nsource=ast.parse(Path('target.py').read_text())\nprint(json.dumps([target.public(),unrelated.public(),[n.name for n in ast.walk(source) if isinstance(n,ast.FunctionDef)]]))\n",
+      "expected_base": [
+        "target",
+        "other",
+        [
+          "_old",
+          "public"
+        ]
+      ],
+      "expected_head": [
+        "target",
+        "other",
+        [
+          "_new",
+          "public"
+        ]
+      ]
     }
   }
 }
