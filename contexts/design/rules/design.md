@@ -66,6 +66,8 @@ alwaysApply: false
 * Specify the observable contracts and critical invariants that Implementation must preserve. For replacement or transition architectures, identify routing, coexistence, data ownership, compatibility windows, migration and safe failure/rollback paths. A traffic switch alone does not reverse durable effects.
 * Structural improvement and an authorized behavior change remain distinct intentions, even when one prepares for the other; a Design recommendation does not confer mutation or requirements authority.
 
+* For material structural or migration work, evaluate the transformation mechanism separately from the architectural strategy. Prefer the smallest suitable approach, including no-op, direct edits or available native/automated transformations; compare semantic precision, coverage, cost, compatibility, verification and recovery where material. Neither repetition nor a numeric threshold mandates automation. Record material selection and preservation obligations in existing Design Evidence; Implementation owns execution planning and must not infer additional authority from the mechanism.
+
 ## Small, Reversible Design
 
 * Prefer the smallest coherent design that can implement and verify the next slice without breaking existing guarantees.

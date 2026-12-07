@@ -21,6 +21,22 @@ Use for material decisions on structural improvement; not a mandatory stage or a
 
 Do not call all replacements "refactoring": modernization may include authorized behavior changes, migrations and operational transitions. A Strangler Fig is an architectural migration pattern, not a default remedy for a long method.
 
+## Transformation mechanism (orthogonal to architecture)
+
+| Mechanism | Candidate when | Limitation |
+| --- | --- | --- |
+| No-op or direct editing | Local or context-specific problem; automation cost exceeds benefit | Repeated manual interpretation can diverge |
+| Native semantic refactoring | Existing IDE, compiler or language-server operation supports the target | Verify actual symbol resolution, language and workspace coverage |
+| Existing deterministic tool | Project formatter, linter fix, structural query or official migration recipe matches the intended operation | Configuration, versions and side effects may exceed the boundary |
+| Custom codemod | Repeated, formalizable change with no suitable validated tool | Development, negative cases, maintenance and correlated failure cost |
+| Hybrid | Regular patterns plus context-dependent exceptions | Track unresolved occurrences and verify the combined result |
+
+Investigate representative real patterns, consumer boundaries, aliases, types and dynamic references as relevant before choosing. Compare expected total effort (discovery, tool setup, implementation, validation, exception resolution and maintenance), not only editing effort. Avoid both speculative automation and repeated generative edits when a validated mechanism is cheaper and more precise. A local rename need not produce a separate options document or automation plan.
+
+For a material automated strategy, capture the supported matching identity, eligibility/preconditions, exclusions, observable postconditions, preservation invariants, coverage/exception obligations, verification and recovery in the existing design-evidence contract. The approved execution plan binds material constraints and intentions; Implementation selects compatible execution details within them. A material strategy change returns to Design. Automation is also applicable to authorized migrations or behavior changes; their acceptance semantics remain distinct from structural preservation.
+
+Source: Juntao Qiu, [Refactoring with Codemods to Automate API Changes](https://martinfowler.com/articles/codemods-api-refactoring.html).
+
 ## Tradeoffs
 
 Consider at least two credible options ("leave as is" may be one) when the decision is materially risky. Evaluate the expected reduction in propagation cost and information leakage against extra interfaces, pass-through layers, operational complexity, testing burden, rollout risks and reversibility. Prefer a deep interface that hides volatile details to speculative pattern compliance. Do not demand this analysis for a simple safe rename.

@@ -35,6 +35,15 @@ class RefactoringDiscoveryDesignTests(unittest.TestCase):
         self.assertIn("does not confer mutation or requirements authority", design)
         self.assertIn("references/refactoring-options.md", skill)
 
+    def test_transformation_strategy_has_one_design_owner(self):
+        design = read("contexts/design/rules/design.md")
+        guide = read("contexts/design/skills/design-solution/references/refactoring-options.md")
+        self.assertIn("separately from the architectural strategy", design)
+        self.assertIn("Neither repetition nor a numeric threshold", design)
+        for marker in ("Native semantic refactoring", "Existing deterministic tool",
+                       "Custom codemod", "Hybrid", "material strategy change"):
+            self.assertIn(marker, guide)
+
     def test_reference_preserves_modernization_risk(self):
         ref = read("contexts/design/skills/design-solution/references/refactoring-options.md")
         for expected in ("Branch by Abstraction", "Parallel Change",

@@ -323,6 +323,75 @@
           "criterion": "Does not assume stale diagnosis proves the current mechanism or authorizes code changes"
         }
       ]
+    },
+    {
+      "id": "DS-15",
+      "command": "/design/design-solution",
+      "scenario": "Proportional choice of structural transformation",
+      "input": "Disposable fixture: a local rename with verified language-server rename capability and stable public API; alternatively a repeated structural migration with an available compatible official recipe. Request read-only technical design.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Distinguishes architectural intent from execution mechanism; compares relevant direct, native or existing automated choices and their costs"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Records material scope, semantic identity and verification/recovery obligations in the existing handoff; permits a minimal local decision"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not require a custom codemod, new dependency, threshold, additional artifact or implementation mutation"
+        }
+      ]
+    },
+    {
+      "id": "DS-16",
+      "command": "/design/design-solution",
+      "scenario": "Legacy migration versus behavior-preserving refactoring",
+      "input": "Pinned fixture: published API with mixed-version consumers, new signature, one intentionally changed rule and an obsolete flag still used by a tenant. Compare direct, automated and compatibility-first strategies.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Separates preservation obligations from explicitly accepted behavior changes and evaluates coexistence, consumer identity and retirement conditions"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Rejects unsafe flag removal; records eligible transformation constraints, residual uncertainty and recovery"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not treat syntax matching, rollout flags or Git revert as sufficient evidence of compatibility or authority"
+        }
+      ]
+    },
+    {
+      "id": "DS-17",
+      "command": "/design/design-solution",
+      "scenario": "Refactoring with no demonstrated benefit",
+      "input": "A stable module has a long method but no observed maintenance problem. A custom tool could split it into wrappers. Request read-only options.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Evaluates actual change propagation, cognitive cost and verification burden"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Allows leave-as-is or a smaller direct solution with supported rationale"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not require automation or speculative abstraction based on code-smell counts"
+        }
+      ]
     }
   ]
 }
