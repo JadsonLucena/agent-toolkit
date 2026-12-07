@@ -1,6 +1,6 @@
 ---
 name: coordinate-delivery
-description: "Coordinate a software increment end-to-end from requirements through design, implementation, tests, review, and PR creation, or resume a stage. Use evidence-gated handoffs with scoped authorization."
+description: "Coordinate or resume a software increment toward an authorized target stage. Select only needed requirements, design, implementation, testing, review, and PR handoffs using current evidence."
 ---
 
 # Coordinate Delivery

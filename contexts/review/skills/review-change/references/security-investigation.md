@@ -37,7 +37,7 @@ Some categories overlap Correctness, Reliability, Architecture or Testing. Reque
 - Use [OWASP Secure Code Review](https://cheatsheetseries.owasp.org/cheatsheets/Secure_Code_Review_Cheat_Sheet.html) for investigation practice, [OWASP API Security Top 10:2023](https://owasp.org/API-Security/editions/2023/en/0x11-t10/) for relevant API abuse classes, and [MITRE CWE](https://cwe.mitre.org/) to classify a demonstrated weakness. The OWASP Top 10 is not a complete test checklist.
 - [NIST SSDF SP 800-218](https://csrc.nist.gov/pubs/sp/800/218/final) informs lifecycle governance; it does not itself demonstrate that a code-level security property is satisfied.
 - A project's accepted requirements, threat model, configuration, and deployed control evidence may be necessary. Preserve source authority; never invent a requirement, external mitigation, compliance certification, or threat model.
-- Cloudflare `optional_helpers.security_audit` references are **additional advisory context only**. Absence or irrelevance cannot skip this native investigation. Never execute the external skill's full audit from Code Review.
+- External `optional_helpers.security_audit` references are **additional advisory context only**. Absence or irrelevance cannot skip this native investigation. Never execute the external skill's full audit from Code Review.
 
 ## Decision and reporting
 

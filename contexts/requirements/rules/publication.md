@@ -61,4 +61,4 @@ Do not dump every full tracker payload by default when a concise hierarchical pr
 
 ## Portability
 
-These rules are tracker-neutral. Jira, Linear, GitHub Issues, Azure Boards, or another provider may serialize the batch differently, but provider mechanics must not broaden the approved semantics or authorization.
+These rules are tracker-neutral. An external work tracker may serialize the batch differently, but provider mechanics must not broaden the approved semantics or authorization.
