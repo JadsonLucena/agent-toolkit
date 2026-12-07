@@ -37,6 +37,7 @@ class RefactoringReviewPolicyTests(unittest.TestCase):
         skill = read("contexts/review/skills/review-change/SKILL.md")
         self.assertIn("consult `references/refactoring-review.md`", skill)
         self.assertIn("not an additional gate", skill)
+        self.assertIn("automated code transformation diff", skill)
         self.assertIn("Review remains read-only", read("contexts/review/rules/code-review.md"))
 
 
