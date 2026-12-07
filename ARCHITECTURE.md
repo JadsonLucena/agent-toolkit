@@ -5,11 +5,10 @@ This document defines the canonical structure and responsibility boundaries of A
 ## Canonical Structure
 
 The directory conventions below describe **where** capabilities belong; they
-are not a second file-by-file inventory. The [Artifact Matrix](#artifact-matrix)
+are not a second file-by-file inventory. The [Artifact Matrix](docs/artifact-inventory.md)
 is the **exhaustive canonical inventory** of Rules, Skills, Commands, Agents,
 and Contracts. `scripts/toolkit_lint.py` reconciles that matrix with the
-repository filesystem and checks the optional Cursor manifest against those
-canonical sources. Supporting Skill `references/` and Review `templates/`
+repository filesystem and checks optional integration manifests against those canonical sources. Supporting Skill `references/` and Review `templates/`
 are intentionally noncanonical and remain under their owning context.
 
 ```text
@@ -29,9 +28,9 @@ evals/<area>/                       # provider-neutral evaluation fixtures
 
 ## Optional Vendor Adapters
 
-Canonical Rules, Skills, Commands, Agents and Contracts remain usable without provider-specific adapters. The optional [Cursor plugin](.cursor-plugin/README.md) and [runtime adapters](adapters/) consume canonical sources; neither defines new authority nor proves host discovery or enforcement.
+Canonical Rules, Skills, Commands, Agents and Contracts remain usable without provider-specific adapters. Optional [integrations](docs/integrations.md) consume canonical sources; neither registration nor an adapter defines new authority or proves host discovery or enforcement.
 
-The [Review](adapters/review/README.md), [OCR](adapters/ocr/README.md), [Agent Teams](adapters/teams/README.md), [GitHub](adapters/github/README.md), [Context](adapters/context/README.md), and [Delivery](adapters/delivery/README.md) guides own integration details and version-specific constraints. Host APIs must actually implement isolation, peer messaging, remote effects and protected policy checks; Markdown cannot do so. Optional hints never reduce required native review coverage. On failure, fall back only when the relevant evidence and operation remain safely verifiable.
+The [integration guides](docs/integrations.md) own host-specific details and version constraints. Host APIs must actually implement isolation, peer messaging, remote effects and protected policy checks; Markdown cannot do so. Optional hints never reduce required native review coverage. On failure, fall back only when the relevant evidence and operation remain safely verifiable.
 
 Bundled third-party security guidance under `.agents/skills/security-audit/` is an **explicitly approved external skill**, not another canonical agent, rule, or source of policy. Its pinned Skills CLI lock and read-only adapter are described in `adapters/security-audit/README.md`. Design and Review may consume its selected references as conditional knowledge in guidance mode, without invoking the full audit workflow or acquiring new authority. Design owns technical decisions and intended assurance; Review owns independent source investigation and the Code Review Lead retains the verdict. Plugin manifests may expose this single noncanonical skill; availability of guidance does not prove host activation, coverage or verification.
 
@@ -49,110 +48,9 @@ Contracts are supporting artifact kinds outside the four canonical behavioral ar
 
 Skill-specific `references/*.md` are noncanonical, linked supporting documents. Keep them under the owning Skill and load them when the corresponding detailed procedure is needed; they never acquire independent policy or invocation authority.
 
-Rules may include an optional `## Foundational Guidance` section when established standards, specifications, books, papers, or engineering practices materially shaped the rule. The section documents conceptual provenance and interpretation; it must not contain reusable procedure or silently override repository, organization, stakeholder, or domain-specific policy. Include only material references, and do not add the section merely for structural symmetry.
+## Discovery and routing metadata
 
-## Discovery and Routing Metadata
-
-Metadata is a **discovery hint**, not a policy, procedure, permission grant, or runtime execution guarantee. Author the smallest unambiguous public identity and **front-load the matching task and trigger**, since hosts may expose only metadata or truncate descriptions.
-
-- **Skill:** `name` matches its directory and identifies one reusable operation; `description` states what it does, when it should activate, and a non-applicable adjacent task when ambiguity exists. Use explicit domain-qualified names when a generic term such as `validation` would collide in a shared catalog.
-- **Agent:** `name` matches the specialist filename; `description` identifies the delegated investigation or authority, the trigger, and its boundary with the lead or neighboring specialists. Never imply independent spawning solely because the file was registered.
-- **Command:** `name` matches the command filename; `description` identifies the explicit operation, required target, and meaningful authorization boundary. The existing `## Intent`, `## Invocation`, and `## Boundary` sections remain authoritative. Frontmatter must not confer additional permission.
-- **Rule:** `description` states the applicability condition and governed invariant, including exclusions such as Gitflow-only rules. The optional Cursor `alwaysApply: false` marks Rules as requestable, not as proven contextually loaded.
-- **Contract:** is selected by a canonical reference or handoff obligation; it does not acquire an Agent/Skill routing description.
-
-Stable names must be unique within their public capability kind. Renames update every reference, manifest, ownership entry and regression fixture atomically. Avoid keyword stuffing, unverifiable claims (for example \"guarantees correctness\"), duplicated normative instructions, and generic descriptions that fit unrelated tasks. The toolkit linter enforces **50–260 characters** for discovery descriptions as a **repository-specific quality gate**, not a universal Cursor or Agent Skills limit. Preserve accurate triggers and exclusions; do not pad descriptions solely to reach a target.
-
-Host-specific discovery and invocation settings belong in optional integrations. Evaluate selection with positive, negative and adjacent prompts plus **observed host events**; structural lint alone cannot establish activation, correct delegation or permission enforcement.
-
-## Artifact Matrix
-
-| Context | Artifact | Type | Authoritative responsibility |
-|---|---|---|---|
-| Requirements | `rules/tailoring.md` | Rule | Risk-proportional rigor, applicable-knowledge selection, governance, and anti-bureaucracy invariants |
-| Requirements | `rules/requirements.md` | Rule | Strategic framing, requirement semantics, evidence, ambiguity, quality, acceptance, change impact, and traceability invariants |
-| Requirements | `rules/backlog.md` | Rule | Backlog integrity, decomposition, readiness, dependency, tracker compatibility, refinement, and closure invariants |
-| Requirements | `rules/publication.md` | Rule | External backlog publication preview, aggregate scope reconciliation, batch-bound authorization, and effect-integrity invariants |
-| Requirements | `skills/elicitation/SKILL.md` | Skill | Discover and consolidate supported stakeholder needs and unknowns |
-| Requirements | `skills/requirements-definition/SKILL.md` | Skill | Transform supported needs into verifiable requirement definitions at the required rigor |
-| Requirements | `skills/example-discovery/SKILL.md` | Skill | Discover domain examples, counterexamples, boundaries, and questions before test automation |
-| Requirements | `skills/requirements-validation/SKILL.md` | Skill | Read-only, risk-proportional validation and cross-artifact consistency analysis |
-| Requirements | `skills/backlog-planning/SKILL.md` | Skill | Build or refine traceable planning items while preserving source semantics |
-| Requirements | `skills/backlog-publication/SKILL.md` | Skill | Reconcile aggregate scope, present a concise publication preview, apply only an approved tracker batch, and verify effects |
-| Requirements | `commands/specify-and-plan-change.md` | Command | Route the minimum necessary Requirements capabilities toward validated planning; specialist orchestration remains with agents |
-| Requirements | `commands/elicit-requirements.md` | Command | Start requirements discovery |
-| Requirements | `commands/specify-requirements.md` | Command | Start formal requirement definition |
-| Requirements | `commands/validate-requirements.md` | Command | Start the separate requirement-quality gate |
-| Requirements | `commands/build-backlog.md` | Command | Build a structured backlog from supported sources |
-| Requirements | `commands/refine-backlog.md` | Command | Refine existing planning items without changing source semantics |
-| Requirements | `commands/publish-backlog.md` | Command | Preview and explicitly authorize one coherent external tracker mutation batch after aggregate boundary reconciliation |
-| Requirements | `agents/requirements-elicitor.md` | Agent | Own discovery scope, provenance, clarification, and elicitation handoff |
-| Requirements | `agents/requirements-specifier.md` | Agent | Own formal requirement semantics, evidence discipline, and validation routing |
-| Requirements | `agents/backlog-planner.md` | Agent | Own backlog decomposition, traceability, dependencies, tracker alignment, and readiness boundaries |
-| Design | `rules/design.md` | Rule | Technical decision, risk, traceability, compatibility and reversible slice invariants |
-| Design | `skills/design-solution/SKILL.md` | Skill | Synthesize and evaluate Solution Design for the next bounded slice |
-| Design | `commands/design-solution.md` | Command | Start scoped technical design without implementation authority |
-| Design | `agents/design-engineer.md` | Agent | Own technical design decisions and handoff integrity |
-| Debugging | `rules/debugging.md` | Rule | Evidence-based causal diagnosis, safety and read-only authority |
-| Debugging | `skills/systematic-debugging/SKILL.md` | Skill | Progressive localization, falsifiable experiments and diagnosis handoff |
-| Debugging | `agents/debugging-investigator.md` | Agent | Technical investigator, uncertainty and responsible-owner routing |
-| Debugging | `commands/investigate-defect.md` | Command | Explicit read-only diagnostic invocation |
-| Implementation | `rules/implementation.md` | Rule | Authorized slice, verification, reversibility, atomic delivery and recovery invariants |
-| Implementation | `skills/implement-slice/SKILL.md` | Skill | Implement and locally verify one bounded increment |
-| Implementation | `skills/test-driven-development/SKILL.md` | Skill | Preferred RED/GREEN/REFACTOR inner loop for testable behavior, with evidence and justified exceptions |
-| Implementation | `commands/implement-slice.md` | Command | Authorize scoped production/test edits and local implementation |
-| Implementation | `agents/implementation-engineer.md` | Agent | Own implementation evidence, scope and safe handoffs |
-| Delivery | `rules/delivery.md` | Rule | Cross-context stage, authorization, recovery and handoff integrity |
-| Delivery | `skills/coordinate-delivery/SKILL.md` | Skill | Evidence-gated conditional SDD workflow composition |
-| Delivery | `skills/assess-feedback/SKILL.md` | Skill | Read-only assessment of operational feedback and observed outcome evidence with owner-routed learning |
-| Delivery | `commands/deliver-change.md` | Command | Coordinate a requested stage or end-to-end Requirements-to-PR delivery with operation-specific authorization |
-| Delivery | `agents/delivery-coordinator.md` | Agent | Coordinate specialist handoffs and truthful delivery status |
-| Testing | `rules/testing.md` | Rule | Automated-testing standards and quality invariants |
-| Testing | `skills/generate-tests/SKILL.md` | Skill | Test-design, generation, verification, and diagnosis workflow |
-| Testing | `commands/generate-tests.md` | Command | Start automated-test creation or modification |
-| Testing | `agents/test-engineer.md` | Agent | Own testing specialization, evidence discipline, and scope boundaries |
-| Review | `rules/code-review.md` | Rule | Advisory/gate profiles, calibrated findings, documentation drift and evidence-driven Review policy |
-| Review | `rules/high-risk-patterns.md` | Rule | Eight source-grounded risk counterexamples used as investigation heuristics |
-| Review | `skills/review-change/SKILL.md` | Skill | Native review of a complete diff with context, coverage, risk, optional helpers, and evidence |
-| Review | `skills/coordinate-review-team/SKILL.md` | Skill | Risk-based Agent Team coordination, peer messaging, challenge routing, verification and native fallback |
-| Review | `skills/verify-findings/SKILL.md` | Skill | Falsification, verification, deduplication, and triage of candidate findings |
-| Review | `commands/review-code.md` | Command | Start read-only Code Review with an explicit advisory or attested gate profile |
-| Review | `agents/code-reviewer.md` | Agent | Lead scoped reviews, select specialists, coordinate team exchanges and issue one evidence-backed verdict |
-| Review | `agents/specification-reviewer.md` | Agent | Investigate specification and contract compliance |
-| Review | `agents/correctness-reviewer.md` | Agent | Investigate behavioral correctness and regressions |
-| Review | `agents/security-reviewer.md` | Agent | Investigate security and privacy boundaries |
-| Review | `agents/reliability-reviewer.md` | Agent | Investigate data integrity, concurrency and resilience |
-| Review | `agents/testing-reviewer.md` | Agent | Investigate assertion and test/CI evidence adequacy |
-| Review | `agents/architecture-reviewer.md` | Agent | Investigate architectural decisions, domain/module boundaries, coupling and system-level quality risks |
-| Review | `agents/finding-verifier.md` | Agent | Independently falsify candidate findings and challenge peer conclusions |
-| Git | `rules/git.md` | Rule | Repository-state, history, synchronization, worktree, composition, remote safety, and commit-safety verification gates |
-| Git | `rules/gitflow.md` | Rule | Gitflow applicability and branch-lifecycle invariants |
-| Git | `rules/semantic-commit.md` | Rule | Commit semantics, message structure, and atomicity invariants |
-| Git | `rules/semantic-version.md` | Rule | Semantic-version compatibility and increment invariants |
-| Git | `rules/pull-request.md` | Rule | PR boundary, reviewability, decomposition, template, description, readiness, traceability, and remote-creation invariants |
-| Git | `skills/create-semantic-commits/SKILL.md` | Skill | Atomic staging, verification, message derivation, commit creation, and post-check workflow |
-| Git | `skills/determine-semantic-version/SKILL.md` | Skill | Compatibility analysis, version-policy evaluation, and evidence-backed semantic-version recommendation |
-| Git | `skills/manage-branch-work/SKILL.md` | Skill | Branch, synchronization, integration, and worktree decision and verification workflow |
-| Git | `skills/resolve-merge-conflicts/SKILL.md` | Skill | Three-way intent reconstruction, reconciliation, authorized patching and integrated-behavior verification |
-| Git | `skills/manage-pull-request/SKILL.md` | Skill | Plan, prepare, and explicitly create coherent pull requests with scoped authorization |
-| Git | `commands/commit.md` | Command | Start explicitly requested semantic commit creation |
-| Git | `commands/determine-semantic-version.md` | Command | Start semantic-version analysis without release mutation |
-| Git | `commands/plan-pull-requests.md` | Command | Plan coherent PR boundaries without repository mutation |
-| Git | `commands/prepare-pull-request.md` | Command | Inspect the final change and prepare a truthful PR without remote mutation |
-| Git | `commands/resolve-conflicts.md` | Command | Begin read-only conflict diagnosis or explicitly authorized scoped application |
-| Git | `commands/create-pull-request.md` | Command | Create an authorized remote PR, including only required first-time non-force publication of its unpublished source branch |
-| Git | `agents/git-engineer.md` | Agent | Own Git specialization, evidence discipline, operation routing, and boundaries |
-| Cross-context | `contracts/outcome-evidence.md` | Contract | Optional post-delivery outcome observations and feedback |
-| Cross-context | `contracts/design-evidence.md` | Contract | Portable technical design decisions and handoff to Implementation |
-| Cross-context | `contracts/design-plan.md` | Contract | Durable cross-context execution baseline, composed by Delivery with specialist ownership and human approval |
-| Cross-context | `contracts/debugging-evidence.md` | Contract | Portable causal findings, provenance, uncertainty and next owner |
-| Cross-context | `contracts/review-evidence.md` | Contract | Portable advisory/gate Code Review evidence and pre-PR eligibility semantics |
-| Cross-context | `contracts/review-specialist-evidence.md` | Contract | Self-contained specialist and verifier evidence |
-| Cross-context | `contracts/requirements.md` | Contract | Neutral elicitation and requirement-definition handoff semantics |
-| Cross-context | `contracts/work-item.md` | Contract | Neutral planning-item handoff semantics |
-| Cross-context | `contracts/backlog-publication.md` | Contract | Vendor-neutral publication preview, batch authorization, and observed external tracker effect semantics |
-| Cross-context | `contracts/test-basis.md` | Contract | Optional portable Scenario Set and behavioral evidence handoff for Testing |
-| Cross-context | `contracts/test-evidence.md` | Contract | Scenario-to-automation coverage and verification evidence |
+Metadata identifies applicable capabilities; it is not policy, procedure, authorization, or proof of activation. Load the selected capability, mandatory applicable constraints and evidence before the protected decision; load conditional knowledge when materially relevant. A host may expose only metadata or truncate descriptions. See [contribution conventions](CONTRIBUTING.md#discovery-and-routing-metadata) and [routing evaluations](evals/routing/README.md) for authoring and observed-host assessment.
 
 ## Dependency Direction
 
@@ -430,187 +328,24 @@ Parallelize only activities whose required inputs and decisions are sufficiently
 
 Parallel investigators may share immutable, versioned evidence; mutating workers require suitable isolation (for example separate worktrees or environments), unambiguous ownership, and an explicit integration point. Revalidate evidence after upstream changes; stale branch, test, or review results cannot support a later gate without reconciliation. Synchronization and final verdicts belong to the responsible workflow owner, not to a new universal parallelism context.
 
-## Change Boundary and Knowledge Batches
+## Requirements boundaries and knowledge batches
 
-Requirements distinguishes three related boundaries:
-
-* **Work Scope** — the broader organizational/change work under consideration.
-* **Product Boundary** — what responsibility belongs to the product/software versus its environment.
-* **Change Boundary** — what a specific bounded change intends to alter, preserve, exclude, or defer.
-
-A Change Boundary may carry its objective, included/excluded/deferred semantics, affected requirements/rules/scenarios, critical guarantees, dependencies, unresolved scope decisions, and expected state after the bounded change.
-
-Scope discovered during elicitation, definition, or planning is not automatically approved scope. Material expansion or narrowing requires an explicit scope decision; related independent needs remain separate change candidates unless authority expands the boundary; missing critical guarantees must be resolved or block the affected slice.
-
-Requirements work should proceed in the smallest coherent **knowledge batch** that can safely support the next material decision or handoff. This is a requirements analogue of small-batch flow, not a request to fragment semantically coupled rules, scenarios, constraints, or guarantees.
-
-Lifecycle claims remain distinct:
-
-```text
-elicitation sufficient
-        ≠
-requirements specified
-        ≠
-requirements validated
-        ≠
-planning ready
-        ≠
-work item ready
-        ≠
-slice implemented
-        ≠
-slice accepted
-        ≠
-outcome demonstrated
-```
-
-Requirements may preserve downstream state references for traceability, but it must not infer those states without evidence.
-
-Local requirements templates, schemas, and notations are representation constraints. They may shape how knowledge is expressed, but they do not redefine canonical semantics or make template completion equivalent to requirements completeness.
-
-## Requirements Tailoring
-
-Requirements work follows the principle **just enough requirements, with sufficient rigor for the risk**.
-
-The Requirements context distinguishes `lightweight`, `standard`, and `high-assurance` rigor when classification is useful. Rigor changes the amount of evidence, validation, traceability, examples, review, and change discipline required; it does not create a mandatory document checklist.
-
-Knowledge concerns are conditional. Missing documentation is not equivalent to missing knowledge, and a concern is not `N/A` merely because its preferred artifact is absent.
-
-## Ambiguity
-
-Use semantic states rather than numeric confidence:
-
-* `sufficient`
-* `needs-revision`
-* `needs-clarification`
-* `blocked`
-
-Ask only when ambiguity can materially change semantics, scope, acceptance, behavior, compatibility, security, or the resulting operation.
-
-## Naming
-
-* Context names are stable engineering nouns: `requirements`, `design`, `debugging`, `implementation`, `delivery`, `testing`, `review`, `git`.
-* Rule filenames name the governed concern.
-* Skill directories name the reusable capability.
-* Command names use a clear verb-object engineering intent and should remain understandable when surfaced outside their physical context. The context namespace may remove redundancy only when the remaining name stays unambiguous.
-* Agent filenames name the specialist role.
-* Contract filenames name the semantic handoff, not a workflow.
-
-## Skill Format and Portability
-
-Canonical Skills are stored at `contexts/<context>/skills/<capability>/SKILL.md` and follow the [Agent Skills specification](https://agentskills.io/specification). The file starts with YAML frontmatter:
-
-* `name` matches the capability directory: lowercase letters, digits, and hyphens.
-* `description` says what the skill does and when to use it. Hosts compare the request with this field and load the body only when it matches, or when the user invokes the skill by name.
-
-The body states the procedure once, as a diagram under Workflow or in a State Model explicitly referenced from Workflow. Supporting prose and tables may define conditional selection or evidence criteria, but must not duplicate the diagram as a second numbered procedure. A decision node names the Rule section that owns its invariant without restating the policy. Foundational Guidance stays in the owning Rule. Do not add provider metadata such as model, reasoning effort, or tool allowlists to canonical frontmatter.
-
-A host install path, such as `.claude/skills/` or `.agents/skills/`, may symlink or copy the canonical file. That installation is not a second source of truth.
+The [Requirements Rule](contexts/requirements/rules/requirements.md) owns Change Boundary, scope drift, representation and completion-state semantics; [Tailoring](contexts/requirements/rules/tailoring.md) owns risk and knowledge batch sufficiency. [Requirements evidence](contracts/requirements.md) preserves these meanings across handoffs. Requirements does not infer downstream acceptance or authorize scope expansion.
 
 ## Command Terminology
 
 A Toolkit **Command** is an explicit invocation artifact, not necessarily a mutating operation in Command–Query Separation (CQS), nor an implementation of the GoF Command pattern. A read-only invocation such as `/git/determine-semantic-version` is still a Toolkit Command.
 
-## Command Shape
+## Context boundaries
 
-Commands should use a consistent editorial shape:
+Requirements separates discovery (Elicitor), formal semantics (Specifier), and planning (Backlog Planner) because their evidence and failure modes differ. Elicitation and specification share [Requirements evidence](contracts/requirements.md), not a workflow-specific mega-contract. Example discovery belongs to Requirements; Testing may consume its portable Scenario Set without invoking Requirements internals. Backlog creation and refinement are invocation modes of one planning capability. [Specify and plan change](contexts/requirements/commands/specify-and-plan-change.md) is an optional composite entry point that routes existing capabilities without acquiring a second semantic authority.
 
-```text
-# <Command>
+Git owns PR planning, preparation and creation as distinct authorization levels; Implementation is not part of Git. Atomic commit execution, branch/integration/worktree operations, semantic-version analysis, and conflict reconciliation have dedicated Skills coordinated by Git Engineer. Semantic-version analysis has a public, non-mutating command. Git consumes optional planning intent without overriding observed repository state. Git and Testing remain independently usable when Requirements artifacts are absent.
 
-## Intent
-## Invocation
-## Uses
-## Inputs
-## Output
-## Boundary
-```
+Review is a distinct read-only context. Its Lead coordinates risk-proportionate specialist investigation and falsification with native, relayed or direct collaboration as supported and permitted by policy. Requirements, Testing and Git retain their own authority. The separate review, checks and publication obligations apply at direct and composed entry points. See [Review boundaries](#review-boundaries).
 
-Commands remain thin. `Invocation` defines what the call authorizes; `Boundary` defines what it does not authorize or what must be escalated.
+Keep organization context-first and authority artifact-specific: one owner per fact. Commands declare authorization and point to Skills; Agents route and coordinate; Skills identify the applicable Rule at decisions; Rules own invariants; Contracts own evidence shape. No generic shared directory or universal orchestration layer is required. See [roadmap](docs/roadmap.md) for prospective responsibilities, not active policy.
 
-## Accepted Decisions
+## Review boundaries
 
-1. Physical organization is context-first; conceptual ownership remains Rule × Skill × Command × Agent.
-2. Requirements is split into Elicitor, Specifier, and Backlog Planner because discovery, formal semantics, and work decomposition have different evidence and failure modes.
-3. Requirements rigor is tailored to risk and uncertainty; the framework optimizes knowledge sufficiency rather than artifact count.
-4. Elicitation and specification share `contracts/requirements.md` to preserve semantic continuity without creating a workflow-specific mega-contract.
-5. Example discovery belongs to Requirements and may hand a portable Scenario Set and semantic evidence to Testing through `contracts/test-basis.md` without invoking Testing internals.
-6. Stable scenario identity is preserved across Requirements, planning, Testing, and adapter representations; execution coverage is reported separately through `contracts/test-evidence.md`.
-7. Backlog creation and refinement are two invocation modes of one backlog-planning capability.
-8. Testing consumes requirements-derived evidence optionally through `contracts/test-basis.md` and never requires Requirements workflows.
-9. Git consumes planning intent only as optional evidence and never treats it as stronger than repository state.
-10. Detailed atomic commit execution lives in a dedicated skill.
-11. Reusable branch/integration/worktree and semantic-version decision procedures live in dedicated skills. Merge-conflict semantic reconciliation has a dedicated Git skill; the existing Git Engineer coordinates it.
-12. Semantic-version analysis has a public command because it has a clear user-facing intent and a non-mutating authorization boundary.
-13. Contracts exist because contexts exchange semantics. They remain neutral schemas rather than a new artifact category.
-14. A generic `shared/` directory is intentionally avoided.
-15. `/requirements/specify-and-plan-change` is the optional composite Requirements entry point for feature, defect, migration, regulatory, operational, or other change contexts; it routes existing capabilities and does not create a second source of requirement semantics.
-16. Requirements may establish a Change Boundary distinct from Work Scope and Product Boundary, reconcile material scope drift explicitly, work in next-decision-oriented knowledge batches, preserve local representation conventions without confusing them with semantics, and keep lifecycle/completion states distinct.
-17. Pull-request work is owned by Git as a review/integration concern: durable PR policy lives in `rules/pull-request.md`, reusable plan/prepare/create procedure lives in `skills/manage-pull-request/SKILL.md`, and separate commands preserve different authorization levels. Implementation remains outside Git.
-
-18. Code Review is a separate, read-only context. It operates natively without required providers/adapters; OCR and similar helpers are optional. Requirements, Testing, and Git retain their own authority.
-19. Completed Code Review, applicable tests, and lint are distinct **pre-creation prerequisites for every remote PR, including Draft**. Git initiates Review when the evidence is missing and consumes `contracts/review-evidence.md` without performing Review internals. The portable advisory review record is distinct from a protected independent gate claim. Enforcing publication requires runtime/CI controls; Markdown alone cannot block bypassing clients.
-20. Review uses an optional risk-driven Agent Team, with the Code Review Lead coordinating specialist-to-specialist evidence exchange and independent falsification. R2/R3 favor relevant collaborative specialists where runtime support exists; native-solo and lead-relayed fallback remain valid. Provider-specific team orchestration is a runtime responsibility, not a requirement for canonical review.
-21. One fact has one owner. A command states the authorization and points at the skill. An agent routes to the skill. The skill diagram names the rule section for each decision. The rule owns the invariant and its Foundational Guidance. The contract owns the evidence shape.
-
-22. Agent Loop is the conceptual execution model and ReAct is the architectural foundation for evidence-driven adaptive interaction within it; context-owned procedures, authorization, verification and handoffs remain authoritative. No standalone loop capability or runtime is required. See [Controlled Iteration and Recovery](#controlled-iteration-and-recovery).
-
-23. Entry-point invariance preserves the owning capability's gates and current evidence across invocations without mandatory Delivery mediation or persistence. See [Entry-Point Invariance and Cross-Invocation Continuity](#entry-point-invariance-and-cross-invocation-continuity).
-
-## Framework Scope Roadmap
-
-This foundation intentionally does not absorb every discipline into Requirements.
-
-Future **Product Discovery** responsibility should own opportunity framing, user/customer discovery, current-work understanding, Impact Mapping, solution hypotheses, Valuable/Usable/Feasible evaluation, product prototypes/experiments, and validated learning. Requirements may preserve Need, Goals, constraints, candidate solutions, and evidence without becoming the owner of the full Product Discovery discipline.
-
-Future **Lean / Delivery Flow** responsibility should make small batches, WIP, queue time, handoffs, feedback delay, flow efficiency, team empowerment, built-in integrity, and whole-system optimization explicit when the delivery system needs those controls.
-
-Architecture/Design should later own design operationalization, DDD tactical design, architectural trade-offs, Use-Case Realization, and ADR workflows. Release Evidence and Solution/Outcome Evaluation should remain separate downstream responsibilities.
-
-## Deferred Candidates
-
-The following do not currently require first-class commands:
-
-* parallel worktree preparation;
-* merge/rebase orchestration;
-* repository-composition selection.
-
-Promote one to a command only when there is a clear user-facing invocation intent. Reusable internal procedures may remain skills without public command entry points.
-
-## Portable Review Execution
-
-Review uses **prepare → scoped investigation → validate evidence**, preserving the same frozen head/base or workspace snapshot, complete file inventory, and risk classification. Neither optional OCR discovery nor agent orchestration reduces native coverage. The [Review runtime guide](adapters/review/README.md) owns CLI flags, aliases, adapter behavior, and provider-specific execution details.
-
-## Advisory and Gate Review Semantics
-
-Canonical `contexts/review/rules/code-review.md` owns the two review
-profiles and calibrated finding policy. A complete, current `advisory` PASS
-may satisfy the **portable** pre-publication review floor (ready or Draft),
-but it is not evidence of reviewer independence or a signed gate claim.
-`gate` additionally requires independently executed review and protected,
-externally verified attestation in the configured runtime. The **optional**
-GitHub guarded adapter deliberately requires signed `review_profile=gate`
-for both ready and Draft publication and rejects unsigned/advisory evidence;
-this stronger deployment requirement does not change the canonical profile
-definitions or constrain unrelated GitHub clients.
-
-`contracts/review-evidence.md` defines portable `review_profile`, optional
-`likelihood`, `origin`, `lead_confirmed`, and pinned
-`external_evidence[]`. Source-based falsification prompts live **only** in
-`contexts/review/rules/high-risk-patterns.md`, referenced by specialist
-agents rather than copied into their prompts. Repository-owned, versioned
-conventions can be discovered from existing project documentation; no
-specific IDE format, tracker, provider, model or execution engine is required.
-
-## Documentation Consistency in Code Review
-
-The Review Rule is the sole normative source for documentation drift:
-the Lead examines relevant documentation (including unchanged files) against
-the actual code and applicable contracts. The existing specification and
-architecture agents may contribute; no separate documentation agent or
-platform-dependent review concern is created. The review skill performs
-the bounded inspection and the evidence contract optionally records
-`documentation_assessment`. Missing, obsolete, contradictory, ambiguous
-or duplicated knowledge becomes a finding only with relevant observed impact,
-not by checklist matching. The signed Git gate, reviewer independence and
-risk-proportionate review policies are unchanged.
+[Code Review Rules](contexts/review/rules/code-review.md) own review profiles, documentation drift, risk, findings and verdict; [Review Change](contexts/review/skills/review-change/SKILL.md) owns preparation, scoped investigation and evidence validation. Optional discovery or orchestration does not reduce required native coverage. [Review Evidence](contracts/review-evidence.md) carries portable semantics; [PR policy](contexts/git/rules/pull-request.md) owns the pre-publication floor for ready and Draft. Integration-specific enforcement and tooling details belong in the [integration guides](docs/integrations.md). Source-based falsification prompts remain in [High-risk patterns](contexts/review/rules/high-risk-patterns.md); the existing specialist roles contribute without a separate documentation agent or new gate.

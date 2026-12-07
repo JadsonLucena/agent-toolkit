@@ -1,0 +1,20 @@
+# Optional integrations
+
+Agent Toolkit's canonical guidance does not require a particular model, provider, editor, or execution engine. Select the integration supported by your host. Follow its setup and capability limitations; registration is not proof of activation or enforcement.
+
+## Plugin installation
+
+- [Cursor plugin](../.cursor-plugin/README.md)
+- [Claude-format plugin](../.claude-plugin/README.md)
+
+## Runtime adapters
+
+- [Context retrieval](../adapters/context/README.md)
+- [Delivery and plan persistence](../adapters/delivery/README.md)
+- [GitHub publication safeguards](../adapters/github/README.md) — the toolkit pre-creation floor is stricter than the host default Draft workflow; [required status checks](https://docs.github.com/en/pull-requests/reference/status-checks) generally govern merging, not creation.
+- [Review execution](../adapters/review/README.md)
+- [OCR-assisted discovery](../adapters/ocr/README.md)
+- [Agent team transport](../adapters/teams/README.md)
+- [External security guidance](../adapters/security-audit/README.md)
+
+See [routing evaluations](../evals/routing/README.md) for compatibility assessment and the distinction between structural registration and observed host behavior.

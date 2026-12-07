@@ -56,7 +56,7 @@ class TddPolicyTests(unittest.TestCase):
         self.assertIn('CommitVerified -->|Yes| More', implementation)
 
     def test_tdd_remains_implementation_owned(self):
-        self.assertIn("| Implementation | `skills/test-driven-development/SKILL.md` | Skill |", read("ARCHITECTURE.md"))
+        self.assertIn("| Implementation | `skills/test-driven-development/SKILL.md` | Skill |", read("docs/artifact-inventory.md"))
         self.assertIn("test-driven-development/SKILL.md", read("contexts/implementation/agents/implementation-engineer.md"))
         self.assertIn("test-driven-development/SKILL.md", read("contexts/implementation/skills/implement-slice/SKILL.md"))
         self.assertIn("does not authorize unrelated production refactoring", read("contexts/testing/commands/generate-tests.md"))

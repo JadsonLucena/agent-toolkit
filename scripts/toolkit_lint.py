@@ -186,8 +186,12 @@ def lint_cursor_plugin(root: Path, discovered: dict[str, tuple[str, str]]) -> li
                 else:
                     names.add(match.group("name"))
 
-    # Metadata is a discovery/routing contract, not authority or evidence
-    # that the Cursor host invoked the advertised procedure.
+    return errors
+
+
+def lint_discovery_metadata(root: Path, discovered: dict[str, tuple[str, str]]) -> list[str]:
+    """Validate the portable metadata subset, not semantic routing quality."""
+    errors: list[str] = []
     seen_descriptions: dict[str, str] = {}
     seen_public_names: dict[tuple[str, str], str] = {}
     for rel, (kind, _) in sorted(discovered.items()):
@@ -210,12 +214,26 @@ def lint_cursor_plugin(root: Path, discovered: dict[str, tuple[str, str]]) -> li
         if match is None:
             if kind == "Command":
                 errors.append(f"{rel}: missing portable Command name/description frontmatter")
-            continue  # Other shape errors are reported by existing artifact checks.
+            elif kind == "Rule":
+                errors.append(f"{rel}: invalid portable Rule frontmatter")
+            elif kind == "Agent":
+                errors.append(f"{rel}: invalid portable Agent name/description frontmatter")
+            else:
+                errors.append(f"{rel}: skill must start with name and description frontmatter")
+            continue
         if kind == "Command" and match.group("name") != Path(rel).stem:
             errors.append(f"{rel}: invalid portable Command name (must match filename)")
-        description = match.group("description").strip()
-        if not 50 <= len(description) <= 260:
-            errors.append(f"{rel}: metadata description must have 50-260 meaningful characters")
+        if kind == "Agent" and match.group("name") != Path(rel).stem:
+            errors.append(f"{rel}: invalid portable Agent name (must match filename)")
+        raw_description = match.group("description")
+        description = raw_description.strip()
+        if not description:
+            errors.append(f"{rel}: metadata description must not be empty")
+        if kind == "Skill":
+            if len(match.group("name")) > 64:
+                errors.append(f"{rel}: Skill name exceeds 64 characters")
+            if len(raw_description) > 1024:
+                errors.append(f"{rel}: Skill description exceeds 1024 characters")
         normalized = re.sub(r"\s+", " ", description).casefold()
         if normalized in seen_descriptions:
             errors.append(f"{rel}: duplicate metadata description (also {seen_descriptions[normalized]})")
@@ -228,9 +246,11 @@ def lint_toolkit(root: Path) -> list[str]:
     errors: list[str] = []
     if not (root / "AGENTS.md").is_file():
         errors.append("AGENTS.md: missing repository agent instructions")
-    architecture = root / "ARCHITECTURE.md"
-    if not architecture.is_file():
-        return ["ARCHITECTURE.md: missing canonical artifact matrix"]
+    if not (root / "ARCHITECTURE.md").is_file():
+        errors.append("ARCHITECTURE.md: missing architecture document")
+    inventory = root / "docs/artifact-inventory.md"
+    if not inventory.is_file():
+        return [*errors, "docs/artifact-inventory.md: missing canonical artifact matrix"]
 
     discovered: dict[str, tuple[str, str]] = {}
     for folder in ("contexts", "contracts"):
@@ -267,18 +287,18 @@ def lint_toolkit(root: Path) -> list[str]:
                 discovered[rel.as_posix()] = kind
 
     matrix: dict[str, tuple[str, str]] = {}
-    for context, relative, kind in MATRIX_ROW.findall(architecture.read_text(encoding="utf-8")):
+    for context, relative, kind in MATRIX_ROW.findall(inventory.read_text(encoding="utf-8")):
         full = relative if context == "Cross-context" else f"contexts/{context.lower()}/{relative}"
         if full in matrix:
-            errors.append(f"ARCHITECTURE.md: duplicate canonical ownership of {full}")
+            errors.append(f"docs/artifact-inventory.md: duplicate canonical ownership of {full}")
         matrix[full] = (kind, context)
     for path, expected in discovered.items():
         if path not in matrix:
-            errors.append(f"ARCHITECTURE.md: missing ownership entry for {path}")
+            errors.append(f"docs/artifact-inventory.md: missing ownership entry for {path}")
         elif matrix[path] != expected:
-            errors.append(f"ARCHITECTURE.md: incorrect owner/type for {path}")
+            errors.append(f"docs/artifact-inventory.md: incorrect owner/type for {path}")
     for path in matrix.keys() - discovered.keys():
-        errors.append(f"ARCHITECTURE.md: ownership entry points to missing artifact {path}")
+        errors.append(f"docs/artifact-inventory.md: ownership entry points to missing artifact {path}")
 
     skill_graph: dict[str, set[str]] = {}
     docs = [p for p in root.rglob("*.md") if ".git" not in p.parts]
@@ -487,6 +507,7 @@ def lint_toolkit(root: Path) -> list[str]:
 
     for skill in sorted(skill_graph):
         visit(skill)
+    errors.extend(lint_discovery_metadata(root, discovered))
     errors.extend(lint_cursor_plugin(root, discovered))
     return sorted(set(errors))
 

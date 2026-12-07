@@ -74,7 +74,7 @@ class ImplementationContextTests(unittest.TestCase):
         self.assertIn("subsequent Integration-stage operations", command)
 
     def test_context_registered_in_linter_and_matrix(self):
-        self.assertIn("| Implementation | `rules/implementation.md` | Rule |", doc("ARCHITECTURE.md"))
+        self.assertIn("| Implementation | `rules/implementation.md` | Rule |", doc("docs/artifact-inventory.md"))
         self.assertIn('"Implementation"', doc("scripts/toolkit_lint.py"))
 
 

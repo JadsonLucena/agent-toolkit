@@ -200,7 +200,7 @@ class DeliveryContextTests(unittest.TestCase):
                     self.assertIn(expected.lower(), rows[ident][column].lower())
 
     def test_context_is_registered(self):
-        self.assertIn("| Delivery | "+chr(96)+"rules/delivery.md"+chr(96)+" | Rule |", doc("ARCHITECTURE.md"))
+        self.assertIn("| Delivery | "+chr(96)+"rules/delivery.md"+chr(96)+" | Rule |", doc("docs/artifact-inventory.md"))
         self.assertIn('"Delivery"', doc("scripts/toolkit_lint.py"))
 
 if __name__ == "__main__":

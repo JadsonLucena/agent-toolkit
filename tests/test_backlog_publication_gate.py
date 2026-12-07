@@ -107,7 +107,7 @@ class BacklogPublicationGateTests(unittest.TestCase):
                 )
 
     def test_canonical_inventory_and_plugins_expose_publication(self):
-        architecture = read("ARCHITECTURE.md")
+        architecture = read("docs/artifact-inventory.md")
         cursor = read(".cursor-plugin/plugin.json")
         claude = read(".claude-plugin/plugin.json")
         for token in (

@@ -20,7 +20,7 @@ class FeedbackLearningStructureTests(unittest.TestCase):
         self.assertIn("## Workflow", skill)
         self.assertIn("## Boundary", skill)
         self.assertIn("## Stop Conditions", skill)
-        self.assertIn("| Delivery | `skills/assess-feedback/SKILL.md` | Skill |", read("ARCHITECTURE.md"))
+        self.assertIn("| Delivery | `skills/assess-feedback/SKILL.md` | Skill |", read("docs/artifact-inventory.md"))
         self.assertIn("contexts/delivery/skills/assess-feedback/SKILL.md", read("contexts/delivery/agents/delivery-coordinator.md"))
         self.assertIn("contexts/delivery/skills/assess-feedback/SKILL.md", read("contexts/delivery/skills/coordinate-delivery/SKILL.md"))
 

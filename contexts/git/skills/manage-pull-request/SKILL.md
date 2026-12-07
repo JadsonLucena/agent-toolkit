@@ -108,7 +108,7 @@ flowchart TD
     SelectTemplate -->|one applicable template| Describe["Template Precedence and Description Integrity in pull-request.md"]
     SelectTemplate -->|no template| Fallback
     SelectTemplate -->|materially ambiguous| Blocked
-    Fallback --> Describe
+    Fallback["Load fallback PR description reference"] --> Describe
     Describe --> Gate["Pre-Creation Quality Gate in pull-request.md"]
 
     Gate -->|prepare: ready| PreparedReady
@@ -143,6 +143,10 @@ flowchart TD
 ```
 
 The diagram is the procedure. Apply the rule section named on each decision node. Do not restate it. In both `prepare` and `create` modes, check the final PR diff for existing Code Review evidence; if missing, stale or lacking mandatory execution/investigation metadata, request an authorized read-only Review through its owning `contexts/review/skills/review-change/SKILL.md` (or equivalent host capability) with `review_profile=advisory`. Git consumes the resulting evidence under the contract's Pre-Pull-Request Consumption conditions and must not claim that its own inspection is Review. Inconsistent mode, missing mandatory investigation evidence or unsupported PASS blocks creation; do not fill missing facts on behalf of Review. If Review or required tests/lint fail, `prepare` may return a local Draft, but `create` blocks publication regardless of `--draft`. A confirmed Review `FAIL` or unresolved material `INCOMPLETE` must be routed to its responsible correction owner; do not repeat unchanged Review merely to seek a different verdict. For existing diffs, assess decomposition in `prepare` without claiming that pre-implementation planning occurred. A scoped request for one increment does not authorize implementing the entire roadmap.
+
+## Description template selection
+
+Apply Template Precedence and Description Integrity in the PR Rule. Only when no applicable repository or organization template exists, consult [the fallback PR description](references/pull-request-template.md) and use its relevant sections. Preserve required repository fields and observed validation evidence; a fallback is not an alternative quality gate.
 
 ## Decomposition Signals
 
