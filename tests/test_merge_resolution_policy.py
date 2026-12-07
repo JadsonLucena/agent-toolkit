@@ -11,7 +11,7 @@ def source(path):
 
 class MergeResolutionPolicyTests(unittest.TestCase):
     def test_architecture_owns_command_and_skill(self):
-        architecture = source("ARCHITECTURE.md")
+        architecture = source("docs/artifact-inventory.md")
         self.assertIn("| Git | `skills/resolve-merge-conflicts/SKILL.md` | Skill |", architecture)
         self.assertIn("| Git | `commands/resolve-conflicts.md` | Command |", architecture)
 

@@ -89,7 +89,7 @@ class TddSelectionPolicyTests(unittest.TestCase):
         rule = read("contexts/implementation/rules/implementation.md")
         command = read("contexts/implementation/commands/implement-slice.md")
         implementation = read("contexts/implementation/skills/implement-slice/SKILL.md")
-        arch = read("ARCHITECTURE.md")
+        arch = read("docs/artifact-inventory.md")
         self.assertIn("prefer test-first TDD for testable behavior", rule.split("---", 2)[1])
         self.assertIn("preferring test-first TDD", command.split("---", 2)[1])
         self.assertIn("TDD as the preferred testable-behavior strategy", implementation.split("---", 2)[1])

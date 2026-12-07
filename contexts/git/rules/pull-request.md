@@ -122,7 +122,7 @@ Ready for review does not mean ready for production.
 
 ## Pre-Creation Quality Gate
 
-This is a **toolkit-specific pre-publication policy**, stricter than GitHub's default Draft PR workflow. GitHub may allow Draft creation before checks pass; required status checks usually gate [merging](https://docs.github.com/en/pull-requests/reference/status-checks), not creation. Do not present this rule as a GitHub-native constraint.
+This is a **toolkit-specific pre-publication policy**. A hosting provider may allow Draft creation before checks pass or gate integration rather than creation. Do not present this rule as a provider-native constraint. See the relevant integration guide for deployment-specific controls.
 
 * **Before creating any remote pull request, including a Draft**, inspect the final head/base and complete diff, apply the shared check-discovery and evidence policy from `contexts/git/rules/git.md`, and require passing applicable project tests and lint (plus established coverage/other mandated checks). Require an actual Code Review under `contracts/review-evidence.md` with a pre-frozen `review_profile=advisory` or valid stronger `gate` profile, complete coverage, and `review_status=PASS` for the exact intended head/base. Consume mandatory execution and material investigation evidence under the contract's Pre-Pull-Request Consumption section, including risk, mode, actual team/verifier evidence and rationale. Git checks contract eligibility, not Review internals; a PASS label, PR body or signature alone is insufficient. The same floor applies to direct Git and composed Delivery entry points. Checks and review are separate evidence: neither substitutes for the other. This floor applies to R0/documentation-only changes as well.
 * **Missing, failed, incomplete, stale or uncorroborated evidence blocks remote creation in either state.** Do not publish a Draft to bypass tests, lint, review, or uncertain coverage. The same explicit PR-creation request authorizes requesting a separate, read-only Review evaluation with `review_profile=advisory` if a fresh matching review is missing; no second authorization is required. Git consumes `contracts/review-evidence.md`, never performs Review internals, and must not require OCR or a vendor adapter. On `FAIL` or `INCOMPLETE`, return findings or blockers to their owners; after a correction, revalidate the changed code and obtain fresh review for its final revision.
@@ -151,7 +151,7 @@ If an applicable project template exists:
 
 If multiple templates exist, select one only from explicit repository rules or a clear change-type mapping. If applicability is materially ambiguous, surface the ambiguity instead of choosing arbitrarily.
 
-Use the fallback description structure below only when no applicable template exists.
+Use the fallback description maintained by the PR preparation procedure only when no applicable template exists. Use only sections relevant to the change.
 
 ## Description Integrity
 
@@ -175,54 +175,6 @@ Do not:
 * repeat trivial line-by-line diff details instead of explaining intent and consequences.
 
 The title must follow repository conventions. When no convention exists, use a concise title that identifies the principal change.
-
-## Fallback Description
-
-When no applicable repository template exists, use only the sections that are relevant:
-
-```markdown
-## Context and objective
-
-<!-- Why is this change needed? -->
-
-## Slice and traceability
-
-<!-- Existing identifiers only; do not invent references. -->
-- Product / use-case / architectural slice:
-- Requirement / rule / scenario / work item:
-- Contribution of this PR:
-
-## Changes
-
-<!-- Describe only what the final diff implements. -->
--
-
-## Scope
-
-**Included**
--
-
-**Out of scope / follow-up**
--
-
-**State after this PR**
--
-
-## Validation
-
-- Acceptance criteria / scenarios covered:
-- Tests / lint checks executed and observed result:
-- Code Review: profile, verdict, head/base, coverage, findings or remaining blockers:
-- Not executed / limitations:
-
-## Impact and risks
-
-- Compatibility / data / security / operations / rollout / rollback:
-
-## References
-
-- Existing task / issue / related PR / documentation:
-```
 
 ## Status Semantics
 

@@ -77,7 +77,7 @@ class DesignContextTests(unittest.TestCase):
         self.assertIn("No mandatory", rule)
 
     def test_architecture_and_linter_register_context(self):
-        arch = doc("ARCHITECTURE.md")
+        arch = doc("docs/artifact-inventory.md")
         lint = doc("scripts/toolkit_lint.py")
         self.assertIn("| Design | `rules/design.md` | Rule |", arch)
         self.assertIn("| Cross-context | `contracts/design-evidence.md` | Contract |", arch)

@@ -26,7 +26,9 @@ class ToolkitLintTests(unittest.TestCase):
         for plugin_dir in (".cursor-plugin", ".claude-plugin"):
             if (ROOT / plugin_dir).is_dir():
                 shutil.copytree(ROOT / plugin_dir, self.root / plugin_dir)
-        for name in ("ARCHITECTURE.md", "README.md", "AGENTS.md"):
+        shutil.copytree(ROOT / "docs", self.root / "docs")
+        shutil.copy2(ROOT / "LICENSE", self.root / "LICENSE")
+        for name in ("ARCHITECTURE.md", "README.md", "AGENTS.md", "CONTRIBUTING.md"):
             shutil.copy2(ROOT / name, self.root / name)
         # Mirror the CI workflow referenced by AGENTS.md in the test repository.
         workflow = Path(".github/workflows/toolkit-validation.yml")
@@ -72,11 +74,19 @@ class ToolkitLintTests(unittest.TestCase):
 
     def test_debugging_missing_matrix_owner_is_rejected(self):
         self.change(
-            "ARCHITECTURE.md",
+            "docs/artifact-inventory.md",
             "| Debugging | `rules/debugging.md` | Rule |",
             "| Debugging | `rules/unknown.md` | Rule |",
         )
         self.assert_error("missing ownership entry")
+
+    def test_pr_fallback_reference_is_linked_and_lazy(self):
+        path = "contexts/git/skills/manage-pull-request/SKILL.md"
+        self.assertEqual([], lint_toolkit(self.root))
+        self.change(path, "(references/pull-request-template.md)",
+                    "(references/missing-template.md)")
+        self.assert_error("unlinked supporting Skill reference")
+        self.assert_error("broken Markdown link references/missing-template.md")
 
     def test_delivery_skill_reference_is_linked_and_lazy(self):
         self.assertEqual([], lint_toolkit(self.root))
@@ -127,7 +137,7 @@ class ToolkitLintTests(unittest.TestCase):
 
     def test_missing_optional_adapter_documentation_is_reported(self):
         (self.root / "adapters" / "ocr" / "README.md").unlink()
-        self.assert_error("broken Markdown link adapters/ocr/README.md")
+        self.assert_error("broken Markdown link ../adapters/ocr/README.md")
 
     def test_broken_canonical_reference(self):
         self.change(
@@ -150,7 +160,7 @@ class ToolkitLintTests(unittest.TestCase):
         self.assert_error("invalid command shape")
 
     def test_duplicate_canonical_owner(self):
-        target = self.root / "ARCHITECTURE.md"
+        target = self.root / "docs/artifact-inventory.md"
         content = target.read_text(encoding="utf-8")
         line = "| Git | \x60rules/git.md\x60 | Rule |"
         match = next(row for row in content.splitlines() if row.startswith(line))
@@ -347,7 +357,7 @@ class ToolkitLintTests(unittest.TestCase):
 
     def test_review_contract_cannot_be_removed_from_architecture(self):
         self.change(
-            "ARCHITECTURE.md",
+            "docs/artifact-inventory.md",
             "| Cross-context | `contracts/review-evidence.md` | Contract |",
             "| Removed | `contracts/review-evidence.md` | Contract |",
         )
@@ -397,13 +407,33 @@ class ToolkitLintTests(unittest.TestCase):
     def test_metadata_names_and_descriptions_are_unique(self):
         self.assertEqual([], lint_toolkit(self.root))
 
-    def test_metadata_description_cannot_be_empty_or_vague(self):
+    def test_metadata_description_cannot_be_blank(self):
         path = "contexts/requirements/skills/requirements-definition/SKILL.md"
         content = (self.root / path).read_text(encoding="utf-8")
         original = next(line for line in content.splitlines()
                         if line.startswith("description: "))
-        self.change(path, original, 'description: "Define requirements."')
-        self.assert_error("metadata description must have 50-260 meaningful characters")
+        self.change(path, original, 'description: "   "')
+        self.assert_error("metadata description must not be empty")
+
+    def test_skill_description_official_maximum_without_optional_plugin(self):
+        path = "contexts/requirements/skills/requirements-definition/SKILL.md"
+        original = next(line for line in (self.root / path).read_text().splitlines()
+                        if line.startswith("description: "))
+        (self.root / ".cursor-plugin/plugin.json").unlink()
+        self.change(path, original, 'description: "' + 'a' * 1024 + '"')
+        self.assertEqual([], lint_toolkit(self.root))
+        self.change(path, 'description: "' + 'a' * 1024 + '"',
+                    'description: "' + 'a' * 1025 + '"')
+        self.assert_error("Skill description exceeds 1024 characters")
+
+    def test_skill_name_official_maximum_is_checked(self):
+        path = "contexts/requirements/skills/requirements-definition/SKILL.md"
+        self.change(path, "name: requirements-definition", "name: " + "a" * 65)
+        self.assert_error("Skill name exceeds 64 characters")
+
+    def test_inventory_is_required_independently_of_architecture(self):
+        (self.root / "docs/artifact-inventory.md").unlink()
+        self.assert_error("missing canonical artifact matrix")
 
     def test_metadata_descriptions_must_not_be_copied_between_artifacts(self):
         source = self.root / "contexts/review/agents/security-reviewer.md"
@@ -440,8 +470,8 @@ class ToolkitLintTests(unittest.TestCase):
         content = (self.root / path).read_text(encoding="utf-8")
         description = next(line for line in content.splitlines()
                            if line.startswith("description: "))
-        self.change(path, description, 'description: "Perform Git actions."')
-        self.assert_error("metadata description must have 50-260 meaningful characters")
+        self.change(path, description, 'description: "Create authorized atomic Git commits."')
+        self.assertEqual([], lint_toolkit(self.root))
 
     def test_requirements_skills_have_domain_qualified_public_names(self):
         for name in ("requirements-definition", "requirements-validation"):
@@ -455,7 +485,10 @@ class ToolkitLintTests(unittest.TestCase):
         structure = document.split("## Canonical Structure", 1)[1].split(
             "## Optional Vendor Adapters", 1)[0]
         self.assertIn("exhaustive canonical inventory", structure)
-        self.assertIn("[Artifact Matrix](#artifact-matrix)", structure)
+        self.assertIn("[Artifact Matrix](docs/artifact-inventory.md)", structure)
+        self.assertNotIn("| Context | Artifact | Type |", document)
+        self.assertIn("| Context | Artifact | Type |",
+                      (self.root / "docs/artifact-inventory.md").read_text(encoding="utf-8"))
         self.assertIn("references/<detail>.md", structure)
         self.assertIn("review/templates/<report>.md", structure)
         # Lint already compares the single matrix with all discovered files,
