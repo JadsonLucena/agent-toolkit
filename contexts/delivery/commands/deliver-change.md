@@ -1,6 +1,6 @@
 ---
 name: deliver-change
-description: "Deliver a software change end-to-end, from requirements and backlog through design, implementation, tests, code review, and pull requests. Use for a requested delivery target; each mutation requires appropriate authorization."
+description: "Coordinate a software change toward a requested delivery stage, from requirements and backlog through design, implementation, tests, code review, and pull requests. Each mutation needs authorization."
 ---
 
 # Deliver Change

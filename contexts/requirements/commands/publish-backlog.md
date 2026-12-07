@@ -1,6 +1,6 @@
 ---
 name: publish-backlog
-description: "Preview and publish a ready backlog to an external tracker; use for Jira-like mutations only after aggregate scope reconciliation and explicit approval of the presented batch."
+description: "Preview and publish a ready backlog to an external work tracker after aggregate scope reconciliation and explicit approval of the presented mutation batch."
 ---
 
 # Publish Backlog

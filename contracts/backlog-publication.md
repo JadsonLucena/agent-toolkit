@@ -58,4 +58,4 @@ Do not convert an attempted mutation into successful effect evidence.
 * A ready backlog does not imply a publication authorization.
 * A publication authorization applies only to its approved semantic batch.
 * Unknown external effects remain unknown until reconciled.
-* Adapters may map this contract to Jira, Linear, GitHub Issues, Azure Boards, or another provider without changing its semantics.
+* Adapters may map this contract to an external work tracker without changing its semantics.
