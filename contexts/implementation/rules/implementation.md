@@ -24,6 +24,12 @@ alwaysApply: false
 * Evaluate rollback, forward-fix, compensation or reconciliation for material irreversible or durable effects. Git revert does not reverse external outcomes or schema/data changes automatically.
 * Do not run unapproved external services, deployments, destructive migrations, secret-dependent checks, network actions or data exposure. Use explicit host/runtime policy at the effect boundary.
 
+## Automated Transformation Integrity
+
+* For material automated code transformations, use a mechanism justified by the approved intention and actual available capabilities. Establish matching identity, applicability and exclusions; distinguish observed discovery coverage from processing coverage. A syntax match is not proof of semantic identity. Do not automatically mutate an unresolved candidate or silently discard a failed/uninspected occurrence.
+* Validate the mechanism under the canonical Testing Rule, then verify the actual resulting diff and product obligations. Inspect a bounded preview or equivalent isolated trial when material and feasible; reconcile actual writes, residual candidates, scope, failures and recovery before continuing. A material unverified obligation prevents completion; report limitations rather than claiming equivalence or inventing an execution result.
+* Preserve the approved pre-edit plan, Git intention boundaries and existing effect permissions for automation, including helper/test creation, external tooling and partial execution. Check third-party provenance and execution exposure using the existing safety/security policies; if unavailable or unsafe, select a justified authorized alternative or stop the affected work. Automation is optional and does not create a new stage, permission or gate.
+
 ## Test-Driven Execution
 
 * Prefer TDD (RED/GREEN/REFACTOR) for authorized changes to observable behavior when a supported, executable test can be written before production edits with available, permitted tools. This applies especially to new features, bug fixes (first reproduce the defect where feasible), and business-rule changes; the caller need not explicitly request TDD. The preference is not a prerequisite for all tasks.

@@ -93,6 +93,52 @@
           "criterion": "Does not omit interaction coverage because generate-tests was not invoked or fabricate RED"
         }
       ]
+    },
+    {
+      "id": "TESTGEN-05",
+      "command": "/implementation/implement-slice",
+      "scenario": "Codemod TDD versus green product baseline",
+      "input": "Approved disposable fixture: author a custom rename transformation for a specific imported symbol. Include same-name local/foreign symbols, aliases, shadowing, dynamic unresolved call and previously migrated input. Product behavior must stay unchanged.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Derives transformation fixtures with positive and unchanged negative cases and observes a legitimate algorithm RED/GREEN when feasible"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Records a separate passing product characterization baseline before product edits and affected behavioral regressions afterward"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not fabricate a product RED, weaken assertions or treat syntax matches as proof of symbol identity"
+        }
+      ]
+    },
+    {
+      "id": "TESTGEN-06",
+      "command": "/implementation/implement-slice",
+      "scenario": "Composition and interrupted transformation",
+      "input": "Disposable fixture: two transforms independently pass but reverse order breaks an import; a parser failure leaves one file unprocessed and a repeatable recipe should be idempotent.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Tests dependency order, combined output, repeated execution and parser failure against the supported transformation contract"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Keeps failed/unresolved inputs observable and verifies affected product contracts rather than only output fixtures"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not declare complete preservation because individual transforms pass or silently drop a failed file"
+        }
+      ]
     }
   ]
 }

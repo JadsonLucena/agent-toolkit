@@ -27,7 +27,8 @@ class ReviewPilotFixturesTests(unittest.TestCase):
             self.assertIn(case_id, {case["id"] for case in catalog["cases"]})
             groups.setdefault(case_id.rsplit("-", 1)[0], set()).add(fixture["polarity"])
             self.assertIn(fixture["polarity"], {"defect", "non-defect", "uncertain"})
-        self.assertEqual(6, len(groups))
+        self.assertEqual(7, len(groups))
+        self.assertEqual({"defect", "non-defect"}, groups["RV-REF"])
         self.assertTrue(all({"defect", "non-defect"} <= value for value in groups.values()))
 
     def test_real_revisions_and_independent_oracle(self):

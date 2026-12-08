@@ -31,6 +31,8 @@ Current behavior may include defects. Capture it as observed without silently de
 5. Evaluate the result against the initial problem. Remove an abstraction that adds indirection without hiding meaningful complexity; an explicit no-op is preferable to speculative design.
 6. Handoff the current verified intention and its real checks to Git; never bundle newly discovered separate intentions, claim independent Code Review, or publish without authority.
 
+For a material repeated structural change, consider native semantic refactoring or a validated automated mechanism instead of rewriting every occurrence. Use the owning Skill's [conditional automated-code-transformation reference](automated-code-transformation.md) for selection, discovery, validation and reconciliation; keep this guide's preservation boundary and the existing Git handoff.
+
 ## Legacy and migration choices
 
 Use Feathers-style seams and characterization when coupling prevents controlled testing. For larger replacements, select strategy with Design: Branch by Abstraction for internal implementation substitution, Parallel Change for API/schema compatibility, Strangler Fig for incremental capability displacement. Differential/shadow comparison must suppress irreversible external effects; routing rollback alone does not reverse durable data.
