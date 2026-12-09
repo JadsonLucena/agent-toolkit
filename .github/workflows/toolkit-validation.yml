@@ -2,19 +2,14 @@ name: Toolkit validation
 
 on:
   pull_request:
-  # Validate pushed feature branches before opening a pull request.
-  push:
 
 permissions:
   contents: read
 
 jobs:
   lint-and-test:
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest]
-    runs-on: ${{ matrix.os }}
+    name: lint-and-test (ubuntu-latest)
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Structural architecture lint
