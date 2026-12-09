@@ -116,9 +116,9 @@ class TddSelectionPolicyTests(unittest.TestCase):
         self.assertIn("Selection and exceptions are decided by `implement-slice`", tdd)
         for marker in ("RED:", "GREEN:", "REFACTOR:"):
             self.assertIn(marker, tdd)
-        self.assertIn('Gate -->|Yes| NetChange', implementation)
-        self.assertIn('NetChange -->|Yes| CommitAuthority', implementation)
-        self.assertIn('NetChange -->|Unknown or required outcome unsatisfied| Block', implementation)
+        for marker in ("Check --> Gate", "Gate -->|Yes| NetChange",
+                       "NetChange -->|Yes| CommitAuthority",
+                       "NetChange -->|Unknown or required outcome unsatisfied| Block",
                        "Commit --> CommitVerified", "CommitVerified -->|Yes| More"):
             self.assertIn(marker, implementation)
         self.assertIn("not a prerequisite for all tasks", read("contexts/implementation/rules/implementation.md"))
