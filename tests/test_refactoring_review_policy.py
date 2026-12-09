@@ -30,7 +30,7 @@ class RefactoringReviewPolicyTests(unittest.TestCase):
         guide = read("contexts/review/skills/review-change/references/refactoring-review.md")
         self.assertIn("both the mechanism", rule)
         for marker in ("false positives", "false negatives", "frozen diff",
-                       "INCOMPLETE", "single Lead verdict", "No new specialist"):
+                       "INCOMPLETE", "single Lead verdict", "No new specialist in Review"):
             self.assertIn(marker, guide)
 
     def test_reference_is_lazy_and_not_a_new_gate(self):

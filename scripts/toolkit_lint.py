@@ -8,13 +8,14 @@ from __future__ import annotations
 
 import argparse
 import json
+import posixpath
 import re
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[1]
 PATH_REF = re.compile(r"\x60((?:contexts|contracts)/[A-Za-z0-9_./-]+\.md)\x60")
 MATRIX_ROW = re.compile(
-    r"^\|\s*(Requirements|Design|Debugging|Implementation|Delivery|Testing|Review|Git|Cross-context)\s*\|\s*"
+    r"^\|\s*(Requirements|Design|Debugging|Implementation|Refactoring|Delivery|Testing|Review|Git|Cross-context)\s*\|\s*"
     r"\x60([^\x60]+)\x60\s*\|\s*(Rule|Skill|Command|Agent|Contract)\s*\|",
     re.MULTILINE,
 )
@@ -37,6 +38,13 @@ CURSOR_RULE_FRONTMATTER = re.compile(
     r'alwaysApply: false\r?\n---\r?\n'
 )
 CURSOR_COMPONENTS = {"skills": "Skill", "commands": "Command", "agents": "Agent", "rules": "Rule"}
+# Explicit, bounded cross-context execution edges; knowledge links are not calls.
+COMPOSITION_EDGES = {
+    ("contexts/implementation/skills/implement-slice/SKILL.md",
+     "contexts/refactoring/skills/apply-refactoring/SKILL.md"),
+    ("contexts/implementation/skills/test-driven-development/SKILL.md",
+     "contexts/refactoring/skills/apply-refactoring/SKILL.md"),
+}
 
 
 def classify(path: Path) -> tuple[str, str] | None:
@@ -46,7 +54,7 @@ def classify(path: Path) -> tuple[str, str] | None:
     if len(parts) < 4 or parts[0] != "contexts":
         return None
     context = parts[1].capitalize()
-    if context not in ("Requirements", "Design", "Debugging", "Implementation", "Delivery", "Testing", "Review", "Git"):
+    if context not in ("Requirements", "Design", "Debugging", "Implementation", "Refactoring", "Delivery", "Testing", "Review", "Git"):
         return None
     if len(parts) == 4 and parts[3].endswith(".md"):
         kind = {"rules": "Rule", "agents": "Agent", "commands": "Command"}.get(parts[2])
@@ -391,6 +399,43 @@ def lint_toolkit(root: Path) -> list[str]:
                 errors.append(f"{rel}: cross-context internal dependency on {target}")
             if kind == "Skill" and target_kind == "Skill":
                 skill_graph.setdefault(rel, set()).add(target)
+
+        # Cross-context execution is explicit and participates in the same cycle check.
+        composes = section(content, "Composes")
+        composed = set(PATH_REF.findall(composes))
+        for target in composed:
+            if discovered.get(target, (None,))[0] != "Skill":
+                # Evidence contracts may be referenced in the handoff.
+                if discovered.get(target, (None,))[0] == "Contract":
+                    continue
+                errors.append(f"{rel}: invalid composition target {target}")
+                continue
+            if kind != "Skill" or (rel, target) not in COMPOSITION_EDGES:
+                errors.append(f"{rel}: unauthorized cross-context composition {target}")
+            else:
+                skill_graph.setdefault(rel, set()).add(target)
+        for source, target in COMPOSITION_EDGES:
+            if rel == source and target not in composed:
+                errors.append(f"{rel}: missing declared composition {target}")
+        # The specialized inner procedure must not reenter its outer lifecycle.
+        if rel == "contexts/refactoring/skills/apply-refactoring/SKILL.md":
+            outer = {source for source, _ in COMPOSITION_EDGES}
+            # Known direct or indirect entry points can reenter the lifecycle.
+            # This is a lexical boundary, not a semantic interpreter of prose.
+            outer.update({
+                "contexts/implementation/agents/implementation-engineer.md",
+                "contexts/implementation/commands/implement-slice.md",
+                "contexts/refactoring/agents/refactoring-engineer.md",
+                "contexts/refactoring/commands/refactor-code.md",
+            })
+            targets = set(PATH_REF.findall(content))
+            for link in MD_LINK.findall(content):
+                if not link.startswith(("http://", "https://", "mailto:", "#")):
+                    destination = link.split("#", 1)[0]
+                    targets.add(posixpath.normpath(posixpath.join(
+                        PurePosixPath(rel).parent.as_posix(), destination)))
+            for target in targets & outer:
+                errors.append(f"{rel}: forbidden outer lifecycle dependency {target}")
 
         # Lexical regression checks are deliberately narrow: not a security proof.
         authority = (section(content, "Invocation") + section(content, "Boundary")).lower()

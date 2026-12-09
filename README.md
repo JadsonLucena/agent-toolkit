@@ -22,6 +22,7 @@ It brings vendor-neutral, reusable software engineering guidance to existing age
 | [Design](contexts/design/) | Make and evaluate technical decisions for a bounded change. |
 | [Debugging](contexts/debugging/) | Investigate failures and establish causal evidence. |
 | [Implementation](contexts/implementation/) | Implement an authorized increment with appropriate verification. |
+| [Refactoring](contexts/refactoring/) | Assess or apply justified structural improvements; reuse specialized transformation knowledge across contexts. |
 | [Testing](contexts/testing/) | Design and maintain behavior-focused tests. |
 | [Review](contexts/review/) | Independently investigate changes, when supported, and report evidence-backed findings. |
 | [Delivery](contexts/delivery/) | Coordinate applicable capabilities and preserve evidence across stages. |

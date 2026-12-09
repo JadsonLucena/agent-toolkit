@@ -7,7 +7,7 @@ alwaysApply: false
 
 ## Composition and Ownership
 
-* Delivery coordinates an explicitly multi-context engineering workflow; it does not own Requirements specification, Design decisions, Implementation code, Testing standards, Review verdicts or Git repository operations.
+* Delivery coordinates an explicitly multi-context engineering workflow; it does not own Requirements specification, Design decisions, Implementation lifecycle and behavior changes, Refactoring specialist transformations, Testing standards, Review verdicts or Git repository operations.
 * Select only the next material capability from evidence actually available. A complete specification need not exist for unrelated slices; preserve shared guarantees and stop only dependencies affected by a material unknown.
 * Consume neutral cross-context contracts and explicit inputs. Do not invoke another context's internal Agent or Skill merely to extract data, or duplicate their procedures.
 * Distinguish specification validated, design ready, slice implemented, tests observed, Review verdict, PR ready, deployed and outcome demonstrated. A later claim requires current stage-specific evidence, not inferred progression.
@@ -36,7 +36,7 @@ alwaysApply: false
 * On a composite initiative with plausible independent or stacked PRs, route the Git Engineer's read-only `contexts/git/skills/manage-pull-request/SKILL.md` `plan` mode **before the first implementation mutation**, following `contexts/git/rules/pull-request.md`. Reuse a current plan when valid; do not impose ceremony on a single coherent PR.
 * Give Implementation the PR Boundary, authorized slice, intended base, dependencies, checks and resolved effective commit permission or restrictions as **evidence inputs**. Git's plan does not authorize implementing every proposed PR or any remote publication.
 * When code already exists without a prior PR plan, ask Git to assess the actual diff during `prepare`; never claim that planning happened before mutation.
-* Implementation detects each completed atomic intention; Git executes `contexts/git/skills/create-semantic-commits/SKILL.md` and returns a verified commit SHA or blocker. Delivery must not schedule dependent work from a merely requested, failed, stale or unverified commit handoff.
+* Implementation detects each completed atomic intention with actual changes; Git executes `contexts/git/skills/create-semantic-commits/SKILL.md` and returns a verified commit SHA or blocker. Delivery must not schedule dependent work from a merely requested, failed, stale or unverified commit handoff. Consume a verified no-change outcome under the Design Plan execution-evidence policy; reconcile actual prerequisites and remaining plan/PR obligations, not invented commit coverage. A no-change slice does not imply Review, PR creation or integration.
 * Git planning, branch publication, PR creation and merging are distinct effects with distinct evidence. An explicit authorized PR-creation workflow can include only the necessary initial topic-branch publication under Git's remote policy; commits derive only from authorized implementation or an explicit commit request and still require verified Git evidence.
 
 ## Integration Readiness and PR Lifecycle

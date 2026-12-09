@@ -26,9 +26,7 @@ alwaysApply: false
 
 ## Automated Transformation Integrity
 
-* For material automated code transformations, use a mechanism justified by the approved intention and actual available capabilities. Establish matching identity, applicability and exclusions; distinguish observed discovery coverage from processing coverage. A syntax match is not proof of semantic identity. Do not automatically mutate an unresolved candidate or silently discard a failed/uninspected occurrence.
-* Validate the mechanism under the canonical Testing Rule, then verify the actual resulting diff and product obligations. Inspect a bounded preview or equivalent isolated trial when material and feasible; reconcile actual writes, residual candidates, scope, failures and recovery before continuing. A material unverified obligation prevents completion; report limitations rather than claiming equivalence or inventing an execution result.
-* Preserve the approved pre-edit plan, Git intention boundaries and existing effect permissions for automation, including helper/test creation, external tooling and partial execution. Check third-party provenance and execution exposure using the existing safety/security policies; if unavailable or unsafe, select a justified authorized alternative or stop the affected work. Automation is optional and does not create a new stage, permission or gate.
+* Apply the canonical [Refactoring Rule](../../refactoring/rules/refactoring.md) for material structural or automated transformations. Implementation owns pre-edit authority, current intention, safety, integrated verification and Git handoff, including authorized behavioral changes realized by automation. Consume actual transformation evidence and reconcile writes, residuals and required checks before completing an intention. Apply Testing's canonical criteria; missing material evidence prevents completion. No new stage or permission arises from the mechanism.
 
 ## Test-Driven Execution
 
@@ -40,7 +38,7 @@ alwaysApply: false
 * RED: write the smallest relevant failing test and execute it. Confirm failure is for the **expected behavioral reason**, not a setup error, unrelated regression or missing dependency. A test that already passes is not RED evidence.
 * GREEN: change only the in-scope production code necessary to satisfy the selected behavior, while retaining existing material guarantees. Run the focused test and applicable regression checks.
 * REFACTOR: improve structure without changing expected behavior; rerun relevant tests. A refactor with unverified preservation is not a completed TDD cycle.
-* In REFACTOR, investigate only evidenced and in-scope opportunities to reduce change amplification, cognitive load, hidden dependencies, or disproportionate test setup. Prefer a small improvement or an explicit no-op over mechanical compliance with SOLID, Clean Code, Object Calisthenics, or design patterns; do not introduce speculative abstractions.
+* In REFACTOR, apply the Refactoring Rule's structural-value and preservation obligations to the current intention; allow a verified no-op. Implementation owns phase advancement and retains the current test basis.
 * For structural-only refactoring, do not fabricate a failing RED or alter a passing assertion merely to imitate TDD. Establish a passing characterization/regression baseline where feasible, state the observable contracts and side effects to preserve, transform incrementally, and re-run relevant checks. If a known defect needs correction, separate the authorized behavioral change and its regression evidence from the structural intention.
 * Preparatory refactoring may precede a behavior change only when it is needed for that bounded change, authorized, independently verifiable, and partitioned under Git's atomic-intention rule. An adjacent smell does not authorize unrelated cleanup.
 * Repeat for another small behavior only after the current cycle's evidence is established. Persist the failure/output, actual commands, revision and supported scenario mapping when material.
@@ -61,13 +59,14 @@ alwaysApply: false
 * **Before the first source or test edit**, apply Git's `Atomic Intention and Separation Test` in `contexts/git/rules/semantic-commit.md` to the entire authorized card/slice. Consume the separately revertible intentions, supporting verification, safe intermediate states and dependency order from the durable approved Design Plan; do not equate a task or card with one intention. Reassess when a new independent behavior appears. An unverified intermediate cannot justify bundling changes.
 * Git atomicity takes precedence over external task-level/TDD commit cadence: a valid prerequisite change and its dependent experiment remain separate commits when the former is independently verifiable and the latter can be reverted without removing it. Use TDD within each intention, not as a reason to combine distinct outcomes.
 * Before the first code mutation of a plausibly multi-PR change, consume an existing valid PR strategy or request the Git Engineer's **read-only** PR-plan capability. A direct Implementation invocation must not silently bypass this condition merely because Delivery was not invoked. Use the Git-owned `contexts/git/rules/pull-request.md` policy; the resulting PR plan is evidence, not authorization to implement additional slices.
-* For each verified atomic intention, compare its actual changes with the pre-edit partition and provide Git the exact authorized change scope, actual repository/workspace identity, relevant verification results and resolved local-commit permission (including its source or restriction). A completed code change is not a verified commit.
+* For each verified atomic intention with actual changes, compare its actual changes with the pre-edit partition and provide Git the exact authorized change scope, actual repository/workspace identity, relevant verification results and resolved local-commit permission (including its source or restriction). A completed code change is not a verified commit.
+* A verified whole-intention no-op requires evidence of satisfied obligations without net authorized change and reconciled effects; it is not a completed commit. Apply the Design Plan execution-evidence policy for no-change closure and dependent work. An inner no-op does not waive Git handoff for remaining verified changes.
 * Do not advance automatically to another atomic intention when an authorized Git commit is blocked, failed, unverified, or lacks a confirmed matching commit identity. When commits are prohibited, preserve the uncommitted state and stop before the next intention unless the caller separately authorizes a safe uncommitted continuation.
 * A PR strategy, a successful commit and an implemented slice are distinct results. Planning, preparing and creating PRs remain Git-owned operations with separate authorization; local commits do not imply push, remote PR publication or merge.
 
 ## Atomic Delivery and Recovery
 
-* Close completed, verified atomic intentions using the Git context's existing commit capability and policy when the invocation authorizes local commits; do not duplicate staging, message derivation or hook procedures here.
+* Close completed, verified atomic intentions with actual changes using the Git context's existing commit capability and policy when the invocation authorizes local commits; do not duplicate staging, message derivation or hook procedures here.
 * Commit locally only in-scope changes after required checks. Implementation authorization never implies push, PR creation, merge, release or deployment.
 * When resumed after interruption, validate the authoritative specification, repository snapshot, existing commits, test evidence and already-performed effects. A checkpoint is not a transaction or an automatic rollback.
 * Parallel code work requires isolated write scopes or worktrees with stable interfaces and post-integration verification; do not parallelize mutually dependent RED/GREEN/REFACTOR steps.
@@ -75,7 +74,7 @@ alwaysApply: false
 ## Completion
 
 * Report changed files, requirement/scenario and design references when known, observed checks, unresolved blockers, side-effect/recovery risks, and the current revision/scope. A completed slice is not a completed product outcome.
-* Leave work with explicit status `implemented`, `blocked`, or `incomplete`, with limitations and next owner; never claim acceptance or Code Review solely from self-verification.
+* Leave work with explicit status `implemented`, `blocked`, or `incomplete`, or a verified no-change outcome when the objective is satisfied without mutation; with limitations and next owner; never claim acceptance or Code Review solely from self-verification.
 
 * Completing Implementation means the bounded slice and its local verification and Git handoff state are reported. It does not imply Code Review, PR readiness, PR publication, merge, or integration into the target branch. Forward the exact implementation revision, tests and known limits for a separate integration-stage decision.
 

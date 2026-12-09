@@ -11,7 +11,7 @@ Implement one bounded, coherent, verifiable software change, including authorize
 
 ## Invocation
 
-Select the Implementation Engineer and implement-slice procedure. For a structural-only refactoring request, use a passing characterization/regression baseline rather than inventing a TDD RED. For changed behavior, apply the Implementation rule's preferred-TDD selection for testable behavior changes; absence of a TDD request is not a direct-implementation exception. An explicit caller TDD opt-out affects sequencing, not required testing. Authorizes in-scope production and related test edits and local checks; completed verified atomic intentions may be locally committed under the existing Git rules unless explicitly prohibited by the caller or repository. An authorized implementation plan need not repeat commit permission; preserve restrictions inherited from the invoking context. When necessary, a read-only Git PR-plan handoff precedes the first mutation; each authorized completed atomic intention is handed to Git for commit verification before further intentions. No permission to publish or deploy is inferred.
+Select the Implementation Engineer and implement-slice procedure. For a structural-only refactoring request, use a passing characterization/regression baseline rather than inventing a TDD RED. Preserve this explicit entry point; the outer lifecycle composes the specialized Refactoring transformation, while standalone refactoring requests may prefer the dedicated user entry point. For changed behavior, apply the Implementation rule's preferred-TDD selection for testable behavior changes; absence of a TDD request is not a direct-implementation exception. An explicit caller TDD opt-out affects sequencing, not required testing. Authorizes in-scope production and related test edits and local checks; completed verified atomic intentions may be locally committed under the existing Git rules unless explicitly prohibited by the caller or repository. An authorized implementation plan need not repeat commit permission; preserve restrictions inherited from the invoking context. When necessary, a read-only Git PR-plan handoff precedes the first mutation; each authorized completed atomic intention is handed to Git for commit verification before further intentions. No permission to publish or deploy is inferred.
 
 ## Uses
 
@@ -36,7 +36,7 @@ Select the Implementation Engineer and implement-slice procedure. For a structur
 
 ## Output
 
-The result describes completed Implementation only; Code Review and PR preparation/publication are subsequent Integration-stage operations. Implemented scope and file inventory, observed tests/checks and revision, verified Git commit references and actual resulting state if permitted (otherwise explicit uncommitted status), relevant PR-plan status, unresolved questions, residual risks, and explicit implemented/blocked/incomplete status.
+The result describes completed Implementation only; Code Review and PR preparation/publication are subsequent Integration-stage operations. Implemented scope and file inventory, observed tests/checks and revision, verified Git commit references and actual resulting state if permitted (otherwise explicit uncommitted status), relevant PR-plan status, unresolved questions, residual risks, and explicit implemented/blocked/incomplete status or verified no-change outcome. A no-change outcome does not claim a new implementation or commit.
 
 ## Boundary
 

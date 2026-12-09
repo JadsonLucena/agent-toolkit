@@ -162,3 +162,7 @@ requires explicitly frozen base refs and conditions; the host must authenticate
 the actual remote ref/SHA and prove the condition, and the guard checks the
 resulting exact commit range. Publication/merge state and remote authority
 remain host responsibilities. Local ancestry checks do not prove them.
+
+### Verified no-change outcomes
+
+The optional commit-backed PlanGate recognizes completed predecessors through verified commit/carry-forward events. It does not currently record a whole-intention no-op as a completed predecessor. Report a verified standalone no-change outcome through the canonical Design Plan execution-evidence policy without inventing a commit or guard event. For remaining dependent work or PR coverage, reconcile actual prerequisites and obtain a revised approved plan where needed before using this guard again. A no-op in REFACTOR does not erase legitimate RED/GREEN or other authorized net changes. Never treat adapter limitations as permission to bypass the guard.

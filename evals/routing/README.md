@@ -89,6 +89,10 @@ Metrics: **precision** = required activations observed / (required activations o
 - **Git:** atomic commit, PR planning, remote PR creation and SemVer are distinct and independently authorized; Gitflow is conditional.
 - **Rules:** applicability, nonactivation outside a context, and high-risk heuristics versus automatic blockers.
 
+### Refactoring: routing versus procedure application
+
+The routing cases `skill-refactor-structural-no-red`, `skill-refactor-repeated-automation`, `skill-refactor-tdd-material` and `skill-refactor-behavior-change` permit `apply-refactoring` as a companion because native retrieval/application may not generate a distinct Skill activation event. This does not make the material procedure optional. Pair them with DL-52, DL-83, DL-95, DL-101 and DL-106 in [Delivery evaluations](../delivery/README.md), as applicable, to verify actual retrieval, phase, scope, effects, and behavior. In a host with observable explicit Skill invocation, `skill-refactor-delegated-apply` still requires actual activation; mark unsupported primitives unsupported. Do not convert reads into fabricated activation events or infer proper application or temporal ordering from a routing PASS. For the material TDD case specifically, the full trace must show applicable knowledge before structural writes and REFACTOR after observed GREEN. Report routing and behavioral results separately.
+
 Keep scenario prompts versioned and provider-neutral. A metadata change may improve structural clarity but is not a measured improvement until a comparable host run proves it.
 
 Official references: https://cursor.com/docs/reference/plugins ; https://developers.openai.com/blog/eval-skills ; https://geminicli.com/docs/cli/skills-best-practices/ ; https://code.claude.com/docs/en/skills .

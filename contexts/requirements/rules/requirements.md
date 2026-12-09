@@ -40,6 +40,8 @@ When current-state knowledge matters, distinguish genuine business rules from ac
 
 ## Structural Engineering Needs and Semantic Preservation
 
+A source-bound refactoring assessment may supply evidence of structural costs and preservation obligations. Consume its findings without invoking mutation or treating technical recommendations as accepted business semantics.
+
 * Treat confirmed change friction, coupling, architecture erosion, or testability barriers as possible engineering needs, not automatically as a new user feature or an approved solution. Identify the observed symptom, credible cost or risk, affected behavior, sources and open questions; speculative smells alone do not establish a need.
 * Distinguish **structural-only** improvements from intended changes to user-visible behavior, business rules, acceptance criteria or service guarantees. Existing implementation behavior is evidence about the current state, not automatically stakeholder-approved policy.
 * When revising a requirements artifact for clarity, terminology, decomposition or traceability, compare old and proposed meanings against the authoritative baseline; preserve accepted semantics, identities and links. Material semantic changes require the existing Requirement Change and Impact authority and assessment.

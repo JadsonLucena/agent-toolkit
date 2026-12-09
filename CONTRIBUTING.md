@@ -35,12 +35,14 @@ Use the [responsibility model](ARCHITECTURE.md#responsibility-model) and update 
 
 ### Naming
 
-* Context names are stable engineering nouns: `requirements`, `design`, `debugging`, `implementation`, `delivery`, `testing`, `review`, `git`.
+* Context names are stable engineering nouns: `requirements`, `design`, `debugging`, `implementation`, `refactoring`, `delivery`, `testing`, `review`, `git`.
 * Rule filenames name the governed concern.
 * Skill directories name the reusable capability.
 * Command names use a clear verb-object engineering intent and should remain understandable when surfaced outside their physical context. The context namespace may remove redundancy only when the remaining name stays unambiguous.
 * Agent filenames name the specialist role.
 * Contract filenames name the semantic handoff, not a workflow.
+
+For an authorized cross-context Skill execution edge, declare the exact callee in `## Composes`, with trigger, inherited authority, evidence and return owner; use the narrowly validated edges documented in Architecture. Knowledge-only references are not execution dependencies. Do not evade the internal `Uses` boundary or introduce recursive lifecycle calls.
 
 ### Discovery and routing metadata
 

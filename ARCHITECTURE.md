@@ -76,6 +76,7 @@ Additional rules:
 * A context must not invoke another context's internal agent or skill merely to obtain data.
 * Cross-context integration should pass semantic evidence through contracts or explicit inputs.
 * Cross-context agent or skill composition is allowed only when the invoked workflow explicitly spans those contexts. Data acquisition alone is not sufficient justification for cross-context orchestration.
+* Refactoring separates knowledge consultation (Rule/Reference; no execution), read-only specialist assessment, and bounded transformation within the already authorized Implementation lifecycle. `implement-slice` and `test-driven-development` declare the inner `apply-refactoring` execution edge in `## Composes`, outside internal `Uses`; the inner Skill must not invoke the outer lifecycle or TDD. For `Composes` declarations, the linter permits these exact execution edges and includes them in its cycle check; other existing authorized specialist handoffs remain subject to their owning policies. This lexical validation includes known outer entry-point references in the inner Skill, including relative links and agents; it does not infer arbitrary indirect calls from prose and is not runtime enforcement. A direct refactoring command selects the Refactoring Engineer, who composes the existing outer lifecycle for apply; assessment remains read-only. No new stage, approval or Git authority.
 * Git and Testing must remain independently usable when Requirements artifacts are absent.
 * Requirements must remain independently usable when no repository exists.
 * Vendor adapters may depend on canonical artifacts; canonical artifacts never depend on a vendor adapter.
@@ -236,10 +237,11 @@ conditional knowledge reference for interpretation (e.g. relational design);
 consume a neutral evidence handoff (e.g. a diagnosis); or delegate an operation
 only through an explicitly authorized cross-context workflow to its owner.
 These are different relationships, not four mandatory actions. Knowledge and
-quality attributes (refactoring, HTTP, relational data, security, reliability,
-privacy, operability) are not automatically capabilities. Debugging, Testing,
-Git and Review can contribute across contexts without becoming mandatory
-stages; Design supplies technical decisions when materially needed. No new
+quality attributes (HTTP, relational data, security, reliability, privacy,
+operability) are not automatically capabilities. Refactoring now owns specialist
+structural knowledge and bounded assessment/transformation capabilities; Debugging,
+Testing, Git, Refactoring and Review contribute across contexts without becoming
+mandatory stages. Design retains material architecture decisions. No new
 shared directory, global schema, graph runtime, composition agent or gate is
 implied. The existing owning context retains the final disposition.
 

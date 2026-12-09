@@ -24,7 +24,8 @@
     "./contexts/requirements/skills",
     "./contexts/review/skills",
     "./contexts/testing/skills",
-    "./.agents/skills"
+    "./.agents/skills",
+    "./contexts/refactoring/skills"
   ],
   "commands": [
     "./contexts/debugging/commands/investigate-defect.md",
@@ -45,7 +46,8 @@
     "./contexts/requirements/commands/specify-requirements.md",
     "./contexts/requirements/commands/validate-requirements.md",
     "./contexts/review/commands/review-code.md",
-    "./contexts/testing/commands/generate-tests.md"
+    "./contexts/testing/commands/generate-tests.md",
+    "./contexts/refactoring/commands/refactor-code.md"
   ],
   "agents": [
     "./contexts/debugging/agents/debugging-investigator.md",
@@ -64,6 +66,7 @@
     "./contexts/review/agents/security-reviewer.md",
     "./contexts/review/agents/specification-reviewer.md",
     "./contexts/review/agents/testing-reviewer.md",
-    "./contexts/testing/agents/test-engineer.md"
+    "./contexts/testing/agents/test-engineer.md",
+    "./contexts/refactoring/agents/refactoring-engineer.md"
   ]
 }

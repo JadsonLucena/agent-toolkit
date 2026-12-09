@@ -40,9 +40,12 @@ flowchart TD
     Check -->|No, actionable| Green
     Check -->|No, blocked or unproductive| Stop
     Check -->|Yes| Refactor["REFACTOR: safe structure improvement or explicit no-op"]
-    Refactor --> Verify{"Relevant tests still pass?"}
-    Verify -->|No| Fix["Restore behavior within authorized scope"]
-    Fix --> Verify
+    Refactor --> RefactorOutcome{"Applied or justified no-op; obligations reconciled?"}
+    RefactorOutcome -->|No, incomplete, blocked or assessment only| Stop
+    RefactorOutcome -->|Yes| Verify{"Relevant tests still pass?"}
+    Verify -->|No, actionable and authorized| Fix["Diagnose and restore behavior within authorized scope"]
+    Fix --> RefactorOutcome
+    Verify -->|No, unsafe or no progress| Stop
     Verify -->|Yes| Evidence["Record phase results and test-evidence handoff"]
     Evidence --> Boundary{"Current atomic intention complete?"}
     Boundary -->|Yes| Done["Return to implement-slice for integrated verification and Git handoff"]
@@ -57,7 +60,11 @@ For unexpected, nontrivial RED/GREEN failures whose causal uncertainty affects t
 
 ## REFACTOR Decision
 
-After observed GREEN, inspect the **current authorized intention**, not the whole codebase. Refactor only when a concrete change reduces unnecessary coupling, cognitive load, change propagation, or test friction without weakening required contracts. Prefer a verified no-op to speculative extraction, new interfaces, or unrelated cleanup. Re-execute focused and affected regression checks after each transformation; compare preconditions, postconditions, invariants and externally observable effects when material. A newly uncovered behavior change returns to its responsible owner and is not silently included in REFACTOR. Standalone refactoring with no new testable behavior belongs to `implement-slice`, not to an artificial RED cycle. When a material automated transformation is selected in REFACTOR, use the owning implement-slice Skill's [conditional transformation reference](../implement-slice/references/automated-code-transformation.md) and Testing's transformation criteria; an independently authorized new transformation algorithm may have its own testable behavior and TDD, not a fabricated product RED.
+After observed GREEN, inspect the **current authorized intention**, not the whole codebase. Apply the canonical [Refactoring Rule](../../../refactoring/rules/refactoring.md); prefer a verified no-op when no structural benefit is supported. Re-execute focused and affected regression checks after each transformation. A newly uncovered behavior change returns to its responsible owner and is not silently included in REFACTOR. Standalone refactoring with no new testable behavior belongs to the outer implement-slice lifecycle, not an artificial RED cycle. An independently authorized new transformation algorithm may have its own testable behavior and TDD, not a fabricated product RED.
+
+## Composes
+
+* At REFACTOR after observed GREEN, use `contexts/refactoring/skills/apply-refactoring/SKILL.md` for the current approved structural transformation; pass the recorded start, current GREEN baseline, plan/intention and inherited permissions. For a material structural transformation, actually load and apply the canonical Refactoring Rule and apply-refactoring procedure before the transformation; retrieve applicable preservation and automation references. Native application is sufficient for local work; delegate only when materially useful. For an insignificant local cleanup use proportionate guidance; for a justified no-op do not invent an operation. Missing required knowledge blocks the affected action, not unrelated work. Reconcile actual disposition, workspace and affected checks under the Refactoring Evidence contract before advancing TDD. At RefactorOutcome, only a verified applied result or justified no-op with satisfied obligations advances; assessed alone, incomplete, blocked or unresolved effects return to the outer owner even if tests remain green. Diagnose and revalidate scope before any repair; never retry blindly. A REFACTOR no-op preserves legitimate RED/GREEN changes in the whole intention, which still follow the outer integrated verification and Git handoff. The inner procedure cannot restart TDD, the outer lifecycle, or Git. Load the specialized automation reference only when material; new independent intentions return to the outer owner.
 
 ## RED Test-Authoring Handoff
 
