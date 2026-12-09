@@ -63,6 +63,21 @@ class ToolkitLintTests(unittest.TestCase):
         self.assert_error("unauthorized cross-context composition")
         self.assert_error("forbidden outer lifecycle dependency")
 
+    def test_refactoring_relative_and_indirect_reentry_rejected(self):
+        path = "contexts/refactoring/skills/apply-refactoring/SKILL.md"
+        target = self.root / path
+        original = target.read_text(encoding="utf-8")
+        for link in (
+            "[Restart](../../../implementation/skills/implement-slice/SKILL.md#workflow)",
+            "[Delegate](../../agents/refactoring-engineer.md)",
+            "[Delegate](../../../implementation/agents/implementation-engineer.md)",
+        ):
+            with self.subTest(link=link):
+                target.write_text(original + "\n" + link + "\n", encoding="utf-8")
+                self.assert_error("forbidden outer lifecycle dependency")
+        target.write_text(original, encoding="utf-8")
+        self.assertEqual([], lint_toolkit(self.root))
+
     def test_refactoring_missing_declared_composition_is_rejected(self):
         self.change("contexts/implementation/skills/implement-slice/SKILL.md",
                     "## Composes", "## Removed composition")

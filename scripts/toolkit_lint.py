@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import posixpath
 import re
 from pathlib import Path, PurePosixPath
 
@@ -419,9 +420,22 @@ def lint_toolkit(root: Path) -> list[str]:
         # The specialized inner procedure must not reenter its outer lifecycle.
         if rel == "contexts/refactoring/skills/apply-refactoring/SKILL.md":
             outer = {source for source, _ in COMPOSITION_EDGES}
-            for target in PATH_REF.findall(content):
-                if target in outer:
-                    errors.append(f"{rel}: forbidden outer lifecycle dependency {target}")
+            # Known direct or indirect entry points can reenter the lifecycle.
+            # This is a lexical boundary, not a semantic interpreter of prose.
+            outer.update({
+                "contexts/implementation/agents/implementation-engineer.md",
+                "contexts/implementation/commands/implement-slice.md",
+                "contexts/refactoring/agents/refactoring-engineer.md",
+                "contexts/refactoring/commands/refactor-code.md",
+            })
+            targets = set(PATH_REF.findall(content))
+            for link in MD_LINK.findall(content):
+                if not link.startswith(("http://", "https://", "mailto:", "#")):
+                    destination = link.split("#", 1)[0]
+                    targets.add(posixpath.normpath(posixpath.join(
+                        PurePosixPath(rel).parent.as_posix(), destination)))
+            for target in targets & outer:
+                errors.append(f"{rel}: forbidden outer lifecycle dependency {target}")
 
         # Lexical regression checks are deliberately narrow: not a security proof.
         authority = (section(content, "Invocation") + section(content, "Boundary")).lower()

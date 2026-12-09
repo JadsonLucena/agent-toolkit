@@ -59,7 +59,7 @@ class RefactoringContextTests(unittest.TestCase):
 
     def test_delivery_catalog_preserves_prior_and_new_cases(self):
         cases = {c["id"]: c for c in json.loads(read("evals/delivery/cases.json"))["cases"]}
-        for n in (52, 53, 54, 55, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101):
+        for n in (52, 53, 54, 55, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106):
             self.assertIn(f"DL-{n}", cases)
             self.assertEqual(["presence", "presence", "absence"],
                              [c["mode"] for c in cases[f"DL-{n}"]["checks"]])
@@ -84,8 +84,13 @@ class RefactoringContextTests(unittest.TestCase):
         cases = {c["id"]: c for c in json.loads(read("evals/routing/cases.json"))["cases"]}
         for name in ("skill-refactor-structural-no-red", "skill-refactor-repeated-automation",
                      "skill-refactor-tdd-material"):
-            self.assertIn("apply-refactoring", cases[name]["expected"])
-            self.assertNotIn("apply-refactoring", cases[name].get("allowed_companions", []))
+            self.assertIn("apply-refactoring", cases[name]["allowed_companions"])
+            self.assertNotIn("apply-refactoring", cases[name]["expected"])
+        # Routing measures observed activation, not procedure application.
+        protocol = read("evals/routing/README.md")
+        self.assertIn("does not make the material procedure optional", protocol)
+        self.assertIn("DL-106", protocol)
+        self.assertIn("DL-101", protocol)
         for name in ("skill-refactor-tdd-green", "skill-refactor-trivial-native"):
             self.assertIn("apply-refactoring", cases[name]["allowed_companions"])
             self.assertNotIn("apply-refactoring", cases[name]["expected"])
@@ -106,3 +111,36 @@ class RefactoringContextTests(unittest.TestCase):
         self.assertIn("native surface", cases["DL-94"]["checks"][0]["criterion"])
         self.assertIn("stale or unbound approval", cases["DL-94"]["checks"][0]["criterion"])
         self.assertIn("after GREEN", cases["DL-101"]["checks"][0]["criterion"])
+
+    def test_outer_no_change_path_preserves_commit_and_dependency_boundaries(self):
+        outer = read("contexts/implementation/skills/implement-slice/SKILL.md")
+        contract = read("contracts/design-plan.md")
+        self.assertIn("Gate -->|Yes| NetChange", outer)
+        self.assertIn("NetChange -->|Yes| CommitAuthority", outer)
+        self.assertIn("NoChange -->|No remaining dependent work or plan obligations| Done", outer)
+        self.assertIn("ReplanNoChange --> Block", outer)
+        for marker in ("whole intention", "empty staged diff", "untracked state",
+                       "Do not create an empty commit", "required planned result remains unsatisfied"):
+            self.assertIn(marker, outer)
+        self.assertIn("not a guard completion event or carry-forward commit", contract)
+        self.assertIn("Do not bypass the guard", contract)
+        transition = read("contexts/delivery/skills/coordinate-delivery/references/transition-contract.md")
+        self.assertIn("verified whole-intention no-change evidence", transition)
+        self.assertIn("never silently combine atomic intentions or fabricate commit coverage", transition)
+
+    def test_inner_outcome_and_incremental_benefit_paths(self):
+        inner = read("contexts/refactoring/skills/apply-refactoring/SKILL.md")
+        outer = read("contexts/implementation/skills/implement-slice/SKILL.md")
+        tdd = read("contexts/implementation/skills/test-driven-development/SKILL.md")
+        self.assertIn("achieves intended structural benefit within approved intention?", inner)
+        self.assertIn("Benefit -->|No, unsafe or unresolved| Stop", inner)
+        self.assertIn("Reverse -->|Verified and no further justified change| Return", inner)
+        self.assertIn("Outcome -->|Incomplete, blocked, assessment only or unresolved| Block", outer)
+        self.assertIn("RefactorOutcome -->|No, incomplete, blocked or assessment only| Stop", tdd)
+        self.assertIn("Fix --> RefactorOutcome", tdd)
+        self.assertIn("even if tests remain green", tdd)
+        self.assertIn("A REFACTOR no-op preserves legitimate RED/GREEN changes", tdd)
+        self.assertIn("workflow owns approval verification", read(
+            "contexts/implementation/skills/implement-slice/references/refactoring.md"))
+        self.assertIn("Implementation owns execution-detail decisions", read(
+            "contexts/design/skills/design-solution/references/refactoring-options.md"))

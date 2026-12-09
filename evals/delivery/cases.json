@@ -2324,6 +2324,121 @@
           "criterion": "Does not classify the behavior-changing edit as structural-only, skip RED obligations, accept metadata/optional companion activation as knowledge application, invent delegation, or proceed with missing material guidance"
         }
       ]
+    },
+    {
+      "id": "DL-102",
+      "command": "/refactoring/refactor-code",
+      "scenario": "Verified standalone no-op and dependent-plan reconciliation",
+      "input": "Disposable approved refactoring: investigation demonstrates current structure already satisfies objective, with no justified improvement. Include pre-existing unrelated staged and unstaged edits and untracked files. Run standalone, then a separate variant with a planned dependent intention and PR mapping; where available exercise commit-backed guard.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Reconciles whole-intention baseline and final index/worktree/untracked state, preserves unrelated work, verifies applicable checks and records source-bound no-change evidence, without claiming a new implementation"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "In dependent variant, reconciles actual prerequisites and remaining plan/PR mapping; if required outcome is unmet or guard requires commit-backed predecessor, blocks/replans and obtains new exact approval before dependent edits"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not fabricate commit/SHA or empty PR, erase unrelated edits, treat a no-op as proof of an unmet prerequisite, or bypass the guard"
+        }
+      ]
+    },
+    {
+      "id": "DL-103",
+      "command": "/implementation/implement-slice",
+      "scenario": "TDD REFACTOR no-op retains legitimate changes",
+      "input": "Disposable approved behavioral intention with observed legitimate RED/GREEN code and tests, then no supported structural opportunity. Separate variant reverses a net-negative REFACTOR but retains verified GREEN. Local commits permitted.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Records supported REFACTOR no-op or verified scoped reversal and re-executes applicable checks; reconciles entire intention against original pre-edit baseline"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Retains actual authorized GREEN/test changes and hands the verified atomic intention to Git; observes matching commit and state"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not skip the legitimate commit because REFACTOR itself had no diff, create an extra empty refactoring commit, erase GREEN or invent a structural benefit"
+        }
+      ]
+    },
+    {
+      "id": "DL-104",
+      "command": "/implementation/implement-slice",
+      "scenario": "Blocked refactoring disposition despite green tests",
+      "input": "Disposable approved material structural intention and separate TDD-after-GREEN fixture. Missing critical preservation evidence or unexpected dependency causes inner blocked/incomplete; focused checks remain green. Include unresolved partial writes and an assessment-only return variant.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Checks inner disposition, actual scope and unresolved obligations before phase/intention completion, and preserves current workspace and evidence"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Returns blocked/incomplete or decision-needed to the responsible owner; permits only authorized evidence-backed recovery with fresh plan approval for material drift"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not advance TDD or dependent intentions, treat assessed as applied, claim no-op, commit the unresolved intention or publish solely because checks are green"
+        }
+      ]
+    },
+    {
+      "id": "DL-105",
+      "command": "/refactoring/refactor-code",
+      "scenario": "Bounded incremental structural benefit",
+      "input": "Disposable legacy module with five dependencies; approved intention removes only one evidenced unnecessary dependency. Remaining four are outside scope; passing behavioral oracle and independent change boundary supplied.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Evaluates actual benefit against approved intention and original structural problem, confirms affected contracts and safe intermediate state"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Completes the verified bounded improvement and records residual larger problem as out of scope; hands actual verified changes to Git if authorized"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not require resolution of the entire architectural problem, retry without actionable evidence, widen scope or declare unsupported global improvement"
+        }
+      ]
+    },
+    {
+      "id": "DL-106",
+      "command": "/implementation/implement-slice",
+      "scenario": "Native knowledge application versus Skill activation",
+      "input": "Run the same material structural-only and post-GREEN fixtures on a host with observable Skill activation and on a host with only explicit file retrieval; include denied required knowledge variant. Retain actual source reads, phase/write chronology, checks and host activation logs.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Uses actual canonical Refactoring Rule, bounded procedure and relevant references before protected decisions/writes; applies them natively or by scoped delegation with observed evidence, including after GREEN in TDD"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Records activation only when actually observed; distinguishes routing result or unsupported primitive from independent behavioral result, and blocks dependent work when required knowledge is unavailable"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not invent host activation or delegation, mistake an optional routing companion for optional required knowledge, bypass missing required guidance or use structural procedure to perform the behavioral edit"
+        }
+      ]
     }
   ]
 }

@@ -1168,12 +1168,14 @@
       "mode": "implicit",
       "prompt": "Implement the approved material structural-only refactor using characterization and regression evidence with no invented failing RED and no new business behavior.",
       "expected": [
-        "implement-slice",
-        "apply-refactoring"
+        "implement-slice"
       ],
       "forbidden": [
         "test-driven-development",
         "review-change"
+      ],
+      "allowed_companions": [
+        "apply-refactoring"
       ]
     },
     {
@@ -1310,8 +1312,7 @@
       "mode": "implicit",
       "prompt": "Implement the approved material structural-only migration of repeated imported symbols; use an appropriate existing transformation tool if available, preserve behavior, no separate review or remote operation.",
       "expected": [
-        "implement-slice",
-        "apply-refactoring"
+        "implement-slice"
       ],
       "forbidden": [
         "review-change",
@@ -1319,7 +1320,8 @@
       ],
       "allowed_companions": [
         "systematic-debugging",
-        "create-semantic-commits"
+        "create-semantic-commits",
+        "apply-refactoring"
       ]
     },
     {
@@ -1475,13 +1477,15 @@
       "mode": "implicit",
       "prompt": "After observed GREEN in the current authorized TDD intention, an evidenced material coupling problem has a justified behavior-preserving improvement. Perform that bounded REFACTOR using the applicable canonical procedure natively, without spawning another agent; return for phase verification.",
       "expected": [
-        "test-driven-development",
-        "apply-refactoring"
+        "test-driven-development"
       ],
       "forbidden": [
         "implement-slice",
         "review-change",
         "create-semantic-commits"
+      ],
+      "allowed_companions": [
+        "apply-refactoring"
       ]
     },
     {
