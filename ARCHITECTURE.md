@@ -112,6 +112,32 @@ history is unavailable, reconstruct only the evidence necessary for the current
 authorized operation, and block any material unknown. No mandatory persistent
 session or new global contract is implied.
 
+## Minimal Living Documentation
+
+Consumer project documentation preserves useful knowledge across delivery and subsequent changes. Select the smallest coherent set of authoritative artifacts that serves material decisions, guarantees, consumers and maintenance needs. Reuse existing project conventions and sources rather than imposing names, directories, templates or document counts.
+
+The following are conceptual families, not required files:
+
+| Family | Knowledge responsibility |
+|---|---|
+| README / project overview | Purpose, entry points and essential usage |
+| SRS / requirements specification | Business context, domain terms, rules, requirements, behavioral models, scenarios and fit criteria |
+| SDD / software design description | Architecture, technical mechanisms, interactions, data/persistence, security and operational design |
+| ADR / decision records | Significant technical decisions, alternatives, rationale, consequences and supersession |
+| Native interface contracts | Machine-readable interface semantics, e.g. OpenAPI, AsyncAPI or project-native schemas |
+
+Consolidate related knowledge where that reduces maintenance without obscuring meaning. Separate artifacts when authority, lifecycle, consumers, machine processing, complexity, regulation or operational use justify it. An executable scenario, generated view or existing source may supply equivalent knowledge; do not reproduce it merely to complete a template. Preserve a single semantic authority per obligation, with references rather than competing normative copies. A work item or execution plan is a delivery artifact, not automatically the durable source of project knowledge. Distinguish accepted intended behavior/design from observed implementation, integration and deployment.
+
+### Representation and retrieval
+
+Prefer the representation that faithfully expresses the concern. Prefer diagrams over procedural lists for material relationships, decisions, workflows, state transitions, interactions and dependencies; prefer Mermaid for suitable textual diagrams when supported. Use native notations for contracts or where Mermaid cannot preserve semantics; respect applicable local conventions. Embed diagrams in their owning artifact unless independent use justifies separation. Complement diagrams with declarative prose, guards, exceptions, rationale, examples and constraints rather than restating every edge. Lists and checklists remain useful for simple linear steps and independent checks. A diagram is not proof or a reason to prescribe unnecessary agent reasoning steps. When transforming an existing representation, preserve normative strength, owners, gates, exceptions and stop conditions; verify syntax where supported and semantic consistency separately.
+
+Retrieve relevant sections and their material semantic dependencies at the point of need. Preserve identity, revision, scope, authority and unresolved conflicts in handoffs and compaction; expand retrieval when evidence is insufficient. No compulsory full-document loading, fixed retrieval quota, index, database or renderer. Context savings require measurement, not a claim based on format.
+
+### Lifecycle and authority
+
+Requirements owns accepted business meaning; Design owns technical decisions; Implementation realizes authorized documentation changes alongside affected software; Testing owns observed verification; Review owns its existing consistency assessment and verdict; Delivery reconciles handoffs; backlog publication and Git retain their operation-specific gates. References and authorized snapshots may accompany work items; durable knowledge belongs in its authorized source, not necessarily in the tracker or repository. Evaluate documentary impact during the existing plan and reconcile it before technical completion. Preserve approved execution and publication boundaries; a document or attachment grants no execution authority. Do not add a separate Documentation stage, agent or approval gate.
+
 ## Evaluation Methodology
 
 The [evaluation principles](evals/README.md) define how to assess toolkit claims and distinguish documented guidance, structural validation, observed agent behavior, and technically enforced safeguards. They belong to the evaluation layer, **not** to a new canonical Rule, agent responsibility, approval gate, or authority source. Context-owned rules and host permissions remain decisive; behavioral conclusions require actual execution evidence.
