@@ -90,6 +90,16 @@ trusted verifier. No tool interception, independent attestation or host
 integration is claimed by this storage API. Native hosts may use another
 durable store with equivalent semantics.
 
+## Host plan presentation
+
+The portable [Design Plan Contract](../../contracts/design-plan.md#host-plan-presentation-and-approval) owns the presentation obligation and discovery order. The private SQLite/JSON plan record is not a human-visible approval surface. Prefer the current session's native tools and loaded host instructions; these optional documentation adapters are fallback discovery references, not mandatory runtimes or universal formats:
+
+- [Cursor](../cursor/plan-presentation.md)
+- [Claude Code](../claude-code/plan-presentation.md)
+- [VS Code with Copilot](../vscode/plan-presentation.md)
+
+Hosts not listed here may expose a native plan surface; discover it using the same contract. If none is available, use one accessible full Markdown artifact and explicit version/digest approval. Do not infer approval from an artifact write or claim host enforcement from these documents.
+
 ## Optional host conformance gate
 
 `plan_guard.py` provides PlanGate for trusted hosts that can authenticate user

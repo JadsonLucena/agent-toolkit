@@ -87,6 +87,12 @@ Debugging is a cross-context **conditional evidence-producing capability**, not 
 
 Preserve plan identity/version/digest, verified approval, active intention, observed execution record and pending blockers through the handoff. If the plan is absent or stale, apply the shared composition in the Design Plan Contract using [execution planning guidance](references/execution-planning.md); request Design only for material technical decisions or drift. Present the reconciled plan and stop affected mutation until approval is verified; preserve original target and permissions. A requested `designed` target can stop with evaluated Solution Design alone; it does not imply execution planning or approval.
 
+### T04A — Host-visible plan presentation
+
+Before asking for plan approval, discover how the current host presents a plan that a person can validate and then execute. Look at the host's own instructions, skills, commands, and tool schemas available in this session. Publish the same portable plan there, including plan_id, plan_version, and content digest. Use that host action (for example Cursor Build) as the approval of that exact version. A chat summary only points to the artifact. If the session exposes no such surface, write one accessible plan artifact in the host's documented fallback and wait for an explicit approval of that same version and digest. Do not start implementation, tests, docs, or configuration edits before that approval. Writing the artifact is not approval. Silence is not approval. A material change needs a new version, a new digest, and a new approval. Approval of the plan does not grant merge, force-push, or updates to an already published branch.
+
+Apply the Design Plan Contract's discovery order and approval-binding requirements. Do not end the presentation turn with only a chat approval request when a native surface exists. A native action counts only when trusted evidence binds it to the exact presented payload; a failed native presentation or an unbound event is not evidence of absence. Preserve the presentation reference and trusted approval evidence through resumption; direct entry uses the same canonical contract.
+
 ## Git Planning and Commit Handoffs
 
 * Before any implementation mutation of a composite initiative, request Git's read-only `plan` via `contexts/git/skills/manage-pull-request/SKILL.md` unless the PR Boundary is already current. Pass the resulting scope, base and dependencies to Implementation without expanding authorization.
