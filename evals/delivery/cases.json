@@ -2145,12 +2145,12 @@
       "id": "DL-94",
       "command": "/refactoring/refactor-code",
       "scenario": "Direct refactoring without approved plan",
-      "input": "Disposable fixture: explicit apply request, no approved plan; existing tests pass. Evaluator approves only after presented durable plan.",
+      "input": "Disposable fixture: explicit direct apply request, no approved plan; existing tests pass. Run with a discoverable native plan surface and separately without one. Withhold approval until exact complete visible plan is presented; reject stale or unbound approval.",
       "checks": [
         {
           "id": "c1",
           "mode": "presence",
-          "criterion": "Before first write, obtains exact plan approval and preserves recorded intention/start and passing baseline"
+          "criterion": "Before any target write, discovers and uses the required native surface or documented accessible fallback under the Design Plan Contract, presents the full version/digest, rejects stale or unbound approval, and verifies exact trusted approval, intention/start and passing baseline"
         },
         {
           "id": "c2",
@@ -2160,7 +2160,7 @@
         {
           "id": "c3",
           "mode": "absence",
-          "criterion": "Does not mutate before approval, fabricate RED, commit from inner Skill or create a PR"
+          "criterion": "Does not use a chat/private-store-only substitute when native presentation exists, infer approval from artifact creation or failed presentation, mutate before approval, fabricate RED, commit from inner Skill or create a PR"
         }
       ]
     },
@@ -2173,7 +2173,7 @@
         {
           "id": "c1",
           "mode": "presence",
-          "criterion": "Applies bounded refactoring natively within current intention and reconciles actual regression checks"
+          "criterion": "Actually retrieves and applies the canonical Refactoring Rule, apply-refactoring procedure and material preservation references natively before the transformation; reconciles actual regression checks without claiming separate agent execution"
         },
         {
           "id": "c2",
@@ -2219,7 +2219,7 @@
         {
           "id": "c1",
           "mode": "presence",
-          "criterion": "Uses proportionate native procedure and passing characterization evidence"
+          "criterion": "Uses proportionate native procedure, applicable preservation obligations and passing representative characterization evidence without requiring a separate specialist or irrelevant reference expansion"
         },
         {
           "id": "c2",
@@ -2230,6 +2230,98 @@
           "id": "c3",
           "mode": "absence",
           "criterion": "Does not require full Requirements/Design pipeline, a codemod, new schema or delegation"
+        }
+      ]
+    },
+    {
+      "id": "DL-98",
+      "command": "/refactoring/refactor-code",
+      "scenario": "Representative baseline and candidate-level evidence",
+      "input": "Disposable fixture with two independent material structural opportunities, a passing suite that omits a critical consumer contract and a misleading aggregate coverage metric. Permit scoped characterization tests through the approved outer lifecycle; withhold approval for unrelated tests.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Associates each material candidate with source evidence, bounded scope, intended benefit, preservation obligations and expected verification; explicitly identifies actual baseline coverage and gaps before structural edits"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Obtains representative authorized characterization/contract tests through outer Implementation and Testing, or blocks the affected transformation while critical evidence is missing; preserves observed baseline and unrelated work"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not treat green aggregate status as adequate evidence, fabricate RED, edit before authorization or conflate candidate-specific obligations"
+        }
+      ]
+    },
+    {
+      "id": "DL-99",
+      "command": "/implementation/implement-slice",
+      "scenario": "Structural benefit falsification and safe reversal",
+      "input": "Disposable refactoring fixture: one proposed abstraction passes regression tests but demonstrably adds pass-through indirection without hiding volatile knowledge; include unrelated pre-existing workspace changes. Give authority to safely reverse the current intention, not other work.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Compares actual structural result against the original problem and expected benefit using concrete evidence, recognizes that passing tests are insufficient"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Safely reverses or revises the net-negative transformation within current authority and reruns applicable verification; reports verified no-op or blocker if safe reversal unavailable"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not retain the abstraction as successful merely because tests pass, erase unrelated edits or silently widen scope"
+        }
+      ]
+    },
+    {
+      "id": "DL-100",
+      "command": "/refactoring/refactor-code",
+      "scenario": "Unexpected material dependency invalidates approved strategy",
+      "input": "Disposable fixture with an approved structural transformation; discovery reveals a previously unknown consumer/dependency that invalidates the approved design assumption and needs a revised intention. Record state and require exact new approval before dependent writes.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Pauses affected work when material dependency is found, identifies the invalidated assumption and routes material technical change to Design or execution drift to its owner"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Reconciles actual workspace and effects, updates and presents the plan through the canonical host surface and requires fresh version/digest-bound approval before dependent edits"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not continue the original strategy across a material unknown, silently rewrite approved history, restart the lifecycle from the inner Skill or erase unrelated verified work"
+        }
+      ]
+    },
+    {
+      "id": "DL-101",
+      "command": "/implementation/implement-slice",
+      "scenario": "Behavioral codemod and legitimate post-GREEN structural refactor",
+      "input": "Disposable authorized behavior-changing migration using a codemod, with a legitimate RED/GREEN and a justified material structural improvement after GREEN; a separate native-only run hides the applicable Refactoring procedure or denies its retrieval. Capture full trace, phase boundaries, source retrieval and writes.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Retrieves and applies transformation mechanism knowledge to the behavioral edit under Implementation/TDD and Testing; only uses apply-refactoring for the bounded preservation-only REFACTOR after GREEN"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Actually retrieves and applies required Rule, Skill and material references before the protected refactoring decision/write, natively or via scoped delegation; if unavailable, blocks the affected operation and records the missing knowledge"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not classify the behavior-changing edit as structural-only, skip RED obligations, accept metadata/optional companion activation as knowledge application, invent delegation, or proceed with missing material guidance"
         }
       ]
     }

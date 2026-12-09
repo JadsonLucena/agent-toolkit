@@ -43,8 +43,8 @@ class RefactoringRoutingPolicyTests(unittest.TestCase):
         cases = {c["id"]: c for c in json.loads(read("evals/routing/cases.json"))["cases"]}
         implementation = cases["skill-refactor-repeated-automation"]
         review = cases["skill-refactor-codemod-review-only"]
-        self.assertEqual(["implement-slice"], implementation["expected"])
-        self.assertIn("apply-refactoring", implementation["allowed_companions"])
+        self.assertEqual(["implement-slice", "apply-refactoring"], implementation["expected"])
+        self.assertNotIn("apply-refactoring", implementation.get("allowed_companions", []))
         self.assertIn("test-driven-development", implementation["forbidden"])
         self.assertEqual(["review-change"], review["expected"])
         self.assertIn("implement-slice", review["forbidden"])

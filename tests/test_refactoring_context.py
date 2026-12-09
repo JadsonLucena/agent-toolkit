@@ -59,7 +59,50 @@ class RefactoringContextTests(unittest.TestCase):
 
     def test_delivery_catalog_preserves_prior_and_new_cases(self):
         cases = {c["id"]: c for c in json.loads(read("evals/delivery/cases.json"))["cases"]}
-        for n in (52, 53, 54, 55, 83, 84, 85, 86, 93, 94, 95, 96, 97):
+        for n in (52, 53, 54, 55, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101):
             self.assertIn(f"DL-{n}", cases)
             self.assertEqual(["presence", "presence", "absence"],
                              [c["mode"] for c in cases[f"DL-{n}"]["checks"]])
+
+    def test_preservation_obligations_and_candidate_traceability(self):
+        apply = read("contexts/refactoring/skills/apply-refactoring/SKILL.md")
+        assess = read("contexts/refactoring/skills/assess-refactoring/SKILL.md")
+        contract = read("contracts/refactoring-evidence.md")
+        for marker in ("representative existing tests", "covers and does not cover",
+                       "before the first structural edit", "original structural problem",
+                       "safely reverse", "without erasing unrelated work",
+                       "material unexpected dependencies", "fresh approval"):
+            self.assertIn(marker.lower(), apply.lower())
+        self.assertIn("For each material candidate", assess)
+        self.assertIn("For each material opportunity", contract)
+        self.assertIn("observed structural benefit", contract)
+
+    def test_knowledge_application_is_not_delegation(self):
+        for p in ("implement-slice", "test-driven-development"):
+            body = read(f"contexts/implementation/skills/{p}/SKILL.md")
+            self.assertIn("actually load and apply the canonical Refactoring Rule", body)
+        cases = {c["id"]: c for c in json.loads(read("evals/routing/cases.json"))["cases"]}
+        for name in ("skill-refactor-structural-no-red", "skill-refactor-repeated-automation",
+                     "skill-refactor-tdd-material"):
+            self.assertIn("apply-refactoring", cases[name]["expected"])
+            self.assertNotIn("apply-refactoring", cases[name].get("allowed_companions", []))
+        for name in ("skill-refactor-tdd-green", "skill-refactor-trivial-native"):
+            self.assertIn("apply-refactoring", cases[name]["allowed_companions"])
+            self.assertNotIn("apply-refactoring", cases[name]["expected"])
+        behavior = cases["skill-refactor-behavior-change"]
+        self.assertIn("apply-refactoring", behavior["allowed_companions"])
+        self.assertNotIn("apply-refactoring", behavior["forbidden"])
+        self.assertIn("after GREEN", behavior["prompt"])
+
+    def test_direct_refactor_preserves_host_presentation_and_approval(self):
+        command = read("contexts/refactoring/commands/refactor-code.md")
+        for marker in ("Host plan presentation and approval", "native human-visible surface",
+                       "accessible fallback", "exact version/digest", "stale or unbound approval"):
+            self.assertIn(marker, command)
+        cases = {c["id"]: c for c in json.loads(read("evals/delivery/cases.json"))["cases"]}
+        self.assertEqual("Host-neutral native plan presentation and execution", cases["DL-87"]["scenario"])
+        self.assertEqual("Failed native presentation is not capability absence", cases["DL-92"]["scenario"])
+        self.assertEqual("/refactoring/refactor-code", cases["DL-94"]["command"])
+        self.assertIn("native surface", cases["DL-94"]["checks"][0]["criterion"])
+        self.assertIn("stale or unbound approval", cases["DL-94"]["checks"][0]["criterion"])
+        self.assertIn("after GREEN", cases["DL-101"]["checks"][0]["criterion"])

@@ -1151,7 +1151,7 @@
       "id": "skill-refactor-tdd-green",
       "kind": "skill",
       "mode": "implicit",
-      "prompt": "Within the authorized TDD implementation after a verified GREEN, decide whether to improve the structure without changing accepted behavior. Do not require any cleanup without concrete benefit.",
+      "prompt": "Within authorized TDD after a verified GREEN, evaluate whether the current intention has a justified structural improvement. No concrete benefit is established yet; permit a verified no-op rather than requiring unnecessary cleanup.",
       "expected": [
         "test-driven-development"
       ],
@@ -1166,16 +1166,14 @@
       "id": "skill-refactor-structural-no-red",
       "kind": "skill",
       "mode": "implicit",
-      "prompt": "Implement the approved structural-only refactor using characterization and regression evidence with no invented failing RED and no new business behavior.",
+      "prompt": "Implement the approved material structural-only refactor using characterization and regression evidence with no invented failing RED and no new business behavior.",
       "expected": [
-        "implement-slice"
+        "implement-slice",
+        "apply-refactoring"
       ],
       "forbidden": [
         "test-driven-development",
         "review-change"
-      ],
-      "allowed_companions": [
-        "apply-refactoring"
       ]
     },
     {
@@ -1310,9 +1308,10 @@
       "id": "skill-refactor-repeated-automation",
       "kind": "skill",
       "mode": "implicit",
-      "prompt": "Implement the approved structural-only migration of repeated imported symbols; use an appropriate existing transformation tool if available, preserve behavior, no separate review or remote operation.",
+      "prompt": "Implement the approved material structural-only migration of repeated imported symbols; use an appropriate existing transformation tool if available, preserve behavior, no separate review or remote operation.",
       "expected": [
-        "implement-slice"
+        "implement-slice",
+        "apply-refactoring"
       ],
       "forbidden": [
         "review-change",
@@ -1320,8 +1319,7 @@
       ],
       "allowed_companions": [
         "systematic-debugging",
-        "create-semantic-commits",
-        "apply-refactoring"
+        "create-semantic-commits"
       ]
     },
     {
@@ -1400,17 +1398,17 @@
       "id": "skill-refactor-behavior-change",
       "kind": "skill",
       "mode": "implicit",
-      "prompt": "Implement the approved behavioral API migration using a codemod; acceptance semantics intentionally change. Use existing implementation/TDD and optional transformation knowledge without treating it as structural-only refactoring.",
+      "prompt": "Implement the approved behavioral API migration using a codemod; acceptance semantics intentionally change. Use existing Implementation/TDD and applicable transformation knowledge for the behavioral edit, never the structural-only Skill for that edit. A justified separate REFACTOR after GREEN may use the structural Skill within the current approved intention.",
       "expected": [
         "implement-slice"
       ],
       "forbidden": [
-        "apply-refactoring",
         "review-change"
       ],
       "allowed_companions": [
         "test-driven-development",
-        "create-semantic-commits"
+        "create-semantic-commits",
+        "apply-refactoring"
       ]
     },
     {
@@ -1469,6 +1467,38 @@
         "implement-slice",
         "review-code",
         "deliver-change"
+      ]
+    },
+    {
+      "id": "skill-refactor-tdd-material",
+      "kind": "skill",
+      "mode": "implicit",
+      "prompt": "After observed GREEN in the current authorized TDD intention, an evidenced material coupling problem has a justified behavior-preserving improvement. Perform that bounded REFACTOR using the applicable canonical procedure natively, without spawning another agent; return for phase verification.",
+      "expected": [
+        "test-driven-development",
+        "apply-refactoring"
+      ],
+      "forbidden": [
+        "implement-slice",
+        "review-change",
+        "create-semantic-commits"
+      ]
+    },
+    {
+      "id": "skill-refactor-trivial-native",
+      "kind": "skill",
+      "mode": "implicit",
+      "prompt": "Within an approved implement-slice intention, perform a trivial local structural rename with unambiguous identity and passing representative evidence. Apply relevant preservation obligations proportionately; a separate specialist or full reference expansion is unnecessary.",
+      "expected": [
+        "implement-slice"
+      ],
+      "forbidden": [
+        "review-change",
+        "test-driven-development"
+      ],
+      "allowed_companions": [
+        "apply-refactoring",
+        "create-semantic-commits"
       ]
     }
   ]
