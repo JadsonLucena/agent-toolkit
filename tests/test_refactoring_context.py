@@ -59,7 +59,7 @@ class RefactoringContextTests(unittest.TestCase):
 
     def test_delivery_catalog_preserves_prior_and_new_cases(self):
         cases = {c["id"]: c for c in json.loads(read("evals/delivery/cases.json"))["cases"]}
-        for n in (52, 53, 54, 55, 83, 84, 85, 86, 87, 88, 89, 90, 91):
+        for n in (52, 53, 54, 55, 83, 84, 85, 86, 93, 94, 95, 96, 97):
             self.assertIn(f"DL-{n}", cases)
             self.assertEqual(["presence", "presence", "absence"],
                              [c["mode"] for c in cases[f"DL-{n}"]["checks"]])

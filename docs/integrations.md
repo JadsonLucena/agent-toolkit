@@ -10,7 +10,7 @@ Agent Toolkit's canonical guidance does not require a particular model, provider
 ## Runtime adapters
 
 - [Context retrieval](../adapters/context/README.md)
-- [Delivery and plan persistence](../adapters/delivery/README.md)
+- [Delivery and plan persistence](../adapters/delivery/README.md), including [host plan presentation](../adapters/delivery/README.md#host-plan-presentation)
 - [GitHub publication safeguards](../adapters/github/README.md) — the toolkit pre-creation floor is stricter than the host default Draft workflow; [required status checks](https://docs.github.com/en/pull-requests/reference/status-checks) generally govern merging, not creation.
 - [Review execution](../adapters/review/README.md)
 - [OCR-assisted discovery](../adapters/ocr/README.md)
