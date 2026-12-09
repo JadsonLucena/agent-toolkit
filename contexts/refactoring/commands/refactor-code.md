@@ -27,7 +27,7 @@ Bounded target, structural problem or requested transformation, relevant source 
 
 ## Output
 
-Assessment with alternatives or actual transformation evidence and outer Implementation status, verified Git result when authorized, and blockers. No independent Review or PR readiness claim.
+Assessment with alternatives or actual transformation evidence and outer Implementation status, verified Git result when authorized, and blockers. Report verified whole-intention no-change separately from applied changes; follow the outer lifecycle's evidence and dependency checks, without empty commits. No independent Review or PR readiness claim.
 
 ## Boundary
 

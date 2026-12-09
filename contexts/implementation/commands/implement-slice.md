@@ -36,7 +36,7 @@ Select the Implementation Engineer and implement-slice procedure. For a structur
 
 ## Output
 
-The result describes completed Implementation only; Code Review and PR preparation/publication are subsequent Integration-stage operations. Implemented scope and file inventory, observed tests/checks and revision, verified Git commit references and actual resulting state if permitted (otherwise explicit uncommitted status), relevant PR-plan status, unresolved questions, residual risks, and explicit implemented/blocked/incomplete status.
+The result describes completed Implementation only; Code Review and PR preparation/publication are subsequent Integration-stage operations. Implemented scope and file inventory, observed tests/checks and revision, verified Git commit references and actual resulting state if permitted (otherwise explicit uncommitted status), relevant PR-plan status, unresolved questions, residual risks, and explicit implemented/blocked/incomplete status or verified no-change outcome. A no-change outcome does not claim a new implementation or commit.
 
 ## Boundary
 
