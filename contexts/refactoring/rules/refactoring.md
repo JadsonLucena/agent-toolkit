@@ -7,7 +7,7 @@ alwaysApply: false
 
 ## Structural value and preservation
 
-* Justify improvement by observed change amplification, cognitive load, hidden dependencies, information leakage, coupling, cohesion or test friction; distinguish accidental complexity from domain constraints. Smells and SOLID, GRASP, Clean Code, Object Calisthenics or pattern preferences are investigative signals, not mandates. Prefer deep abstractions that hide volatile knowledge over pass-through layers or speculative generality; an evidenced no-op is valid.
+* Justify improvement by observed change amplification, cognitive load, hidden dependencies, information leakage, coupling, cohesion or test friction; distinguish accidental complexity from domain constraints. Smells and SOLID, GRASP, Clean Code, Object Calisthenics or GoF pattern preferences are investigative signals, not mandates. Prefer deep abstractions that hide volatile knowledge over pass-through layers or speculative generality; an evidenced no-op is valid.
 * Behavior-preserving refactoring retains applicable observable contracts, invariants, consumer compatibility and effects. Distinguish accepted behavior, observed behavior, existing defects and authorized behavioral changes. Do not alter acceptance or silently fix a defect under structural intent. Requirements owns business semantics; Design owns material architectural decisions.
 * Use the smallest coherent reversible transformation, within the current approved intention; preparatory work must be needed, authorized and independently verifiable under Git's atomicity policy. Preserve valid intermediate states and unrelated work.
 

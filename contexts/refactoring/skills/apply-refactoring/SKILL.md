@@ -1,6 +1,6 @@
 ---
 name: apply-refactoring
-description: "Execute one authorized bounded structural transformation after outer Implementation approval and baseline; use direct, native or automated tools with preservation and coverage evidence; not lifecycle or Git orchestration."
+description: "Execute one authorized bounded structural transformation within the human-approved plan and outer Implementation baseline; use direct, native or automated tools with preservation and coverage evidence; not lifecycle or Git orchestration."
 ---
 
 # Apply Refactoring
@@ -27,13 +27,14 @@ flowchart TD
     Select -->|Change| Apply["Apply bounded transformation"]
     Apply --> Verify["Inspect actual diff, focused regressions and residuals"]
     Verify -->|Verified| Return
-    Verify -->|Actionable new evidence within same intention| Apply
+    Verify -->|Actionable new evidence within same intention| Reconcile["Reconcile partial effects and fresh strategy"]
+    Reconcile --> Start
     Verify -->|Unclear, unsafe or scope drift| Stop
 ```
 
 Consume the outer Implementation lifecycle's current approved plan, pre-edit start, baseline, exact write scope and restrictions; verify they still apply before every write. No fabricated RED for structural-only work. Establish the preservation boundary from [behavior preservation](references/behavior-preservation.md); choose a small reversible transformation (Extract Function, Move Function, Encapsulate Variable), preserve project conventions and re-run affected checks after each material step. Evaluate structural benefit rather than speculative extraction or indirection. Use [automated code transformation](references/automated-code-transformation.md) for material repeated/structural automation, and consult [strategies](../assess-refactoring/references/refactoring-strategies.md) as needed. Testing owns test criteria and test strategy contributions; do not weaken assertions to hide regressions. A custom algorithm's own new behavior must be planned and executed through the outer Implementation TDD policy, not a recursive TDD or new intention inside this Skill.
 
-Use Debugging's read-only investigation through authorized composition for unexplained failures; stop on missing critical contracts/baseline, failing required checks, scope drift, unverified external effects or no actionable progress. Reconcile partial writes before retry; route material technical changes to Design and unsupported behavior to Requirements through the caller. Return to caller for integrated checks and the Git handoff; never begin the next intention.
+Use Debugging's read-only investigation through authorized composition for unexplained failures; stop on missing critical contracts/baseline, failing required checks, scope drift, unverified external effects or no actionable progress. Reconcile partial writes before retry; route material technical changes to Design and unsupported behavior to Requirements through the caller. Return to caller for integrated checks and the Git handoff; never begin the next intention. Reenter the authority/baseline gate on any retry; select a changed strategy from new evidence and the reconciled workspace rather than repeating blindly.
 
 ## Output
 

@@ -1081,7 +1081,7 @@
       "id": "command-refactor-standalone",
       "kind": "command",
       "mode": "explicit",
-      "prompt": "Use the dedicated refactoring command to refactor this authorized implementation without changing behavior. Preserve contracts, establish a passing baseline, and commit only independently verifiable in-scope improvements. No new feature.",
+      "prompt": "Refactor this authorized implementation without changing behavior. Preserve existing contracts, establish a passing regression baseline, and commit only independently verifiable in-scope structural improvements. No new feature is requested.",
       "expected": [
         "refactor-code"
       ],
@@ -1411,6 +1411,64 @@
       "allowed_companions": [
         "test-driven-development",
         "create-semantic-commits"
+      ]
+    },
+    {
+      "id": "skill-refactor-delegated-apply",
+      "kind": "skill",
+      "mode": "implicit",
+      "prompt": "Inside the current approved Implementation intention after its recorded start and passing baseline, execute this bounded behavior-preserving structural transformation and return evidence only; the caller owns integrated verification and Git.",
+      "expected": [
+        "apply-refactoring"
+      ],
+      "forbidden": [
+        "implement-slice",
+        "test-driven-development",
+        "review-change",
+        "create-semantic-commits"
+      ]
+    },
+    {
+      "id": "skill-refactor-design-knowledge",
+      "kind": "skill",
+      "mode": "implicit",
+      "prompt": "Compare technical architectural options for replacing a legacy implementation. Consult structural strategy knowledge and request read-only assessment only if materially needed. Do not implement or approve business behavior.",
+      "expected": [
+        "design-solution"
+      ],
+      "forbidden": [
+        "apply-refactoring",
+        "implement-slice"
+      ],
+      "allowed_companions": [
+        "assess-refactoring"
+      ]
+    },
+    {
+      "id": "skill-refactor-testing-only",
+      "kind": "skill",
+      "mode": "implicit",
+      "prompt": "Create approved characterization tests for a future structural refactoring, preserving the product code. No production mutation is authorized.",
+      "expected": [
+        "generate-tests"
+      ],
+      "forbidden": [
+        "apply-refactoring",
+        "implement-slice"
+      ]
+    },
+    {
+      "id": "command-refactor-assess",
+      "kind": "command",
+      "mode": "explicit",
+      "prompt": "Assess structural refactoring opportunities in the payment module and return the evidence and alternatives. Do not change any files or review a proposed diff.",
+      "expected": [
+        "refactor-code"
+      ],
+      "forbidden": [
+        "implement-slice",
+        "review-code",
+        "deliver-change"
       ]
     }
   ]

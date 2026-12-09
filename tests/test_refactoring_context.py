@@ -23,6 +23,9 @@ class RefactoringContextTests(unittest.TestCase):
         self.assertIn("Read-only with respect to code", assess)
         self.assertIn("Never invoke implement-slice or TDD", apply)
         self.assertIn("never begin the next intention", apply)
+        self.assertIn("Reconcile --> Start", apply)
+        self.assertIn("Reenter the authority/baseline gate on any retry", apply)
+        self.assertIn("human-approved plan", apply)
         self.assertIn("not that integrated Implementation", contract)
         self.assertIn("no mandatory JSON schema", contract)
 
@@ -35,6 +38,15 @@ class RefactoringContextTests(unittest.TestCase):
         self.assertIn("Never invoke the mutating transformation procedure", review)
         self.assertIn("as a claim to corroborate", review)
         self.assertFalse((ROOT / "contexts/implementation/skills/implement-slice/references/automated-code-transformation.md").exists())
+
+    def test_delegated_apply_does_not_restart_outer_lifecycle(self):
+        cases = {c["id"]: c for c in json.loads(read("evals/routing/cases.json"))["cases"]}
+        delegated = cases["skill-refactor-delegated-apply"]
+        self.assertEqual(["apply-refactoring"], delegated["expected"])
+        self.assertIn("implement-slice", delegated["forbidden"])
+        self.assertIn("create-semantic-commits", delegated["forbidden"])
+        for name in ("skill-refactor-design-knowledge", "skill-refactor-testing-only"):
+            self.assertIn("apply-refactoring", cases[name]["forbidden"])
 
     def test_manifest_registration(self):
         for p in (".cursor-plugin/plugin.json", ".claude-plugin/plugin.json"):
