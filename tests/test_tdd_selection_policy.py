@@ -45,7 +45,9 @@ class TddSelectionPolicyTests(unittest.TestCase):
                 self.assertIn(marker, rule)
         self.assertIn('Test -->|Justified exception| Explain', implementation)
         self.assertIn('Explain --> Change["Apply minimal in-scope implementation"]', implementation)
-        self.assertIn('Change --> Check', implementation)
+        self.assertIn('Change --> Outcome', implementation)
+        self.assertIn('Outcome -->|Supported result or non-refactoring work| Check', implementation)
+        self.assertIn('Outcome -->|Incomplete, blocked, assessment only or unresolved| Block', implementation)
         self.assertIn("concrete exception and alternative verification", implementation)
 
     def test_explicit_caller_opt_out_does_not_remove_required_tests(self):
@@ -102,7 +104,9 @@ class TddSelectionPolicyTests(unittest.TestCase):
         self.assertIn("stop and report the blocker", rule)
         self.assertIn('Test -->|Required but unavailable or unsafe| Block', implementation)
         self.assertIn('Test -->|Yes and feasible| TDD', implementation)
-        self.assertIn('TDD --> Check', implementation)
+        self.assertIn('TDD --> Outcome', implementation)
+        self.assertIn('Outcome -->|Supported result or non-refactoring work| Check', implementation)
+        self.assertIn('Outcome -->|Incomplete, blocked, assessment only or unresolved| Block', implementation)
 
     def test_tdd_remains_owned_and_both_paths_keep_integrated_gates(self):
         implementation = read("contexts/implementation/skills/implement-slice/SKILL.md")
