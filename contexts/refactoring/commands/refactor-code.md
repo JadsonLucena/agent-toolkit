@@ -11,7 +11,7 @@ Assess a structural opportunity or execute a bounded justified refactoring while
 
 ## Invocation
 
-Select the Refactoring Engineer. Resolve assess (read-only) or apply (explicit scoped mutation intent); absent or ambiguous mutation intent, remain read-only. Apply uses the existing Implementation lifecycle and mandatory durable approved Design Plan before any source/test edit. Use proportional read-only plan composition if absent; obtain explicit approval after presentation. Local commits follow the existing Implementation/Git policy only for verified authorized intentions unless prohibited; the inner transformation cannot commit. No mandatory Delivery Coordinator.
+Select the Refactoring Engineer. Resolve assess (read-only) or apply (explicit scoped mutation intent); absent or ambiguous mutation intent, remain read-only. Apply uses the existing Implementation lifecycle and mandatory durable approved Design Plan before any source/test edit. Use proportional read-only plan composition if absent; obtain explicit approval after presentation under the Design Plan Contract's Host plan presentation and approval procedure. Discover and use the actual native human-visible surface when available; a chat summary is not approval or a substitute. If no native surface exists, use the contract's accessible fallback. Require trusted approval bound to exact version/digest, revalidate on handoff, and stop for failed presentation, stale or unbound approval. Local commits follow the existing Implementation/Git policy only for verified authorized intentions unless prohibited; the inner transformation cannot commit. No mandatory Delivery Coordinator.
 
 ## Uses
 

@@ -4,7 +4,7 @@ Use for material structural, preparatory or legacy work. Apply the Refactoring R
 
 ## Preservation boundary
 
-Determine actual callers and affected consumers, current accepted requirements and characterization targets. Preserve where applicable:
+Determine actual callers and affected consumers, current accepted requirements and characterization targets. Record representative baseline coverage and its limits before structural edits; the outer Implementation lifecycle selects or obtains authorized tests using Testing's criteria. Preserve observed behavior without elevating known defects to accepted semantics. Preserve where applicable:
 
 - preconditions, postconditions, invariants and substitution guarantees;
 - return values, exceptions, data writes, event/API/schema contracts, ordering and timing guarantees;

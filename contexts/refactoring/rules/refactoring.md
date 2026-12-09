@@ -7,7 +7,7 @@ alwaysApply: false
 
 ## Structural value and preservation
 
-* Justify improvement by observed change amplification, cognitive load, hidden dependencies, information leakage, coupling, cohesion or test friction; distinguish accidental complexity from domain constraints. Smells and SOLID, GRASP, Clean Code, Object Calisthenics or GoF pattern preferences are investigative signals, not mandates. Prefer deep abstractions that hide volatile knowledge over pass-through layers or speculative generality; an evidenced no-op is valid.
+* Justify improvement by observed change amplification, cognitive load, hidden dependencies, information leakage, coupling, cohesion or test friction; distinguish accidental complexity from domain constraints. Smells and SOLID, GRASP, Clean Code, Object Calisthenics or GoF pattern preferences are investigative signals, not mandates. Prefer deep abstractions that hide volatile knowledge over pass-through layers or speculative generality; an evidenced no-op is valid. Judge the actual result against the original problem; do not retain a new abstraction that adds indirection without hiding meaningful complexity. Apply the bounded procedure for safe reversal or return a blocker.
 * Behavior-preserving refactoring retains applicable observable contracts, invariants, consumer compatibility and effects. Distinguish accepted behavior, observed behavior, existing defects and authorized behavioral changes. Do not alter acceptance or silently fix a defect under structural intent. Requirements owns business semantics; Design owns material architectural decisions.
 * Use the smallest coherent reversible transformation, within the current approved intention; preparatory work must be needed, authorized and independently verifiable under Git's atomicity policy. Preserve valid intermediate states and unrelated work.
 
@@ -20,4 +20,4 @@ alwaysApply: false
 
 ## Boundaries
 
-Apply the existing Design Plan and Implementation gates before any edit; do not copy or waive them. Testing owns test quality, Debugging causal diagnosis, Git commits and PRs, Review its single verdict, Delivery coordination. Missing material evidence prevents transformation completion; an unverified preservation claim is not success. No mandatory specialist, tool, new stage or gate.
+Apply the existing Design Plan and Implementation gates before any edit; do not copy or waive them. Testing owns test quality, Debugging causal diagnosis, Git commits and PRs, Review its single verdict, Delivery coordination. Pause affected work when a material unexpected dependency may invalidate an approved assumption, scope or technical decision; return it to the responsible owner. Missing material evidence prevents transformation completion; an unverified preservation claim is not success. No mandatory specialist, tool, new stage or gate.

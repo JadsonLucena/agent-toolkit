@@ -61,7 +61,7 @@ After observed GREEN, inspect the **current authorized intention**, not the whol
 
 ## Composes
 
-* At REFACTOR after observed GREEN, use `contexts/refactoring/skills/apply-refactoring/SKILL.md` for the current approved structural transformation; pass the recorded start, current GREEN baseline, plan/intention and inherited permissions. Native application is sufficient for local work; delegate only when materially useful. Reconcile actual result and affected checks before advancing TDD. The inner procedure cannot restart TDD, the outer lifecycle, or Git. Load the specialized automation reference only when material; new independent intentions return to the outer owner.
+* At REFACTOR after observed GREEN, use `contexts/refactoring/skills/apply-refactoring/SKILL.md` for the current approved structural transformation; pass the recorded start, current GREEN baseline, plan/intention and inherited permissions. For a material structural transformation, actually load and apply the canonical Refactoring Rule and apply-refactoring procedure before the transformation; retrieve applicable preservation and automation references. Native application is sufficient for local work; delegate only when materially useful. For an insignificant local cleanup use proportionate guidance; for a justified no-op do not invent an operation. Missing required knowledge blocks the affected action, not unrelated work. Reconcile actual result and affected checks before advancing TDD. The inner procedure cannot restart TDD, the outer lifecycle, or Git. Load the specialized automation reference only when material; new independent intentions return to the outer owner.
 
 ## RED Test-Authoring Handoff
 
