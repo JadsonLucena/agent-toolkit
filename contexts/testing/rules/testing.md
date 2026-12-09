@@ -130,6 +130,8 @@ For material relational or derived-data changes, derive verification from accept
 
 ## Automated Code Transformation Tests
 
+When relevant, consume the preservation and matching obligations in the canonical [Refactoring Rule](../../refactoring/rules/refactoring.md) and the supplied refactoring evidence. Testing owns verification quality, not production mutation or structural decisions.
+
 * For material automated transformations, distinguish tests of the transformation mechanism (input fixtures and expected output or non-change) from characterization, contract and regression tests of the transformed product. A passing fixture does not prove product equivalence or discovery coverage.
 * Derive transformation tests from actual matching/eligibility criteria and representative source patterns. Include positive, negative, boundary and ambiguous cases as relevant: same-name unrelated symbols, aliases, shadowing, type resolution, previously migrated input, parser or partial execution failure. Assert that ineligible or unresolved inputs are not silently changed and failures remain observable. Exercise applicable formatting/comment preservation, composition order and combined output; test repeat execution when idempotence or safe resumption is promised.
 * Apply the existing TDD policy to a new testable transformation algorithm (its own supported input/output behavior can have a real RED). Do not manufacture RED for an otherwise behavior-preserving product refactor. Existing transformations need relevant compatibility and correctness evidence, not an invented test-first history. Reuse product baseline and affected regressions; when a guarantee cannot be verified, record the actual gap instead of substituting transformation tests.

@@ -1,6 +1,6 @@
-# Automated Code Transformation — Conditional Implementation Reference
+# Automated Code Transformation — Conditional Transformation Reference
 
-Use only for material repeated or structural transformations where native or automated tooling may improve precision, cost or repeatability. The owning implement-slice Skill and Implementation Rule control authorization, execution, verification and completion; Design owns material technical decisions, Testing owns test quality, Git owns atomicity and Review owns the verdict. A codemod is a mechanism, not a change classification: behavior-preserving refactoring, migrations and authorized behavioral changes retain their respective obligations.
+Use only for material repeated or structural transformations where native or automated tooling may improve precision, cost or repeatability. The Refactoring Rule owns transformation integrity; the outer implement-slice Skill and Implementation Rule control authorization, integrated verification and completion; Design owns material technical decisions, Testing owns test quality, Git owns atomicity and Review owns the verdict. A codemod is a mechanism, not a change classification: behavior-preserving refactoring, migrations and authorized behavioral changes retain their respective obligations.
 
 ## Select a mechanism
 
@@ -30,7 +30,7 @@ Apply the validated mechanism incrementally within the current intention; inspec
 
 For material scope, retain a recoverable inventory or equivalent evidence bound to the source and transformation identity. Use stable candidate references, reconcile changed locations to original candidates, and classify known occurrences as transformed, already compliant, not applicable (with rationale), ambiguous, failed, or not inspected. These are descriptive dispositions, not a required schema. Distinguish initial discovery limits, processing, verification, and behavioral coverage. Rescan relevant residuals and reconcile actual writes against the approved intention; unknown files, parse errors, dynamic consumers and unresolved matches remain explicit limitations. Do not count inapplicable occurrences as successful transformations.
 
-Use incremental retrieval or checkpoints when the host has real resource bounds; do not truncate material candidates or infer total coverage from samples or successful processing alone. Resume only against a reconciled baseline and previously observed effects. Supply relevant commands, actual outputs, tool/version, diff or candidate references, verified guarantees and residual gaps through existing execution/test evidence, not a new report contract. An unresolved material obligation prevents completion; a nonmaterial exclusion may be documented with rationale. Git and Review consume the existing handoffs and retain their own decisions.
+Use incremental retrieval or checkpoints when the host has real resource bounds; do not truncate material candidates or infer total coverage from samples or successful processing alone. Resume only against a reconciled baseline and previously observed effects. Supply relevant commands, actual outputs, tool/version, diff or candidate references, verified guarantees and residual gaps through `contracts/refactoring-evidence.md` and existing execution/test evidence; link rather than duplicate test records. An unresolved material obligation prevents completion; a nonmaterial exclusion may be documented with rationale. Git and Review consume the existing handoffs and retain their own decisions.
 
 ## Tool examples (not installation instructions)
 

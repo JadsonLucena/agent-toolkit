@@ -56,6 +56,18 @@ class ToolkitLintTests(unittest.TestCase):
         # The parent directory is manifest-listed; rogue children are rejected.
         self.assert_error("noncanonical skills artifact")
 
+    def test_refactoring_composition_cannot_reenter_outer_lifecycle(self):
+        path = "contexts/refactoring/skills/apply-refactoring/SKILL.md"
+        target = self.root / path
+        target.write_text(target.read_text() + "\n## Composes\n\n* `contexts/implementation/skills/implement-slice/SKILL.md`\n")
+        self.assert_error("unauthorized cross-context composition")
+        self.assert_error("forbidden outer lifecycle dependency")
+
+    def test_refactoring_missing_declared_composition_is_rejected(self):
+        self.change("contexts/implementation/skills/implement-slice/SKILL.md",
+                    "## Composes", "## Removed composition")
+        self.assert_error("missing declared composition")
+
     def test_debugging_is_canonical_and_covered_by_cursor(self):
         # The new context must be recognized by both matrix ownership
         # and optional plugin discovery, not treated as an unknown directory.

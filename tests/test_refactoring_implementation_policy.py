@@ -30,21 +30,22 @@ class RefactoringImplementationPolicyTests(unittest.TestCase):
 
     def test_legacy_protection_includes_side_effects_and_boundaries(self):
         rule = read("contexts/testing/rules/testing.md")
-        guide = read("contexts/implementation/skills/implement-slice/references/refactoring.md")
+        guide = read("contexts/refactoring/skills/apply-refactoring/references/behavior-preservation.md")
+        lens = read("contexts/implementation/skills/implement-slice/references/refactoring.md")
         self.assertIn("never replay real payments", rule)
         self.assertIn("preconditions, postconditions", guide)
         self.assertIn("Strangler Fig", guide)
-        self.assertIn("Git's independent reversible-intention test", guide)
-        self.assertIn("required integrated checks", guide)
+        self.assertIn("Git's independent reversible-intention test", lens)
+        self.assertIn("required integrated checks", lens)
 
     def test_conditional_automation_preserves_ownership_and_evidence(self):
         rule = read("contexts/implementation/rules/implementation.md")
         skill = read("contexts/implementation/skills/implement-slice/SKILL.md")
-        guide = read("contexts/implementation/skills/implement-slice/references/automated-code-transformation.md")
+        guide = read("contexts/refactoring/skills/apply-refactoring/references/automated-code-transformation.md")
         testing = read("contexts/testing/rules/testing.md")
         tdd = read("contexts/implementation/skills/test-driven-development/SKILL.md")
         self.assertIn("## Automated Transformation Integrity", rule)
-        self.assertIn("(references/automated-code-transformation.md)", skill)
+        self.assertIn("refactoring/skills/apply-refactoring/references/automated-code-transformation.md", skill)
         self.assertIn("only when", skill)
         self.assertIn("## Automated Code Transformation Tests", testing)
         self.assertIn("not a fabricated product RED", tdd)

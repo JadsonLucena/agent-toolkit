@@ -10,7 +10,8 @@
     "./contexts/review/skills",
     "./contexts/delivery/skills",
     "./contexts/git/skills",
-    "./.agents/skills"
+    "./.agents/skills",
+    "./contexts/refactoring/skills"
   ],
   "commands": [
     "./contexts/delivery/commands/deliver-change.md",
@@ -31,7 +32,8 @@
     "./contexts/requirements/commands/specify-requirements.md",
     "./contexts/requirements/commands/validate-requirements.md",
     "./contexts/review/commands/review-code.md",
-    "./contexts/testing/commands/generate-tests.md"
+    "./contexts/testing/commands/generate-tests.md",
+    "./contexts/refactoring/commands/refactor-code.md"
   ],
   "agents": [
     "./contexts/delivery/agents/delivery-coordinator.md",
@@ -50,7 +52,8 @@
     "./contexts/review/agents/security-reviewer.md",
     "./contexts/review/agents/specification-reviewer.md",
     "./contexts/review/agents/testing-reviewer.md",
-    "./contexts/testing/agents/test-engineer.md"
+    "./contexts/testing/agents/test-engineer.md",
+    "./contexts/refactoring/agents/refactoring-engineer.md"
   ],
   "rules": [
     "./contexts/delivery/rules/delivery.md",
@@ -68,6 +71,7 @@
     "./contexts/requirements/rules/tailoring.md",
     "./contexts/review/rules/code-review.md",
     "./contexts/review/rules/high-risk-patterns.md",
-    "./contexts/testing/rules/testing.md"
+    "./contexts/testing/rules/testing.md",
+    "./contexts/refactoring/rules/refactoring.md"
   ]
 }

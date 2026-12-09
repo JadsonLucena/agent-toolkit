@@ -25,7 +25,8 @@ class RefactoringRoutingPolicyTests(unittest.TestCase):
     def test_routing_separates_design_review_and_implementation(self):
         cases = {c["id"]: c for c in json.loads(read("evals/routing/cases.json"))["cases"]}
         expected = {
-            "command-refactor-standalone": "implement-slice",
+            "command-refactor-standalone": "refactor-code",
+            "command-refactor-existing-entry": "implement-slice",
             "command-refactor-review-only": "review-code",
             "command-refactor-design-only": "design-solution",
             "command-refactor-requirements-only": "specify-and-plan-change",
@@ -43,6 +44,7 @@ class RefactoringRoutingPolicyTests(unittest.TestCase):
         implementation = cases["skill-refactor-repeated-automation"]
         review = cases["skill-refactor-codemod-review-only"]
         self.assertEqual(["implement-slice"], implementation["expected"])
+        self.assertIn("apply-refactoring", implementation["allowed_companions"])
         self.assertIn("test-driven-development", implementation["forbidden"])
         self.assertEqual(["review-change"], review["expected"])
         self.assertIn("implement-slice", review["forbidden"])

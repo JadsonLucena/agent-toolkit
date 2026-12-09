@@ -7,7 +7,7 @@ alwaysApply: false
 
 ## Composition and Ownership
 
-* Delivery coordinates an explicitly multi-context engineering workflow; it does not own Requirements specification, Design decisions, Implementation code, Testing standards, Review verdicts or Git repository operations.
+* Delivery coordinates an explicitly multi-context engineering workflow; it does not own Requirements specification, Design decisions, Implementation lifecycle and behavior changes, Refactoring specialist transformations, Testing standards, Review verdicts or Git repository operations.
 * Select only the next material capability from evidence actually available. A complete specification need not exist for unrelated slices; preserve shared guarantees and stop only dependencies affected by a material unknown.
 * Consume neutral cross-context contracts and explicit inputs. Do not invoke another context's internal Agent or Skill merely to extract data, or duplicate their procedures.
 * Distinguish specification validated, design ready, slice implemented, tests observed, Review verdict, PR ready, deployed and outcome demonstrated. A later claim requires current stage-specific evidence, not inferred progression.

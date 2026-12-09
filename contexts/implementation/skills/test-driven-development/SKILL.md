@@ -57,7 +57,11 @@ For unexpected, nontrivial RED/GREEN failures whose causal uncertainty affects t
 
 ## REFACTOR Decision
 
-After observed GREEN, inspect the **current authorized intention**, not the whole codebase. Refactor only when a concrete change reduces unnecessary coupling, cognitive load, change propagation, or test friction without weakening required contracts. Prefer a verified no-op to speculative extraction, new interfaces, or unrelated cleanup. Re-execute focused and affected regression checks after each transformation; compare preconditions, postconditions, invariants and externally observable effects when material. A newly uncovered behavior change returns to its responsible owner and is not silently included in REFACTOR. Standalone refactoring with no new testable behavior belongs to `implement-slice`, not to an artificial RED cycle. When a material automated transformation is selected in REFACTOR, use the owning implement-slice Skill's [conditional transformation reference](../implement-slice/references/automated-code-transformation.md) and Testing's transformation criteria; an independently authorized new transformation algorithm may have its own testable behavior and TDD, not a fabricated product RED.
+After observed GREEN, inspect the **current authorized intention**, not the whole codebase. Apply the canonical [Refactoring Rule](../../../refactoring/rules/refactoring.md); prefer a verified no-op when no structural benefit is supported. Re-execute focused and affected regression checks after each transformation. A newly uncovered behavior change returns to its responsible owner and is not silently included in REFACTOR. Standalone refactoring with no new testable behavior belongs to the outer implement-slice lifecycle, not an artificial RED cycle. An independently authorized new transformation algorithm may have its own testable behavior and TDD, not a fabricated product RED.
+
+## Composes
+
+* At REFACTOR after observed GREEN, use `contexts/refactoring/skills/apply-refactoring/SKILL.md` for the current approved structural transformation; pass the recorded start, current GREEN baseline, plan/intention and inherited permissions. Native application is sufficient for local work; delegate only when materially useful. Reconcile actual result and affected checks before advancing TDD. The inner procedure cannot restart TDD, the outer lifecycle, or Git. Load the specialized automation reference only when material; new independent intentions return to the outer owner.
 
 ## RED Test-Authoring Handoff
 

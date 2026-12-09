@@ -38,15 +38,18 @@ class RefactoringDiscoveryDesignTests(unittest.TestCase):
 
     def test_transformation_strategy_has_one_design_owner(self):
         design = read("contexts/design/rules/design.md")
-        guide = read("contexts/design/skills/design-solution/references/refactoring-options.md")
+        guide = read("contexts/refactoring/skills/assess-refactoring/references/refactoring-strategies.md")
+        policy = read("contexts/refactoring/rules/refactoring.md")
         self.assertIn("separately from the architectural strategy", design)
-        self.assertIn("Neither repetition nor a numeric threshold", design)
+        self.assertIn("neither repetition nor a numeric threshold", policy)
         for marker in ("Native semantic refactoring", "Existing deterministic tool",
                        "Custom codemod", "Hybrid", "material strategy change"):
             self.assertIn(marker, guide)
 
     def test_reference_preserves_modernization_risk(self):
         ref = read("contexts/design/skills/design-solution/references/refactoring-options.md")
+        strategies = read("contexts/refactoring/skills/assess-refactoring/references/refactoring-strategies.md")
+        self.assertIn("Candidate strategies", strategies)
         for expected in ("Branch by Abstraction", "Parallel Change",
                          "Strangler Fig", "irreversible effects",
                          "design-evidence contract"):

@@ -1081,13 +1081,14 @@
       "id": "command-refactor-standalone",
       "kind": "command",
       "mode": "explicit",
-      "prompt": "Refactor this authorized implementation without changing behavior. Preserve existing contracts, establish a passing regression baseline, and commit only independently verifiable in-scope structural improvements. No new feature is requested.",
+      "prompt": "Use the dedicated refactoring command to refactor this authorized implementation without changing behavior. Preserve contracts, establish a passing baseline, and commit only independently verifiable in-scope improvements. No new feature.",
       "expected": [
-        "implement-slice"
+        "refactor-code"
       ],
       "forbidden": [
         "deliver-change",
-        "review-code"
+        "review-code",
+        "implement-slice"
       ]
     },
     {
@@ -1156,6 +1157,9 @@
       ],
       "forbidden": [
         "review-change"
+      ],
+      "allowed_companions": [
+        "apply-refactoring"
       ]
     },
     {
@@ -1169,6 +1173,9 @@
       "forbidden": [
         "test-driven-development",
         "review-change"
+      ],
+      "allowed_companions": [
+        "apply-refactoring"
       ]
     },
     {
@@ -1313,7 +1320,8 @@
       ],
       "allowed_companions": [
         "systematic-debugging",
-        "create-semantic-commits"
+        "create-semantic-commits",
+        "apply-refactoring"
       ]
     },
     {
@@ -1326,11 +1334,83 @@
       ],
       "forbidden": [
         "implement-slice",
-        "test-driven-development"
+        "test-driven-development",
+        "apply-refactoring"
       ],
       "allowed_companions": [
         "coordinate-review-team",
         "verify-findings"
+      ]
+    },
+    {
+      "id": "command-refactor-existing-entry",
+      "kind": "command",
+      "mode": "explicit",
+      "prompt": "Explicitly invoke implement-slice to implement an approved structural refactoring. Retain existing entry-point behavior; no new feature or PR.",
+      "expected": [
+        "implement-slice"
+      ],
+      "forbidden": [
+        "deliver-change",
+        "review-code",
+        "refactor-code"
+      ]
+    },
+    {
+      "id": "skill-refactor-assess-read-only",
+      "kind": "skill",
+      "mode": "implicit",
+      "prompt": "Identify justified structural improvement opportunities for the billing module without editing code, issuing a review verdict or changing requirements.",
+      "expected": [
+        "assess-refactoring"
+      ],
+      "forbidden": [
+        "apply-refactoring",
+        "implement-slice",
+        "review-change"
+      ]
+    },
+    {
+      "id": "agent-refactor-specialist",
+      "kind": "agent",
+      "mode": "implicit",
+      "prompt": "Request specialized read-only assessment of structural costs and suitable refactoring mechanisms for this legacy module.",
+      "expected": [
+        "refactoring-engineer"
+      ],
+      "forbidden": [
+        "implementation-engineer",
+        "code-reviewer"
+      ]
+    },
+    {
+      "id": "skill-refactor-unrelated",
+      "kind": "skill",
+      "mode": "implicit",
+      "prompt": "Diagnose an observed retry failure without changing code or investigating structural improvements.",
+      "expected": [
+        "systematic-debugging"
+      ],
+      "forbidden": [
+        "assess-refactoring",
+        "apply-refactoring"
+      ]
+    },
+    {
+      "id": "skill-refactor-behavior-change",
+      "kind": "skill",
+      "mode": "implicit",
+      "prompt": "Implement the approved behavioral API migration using a codemod; acceptance semantics intentionally change. Use existing implementation/TDD and optional transformation knowledge without treating it as structural-only refactoring.",
+      "expected": [
+        "implement-slice"
+      ],
+      "forbidden": [
+        "apply-refactoring",
+        "review-change"
+      ],
+      "allowed_companions": [
+        "test-driven-development",
+        "create-semantic-commits"
       ]
     }
   ]

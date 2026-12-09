@@ -32,6 +32,11 @@ This is the exhaustive declared inventory of canonical Rules, Skills, Commands, 
 | Debugging | `skills/systematic-debugging/SKILL.md` | Skill | Progressive localization, falsifiable experiments and diagnosis handoff |
 | Debugging | `agents/debugging-investigator.md` | Agent | Technical investigator, uncertainty and responsible-owner routing |
 | Debugging | `commands/investigate-defect.md` | Command | Explicit read-only diagnostic invocation |
+| Refactoring | `rules/refactoring.md` | Rule | Structural value, semantic preservation and automated transformation integrity invariants |
+| Refactoring | `skills/assess-refactoring/SKILL.md` | Skill | Read-only structural assessment and proportionate alternatives |
+| Refactoring | `skills/apply-refactoring/SKILL.md` | Skill | Bounded structural transformation within approved outer Implementation lifecycle |
+| Refactoring | `agents/refactoring-engineer.md` | Agent | Specialist assessment, transformation and scoped evidence handoff |
+| Refactoring | `commands/refactor-code.md` | Command | Explicit read-only assessment or authorized structural transformation through existing plan gate |
 | Implementation | `rules/implementation.md` | Rule | Authorized slice, verification, reversibility, atomic delivery and recovery invariants |
 | Implementation | `skills/implement-slice/SKILL.md` | Skill | Implement and locally verify one bounded increment |
 | Implementation | `skills/test-driven-development/SKILL.md` | Skill | Preferred RED/GREEN/REFACTOR inner loop for testable behavior, with evidence and justified exceptions |
@@ -78,6 +83,7 @@ This is the exhaustive declared inventory of canonical Rules, Skills, Commands, 
 | Git | `commands/create-pull-request.md` | Command | Create an authorized remote PR, including only required first-time non-force publication of its unpublished source branch |
 | Git | `agents/git-engineer.md` | Agent | Own Git specialization, evidence discipline, operation routing, and boundaries |
 | Cross-context | `contracts/outcome-evidence.md` | Contract | Optional post-delivery outcome observations and feedback |
+| Cross-context | `contracts/refactoring-evidence.md` | Contract | Neutral source-bound assessment and transformation evidence, residual coverage and handoff semantics |
 | Cross-context | `contracts/design-evidence.md` | Contract | Portable technical design decisions and handoff to Implementation |
 | Cross-context | `contracts/design-plan.md` | Contract | Durable cross-context execution baseline, composed by Delivery with specialist ownership and human approval |
 | Cross-context | `contracts/debugging-evidence.md` | Contract | Portable causal findings, provenance, uncertainty and next owner |

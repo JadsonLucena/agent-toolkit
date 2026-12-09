@@ -60,13 +60,9 @@ alwaysApply: false
 
 ## Refactoring Strategy Selection
 
-* For an evidence-backed structural change, distinguish the observed design problem from a preferred pattern. Assess change amplification, cognitive load, obscured dependencies, information leakage, affected consumers and the cost of verification; code smells or style preferences alone are not sufficient reasons to redesign.
-* Choose strategy proportional to the boundary: local behavior-preserving transformation, internal substitution behind an abstraction, compatible API/schema evolution, or incremental displacement of a legacy capability. Consider meaningful alternatives when risk or coupling justifies them, without requiring a pattern catalogue for trivial work.
-* Prefer abstractions that hide significant volatile knowledge behind stable interfaces; avoid needless pass-through layers, speculative generality and extra indirection merely to satisfy SOLID, GoF or Object Calisthenics.
-* Specify the observable contracts and critical invariants that Implementation must preserve. For replacement or transition architectures, identify routing, coexistence, data ownership, compatibility windows, migration and safe failure/rollback paths. A traffic switch alone does not reverse durable effects.
-* Structural improvement and an authorized behavior change remain distinct intentions, even when one prepares for the other; a Design recommendation does not confer mutation or requirements authority.
-
-* For material structural or migration work, evaluate the transformation mechanism separately from the architectural strategy. Prefer the smallest suitable approach, including no-op, direct edits or available native/automated transformations; compare semantic precision, coverage, cost, compatibility, verification and recovery where material. Neither repetition nor a numeric threshold mandates automation. Record material selection and preservation obligations in existing Design Evidence; Implementation owns execution planning and must not infer additional authority from the mechanism.
+* For material structural or migration decisions, consult the canonical [Refactoring Rule](../../refactoring/rules/refactoring.md) for evidence of change amplification, cognitive load, information leakage and structural benefit. Design evaluates architectural alternatives and tradeoffs; smells are not mandates.
+* Specify observable contracts, critical invariants, affected consumers and material technical constraints. For replacement or transition architectures, identify routing, coexistence, data ownership, compatibility windows, migration and safe failure/rollback paths. A traffic switch alone does not reverse durable effects.
+* Evaluate the transformation mechanism separately from the architectural strategy using Refactoring's canonical selection criteria. Record material selection, rationale and preservation obligations in existing Design Evidence. Implementation owns execution planning; Refactoring supplies specialist recommendations. Structural improvement and authorized behavioral change remain distinct intentions. A Design recommendation does not confer mutation or requirements authority.
 
 ## Small, Reversible Design
 

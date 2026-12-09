@@ -18,3 +18,7 @@ Agent Toolkit's canonical guidance does not require a particular model, provider
 - [External security guidance](../adapters/security-audit/README.md)
 
 See [routing evaluations](../evals/routing/README.md) for compatibility assessment and the distinction between structural registration and observed host behavior.
+
+## Refactoring discovery
+
+The Refactoring Engineer, assess-refactoring, apply-refactoring and refactor-code are registered through the existing manifest mechanisms. The Refactoring Rule is requestable where supported; hosts without automatic Rule discovery must load it through the applicable Skill or explicit knowledge reference. Verify actual host activation and scoped delegation; registration and native composition do not establish independent subagent execution.

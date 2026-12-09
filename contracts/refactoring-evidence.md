@@ -1,0 +1,19 @@
+# Refactoring Evidence
+
+## Purpose
+
+Portable, neutral assessment or transformation evidence; not a new approval, test record, delivery stage or Review verdict. Inline evidence is sufficient for small changes; no mandatory JSON schema or file.
+
+## Semantic content
+
+Record relevant source/repository identity and inspected baseline, actual scope and intent; observed structural problem/cost and supporting references; accepted behavior and preservation obligations versus observed behavior/known defects; alternatives and selected technique/mechanism with rationale and material uncertainties; reference approved design decisions where applicable.
+
+For an executed transformation identify the approved plan ID/version/digest, intention and observed start, actual source/target identity, tool/version and operation, actual diff/changed locations, discovery scope and limits, candidate dispositions (transformed, already compliant, not applicable with rationale, ambiguous, failed, not inspected), residuals, recovery/partial effects, and actual verification references/results. Distinguish discovery, processing, verification and behavioral coverage. Use stable references or equivalent recoverable evidence; no arbitrary truncation. Assessment must not invent execution evidence. Preserve unknowns and next owner.
+
+## Disposition
+
+Use assessed, no-op, applied, incomplete or blocked as descriptive operation outcomes; applied means the bounded transformation's obligations were verified, not that integrated Implementation, Review or delivery is complete. No-op requires supported rationale and applicable evidence, not a silent failure. Missing material evidence stays explicit.
+
+## Handoffs
+
+Link existing Design Evidence, Design Plan, Test Evidence and execution records instead of duplicating their authoritative contents. Receiving owners reconcile identity, freshness, scope and obligations; a specialist's claim is not independently corroborated evidence. No new authorization, business/architecture decision, test-quality policy or Review verdict arises from this handoff.
