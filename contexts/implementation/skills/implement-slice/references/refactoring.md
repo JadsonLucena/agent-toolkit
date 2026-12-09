@@ -1,6 +1,6 @@
 # Behavior-Preserving Refactoring — Conditional Implementation Lens
 
-Use for material structural work, preparatory changes or legacy code. The outer implement-slice workflow owns approval, current intention, baseline, integrated verification and Git handoffs. Consult the [Refactoring Rule](../../../../refactoring/rules/refactoring.md), [behavior preservation](../../../../refactoring/skills/apply-refactoring/references/behavior-preservation.md) and [refactoring strategies](../../../../refactoring/skills/assess-refactoring/references/refactoring-strategies.md) when material.
+Use for material structural work, preparatory changes or legacy code. The outer implement-slice workflow owns approval verification, current intention, baseline, integrated verification and Git handoffs. Consult the [Refactoring Rule](../../../../refactoring/rules/refactoring.md), [behavior preservation](../../../../refactoring/skills/apply-refactoring/references/behavior-preservation.md) and [refactoring strategies](../../../../refactoring/skills/assess-refactoring/references/refactoring-strategies.md) when material.
 
 ## Implementation-specific lifecycle
 

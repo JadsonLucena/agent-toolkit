@@ -12,7 +12,7 @@ For an executed transformation identify the approved plan ID/version/digest, int
 
 ## Disposition
 
-Use assessed, no-op, applied, incomplete or blocked as descriptive operation outcomes; applied means the bounded transformation's obligations were verified, not that integrated Implementation, Review or delivery is complete. No-op requires supported rationale and applicable evidence, not a silent failure. Missing material evidence stays explicit.
+Use assessed, no-op, applied, incomplete or blocked as descriptive operation outcomes; applied means the bounded transformation's obligations were verified, not that integrated Implementation, Review or delivery is complete. No-op requires supported rationale, applicable verification and reconciled actual effects, not a silent failure or unmet mandatory outcome. It describes this transformation only, not the whole outer intention's diff or commit state. If a mandatory obligation remains unresolved, preserve incomplete/blocked rather than no-op; assessed is read-only evidence, not executed work. Missing material evidence stays explicit.
 
 ## Handoffs
 

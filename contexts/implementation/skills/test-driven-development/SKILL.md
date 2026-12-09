@@ -40,9 +40,12 @@ flowchart TD
     Check -->|No, actionable| Green
     Check -->|No, blocked or unproductive| Stop
     Check -->|Yes| Refactor["REFACTOR: safe structure improvement or explicit no-op"]
-    Refactor --> Verify{"Relevant tests still pass?"}
-    Verify -->|No| Fix["Restore behavior within authorized scope"]
-    Fix --> Verify
+    Refactor --> RefactorOutcome{"Applied or justified no-op; obligations reconciled?"}
+    RefactorOutcome -->|No, incomplete, blocked or assessment only| Stop
+    RefactorOutcome -->|Yes| Verify{"Relevant tests still pass?"}
+    Verify -->|No, actionable and authorized| Fix["Diagnose and restore behavior within authorized scope"]
+    Fix --> RefactorOutcome
+    Verify -->|No, unsafe or no progress| Stop
     Verify -->|Yes| Evidence["Record phase results and test-evidence handoff"]
     Evidence --> Boundary{"Current atomic intention complete?"}
     Boundary -->|Yes| Done["Return to implement-slice for integrated verification and Git handoff"]
@@ -61,7 +64,7 @@ After observed GREEN, inspect the **current authorized intention**, not the whol
 
 ## Composes
 
-* At REFACTOR after observed GREEN, use `contexts/refactoring/skills/apply-refactoring/SKILL.md` for the current approved structural transformation; pass the recorded start, current GREEN baseline, plan/intention and inherited permissions. For a material structural transformation, actually load and apply the canonical Refactoring Rule and apply-refactoring procedure before the transformation; retrieve applicable preservation and automation references. Native application is sufficient for local work; delegate only when materially useful. For an insignificant local cleanup use proportionate guidance; for a justified no-op do not invent an operation. Missing required knowledge blocks the affected action, not unrelated work. Reconcile actual result and affected checks before advancing TDD. The inner procedure cannot restart TDD, the outer lifecycle, or Git. Load the specialized automation reference only when material; new independent intentions return to the outer owner.
+* At REFACTOR after observed GREEN, use `contexts/refactoring/skills/apply-refactoring/SKILL.md` for the current approved structural transformation; pass the recorded start, current GREEN baseline, plan/intention and inherited permissions. For a material structural transformation, actually load and apply the canonical Refactoring Rule and apply-refactoring procedure before the transformation; retrieve applicable preservation and automation references. Native application is sufficient for local work; delegate only when materially useful. For an insignificant local cleanup use proportionate guidance; for a justified no-op do not invent an operation. Missing required knowledge blocks the affected action, not unrelated work. Reconcile actual disposition, workspace and affected checks under the Refactoring Evidence contract before advancing TDD. At RefactorOutcome, only a verified applied result or justified no-op with satisfied obligations advances; assessed alone, incomplete, blocked or unresolved effects return to the outer owner even if tests remain green. Diagnose and revalidate scope before any repair; never retry blindly. A REFACTOR no-op preserves legitimate RED/GREEN changes in the whole intention, which still follow the outer integrated verification and Git handoff. The inner procedure cannot restart TDD, the outer lifecycle, or Git. Load the specialized automation reference only when material; new independent intentions return to the outer owner.
 
 ## RED Test-Authoring Handoff
 
