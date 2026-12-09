@@ -12,7 +12,7 @@ from requirements_evals import load_catalog, evaluate  # noqa: E402
 class DeliveryE2EEvalsTests(unittest.TestCase):
     def test_cases_are_valid_and_target_delivery(self):
         cat = load_catalog(ROOT / "evals/delivery/cases.json")
-        self.assertTrue(all(x["command"] in {"/delivery/deliver-change", "/implementation/implement-slice", "/git/create-pull-request", "/git/commit", "/testing/generate-tests"} for x in cat["cases"]))
+        self.assertTrue(all(x["command"] in {"/delivery/deliver-change", "/implementation/implement-slice", "/git/create-pull-request", "/git/commit", "/testing/generate-tests", "/refactoring/refactor-code"} for x in cat["cases"]))
         self.assertTrue({f"DL-{i:02d}" for i in range(1, 82)} <=
                         {x["id"] for x in cat["cases"]})
         self.assertEqual(len(cat["cases"]), len(set(x["id"] for x in cat["cases"])))
