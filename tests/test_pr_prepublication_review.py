@@ -98,12 +98,17 @@ class PrPrepublicationReviewTests(unittest.TestCase):
                         prepare.assert_not_called()
                         self.assertIn("--evidence and --signature", json.loads(out.getvalue())["reason"])
 
-    def test_ci_runs_on_branch_push_before_pr_creation(self):
+    def test_ci_runs_once_on_ubuntu_for_pull_requests(self):
         workflow = read(".github/workflows/toolkit-validation.yml")
         event_block = workflow.split("on:", 1)[1].split("permissions:", 1)[0]
-        self.assertIn("pull_request:", event_block)
-        self.assertIn("push:", event_block)
-        self.assertNotIn("branches: [main]", event_block)
+        self.assertEqual("pull_request:", event_block.strip())
+        jobs = workflow.split("jobs:", 1)[1].split("    steps:", 1)[0]
+        self.assertEqual(
+            ["lint-and-test:", "name: lint-and-test (ubuntu-latest)", "runs-on: ubuntu-latest"],
+            [line.strip() for line in jobs.splitlines() if line.strip()],
+        )
+        self.assertNotIn("macos-latest", workflow)
+        self.assertNotIn("matrix:", workflow)
 
 
 if __name__ == "__main__":
