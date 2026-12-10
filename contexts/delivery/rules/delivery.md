@@ -61,6 +61,8 @@ alwaysApply: false
 
 For the next authorized decision, pass plan/version/digest and relevant section references selectively under the Design Plan Contract. Do not drop critical constraints. Reconcile actual intention and commit/PR bindings, planned verification obligations, and technical Definition of Done before claiming completion; a planned check is not an observed result.
 
+For material durable knowledge, apply [Minimal Living Documentation](../../../ARCHITECTURE.md#minimal-living-documentation) and the existing artifact-reference semantics. At handoffs and resumption reconcile authoritative section references, revisions, dependencies, access and material maintenance/verification obligations; preserve these facts through context compaction. Delegate unresolved meaning to Requirements or Design, and execution/verification to the existing owners. Reconcile documentary obligations with actual intention evidence before claiming technical completion; a late Design artifact association is an independently authorized Backlog Publication operation, not plan approval. No mandatory coordinator intermediary for direct invocation, whole-document load, new stage or retrieval runtime.
+
 ## Product Slice Continuity and Completion Evidence
 
 * A Product Slice or use-case slice remains the supported behavioral or learning objective across its work items, Architectural Slices, implementation intentions, commits, and one or more PR Boundaries. These units have different completion and authorization semantics; one-to-one identity or size is not required.
