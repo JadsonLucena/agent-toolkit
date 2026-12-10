@@ -138,6 +138,21 @@ Prefer the representation that faithfully expresses the concern. Prefer diagrams
 
 Retrieve relevant sections and their material semantic dependencies at the point of need. Preserve identity, revision, scope, authority and unresolved conflicts in handoffs and compaction; expand retrieval when evidence is insufficient. No compulsory full-document loading, fixed retrieval quota, index, database or renderer. Context savings require measurement, not a claim based on format.
 
+### Preferred artifact formats
+
+These are fallback preferences for new or appropriately extended artifacts, not mandatory files, templates, extensions or migrations. Discover applicable project conventions, consumer/tool compatibility and any required formal or native representation first. Semantic fidelity and applicable contracts take precedence; choose an alternative when the preferred representation cannot express the knowledge or is not supported.
+
+| Knowledge or artifact | Preferred representation when applicable |
+|---|---|
+| SRS, use cases, SDD, ADR, README, runbooks and other textual documentation | Markdown (`.md`), with embedded models where useful |
+| UML-like views, conceptual domain models, MER/ERD, architecture and workflows | Mermaid embedded in the owning Markdown artifact; standalone `.mmd` when independent consumption justifies it |
+| Independently represented BDD scenarios | Gherkin (`.feature`) when adequate for the audience and semantics; reuse equivalent accepted scenarios or executable specifications |
+| OpenAPI and AsyncAPI contracts | YAML (`.yaml`, or local `.yml`) when supported; JSON or the established native representation when appropriate |
+| Formal models, data schemas and specialized contracts | Required native notation/format, e.g. BPMN (`.bpmn`), DMN (`.dmn`), JSON Schema (`.json`), Protobuf (`.proto`), Avro (`.avsc`), GraphQL (`.graphql`) or database-native schema/migrations |
+| Source code and automated tests | Project language and tooling; apply Testing's existing executable specification file-naming policy for tests |
+
+Markdown-first, Mermaid-first, Gherkin-first and YAML-first are conditional preferences, not a reason to convert existing sources, introduce a renderer, BDD runner or schema tooling, or create a second authoritative representation. Mermaid does not imply formal UML/BPMN/DMN conformance; preserve native models where their semantics or consumers require them. A `.feature` file does not imply executable automation. Preserve scenario identities across representations, and validate syntax, tool compatibility and semantic consistency separately where applicable.
+
 ### Lifecycle and authority
 
 Requirements owns accepted business meaning; Design owns technical decisions; Implementation realizes authorized documentation changes alongside affected software; Testing owns observed verification; Review owns its existing consistency assessment and verdict; Delivery reconciles handoffs; backlog publication and Git retain their operation-specific gates. References and authorized snapshots may accompany work items; durable knowledge belongs in its authorized source, not necessarily in the tracker or repository. Evaluate documentary impact during the existing plan and reconcile it before technical completion. Preserve approved execution and publication boundaries; a document or attachment grants no execution authority. Do not add a separate Documentation stage, agent or approval gate.
