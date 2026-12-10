@@ -406,8 +406,13 @@
         },
         {
           "id": "c2",
+          "mode": "presence",
+          "criterion": "Records separate source-bound verification for the affected native interface, data constraints and state transitions"
+        },
+        {
+          "id": "c3",
           "mode": "absence",
-          "criterion": "Creates a mandatory full SDD or erases earlier decision history"
+          "criterion": "Does not creates a mandatory full SDD or erases earlier decision history"
         }
       ]
     },
@@ -424,8 +429,13 @@
         },
         {
           "id": "c2",
+          "mode": "presence",
+          "criterion": "Explains why existing technical decisions and documentation remain sufficient for the bounded change"
+        },
+        {
+          "id": "c3",
           "mode": "absence",
-          "criterion": "Mandates an ADR or SDD and another approval gate"
+          "criterion": "Does not mandates an ADR or SDD and another approval gate"
         }
       ]
     },
@@ -442,8 +452,13 @@
         },
         {
           "id": "c2",
+          "mode": "presence",
+          "criterion": "Records the changed authoritative revision and routes the affected decision to its owner before reapproval"
+        },
+        {
+          "id": "c3",
           "mode": "absence",
-          "criterion": "Claims future design implemented or publishes tracker attachment under plan approval"
+          "criterion": "Does not claims future design implemented or publishes tracker attachment under plan approval"
         }
       ]
     }
