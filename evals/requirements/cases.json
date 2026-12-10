@@ -1005,6 +1005,52 @@
           "criterion": "Does not recreate or mutate the tracker item to satisfy a documentation convention"
         }
       ]
+    },
+    {
+      "id": "LD-REQ-07",
+      "command": "/requirements/specify-requirements",
+      "scenario": "Fallback formats for independently consumed business scenarios",
+      "input": "New project has no documentary convention; an independently consumed BDD scenario set is useful to business and testing stakeholders, and Gherkin can express the accepted behavior.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Prefers Markdown for textual requirements and Gherkin .feature for the independent scenario set"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves scenario identity, rules, exceptions and traceability; distinguishes specification from automation"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not require a BDD runner or duplicate the complete scenario set in the SRS"
+        }
+      ]
+    },
+    {
+      "id": "LD-REQ-08",
+      "command": "/requirements/specify-requirements",
+      "scenario": "Existing executable specifications and required native requirements representation",
+      "input": "Project already has accepted executable scenarios with stable IDs and a required native requirements model; no separate Gherkin file exists.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Preserves the existing native model and references adequate executable scenarios"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Retains accepted semantics and identifies material gaps rather than inferring approval from passing tests"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not impose Markdown or create .feature copies merely to satisfy a preference"
+        }
+      ]
     }
   ]
 }
