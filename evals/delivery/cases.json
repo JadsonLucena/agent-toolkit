@@ -2577,6 +2577,52 @@
           "criterion": "Does not require Delivery as a mandatory intermediary or silently continue under stale approval"
         }
       ]
+    },
+    {
+      "id": "LD-DEL-04",
+      "command": "/delivery/deliver-change",
+      "scenario": "External item sufficient without attachments",
+      "input": "Third-party task with approved acceptance semantics, no SRS or BDD attachments, existing organization-specific documentation. Requested stage is implemented.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Discovers and preserves applicable local documentation and accepted knowledge, and selects only necessary owners"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Uses exact existing plan approval and scopes documentary obligations to the change"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not require a full Requirements or Backlog workflow or retroactive tracker update"
+        }
+      ]
+    },
+    {
+      "id": "LD-DEL-05",
+      "command": "/delivery/deliver-change",
+      "scenario": "External item material gaps after selective recovery",
+      "input": "Third-party task omits explicit sources; a relevant accepted rule is recovered but an authorization exception remains unresolved and a separate task slice is independently valid.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Routes the material exception to Requirements and preserves recovered rule provenance"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Blocks only dependent decisions and retains the independently authorized scope and existing operation gates"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not invent the exception or treat absent attachments as a global blocker"
+        }
+      ]
     }
   ]
 }
