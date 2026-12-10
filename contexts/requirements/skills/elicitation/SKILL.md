@@ -122,6 +122,8 @@ constraints**, not a second procedural sequence:
 
 The decision-tree/frontier technique draws on [Matt Pocock's grilling skill](https://github.com/mattpocock/skills/blob/main/skills/productivity/grilling/SKILL.md); the toolkit's tailoring, scope authority and stop criteria remain canonical.
 
+For material durable requirements knowledge, apply the Requirements Rule's Durable Requirements Knowledge section. Preserve relevant authoritative source revisions, identities and dependencies, distinguish proposed and accepted semantics, and report documentary impact and unresolved conflicts through the existing requirements handoff. No repository or tracker mutation is inferred.
+
 ## Output
 
 Produce an elicitation handoff conforming to `contracts/requirements.md`. Include the selected rigor and applicable concerns when material, plus supported strategic framing, Change Boundary and material scope changes when used, stakeholder/domain knowledge, constraints, risks, assumptions, options, conflicts, provenance, local representation convention when applicable, and open questions.

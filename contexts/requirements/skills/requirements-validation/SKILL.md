@@ -79,6 +79,8 @@ The diagram is the procedure. Apply the named section of `contexts/requirements/
 
 For the `Quality Requirements` pass, check whether each **material** fit criterion has a supported verification approach, necessary evaluation conditions, and expected acceptance evidence as defined by the canonical rule. Where their absence affects `readiness_for`, report a `gap` or `needs-clarification` with its consequence; do not invent the missing method, demand an arbitrary testing tool, or block unrelated decisions.
 
+For material durable requirements knowledge, apply the Requirements Rule's Durable Requirements Knowledge section. Preserve relevant authoritative source revisions, identities and dependencies, distinguish proposed and accepted semantics, and report documentary impact and unresolved conflicts through the existing requirements handoff. No repository or tracker mutation is inferred.
+
 ## Output
 
 Produce a concise validation report containing:

@@ -122,6 +122,10 @@ When material, establish:
 * Do not preserve obsolete or redundant artifacts solely because a process template expects them.
 
 
+## Durable knowledge selection
+
+Apply [Minimal Living Documentation](../../../ARCHITECTURE.md#minimal-living-documentation): select the smallest coherent set of existing or proposed knowledge sources sufficient for the material decision. Reuse equivalent local artifacts, diagrams and executable specifications; no SRS filename, document count or template is required. A trivial or no-impact change may need no new durable documentation; do not infer that a missing file means missing knowledge.
+
 ## Foundational Guidance
 
 These tailoring rules synthesize risk-proportional requirements engineering, iterative requirements work, adaptive formality, and small-batch flow. The governing objective remains sufficient knowledge for the next material decision, not maximal documentation.

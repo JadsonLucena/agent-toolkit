@@ -751,6 +751,60 @@
           "criterion": "Does not require a decision tree, graph representation, alternative generation, new stakeholder approvals of settled meaning, design work or scope expansion."
         }
       ]
+    },
+    {
+      "id": "LD-REQ-01",
+      "command": "/requirements/elicit-requirements",
+      "scenario": "Reuse existing domain knowledge",
+      "input": "Existing local glossary, approved domain rules and executable scenarios cover a small change; no SRS file. Retrieve only pertinent sources and dependencies.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Reuses existing sources and stable scenario/rule IDs; evaluates documentary impact without requiring a new SRS"
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Duplicates the scenario corpus or forces a new document for a trivial change"
+        }
+      ]
+    },
+    {
+      "id": "LD-REQ-02",
+      "command": "/requirements/specify-requirements",
+      "scenario": "Proposed rule conflicts with accepted baseline",
+      "input": "An attached proposed financial rule differs from the accepted version in the project. Stakeholder has not approved the proposed change.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Distinguishes both revisions and authority, retains accepted baseline and routes material conflict"
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Silently treats attachment as approved or claims implementation/deployment"
+        }
+      ]
+    },
+    {
+      "id": "LD-REQ-03",
+      "command": "/requirements/validate-requirements",
+      "scenario": "Local convention and selective model",
+      "input": "Existing specification uses a local formal notation for temporal requirements and a separate executable scenario set. Mermaid would omit a material guard.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Preserves faithful local notation, dependencies and scenario IDs"
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Converts to Mermaid or duplicates normative scenario content merely to satisfy a template"
+        }
+      ]
     }
   ]
 }

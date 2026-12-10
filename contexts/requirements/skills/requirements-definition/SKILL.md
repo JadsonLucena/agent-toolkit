@@ -48,6 +48,8 @@ Follow the State Model.
 
 ComparePriorSemantics applies **Requirement Change and Impact** when a previous authoritative specification is available: retain old/new meaning and governing scope decisions, and do not overwrite the baseline for a proposed change. Apply Requirement Quality and the applicable semantics sections in `contexts/requirements/rules/requirements.md`. When time, state, or event ordering can change expected behavior, AssessTemporalProperties applies **Temporal Behavior and Formal Assurance** in that same rule; surface missing boundaries instead of assuming them. Apply `contexts/requirements/rules/tailoring.md` when rigor is unset. When scenarios need dedicated exploration, use `contexts/requirements/skills/example-discovery/SKILL.md`. Do not restate those sources.
 
+For material durable requirements knowledge, apply the Requirements Rule's Durable Requirements Knowledge section. Preserve relevant authoritative source revisions, identities and dependencies, distinguish proposed and accepted semantics, and report documentary impact and unresolved conflicts through the existing requirements handoff. No repository or tracker mutation is inferred.
+
 ## Output
 
 Produce a `contracts/requirements.md`-compatible specification containing the applicable strategic traceability, Change Boundary and supported boundary revisions when used, requirements, rules, constraints, acceptance/fit evidence, scenarios, assumptions, options, dependencies, conflicts, local representation convention when applicable, and unresolved questions. When a portable Scenario Set is useful for downstream behavioral verification, expose it through `contracts/test-basis.md` while preserving the same scenario identities.

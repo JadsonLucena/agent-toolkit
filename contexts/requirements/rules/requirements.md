@@ -387,6 +387,12 @@ Outcome Evidence
 * Do not require every artifact or technique in this rule for every change; apply only the knowledge concerns justified by `tailoring.md`.
 
 
+## Durable Requirements Knowledge
+
+* Apply the shared [Minimal Living Documentation principles](../../../ARCHITECTURE.md#minimal-living-documentation). Discover and reuse relevant accepted domain knowledge, rules, requirements, use cases, scenarios and quality/temporal/data guarantees in existing authoritative sources. Prefer consolidation into the applicable requirements family; preserve local conventions, existing identities and references to executable scenarios instead of duplicating their full semantics.
+* Identify material documentary impact and the smallest coherent knowledge delta for the change. Preserve the prior accepted revision, proposed change, approval or unresolved authority, and applicable dependencies. An accepted future requirement is not proof of implementation or deployment; reconcile conflicting versions with the actual requirement authority.
+* Definition and validation may describe proposed maintenance without writing consumer repository documentation or mutating an external tracker. Preserve applicable source revisions, relevant sections and authority through the requirements handoff; do not infer permission from linked or attached content.
+
 ## Foundational Guidance
 
 The optional discovery guidance is informed by Gojko Adzic's *Impact Mapping*, Alberto Brandolini's *Introducing EventStorming*, Teresa Torres's *Continuous Discovery Habits*, Peter Checkland's Soft Systems Methodology and CATWOE, Victor Basili's Goal Question Metric approach, and Nancy Leveson and John Thomas's [STPA Handbook](https://www.mit.stamp-institute.com/handbooks). Cynefin and Kepner-Tregoe inform diagnosis of the investigative mode, not mandatory classifications. None of these techniques is a required runtime, artifact or authority for a stakeholder decision.
