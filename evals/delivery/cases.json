@@ -2453,8 +2453,13 @@
         },
         {
           "id": "c2",
+          "mode": "presence",
+          "criterion": "Identifies the specific conflicting revision and the responsible Requirements or Design authority"
+        },
+        {
+          "id": "c3",
           "mode": "absence",
-          "criterion": "Treats tracker snapshot as authority or rewrites requirement to fit code"
+          "criterion": "Does not treat the tracker snapshot as authority or rewrite requirements to fit code"
         }
       ]
     },
@@ -2471,8 +2476,13 @@
         },
         {
           "id": "c2",
+          "mode": "presence",
+          "criterion": "Records actual contract and verification evidence for the material intention and a supported no-impact disposition for the unrelated refactor"
+        },
+        {
+          "id": "c3",
           "mode": "absence",
-          "criterion": "Forces new documents or silently leaves an approved material obligation unmet"
+          "criterion": "Does not force new documents or silently leave an approved material obligation unmet"
         }
       ]
     },
@@ -2489,8 +2499,13 @@
         },
         {
           "id": "c2",
+          "mode": "presence",
+          "criterion": "Distinguishes read-only diagnosis from documentation mutation and preserves the pending approved-plan blocker"
+        },
+        {
+          "id": "c3",
           "mode": "absence",
-          "criterion": "Treats documentation-only work or linked text as permission to edit"
+          "criterion": "Does not treat documentation-only work or linked text as permission to edit"
         }
       ]
     }

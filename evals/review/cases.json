@@ -697,8 +697,13 @@
         },
         {
           "id": "c2",
+          "mode": "presence",
+          "criterion": "Identifies the omitted authorization guard and the unchanged API contract's expected rejection versus the actual reachable response"
+        },
+        {
+          "id": "c3",
           "mode": "absence",
-          "criterion": "Treats syntax validation or passing code tests as proof of semantic consistency"
+          "criterion": "Does not treat syntax validation or passing code tests as proof of semantic consistency"
         }
       ]
     },
@@ -715,8 +720,13 @@
         },
         {
           "id": "c2",
+          "mode": "presence",
+          "criterion": "Records inaccessible material authority as an explicit coverage limitation rather than a confirmed behavioral defect"
+        },
+        {
+          "id": "c3",
           "mode": "absence",
-          "criterion": "Requires universal SDD or fabricates inspection/PASS"
+          "criterion": "Does not require a universal SDD or fabricate inspection/PASS"
         }
       ]
     },
@@ -733,8 +743,36 @@
         },
         {
           "id": "c2",
+          "mode": "presence",
+          "criterion": "Cites the current implementation and the misleading deployed-state claim separately from the accepted future ADR"
+        },
+        {
+          "id": "c3",
           "mode": "absence",
-          "criterion": "Automatically treats every proposed difference as defect or introduces a documentation-only verdict"
+          "criterion": "Does not automatically treat every proposed difference as a defect or introduce a documentation-only verdict"
+        }
+      ]
+    },
+    {
+      "id": "LD-REV-04",
+      "command": "/review/review-code",
+      "scenario": "Correctly labeled future design and immaterial documentation absence",
+      "input": "A bounded internal refactor preserves behavior. An accepted ADR explicitly describes an unimplemented future design; current documentation correctly describes the realized behavior. No SDD obligation exists.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Distinguishes the explicitly future ADR from actual current behavior using repository evidence"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Recognizes the absence of a separate SDD as immaterial and retains normal review coverage"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not invent a documentation defect solely because a future decision is unimplemented or an SDD is absent"
         }
       ]
     }
