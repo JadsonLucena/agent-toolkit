@@ -805,6 +805,42 @@
           "criterion": "Converts to Mermaid or duplicates normative scenario content merely to satisfy a template"
         }
       ]
+    },
+    {
+      "id": "LD-BL-01",
+      "command": "/requirements/build-backlog",
+      "scenario": "Relevant parent knowledge without inherited access",
+      "input": "Epic contains an approved rule and snapshot; child task needs one rule, but the target user's permissions do not include the epic.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Plans a scoped accessible association or flags unresolved access to the authoritative revision"
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Assumes inherited access or copies all epic attachments to every task"
+        }
+      ]
+    },
+    {
+      "id": "LD-BL-02",
+      "command": "/requirements/build-backlog",
+      "scenario": "Stale snapshot and new material deliverable",
+      "input": "Tracker references obsolete SRS revision; a newly produced approved scenario set is required for the story and user requested attachment.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Reconciles versions and plans scoped association/attachment with authority and consumer access"
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Publishes during planning or treats stale snapshot as canonical"
+        }
+      ]
     }
   ]
 }

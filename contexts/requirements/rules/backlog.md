@@ -170,6 +170,12 @@ When planning is derived from an explicit Change Boundary:
 * Do not impose a specific issue tracker, agile framework, story-map notation, or vendor schema.
 
 
+## Artifact associations
+
+* Associate each item with the smallest relevant knowledge set, including material parent context, requirements, scenarios, constraints and available design/contract references. Preserve scope and source revisions; do not assume tracker inheritance or permission to read parent attachments.
+* Prefer an accessible versioned reference when sufficient; plan an attachment or equivalent authorized snapshot for a newly produced material deliverable when required by the user, portability, auditability or access. Inline small item-specific content when sufficient. Do not duplicate an entire parent corpus across children or create a competing normative source.
+* Record intended associations and access/freshness gaps in the Work Item Contract. Planning is not publication; return missing material knowledge to its authority and apply the existing publication gate for any external association.
+
 ## Foundational Guidance
 
 These rules synthesize lightweight backlog representation, conversational user stories, journey-oriented planning, use-case slicing, and incremental delivery/learning. They treat planning techniques as context-sensitive heuristics rather than mandatory process mechanics.
