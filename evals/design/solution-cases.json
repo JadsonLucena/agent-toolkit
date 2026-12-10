@@ -412,7 +412,7 @@
         {
           "id": "c3",
           "mode": "absence",
-          "criterion": "Does not creates a mandatory full SDD or erases earlier decision history"
+          "criterion": "Does not create a mandatory full SDD or erase earlier decision history"
         }
       ]
     },
@@ -435,7 +435,7 @@
         {
           "id": "c3",
           "mode": "absence",
-          "criterion": "Does not mandates an ADR or SDD and another approval gate"
+          "criterion": "Does not mandate an ADR or SDD and another approval gate"
         }
       ]
     },
@@ -458,7 +458,7 @@
         {
           "id": "c3",
           "mode": "absence",
-          "criterion": "Does not claims future design implemented or publishes tracker attachment under plan approval"
+          "criterion": "Does not claim future design is implemented or publish a tracker attachment under plan approval"
         }
       ]
     }
