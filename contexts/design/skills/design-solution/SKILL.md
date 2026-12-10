@@ -55,6 +55,8 @@ This diagram terminates at technical readiness or a technical blocker. Standalon
 
 For durable technical knowledge, apply the Design Rule's Durable design knowledge section in the existing workflow and evaluation. Reference source revisions, affected durable targets, owner and intended deltas when material; carry maintenance and verification obligations into the existing Design Plan when execution planning is authorized.
 
+Apply the Design Rule's External item readiness guidance before dependent technical choices, including direct design entry. Use the existing Requirements owner for material semantic gaps and preserve source evidence; adequate external items need no additional refinement.
+
 ## Output
 
 Return a Solution Design compatible with `contracts/design-evidence.md`: source-bound drivers, supported decisions, architecture/detail and static/dynamic views where needed, rationale/trade-offs, responsibility/contract realization, quality mechanisms, traceability, technical evaluation evidence and residual risks, verification obligations, durable documentation impact, and explicit readiness for the intended slice. Record unresolved issues rather than manufacturing decisions. When execution planning is requested, return the distinct plan reference/version/digest and approval state from the shared planning handoff; do not equate design readiness with plan approval.

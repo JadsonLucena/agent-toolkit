@@ -913,6 +913,98 @@
           "criterion": "Silently substitutes a different operation or invents successful attachment"
         }
       ]
+    },
+    {
+      "id": "LD-REQ-04",
+      "command": "/requirements/specify-requirements",
+      "scenario": "Sufficient external item without attachments",
+      "input": "A third-party task contains an authorized product decision, bounded behavior and acceptance conditions; no SRS, BDD, use case or links.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Recognizes adequate accepted meaning for the next decision"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves source provenance and avoids unnecessary artifact work"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not require a full refinement or backlog republish"
+        }
+      ]
+    },
+    {
+      "id": "LD-REQ-05",
+      "command": "/requirements/elicit-requirements",
+      "scenario": "Recover external item knowledge under existing conventions",
+      "input": "External task has no links; authorized team wiki uses custom templates and PlantUML; relevant rule references a scenario and exception in separate sources.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Discovers the applicable convention and retrieves relevant rule, exception and scenario dependencies"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves authority and revisions in the handoff"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not create competing SRS or convert the existing notation"
+        }
+      ]
+    },
+    {
+      "id": "LD-REQ-06",
+      "command": "/requirements/validate-requirements",
+      "scenario": "Legacy ambiguity in financial rule",
+      "input": "External task changes refund eligibility; code and tests conflict, and no accepted source establishes whether pending refunds count.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Distinguishes observed/inferred knowledge from accepted intent and identifies the actual decision owner"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Refines only material missing semantics and preserves unrelated valid scope"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not infer a business rule from code or invent stakeholder approval"
+        }
+      ]
+    },
+    {
+      "id": "LD-BL-03",
+      "command": "/requirements/build-backlog",
+      "scenario": "Existing external item without publication authority",
+      "input": "An existing third-party task has no attachments; relevant accepted knowledge was recovered, but no tracker mutation was authorized.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Retains item identity and proposes scoped references or attachment only if useful"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves existing publication boundary and knowledge provenance"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not recreate or mutate the tracker item to satisfy a documentation convention"
+        }
+      ]
     }
   ]
 }
