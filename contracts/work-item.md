@@ -47,6 +47,8 @@ Optional project-specific fields may include priority, estimate, owner, iteratio
 
 When material, preserve item-to-artifact relationships using the [Artifact Reference Contract](artifact-reference.md), including relevant knowledge scope, intended consumer, source revision, authority and planned association (accessible reference, authorized snapshot attachment or concise inline content). Parent and child items may share a reference without duplicating the artifact; record how the child obtains access and any gaps. A planned association is not an observed external effect or permission to publish.
 
+An externally authored item need not carry attachments or explicit artifact references. Preserve supported item scope, recovered source references and their authority/status, material missing knowledge and proposed associations when relevant. Existing equivalent accepted knowledge suffices; a new document, replacement item or publication is not implied.
+
 ## Integrity
 
 * Work-item semantics must not silently expand or reinterpret source requirements or the governing Change Boundary.

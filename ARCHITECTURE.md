@@ -116,6 +116,8 @@ session or new global contract is implied.
 
 Consumer project documentation preserves useful knowledge across delivery and subsequent changes. Select the smallest coherent set of authoritative artifacts that serves material decisions, guarantees, consumers and maintenance needs. Reuse existing project conventions and sources rather than imposing names, directories, templates or document counts.
 
+Before selecting or creating an artifact, discover applicable documentary conventions from project instructions, representative existing sources and their ownership, location (including authorized external knowledge stores), templates, naming, notation and access constraints. Use toolkit preferences only where no adequate local convention governs. If a convention cannot preserve material meaning, surface the gap and propose a scoped adjustment rather than silently converting or duplicating the project corpus.
+
 The following are conceptual families, not required files:
 
 | Family | Knowledge responsibility |
@@ -127,6 +129,8 @@ The following are conceptual families, not required files:
 | Native interface contracts | Machine-readable interface semantics, e.g. OpenAPI, AsyncAPI or project-native schemas |
 
 Consolidate related knowledge where that reduces maintenance without obscuring meaning. Separate artifacts when authority, lifecycle, consumers, machine processing, complexity, regulation or operational use justify it. An executable scenario, generated view or existing source may supply equivalent knowledge; do not reproduce it merely to complete a template. Preserve a single semantic authority per obligation, with references rather than competing normative copies. A work item or execution plan is a delivery artifact, not automatically the durable source of project knowledge. Distinguish accepted intended behavior/design from observed implementation, integration and deployment.
+
+Behavioral tests can serve as executable specifications within living documentation when they express observable guarantees and are traceable to supported behavior sources. Reference those specifications instead of duplicating examples; they do not replace authoritative business meaning, rationale or technical decisions. Testing owns test naming, independent oracles and discovery/verification; existing code and tests are not automatically evidence of accepted intent.
 
 ### Representation and retrieval
 
