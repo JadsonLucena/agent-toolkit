@@ -186,6 +186,8 @@ When a project, organization, regulation, or stakeholder process already defines
 
 Template completeness is not requirements completeness, and requirements completeness does not require a particular template.
 
+Use the shared [Preferred artifact formats](../../../ARCHITECTURE.md#preferred-artifact-formats) when no adequate local convention governs. For independently represented behavioral scenarios, prefer Gherkin only when it preserves material semantics and serves their consumers; reuse equivalent accepted scenarios or executable specifications instead of duplicating them. Scenario identity and evidence remain independent of serialization or execution tooling.
+
 ## Requirement Quality
 
 A requirement should be, to the degree appropriate for its scope and rigor:
