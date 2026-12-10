@@ -124,6 +124,8 @@ The decision-tree/frontier technique draws on [Matt Pocock's grilling skill](htt
 
 For material durable requirements knowledge, apply the Requirements Rule's Durable Requirements Knowledge section. Preserve relevant authoritative source revisions, identities and dependencies, distinguish proposed and accepted semantics, and report documentary impact and unresolved conflicts through the existing requirements handoff. No repository or tracker mutation is inferred.
 
+When an existing work item lacks formal artifacts or references, apply the Requirements Rule's External Work Items and Knowledge Recovery section. Use supported knowledge and target only material unresolved meaning within the existing scope and handoff.
+
 ## Output
 
 Produce an elicitation handoff conforming to `contracts/requirements.md`. Include the selected rigor and applicable concerns when material, plus supported strategic framing, Change Boundary and material scope changes when used, stakeholder/domain knowledge, constraints, risks, assumptions, options, conflicts, provenance, local representation convention when applicable, and open questions.
