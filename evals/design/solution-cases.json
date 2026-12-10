@@ -507,6 +507,52 @@
           "criterion": "Does not choose a business rule from legacy behavior or claim technical readiness for affected decisions"
         }
       ]
+    },
+    {
+      "id": "LD-DES-06",
+      "command": "/design/design-solution",
+      "scenario": "Portable design formats in a new project",
+      "input": "New project has no format convention. A material HTTP interface and relational model require documentation. Consumers accept OpenAPI YAML and JSON, and Mermaid adequately expresses the ERD.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Prefers YAML for OpenAPI, Markdown for design prose and embedded Mermaid ERD"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Keeps conceptual model and native persistence schema distinct; selects applicable syntax and semantic verification"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not create duplicate contracts, mandatory files or standalone diagrams without justification"
+        }
+      ]
+    },
+    {
+      "id": "LD-DES-07",
+      "command": "/design/design-solution",
+      "scenario": "Native formal models and existing JSON contract",
+      "input": "Established JSON OpenAPI contract feeds a generator; formal BPMN model has executable semantics not captured by Mermaid. Extend both for a bounded change.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Preserves JSON contract, generator compatibility and formal BPMN representation"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Distinguishes syntax/tool compatibility and semantic verification"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not migrate to YAML or replace formal BPMN with a Mermaid flowchart to impose preferences"
+        }
+      ]
     }
   ]
 }
