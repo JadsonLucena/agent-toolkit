@@ -62,6 +62,8 @@ Apply `contexts/requirements/rules/backlog.md` for slicing, traceability, siblin
 
 Apply the Backlog Rule's Artifact associations section while tracing slices and evaluating readiness. Return the applicable association intent, source revision, consumer scope and unresolved access or freshness gaps through the existing Work Item Contract; do not upload or link externally during planning.
 
+For externally authored items use the Backlog Rule's external-item guidance: retain the existing item, relevant recovered sources and any proposed associations; refine only supported material gaps without inferring publication permission.
+
 ## Output
 
 Produce `contracts/work-item.md`-compatible items with coherent intent, source traceability, Change Boundary reference when applicable, acceptance evidence, slice/learning context when applicable, use-case or journey context when known, dependencies, risks, assumptions, critical guarantees, and readiness state. Keep work-item readiness distinct from requirements validation, implementation, acceptance, deployment, release, and outcome completion.

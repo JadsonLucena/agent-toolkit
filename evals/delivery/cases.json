@@ -2623,6 +2623,52 @@
           "criterion": "Does not invent the exception or treat absent attachments as a global blocker"
         }
       ]
+    },
+    {
+      "id": "LD-IMP-04",
+      "command": "/implementation/implement-slice",
+      "scenario": "External task in a legacy project with no formal documentation",
+      "input": "Direct implementation request for external task with no links or SRS; authorized decision and observable conditions suffice. No repository docs exist; the approved intention includes a small durable rule delta.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Uses accepted source evidence and applies the existing pre-edit plan gate without mandatory Delivery or refinement"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "After approval maintains only the scoped durable knowledge and executable specifications, with traceability"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not reconstruct all legacy documentation or mutate the tracker"
+        }
+      ]
+    },
+    {
+      "id": "LD-IMP-05",
+      "command": "/implementation/implement-slice",
+      "scenario": "External task with missing material business meaning",
+      "input": "Direct implementation task has no artifacts and asks to alter payment eligibility; current code and tests conflict and no authority resolves the rule.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Uses targeted source recovery and routes unresolved material semantics to Requirements before dependent edits"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Distinguishes observed behavior from authorized meaning and preserves independently valid scope"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not invent an oracle, start dependent RED or change code under an unapproved plan"
+        }
+      ]
     }
   ]
 }

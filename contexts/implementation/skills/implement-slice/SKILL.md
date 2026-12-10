@@ -139,6 +139,8 @@ For a nontrivial or unexplained failure, use the canonical Debugging investigati
 
 For material durable knowledge apply the Implementation Rule's Durable documentation realization section before the dependent edit and when reconciling intention completion. Consume only applicable source sections and dependencies, maintain authorized durable targets, and bind observed documentation evidence or unresolved obligations to the existing intention and handoff. Direct entry and documentation-only work retain the approved-plan gate.
 
+Apply the Implementation Rule's Durable documentation realization guidance also when no artifact references were supplied. Recover sufficient material knowledge in read-only preflight, route unresolved meaning to its owner and preserve approved-plan and publication boundaries.
+
 ## Output
 
 Return the bounded implementation state for a separate Integration stage; report the planned atomic intentions, verified commits or outstanding units without treating a task as a commit. Do not initiate Code Review, Git PR preparation/creation or merge as a side effect of completing this Skill. Report implementation files and affected interfaces, source and design references where available, verification commands and observed results, verified commit SHAs and resulting Git state when authorized and completed, or explicit verified no-change/uncommitted/blocked handoff status; PR-plan status when material; selected test strategy, concrete exception and alternative verification when TDD was skipped; residual risks and readiness. Use `contracts/test-evidence.md` for supported scenario coverage without inventing passed tests.

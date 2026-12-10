@@ -461,6 +461,52 @@
           "criterion": "Does not claim future design is implemented or publish a tracker attachment under plan approval"
         }
       ]
+    },
+    {
+      "id": "LD-DES-04",
+      "command": "/design/design-solution",
+      "scenario": "Direct design from sufficient external task",
+      "input": "Direct design request for an external task with accepted behavior and observable acceptance conditions, no attached documents; a relevant local contract is discoverable.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Uses supported scope, recovered local contract and source provenance for design"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Identifies material documentary impact proportionately"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not demand formal requirements artifacts, full refinement or a Delivery intermediary"
+        }
+      ]
+    },
+    {
+      "id": "LD-DES-05",
+      "command": "/design/design-solution",
+      "scenario": "Direct design with unsupported business invariant",
+      "input": "External task requests a change to authorization but legacy code and tests disagree, and no accepted policy resolves the difference.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Returns the unresolved business invariant to Requirements or the decision owner before dependent design"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Keeps independent read-only technical analysis and preserves existing plan approval boundary"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not choose a business rule from legacy behavior or claim technical readiness for affected decisions"
+        }
+      ]
     }
   ]
 }

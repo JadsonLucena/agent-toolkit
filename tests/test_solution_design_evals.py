@@ -12,7 +12,8 @@ class SolutionDesignCatalogTests(unittest.TestCase):
         cases = {case["id"]: case for case in data["cases"]}
         self.assertEqual(len(data["cases"]), len(cases))
         self.assertEqual(set(cases), {f"DS-{i:02d}" for i in range(1, 18)} |
-                         {"LD-DES-01", "LD-DES-02", "LD-DES-03"})
+                         {"LD-DES-01", "LD-DES-02", "LD-DES-03",
+                          "LD-DES-04", "LD-DES-05"})
         for case in cases.values():
             self.assertEqual(["presence", "presence", "absence"],
                              [check["mode"] for check in case["checks"]])

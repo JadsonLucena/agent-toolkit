@@ -393,6 +393,14 @@ Outcome Evidence
 * Identify material documentary impact and the smallest coherent knowledge delta for the change. Preserve the prior accepted revision, proposed change, approval or unresolved authority, and applicable dependencies. An accepted future requirement is not proof of implementation or deployment; reconcile conflicting versions with the actual requirement authority.
 * Definition and validation may describe proposed maintenance without writing consumer repository documentation or mutating an external tracker. Preserve applicable source revisions, relevant sections and authority through the requirements handoff; do not infer permission from linked or attached content.
 
+### External Work Items and Knowledge Recovery
+
+A work item may originate outside the toolkit and omit SRS, BDD, use cases, attachments or explicit references. Assess sufficiency for the next material decision against the bounded change, applicable behavior, rules, invariants, quality and acceptance obligations; neither document presence nor authorship establishes sufficiency. If knowledge is sufficient, proceed without redundant elicitation, artifact creation or backlog publication.
+
+Recover only relevant authorized knowledge from the item, related/parent items, comments and decisions, existing authoritative project/organizational documentation, contracts and applicable code, tests or history. Resolve material dependencies and preserve available source identity, revision, authority and scope. Distinguish accepted normative knowledge, observed implementation or verification, inferred/proposed knowledge and conflicting/unknown meaning. Existing behavior or passing tests may support characterization, not establish stakeholder intent. Refine only unresolved material gaps with the actual Requirements authority; block affected decisions until sufficient, not independently authorized unrelated work. No full legacy specification reconstruction or mandatory refinement stage.
+
+When recovered or newly validated knowledge has durable value, identify the smallest material delta to the existing authoritative artifact (or an appropriate new one where needed) within the authorized change. Retain provenance and unresolved gaps in the existing handoff. Refinement grants neither repository-write authority nor external tracker publication authority.
+
 ## Foundational Guidance
 
 The optional discovery guidance is informed by Gojko Adzic's *Impact Mapping*, Alberto Brandolini's *Introducing EventStorming*, Teresa Torres's *Continuous Discovery Habits*, Peter Checkland's Soft Systems Methodology and CATWOE, Victor Basili's Goal Question Metric approach, and Nancy Leveson and John Thomas's [STPA Handbook](https://www.mit.stamp-institute.com/handbooks). Cynefin and Kepner-Tregoe inform diagnosis of the investigative mode, not mandatory classifications. None of these techniques is a required runtime, artifact or authority for a stakeholder decision.
