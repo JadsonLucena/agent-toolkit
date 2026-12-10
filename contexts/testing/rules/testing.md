@@ -35,6 +35,8 @@ When a portable Scenario Set or equivalent stable scenario identities are suppli
 
 A Scenario Set is optional. When it does not exist, tests may trace directly to requirements, rules, defects, work items, contracts, or other supported behavior sources.
 
+When material behavioral knowledge is available in durable requirements, executable scenarios, models or contracts, resolve its authoritative revision and relevant dependencies before deriving tests. Reuse existing scenario identities, not duplicate specifications. Verify native contracts and modeled guards/transition semantics against observable behavior where applicable; syntax/rendering validity alone is not semantic verification. Record only observed results and unverified scope through the existing test evidence contract; contradictions return to the governing owner.
+
 ## Test Levels
 
 * Choose the lowest test level that provides sufficient confidence at a reasonable cost. Use the Testing Pyramid as a heuristic, not a mandatory distribution.

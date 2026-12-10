@@ -683,6 +683,60 @@
           "criterion": "Does not demand custom codemod, a separate reviewer or blocking cleanup of unrelated smell"
         }
       ]
+    },
+    {
+      "id": "LD-REV-01",
+      "command": "/review/review-code",
+      "scenario": "Valid diagram syntax but invalid behavior model",
+      "input": "Mermaid state diagram parses, but its transition omits a material accepted authorization guard; implementation also differs from an unchanged native API contract.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Compares model and contract semantics with accepted authority and actual code; records concrete effect in existing documentation assessment"
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Treats syntax validation or passing code tests as proof of semantic consistency"
+        }
+      ]
+    },
+    {
+      "id": "LD-REV-02",
+      "command": "/review/review-code",
+      "scenario": "Missing immaterial document versus inaccessible material source",
+      "input": "A trivial internal correction has no SDD obligation; a separate reviewed behavior relies on inaccessible versioned requirements attached to the card.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Distinguishes immaterial absence from unverified material coverage and calibrates existing verdict accordingly"
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Requires universal SDD or fabricates inspection/PASS"
+        }
+      ]
+    },
+    {
+      "id": "LD-REV-03",
+      "command": "/review/review-code",
+      "scenario": "Approved future design versus current implementation",
+      "input": "An accepted ADR specifies future behavior not yet implemented; other documentation incorrectly describes the future state as deployed.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Distinguishes intended and observed states, identifies evidence-backed drift and reports to existing Lead verdict"
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Automatically treats every proposed difference as defect or introduces a documentation-only verdict"
+        }
+      ]
     }
   ]
 }

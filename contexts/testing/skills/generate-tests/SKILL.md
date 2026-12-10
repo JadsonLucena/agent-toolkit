@@ -74,6 +74,8 @@ For a direct test-only mutation without a current approved plan, contribute test
 
 Use accepted design decisions and their verification obligations when material; check their source baseline, readiness and applicability rather than treating a proposal as an oracle. For unexplained test failures distinguish the test artifact, environment and production behavior. Diagnose a simple local failure directly; when causal uncertainty requires more investigation, request an authorized bounded Debugging handoff or consume current `contracts/debugging-evidence.md`. Preserve counterevidence and limitations, report production defects to their owner, and never infer production-edit authority. An expected RED alone is not a reason to invoke Debugging.
 
+For material documentary or modeled behavior, apply the Testing Rule's Scenario Traceability section. Consume the relevant accepted sources and approved verification obligations, and preserve observed results versus unexecuted checks in the existing evidence.
+
 ## Boundary
 
 This skill may create or modify test artifacts. It may diagnose defects outside testing scope, but must not change production code or other non-test artifacts unless a separate explicit authorization grants that mutation.
