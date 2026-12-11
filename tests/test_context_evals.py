@@ -16,11 +16,14 @@ class ContextEvalsTests(unittest.TestCase):
         cls.delivery = load_catalog(ROOT / "evals/delivery/cases.json")
 
     def test_no_duplicate_delivery_scenarios(self):
-        self.assertEqual(len(self.catalog["cases"]), 6)
+        ids = [case["id"] for case in self.catalog["cases"]]
+        self.assertTrue({f"CX-{i:02d}" for i in range(1, 7)} |
+                        {"LD-CTX-01", "LD-CTX-02"} <= set(ids))
         self.assertTrue({"DL-05", "DL-08", "DL-25", "DL-26", "DL-27"}.issubset(
             {case["id"] for case in self.delivery["cases"]}
         ))
-        self.assertEqual(len({case["id"] for case in self.catalog["cases"]}), 6)
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertTrue(set(ids).isdisjoint(case["id"] for case in self.delivery["cases"]))
 
     def test_relevant_negative_and_positive_checks(self):
         for case in self.catalog["cases"]:

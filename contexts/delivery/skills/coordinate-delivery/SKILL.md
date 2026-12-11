@@ -120,6 +120,10 @@ When reviewing, testing or integrating planned work, pass the exact approved pla
 
 This procedure reuses `contracts/work-item.md`, `contracts/design-evidence.md`, `contracts/test-basis.md` and existing source identifiers; it does **not** define a new context-packet contract or mandate a retrieval engine.
 
+For material documentation, pass existing artifact references and relevant sections/dependencies, distinguishing proposed, accepted and realized knowledge. Reconcile versions at the receiving handoff and after compaction; expand targeted retrieval only when needed and authorized. Apply the Delivery Rule's Slice-Scoped Context Integrity and Product Slice Continuity policies; carry unresolved material documentary obligations into the existing completion evidence.
+
+Apply Delivery's Slice-Scoped Context Integrity guidance for externally authored items. Select only necessary authorized recovery/refinement and preserve source authority, unresolved gaps, existing item identity and any scoped documentary obligation. No formal artifact prerequisite or new stage.
+
 ## Optional Feedback Handoff
 
 When an observation about agent/tool/workflow execution or an actual product outcome is supplied, or when material new evidence arises at a specialist handoff, use `contexts/delivery/skills/assess-feedback/SKILL.md` if feedback assessment would inform the next decision. This is an optional read-only side path, not a mandatory stage, extra Code Review verdict or license to repeat the Delivery pipeline. After assessment, route proposed work to its canonical owner; resume an affected stage only with fresh evidence and appropriate authorization. Do not treat a feedback record as an accepted source baseline or claim that downstream fixes have happened.
