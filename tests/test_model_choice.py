@@ -126,6 +126,10 @@ class ModelChoiceTests(unittest.TestCase):
         with self.assertRaises(ChoiceError):
             validate_choice(c)
         c["model_selection"]["mode"] = "automatic"
+        c["model_selection"]["status"] = []
+        with self.assertRaises(ChoiceError):
+            validate_choice(c)
+        c["model_selection"]["status"] = "active"
         c["model_selection"]["host_application"] = []
         with self.assertRaises(ChoiceError):
             validate_choice(c)

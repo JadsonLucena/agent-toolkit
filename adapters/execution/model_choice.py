@@ -53,7 +53,7 @@ def validate_choice(choice: dict) -> dict:
         raise ChoiceError("selection scope must be execution")
     if type(selected["revision"]) is not int or selected["revision"] < 1:
         raise ChoiceError("invalid selection revision")
-    if selected["status"] not in {"active", "closed"}:
+    if not isinstance(selected["status"], str) or selected["status"] not in {"active", "closed"}:
         raise ChoiceError("invalid selection status")
     if (not isinstance(selected["host_application"], str)
             or selected["host_application"] not in _APPLICATIONS):
