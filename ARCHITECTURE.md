@@ -114,6 +114,15 @@ session or new global contract is implied.
 
 ## Execution-Scoped Model Preference
 
+Round 2 adds optional [capability profiles](adapters/execution/README.md)
+for deterministic, evidence-sensitive **recommendations** per task. The
+reference JSON and pure resolver live in `adapters/execution/`, not in
+canonical Agent frontmatter, Rules, or the approved Design Plan. Selecting a
+qualitative tier/effort is not selecting, applying, or observing a host
+model; host integration belongs to later rounds. Review's existing R0–R3
+activation and independence requirements remain separately authoritative.
+
+
 Every independent root Command execution requires one explicit choice between **automatic host-native model selection or documented task-specific native delegation controls (when separately authorized and verifiable)** and **preserving existing model/effort settings**, before substantive specialist work. The same selection is inherited through verified child Commands, Agents, Skills and resumed work; descendants do not ask again. Missing or untrusted selection cannot be inferred as a default. Direct Commands need no Delivery Coordinator.
 
 The single canonical handoff, identity and fallback semantics are defined in [Execution-Scoped Model Selection Preference](contracts/execution-preference.md). This is mutable execution metadata, not part of the approved Design Plan digest or operation authority. Hosts control actual prompting and routing; unsupported hosts preserve settings and disclose the limitation. Provider-specific model and effort metadata must not be added to canonical frontmatter.
