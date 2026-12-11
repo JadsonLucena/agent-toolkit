@@ -63,16 +63,16 @@ class SQLiteCheckpointTests(unittest.TestCase):
 
     def test_checkpoint_accepts_optional_host_application_and_normalizes(self):
         from adapters.execution.model_choice import begin, resume
-        for mode in ("automatic", "preserve"):
+        for generation, mode in enumerate(("automatic", "preserve")):
             with self.subTest(mode=mode):
                 choice = begin("execution-1", str(self.repo.resolve()),
                                mode=mode, decision_evidence_ref="user-turn-7",
                                user_choice_verified=True)["choice"]
                 del choice["model_selection"]["host_application"]
                 with CheckpointStore(self.db) as store:
-                    generation = store.save({
+                    self.assertEqual(store.save({
                         **self.snapshot, "execution_preference": choice,
-                    })
+                    }, expected_generation=generation), generation + 1)
                     persisted = store.load("execution-1")[0]["execution_preference"]
                 expected = "unverified" if mode == "automatic" else "not-applicable"
                 self.assertEqual(persisted["model_selection"]["host_application"],
