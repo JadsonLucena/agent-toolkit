@@ -23,23 +23,12 @@ Only the bounded decision record travels to descendants, not raw transcripts or 
 4. On resume, reconcile identity, workspace and trusted user-decision provenance before reuse. If missing, conflicting or stale, ask again before specialist work. Matching issue/PR IDs alone cannot establish continuity. Source/Git/external-effect gates apply separately.
 5. An explicit user-requested mode change creates a new revision applying only to future handoffs. Closing/abandoning the execution closes the association; never persist an account- or project-wide default. Each new independent execution asks anew.
 
-## Consent semantics and compatibility
-
-**Consent semantics version: v2.** The user continues to
-answer once per independent execution. Version information is provenance
-metadata on the **routing attempt**, not an additional field in the strict
-execution-choice record or approved Design Plan digest. Host implementations must not
-treat a Boolean `verified` supplied by an untrusted model as authenticated
-consent. A resumed v1 execution remains valid but cannot silently acquire the
-broader v2 routing permission.
-
 ## Host behavior and boundaries
 
 - `preserve` is a **no-op** for model/effort override; existing host, Agent, session and organization settings remain intact.
-- `automatic` (contract semantics **v2**) permits the Toolkit to **request** task-appropriate model and reasoning effort through a **documented, supported and verified host-native delegation control**, when an eligible, permitted candidate is independently established. Alternatively, use a genuinely supported host-native automatic selector. This is **permission to request a configuration within existing host/provider/organization authorization**, not permission to change provider, increase spending allowances, edit global/project/user settings, create new operation authority or assert that a model actually executed. The choice record does not implement model discovery, ranking, per-context effort or failure escalation; these require separate mechanisms using verified native host interfaces.
-- **Compatibility/provenance:** retain the existing strict `automatic | preserve` choice schema and decision revision (which records a *user choice*, not this contract version). A selection originally captured under v1/unknown semantics does **not** retroactively authorize per-task explicit model/effort overrides. Such routing requires separately verified proof that the user's choice was informed by semantics v2; absent proof, limit the inherited cycle to v1 native-auto behavior or preserve existing settings **without a new per-stage prompt**. A new root choice is presented with v2 wording. Do not fabricate consent from a checkpoint or inferred timestamp.
+- `automatic` permits the Toolkit to **request** task-appropriate model and reasoning effort through a **documented, supported and verified host-native delegation control**, when an eligible, permitted candidate is independently established. Alternatively, use a genuinely supported host-native automatic selector. This is **permission to request a configuration within existing host/provider/organization authorization**, not permission to change provider, increase spending allowances, edit global/project/user settings, create new operation authority or assert that a model actually executed. The choice record does not implement model discovery, ranking, per-context effort or failure escalation; these require separate mechanisms using verified native host interfaces.
 - If native controls or eligibility cannot be verified, keep existing settings, disclose fallback/uncertainty once and continue only within the pre-existing authority and safety gates. `preserve` always remains a no-op.
 - Host/organization policy prevails. The preference never grants plan approval, source edits, commits, PRs, Review PASS, new provider transmission, spending allowances or bypassed gates.
 - The mutable execution preference stays **outside** the immutable approved `contracts/design-plan.md` digest. Changing preference alone does not change an approved technical plan.
-- Optional Delivery checkpoints may retain only this bounded metadata, while source, Git and external-effect reconciliation stay mandatory. Old snapshots without this field remain valid but do not establish a selected mode.
+- Optional Delivery checkpoints may retain only this bounded metadata, while source, Git and external-effect reconciliation stay mandatory. A checkpoint without a verified execution choice never authorizes model routing or suppresses the root consultation.
 - Structural CI and a pure-function test cannot prove host prompt interception or actual model use. Host tests must distinguish `observed`, `unverified` and `unsupported`.
