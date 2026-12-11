@@ -292,9 +292,12 @@ def resolve_profile(choice: dict, *, context: str, policy: dict,
             reasons.append("unverified_reasoning_signal")
 
     if kind == "mechanical":
-        if safe_low:
+        if safe_low and context != "review":
             result = {"capability_tier": "economy", "reasoning_effort": "low"}
             reasons.append("verified_mechanical_low_risk")
+        elif safe_low and context == "review" and review_risk in {"R0", "R1"}:
+            result = {"capability_tier": "balanced", "reasoning_effort": "medium"}
+            reasons.append("verified_low_risk_review")
         else:
             insufficient = True
             reasons.append("mechanical_downgrade_not_proven")
@@ -305,6 +308,21 @@ def resolve_profile(choice: dict, *, context: str, policy: dict,
             reasons.append("verified_low_risk_review")
         else:
             reasons.append("review_downgrade_not_proven")
+
+    # A cheap tier requires *positive* proof, not a low-risk label alone.
+    # Git read-only routines are legitimate economical work if the checked
+    # evidence also proves non-semantic behavior and concrete verification.
+    safe_git_inspection = (
+        context == "git" and safe_low and kind in {"routine", "git", "mechanical"}
+    )
+    if (_below(result, {"capability_tier": "balanced",
+                        "reasoning_effort": "medium"})
+            and not (safe_git_inspection
+                     or (context != "review" and kind == "mechanical" and safe_low))):
+        result = _max_profile(result, {"capability_tier": "balanced",
+                                       "reasoning_effort": "medium"})
+        insufficient = True
+        reasons.append("economy_requires_verified_safe_task")
 
     # An inherently inexpensive Git baseline requires evidence of low risk.
     # "Unknown" never means a cheap/low-effort decision.

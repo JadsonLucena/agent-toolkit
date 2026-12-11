@@ -117,6 +117,31 @@ class CapabilityPolicyTests(unittest.TestCase):
         x = resolve("implementation", task_data=item, verified=False)
         self.assertEqual(x["status"], "insufficient_evidence")
 
+    def test_review_mechanical_never_below_balanced(self):
+        safe = task("mechanical", "low", verification="concrete",
+                    semantic_change=False, review_risk="R0")
+        result = resolve("review", task_data=safe, verified=True)
+        self.assertEqual((result["capability_tier"], result["reasoning_effort"]),
+                         ("balanced", "medium"))
+        unknown = resolve("review", task_data={
+            **safe, "review_risk": None}, verified=True)
+        self.assertEqual((unknown["capability_tier"], unknown["reasoning_effort"]),
+                         ("advanced", "high"))
+
+    def test_git_economy_requires_positive_provenance(self):
+        labels = [
+            task("routine", "low"),
+            task("routine", "low", verification="concrete"),
+            task("routine", "low", verification="concrete",
+                 semantic_change=False),
+        ]
+        for data in labels:
+            with self.subTest(task=data):
+                x = resolve("git", task_data=data, verified=False)
+                self.assertEqual(x["status"], "insufficient_evidence")
+                self.assertEqual((x["capability_tier"], x["reasoning_effort"]),
+                                 ("balanced", "medium"))
+
     def test_payment_concurrency_implementation_is_high_even_small_edit(self):
         x = resolve("implementation", task_data=task(
             "mechanical", "high", semantic_change=False,
