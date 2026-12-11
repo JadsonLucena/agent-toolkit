@@ -346,7 +346,11 @@ class CapabilityPolicyTests(unittest.TestCase):
         data = load_catalog(ROOT / "evals/execution/cases.json")
         self.assertEqual(data["version"], 1)
         ids = {case["id"] for case in data["cases"]}
-        self.assertEqual(ids, {f"MS-R2-{i:02d}" for i in range(1, 18)})
+        self.assertEqual(
+            {id for id in ids if id.startswith("MS-R2-")},
+            {f"MS-R2-{i:02d}" for i in range(1, 18)},
+        )
+        self.assertEqual(len(ids), len(set(ids)))
         self.assertTrue(all(len(case["checks"]) == 3 for case in data["cases"]))
 
     def test_invalid_closed_choice_rejected(self):

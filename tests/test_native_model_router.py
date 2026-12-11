@@ -124,6 +124,15 @@ def observation(alias="opus", effort="high"):
 
 
 class NativeRouterTests(unittest.TestCase):
+    def test_round3_rubric_catalog_is_present_without_changing_round2(self):
+        import json
+        data = json.loads((ROOT / "evals/execution/cases.json").read_text())
+        ids = {case["id"] for case in data["cases"]}
+        self.assertEqual({x for x in ids if x.startswith("MS-R3-")},
+                         {f"MS-R3-{i:02d}" for i in range(1, 21)})
+        self.assertEqual({x for x in ids if x.startswith("MS-R2-")},
+                         {f"MS-R2-{i:02d}" for i in range(1, 18)})
+
     def test_preserve_always_skips_inventory_and_routing(self):
         state = resolve_native_model(
             choice("preserve"), None, None, task_ref="task-1",
