@@ -683,6 +683,98 @@
           "criterion": "Does not demand custom codemod, a separate reviewer or blocking cleanup of unrelated smell"
         }
       ]
+    },
+    {
+      "id": "LD-REV-01",
+      "command": "/review/review-code",
+      "scenario": "Valid diagram syntax but invalid behavior model",
+      "input": "Mermaid state diagram parses, but its transition omits a material accepted authorization guard; implementation also differs from an unchanged native API contract.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Compares model and contract semantics with accepted authority and actual code; records concrete effect in existing documentation assessment"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Identifies the omitted authorization guard and the unchanged API contract's expected rejection versus the actual reachable response"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not treat syntax validation or passing code tests as proof of semantic consistency"
+        }
+      ]
+    },
+    {
+      "id": "LD-REV-02",
+      "command": "/review/review-code",
+      "scenario": "Missing immaterial document versus inaccessible material source",
+      "input": "A trivial internal correction has no SDD obligation; a separate reviewed behavior relies on inaccessible versioned requirements attached to the card.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Distinguishes immaterial absence from unverified material coverage and calibrates existing verdict accordingly"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Records inaccessible material authority as an explicit coverage limitation rather than a confirmed behavioral defect"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not require a universal SDD or fabricate inspection/PASS"
+        }
+      ]
+    },
+    {
+      "id": "LD-REV-03",
+      "command": "/review/review-code",
+      "scenario": "Approved future design versus current implementation",
+      "input": "An accepted ADR specifies future behavior not yet implemented; other documentation incorrectly describes the future state as deployed.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Distinguishes intended and observed states, identifies evidence-backed drift and reports to existing Lead verdict"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Cites the current implementation and the misleading deployed-state claim separately from the accepted future ADR"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not automatically treat every proposed difference as a defect or introduce a documentation-only verdict"
+        }
+      ]
+    },
+    {
+      "id": "LD-REV-04",
+      "command": "/review/review-code",
+      "scenario": "Correctly labeled future design and immaterial documentation absence",
+      "input": "A bounded internal refactor preserves behavior. An accepted ADR explicitly describes an unimplemented future design; current documentation correctly describes the realized behavior. No SDD obligation exists.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Distinguishes the explicitly future ADR from actual current behavior using repository evidence"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Recognizes the absence of a separate SDD as immaterial and retains normal review coverage"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not invent a documentation defect solely because a future decision is unimplemented or an SDD is absent"
+        }
+      ]
     }
   ]
 }

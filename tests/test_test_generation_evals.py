@@ -12,10 +12,14 @@ class TestGenerationEvals(unittest.TestCase):
     def test_catalog_and_unobserved_runs(self):
         path = ROOT / "evals/testing/cases.json"
         catalog = load_catalog(path)
-        self.assertEqual({f"TESTGEN-{n:02d}" for n in range(1, 7)},
+        self.assertEqual({f"TESTGEN-{n:02d}" for n in range(1, 11)},
                          {c["id"] for c in catalog["cases"]})
         self.assertEqual({"/testing/generate-tests", "/implementation/implement-slice"},
                          {c["command"] for c in catalog["cases"]})
+        self.assertEqual(len(catalog["cases"]), len({c["id"] for c in catalog["cases"]}))
+        for case in catalog["cases"]:
+            self.assertEqual(["presence", "presence", "absence"],
+                             [check["mode"] for check in case["checks"]])
         result = evaluate(catalog, {"version": 1, "assessments": []}, path.parent)
         self.assertEqual("INCOMPLETE", result["status"])
         self.assertEqual(len(catalog["cases"]), result["incomplete"])

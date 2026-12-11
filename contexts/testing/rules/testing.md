@@ -20,6 +20,10 @@ alwaysApply: false
 * Add comments only for non-obvious business rules, formulas, magic values, or complex reasoning.
 * Focus on behavior and risk coverage, not coverage percentage alone.
 
+## Executable Specification File Naming
+
+For new test files, discover the applicable project/module/test-level naming conventions, actual runner discovery configuration and CI commands. Preserve established conventions (`.test`, `.spec`, mixed scoped conventions, or framework-native names). When neither naming convention governs and both `.spec` and `.test` forms are supported by actual discovery, prefer `.spec` for the new file (e.g. `subscription.spec.ts`). If the preferred form is unsupported or its support cannot be established, use the supported project/framework-native convention; report any unverified discovery. Do not rename existing tests or alter discovery/configuration solely to impose this preference. Verify collection and execution of the new test with the applicable runner/CI command where available; report missing evidence rather than treating a filename as proof. Preserve behavior-oriented names, independent expected outcomes and scenario identity under the existing rules.
+
 ## Scenario Traceability
 
 When a portable Scenario Set or equivalent stable scenario identities are supplied:
@@ -34,6 +38,8 @@ When a portable Scenario Set or equivalent stable scenario identities are suppli
 * do not require scenario IDs to appear in test names or source code when project conventions or tooling provide a better traceability mechanism.
 
 A Scenario Set is optional. When it does not exist, tests may trace directly to requirements, rules, defects, work items, contracts, or other supported behavior sources.
+
+When material behavioral knowledge is available in durable requirements, executable scenarios, models or contracts, resolve its authoritative revision and relevant dependencies before deriving tests. Reuse existing scenario identities, not duplicate specifications. Verify native contracts and modeled guards/transition semantics against observable behavior where applicable; syntax/rendering validity alone is not semantic verification. Record only observed results and unverified scope through the existing test evidence contract; contradictions return to the governing owner.
 
 ## Test Levels
 
