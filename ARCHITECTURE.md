@@ -112,6 +112,12 @@ history is unavailable, reconstruct only the evidence necessary for the current
 authorized operation, and block any material unknown. No mandatory persistent
 session or new global contract is implied.
 
+## Execution-Scoped Model Preference
+
+Every independent root Command execution requires one explicit choice between **automatic host-native model selection** and **preserving existing model/effort settings**, before substantive specialist work. The same selection is inherited through verified child Commands, Agents, Skills and resumed work; descendants do not ask again. Missing or untrusted selection cannot be inferred as a default. Direct Commands need no Delivery Coordinator.
+
+The single canonical handoff, identity and fallback semantics are defined in [Execution-Scoped Model Selection Preference](contracts/execution-preference.md). This is mutable execution metadata, not part of the approved Design Plan digest or operation authority. Hosts control actual prompting and routing; unsupported hosts preserve settings and disclose the limitation. Provider-specific model and effort metadata must not be added to canonical frontmatter.
+
 ## Minimal Living Documentation
 
 Consumer project documentation preserves useful knowledge across delivery and subsequent changes. Select the smallest coherent set of authoritative artifacts that serves material decisions, guarantees, consumers and maintenance needs. Reuse existing project conventions and sources rather than imposing names, directories, templates or document counts.
