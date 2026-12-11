@@ -11,6 +11,8 @@ Investigate an observed or reported technical failure, yielding a source-grounde
 
 ## Invocation
 
+Resolve the [execution-scoped model choice](../../../contracts/execution-preference.md) at a new root invocation; a verified child handoff inherits the same choice without re-prompting. This preference does not authorize operations.
+
 Select the Debugging Investigator and systematic-debugging procedure for the supplied symptom and bounded evidence. The invocation authorizes read-only inspection of available, permitted material; it does not authorize state-changing reproductions, test authoring, code modification or external effects.
 
 ## Uses

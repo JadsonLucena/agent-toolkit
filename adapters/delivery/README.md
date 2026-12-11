@@ -27,6 +27,19 @@ The adapter does not install SQLite or create the parent directory.
   and Git HEAD; critical source drift and outstanding external effects block.
   Even inspect-only is **not authorization to execute**.
 
+### Optional execution model choice
+
+A checkpoint may include `execution_preference` using the bounded
+[execution preference contract](../../contracts/execution-preference.md).
+It must bind to the same execution ID and normalized repository workspace.
+A checkpoint without this field requires a model-choice consultation
+before specialist execution. Checkpoint data alone does **not**
+authenticate the user's choice: resume reports `model_selection_reuse` as
+`requires-verified-provenance` or `ask-before-specialist-execution`.
+The host must reconcile the decision evidence and existing source, Git, plan,
+authority and external-effect gates before continuing. This does not change
+the SQLite schema or alter an approved Design Plan digest.
+
 No integration automatically calls external APIs, mutates the Git tree,
 publishes branches/PRs or replays effects. This adapter is a reference
 persistence component, not an executable Delivery Coordinator or native Agent

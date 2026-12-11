@@ -11,6 +11,8 @@ Create one or more safe, atomic semantic commits from an explicitly authorized s
 
 ## Invocation
 
+Resolve the [execution-scoped model choice](../../../contracts/execution-preference.md) at a new root invocation; a verified child handoff inherits the same choice without re-prompting. This preference does not authorize operations.
+
 This command authorizes commit creation only for the defined change scope. It does not authorize push, merge, tag, release, remote-ref mutation, or rewriting published history.
 
 ## Uses

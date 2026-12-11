@@ -18,6 +18,7 @@ except ImportError:  # Optional in some Python installations.
     sqlite3 = None
 
 from adapters.context.native import ContextError, _repository, verify_context
+from adapters.execution.model_choice import ChoiceError, validate_choice
 
 IDENTIFIER = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.:/-]{0,127}$")
 HASH = re.compile(r"^[a-f0-9]{64}$")
@@ -25,7 +26,7 @@ FIELDS = frozenset({
     "execution_id", "repository", "context_id", "slice_ref",
     "stage", "target_stage", "head_sha", "source_baseline_ref",
     "source_versions", "evidence_refs", "pending_decisions",
-    "blockers", "next_owner", "authorization_ref",
+    "blockers", "next_owner", "authorization_ref", "execution_preference",
 })
 REQUIRED = {"execution_id", "repository", "context_id",
             "stage", "target_stage", "head_sha"}
@@ -83,6 +84,15 @@ def _snapshot(value: dict) -> dict:
                 type(source["critical"]) is not bool or source["ref"] in seen):
             raise CheckpointError("invalid or duplicate source version")
         seen.add(source["ref"])
+    if "execution_preference" in value:
+        try:
+            choice = validate_choice(value["execution_preference"])
+        except ChoiceError as exc:
+            raise CheckpointError("invalid execution preference") from exc
+        if (choice["execution_id"] != value["execution_id"]
+                or choice["workspace_ref"] != value["repository"]):
+            raise CheckpointError("execution preference identity does not match checkpoint")
+        value["execution_preference"] = choice
     encoded = json.dumps(value, ensure_ascii=False, sort_keys=True)
     if len(encoded.encode("utf-8")) > 16384:
         raise CheckpointError("checkpoint exceeds bounded metadata size")
@@ -392,6 +402,13 @@ class CheckpointStore:
             "critical_sources_stale": critical_missing,
             "authorization": "must-revalidate-current-authority",
             "execution": "never-automatic-replay",
+            # Persisted preference is not proof of the initiating human decision.
+            # Caller must authenticate its source before using the choice.
+            "model_selection_reuse": (
+                "requires-verified-provenance"
+                if snapshot.get("execution_preference", {}).get("model_selection", {}).get("status") == "active"
+                else "ask-before-specialist-execution"
+            ),
             "note": "A saved stage or permission is not authorization or proof of an external effect.",
         }
 

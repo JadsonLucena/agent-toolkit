@@ -11,6 +11,8 @@ Perform an evidence-based review in the requested `advisory` or independently en
 
 ## Invocation
 
+Resolve the [execution-scoped model choice](../../../contracts/execution-preference.md) at a new root invocation; a verified child handoff inherits the same choice without re-prompting. This preference does not authorize operations.
+
 Use to review a specified PR, branch diff, commit/range, file set, or current workspace changes. Invocation authorizes read-only inspection and non-destructive verification only where allowed by the runtime, including risk-selected collaboration between read-only review agents if the platform supports isolation and peer messaging. It does not authorize remediation or PR publication.
 
 **Mandatory semantics; optional adapter:** Freeze repository, target SHA/workspace fingerprint, full Git inventory, risk and separable concerns before any review. The Python runner is a reference implementation, not a mandatory runtime. Hosts may perform preparation, authorized review and evidence validation through native capabilities with the same semantic guarantees. The adapter-specific CLI flags and examples belong in `adapters/review/README.md`; record which checks actually ran and their provenance.

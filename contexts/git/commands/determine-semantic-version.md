@@ -11,6 +11,8 @@ Determine the semantic-version increment supported by verified compatibility imp
 
 ## Invocation
 
+Resolve the [execution-scoped model choice](../../../contracts/execution-preference.md) at a new root invocation; a verified child handoff inherits the same choice without re-prompting. This preference does not authorize operations.
+
 This command performs version analysis only. It does not authorize editing version files, creating commits, tagging, pushing, publishing, deploying, or releasing.
 
 ## Uses

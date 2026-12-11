@@ -11,6 +11,8 @@ Specify and plan a feature, defect, correction, migration, regulatory change, op
 
 ## Invocation
 
+Resolve the [execution-scoped model choice](../../../contracts/execution-preference.md) at a new root invocation; a verified child handoff inherits the same choice without re-prompting. This preference does not authorize operations.
+
 This is an optional composite Requirements entry point. It conditionally routes the existing elicitation, definition, read-only validation, and backlog-planning capabilities according to the evidence already available.
 
 Invocation does not authorize architecture selection, implementation, automated-test generation, repository mutation, or Git operations.

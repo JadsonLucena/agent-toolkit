@@ -30,6 +30,8 @@ Carry a change toward the explicitly authorized target stage, selecting only the
 
 ## Working State
 
+Obtain or inherit the [execution-scoped model-selection choice](../../../../contracts/execution-preference.md) once per logical execution; pass its identity, workspace, mode, provenance and revision through every specialist handoff, retry and continuation without re-prompting. If unselected, defer specialist execution until the user chooses. Keep the preference separate from approved Design Plan content and mutation authority. If native automatic routing is unavailable, preserve model/effort settings and disclose fallback once.
+
 Preserve a small slice-scoped context selection: source and baseline references, accepted Change Boundary, applicable scenarios and critical guarantees, needed design/code/test references, checked revision/freshness, missing sources and the current owner. Keep references separate from verified retrieved content.
 
 Track the governing Product Slice or learning objective, source obligation/scenario identities, contributing PR Boundaries and their actual integration status, integrated target revisions and cross-PR verification evidence when material, alongside the next step.

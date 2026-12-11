@@ -11,6 +11,8 @@ Create, extend, or modify automated tests for an explicitly identified behavior,
 
 ## Invocation
 
+Resolve the [execution-scoped model choice](../../../contracts/execution-preference.md) at a new root invocation; a verified child handoff inherits the same choice without re-prompting. This preference does not authorize operations.
+
 This command selects the Test Engineer and test-generation workflow. It authorizes testing work only; Requirements-derived evidence is optional and does not create a dependency on Requirements agents or skills.
 
 ## Uses

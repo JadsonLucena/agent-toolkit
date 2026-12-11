@@ -11,6 +11,8 @@ Design the next bounded implementation slice from supported requirements, decisi
 
 ## Invocation
 
+Resolve the [execution-scoped model choice](../../../contracts/execution-preference.md) at a new root invocation; a verified child handoff inherits the same choice without re-prompting. This preference does not authorize operations.
+
 Select the Design Engineer and design-solution procedure. Authorizes technical analysis and a proposed design, not approval of business requirements or mutation of production/test code or Git state.
 
 ## Uses

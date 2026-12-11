@@ -11,6 +11,8 @@ Diagnose and, when separately authorized, resolve Git merge/rebase/cherry-pick i
 
 ## Invocation
 
+Resolve the [execution-scoped model choice](../../../contracts/execution-preference.md) at a new root invocation; a verified child handoff inherits the same choice without re-prompting. This preference does not authorize operations.
+
 Default to read-only `diagnose` mode. `apply` mode requires explicit authorization for selected conflicted or directly affected files and current plan reconciliation or supported integration-only retrospective provenance under Git's Intent-Preserving Conflict Resolution rule. Staging resolved files requires distinct permission. Non-destructive checks run only when allowed by repository/runtime policy. Diagnosing or applying never authorizes continuing an active Git operation.
 
 ## Uses
