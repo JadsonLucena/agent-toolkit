@@ -11,7 +11,15 @@ import re
 from adapters.execution.native_model_router import RoutingError, validate_snapshot
 
 _VERSION = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)(?:[-+][\w.-]+)?$")
-_AGENT = re.compile(r"^[a-z][a-z0-9-]{0,63}$")
+_AGENT = re.compile(r"^[a-z][a-z0-9-]{0,63}(?::[a-z][a-z0-9-]{0,63})*$")
+_MODEL_ALIAS = re.compile(r"^[a-z][a-z0-9-]{0,63}$")
+_FEATURE = _MODEL_ALIAS
+
+
+def _valid_agent_name(value):
+    # Plugin Agent identifiers can be qualified (including nested paths);
+    # model aliases remain a separate, unqualified host value.
+    return type(value) is str and len(value) <= 256 and _AGENT.fullmatch(value) is not None
 _MIN_EFFORT_VERSION = (2, 1, 292)
 
 
@@ -29,14 +37,19 @@ def prepare_native_agent_request(selection, *, agent_name, allowed_subagents,
         raise RoutingError("native request requires a qualified selection")
     if selection.get("host") != "claude-code":
         raise RoutingError("not a Claude Code selection")
-    if (type(agent_name) is not str or not _AGENT.fullmatch(agent_name)
+    if (not _valid_agent_name(agent_name)
             or type(allowed_subagents) not in (list, tuple)
-            or any(type(x) is not str or not _AGENT.fullmatch(x)
-                   for x in allowed_subagents)
+            or any(not _valid_agent_name(x) for x in allowed_subagents)
             or agent_name not in allowed_subagents):
         raise RoutingError("subagent is not verified available in this host")
     # Reconcile host inventory again at the native invocation boundary.
     # A previous SELECTED decision cannot survive permission/model drift.
+    required_features = selection.get("required_features")
+    if (type(required_features) is not list or len(required_features) > 24
+            or len(set(required_features)) != len(required_features)
+            or any(type(f) is not str or not _FEATURE.fullmatch(f)
+                   for f in required_features)):
+        raise RoutingError("selected task features are missing or invalid")
     if (snapshot_provenance_verified is not True or type(now) is not int
             or type(max_age_seconds) is not int or max_age_seconds <= 0):
         raise RoutingError("trusted fresh host snapshot is required before delegation")
@@ -62,7 +75,8 @@ def prepare_native_agent_request(selection, *, agent_name, allowed_subagents,
         m["capability_tier"] == selection["capability_tier"] and
         m["tier_source_ref"] in selection["provenance_refs"] and
         m["effort_source_ref"] in selection["provenance_refs"] and
-        m["capability_source_ref"] is not None and
+        m["capability_source_ref"] in selection["provenance_refs"] and
+        set(required_features).issubset(m["features"]) and
         selection["reasoning_effort"] in m["supported_efforts"]
     )]
     if len(match_model) != 1:
@@ -75,7 +89,7 @@ def prepare_native_agent_request(selection, *, agent_name, allowed_subagents,
     if tuple(int(x) for x in match.groups()) < _MIN_EFFORT_VERSION:
         raise RoutingError("per-call effort is not documented for this host version")
     alias, effort = selection.get("delegate_alias"), selection.get("reasoning_effort")
-    if (type(alias) is not str or not _AGENT.fullmatch(alias)
+    if (type(alias) is not str or not _MODEL_ALIAS.fullmatch(alias)
             or effort not in ("low", "medium", "high")):
         raise RoutingError("invalid documented native delegation parameters")
     return {

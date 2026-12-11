@@ -281,6 +281,56 @@ class NativeRouterTests(unittest.TestCase):
         })
         self.assertEqual(args["application_status"], "not_attempted")
 
+    def test_qualified_plugin_subagent_ids_are_accepted_only_if_host_allowed(self):
+        selected = resolve()
+        for qualified in ("agent-toolkit:requirements-specifier",
+                          "agent-toolkit:review:security"):
+            with self.subTest(agent=qualified):
+                request = prepare_native_agent_request(
+                    selected, agent_name=qualified, allowed_subagents=[qualified])
+                self.assertEqual(request["state"], "PREPARED")
+                self.assertEqual(request["arguments"]["subagent_type"], qualified)
+        for bad in ("agent-toolkit:", "agent-toolkit::requirements-specifier",
+                    "agent-toolkit:review/security", "agent-toolkit:" + "x" * 257):
+            with self.subTest(bad=bad):
+                with self.assertRaises(RoutingError):
+                    prepare_native_agent_request(selected, agent_name=bad,
+                                                 allowed_subagents=[bad])
+        with self.assertRaises(RoutingError):
+            prepare_native_agent_request(
+                selected, agent_name="agent-toolkit:requirements-specifier",
+                allowed_subagents=["requirements-specifier"])
+
+    def test_pre_dispatch_rechecks_selected_task_features(self):
+        selection = resolve()
+        self.assertEqual(selection["required_features"], ["tools"])
+        fresh = snapshot()
+        fresh["models"][-1]["features"] = ["vision"]
+        with self.assertRaises(RoutingError):
+            prepare_native_agent_request(
+                selection, agent_name="agent-toolkit:requirements-specifier",
+                allowed_subagents=["agent-toolkit:requirements-specifier"],
+                current_snapshot=fresh)
+        # The evaluation still qualifies, but the source of feature evidence
+        # can change before delegation: it must be reconciled too.
+        changed_provenance = snapshot()
+        changed_provenance["models"][-1]["capability_source_ref"] = "host:changed"
+        with self.assertRaises(RoutingError):
+            prepare_native_agent_request(
+                selection, agent_name="requirements-specifier",
+                allowed_subagents=["requirements-specifier"],
+                current_snapshot=changed_provenance)
+        malformed = copy.deepcopy(selection)
+        malformed.pop("required_features")
+        with self.assertRaises(RoutingError):
+            prepare_native_agent_request(
+                malformed, agent_name="requirements-specifier",
+                allowed_subagents=["requirements-specifier"])
+        valid = prepare_native_agent_request(
+            selection, agent_name="agent-toolkit:requirements-specifier",
+            allowed_subagents=["agent-toolkit:requirements-specifier"])
+        self.assertEqual(valid["state"], "PREPARED")
+
     def test_pre_dispatch_eligibility_recheck_blocks_disallowed_candidate(self):
         chosen = resolve()
         old = snapshot()

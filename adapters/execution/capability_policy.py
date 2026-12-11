@@ -243,11 +243,12 @@ def resolve_profile(choice: dict, *, context: str, policy: dict,
         and not concerns
         and review_risk not in {"R2", "R3"}
     )
+    # Review needs an explicit R0/R1 classification even when the work
+    # looks mechanical; Agent overrides cannot bypass that evidence gate.
     safe_agent_reduction = safe_low and (
-        kind == "mechanical" or (
-            context == "review" and kind == "review"
-            and review_risk in {"R0", "R1"}
-        )
+        (context != "review" and kind == "mechanical")
+        or (context == "review" and kind in {"mechanical", "review"}
+            and review_risk in {"R0", "R1"})
     )
     agent_override = validated["agents"].get(agent) if agent is not None else None
     if agent_override is not None:

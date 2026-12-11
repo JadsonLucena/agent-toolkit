@@ -32,8 +32,9 @@ fields in `.cursor-plugin/plugin.json` or pin the canonical Agents.
   permission and feature compatibility. Names and price are **not**
   performance evidence. The resolver has no live model-discovery API.
 - `native_claude.py`: conditional **pure request builder** for Claude Code's
-  official `Agent` tool `subagent_type`, per-call `model` *alias*, and
-  per-call `effort`, supported from v2.1.292. It does **not** spawn a
+  official `Agent` tool `subagent_type` (including host-qualified plugin
+  identifiers), per-call `model` *alias*, and per-call `effort`, supported
+  from v2.1.292. It does **not** spawn a
   session, set any environment variable or mutate existing settings.
   The host caller must actually invoke the native Agent tool and record
   trusted request/execution events.
@@ -47,7 +48,11 @@ fields in `.cursor-plugin/plugin.json` or pin the canonical Agents.
 Do not store inventories by default or place raw private model catalogs,
 tokens, credentials, transcripts or host telemetry in Git fixtures.
 The caller owns authentication, workspace/session identity, freshness
-policy, allowlist verification and existing operation permissions.
+policy, allowlist verification and existing operation permissions. The
+resolver carries verified task-feature requirements into its selection;
+the native builder rechecks those features and their evidence source against
+the fresh host snapshot before preparing delegation. A qualified Agent
+identifier must appear **exactly** in the host-discovered subagent allowlist.
 
 ## User choice and provenance
 

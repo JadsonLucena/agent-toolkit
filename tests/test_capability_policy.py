@@ -128,6 +128,54 @@ class CapabilityPolicyTests(unittest.TestCase):
         self.assertEqual((unknown["capability_tier"], unknown["reasoning_effort"]),
                          ("advanced", "high"))
 
+    def test_review_agent_override_requires_verified_r0_or_r1(self):
+        review_agents = [name for name, owner in CATALOG.items()
+                         if owner == "review"]
+        self.assertTrue(review_agents, "no canonical Review Agent available")
+        agent = review_agents[0]
+        custom = copy.deepcopy(POLICY)
+        custom["agents"][agent] = {
+            "context": "review",
+            "profile": {"capability_tier": "balanced", "reasoning_effort": "medium"},
+        }
+        baseline_task = task("mechanical", "low", verification="concrete",
+                             semantic_change=False)
+        # Prior bug: a mechanical task with no Review classification could
+        # inherit a cheaper Agent override, even though Review requires R0/R1.
+        for review_risk in (None, "R2", "R3"):
+            with self.subTest(review_risk=review_risk):
+                result = resolve("review", agent=agent, policy=custom,
+                                 task_data={**baseline_task,
+                                            "review_risk": review_risk},
+                                 verified=True)
+                self.assertEqual((result["capability_tier"], result["reasoning_effort"]),
+                                 ("advanced", "high"))
+                self.assertEqual(result["status"], "insufficient_evidence")
+        for review_risk in ("R0", "R1"):
+            with self.subTest(review_risk=review_risk):
+                result = resolve("review", agent=agent, policy=custom,
+                                 task_data={**baseline_task,
+                                            "review_risk": review_risk},
+                                 verified=True)
+                self.assertEqual((result["capability_tier"], result["reasoning_effort"]),
+                                 ("balanced", "medium"))
+                self.assertEqual(result["status"], "recommended")
+
+    def test_review_agent_override_cannot_drop_below_balanced(self):
+        review_agent = next(name for name, owner in CATALOG.items()
+                            if owner == "review")
+        custom = copy.deepcopy(POLICY)
+        custom["agents"][review_agent] = {
+            "context": "review",
+            "profile": {"capability_tier": "economy", "reasoning_effort": "low"},
+        }
+        task_data = task("mechanical", "low", verification="concrete",
+                         semantic_change=False, review_risk="R0")
+        out = resolve("review", agent=review_agent, policy=custom,
+                      task_data=task_data, verified=True)
+        self.assertEqual((out["capability_tier"], out["reasoning_effort"]),
+                         ("balanced", "medium"))
+
     def test_git_economy_requires_positive_provenance(self):
         labels = [
             task("routine", "low"),
@@ -346,11 +394,7 @@ class CapabilityPolicyTests(unittest.TestCase):
         data = load_catalog(ROOT / "evals/execution/cases.json")
         self.assertEqual(data["version"], 1)
         ids = {case["id"] for case in data["cases"]}
-        self.assertEqual(
-            {id for id in ids if id.startswith("MS-R2-")},
-            {f"MS-R2-{i:02d}" for i in range(1, 18)},
-        )
-        self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual(ids, {f"MS-R2-{i:02d}" for i in range(1, 18)})
         self.assertTrue(all(len(case["checks"]) == 3 for case in data["cases"]))
 
     def test_invalid_closed_choice_rejected(self):

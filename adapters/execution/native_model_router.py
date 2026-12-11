@@ -239,8 +239,10 @@ def resolve_native_model(choice, recommendation, snapshot=None, *,
         task_ref=task_ref, current_provider=current_provider,
         model_id=chosen["model_id"], delegate_alias=chosen["delegate_alias"],
         reasoning_effort=effort, capability_tier=chosen["capability_tier"],
+        required_features=sorted(set(required_features)),
         provenance_refs=[observed["source_ref"], control["source_ref"],
-                         chosen["tier_source_ref"], chosen["effort_source_ref"]],
+                         chosen["tier_source_ref"], chosen["effort_source_ref"],
+                         chosen["capability_source_ref"]],
     )
 
 

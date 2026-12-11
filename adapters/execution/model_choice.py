@@ -42,7 +42,9 @@ def validate_choice(choice: dict) -> dict:
         raise ChoiceError("unsupported execution choice fields")
     _identity(choice["execution_id"], choice["workspace_ref"])
     selected = choice["model_selection"]
-    if not isinstance(selected, dict) or set(selected) != _SELECTION:
+    required = _SELECTION - {"host_application"}
+    if (not isinstance(selected, dict) or not required.issubset(selected)
+            or set(selected) - _SELECTION):
         raise ChoiceError("unsupported model_selection fields")
     if not isinstance(selected["mode"], str) or selected["mode"] not in _MODES:
         raise ChoiceError("unsupported selection mode")
@@ -55,6 +57,12 @@ def validate_choice(choice: dict) -> dict:
         raise ChoiceError("invalid selection revision")
     if not isinstance(selected["status"], str) or selected["status"] not in {"active", "closed"}:
         raise ChoiceError("invalid selection status")
+    # Optional handoff metadata must not become a second model-choice gate.
+    # Normalize it without mutating the caller's record.
+    normalized = deepcopy(choice)
+    selected = normalized["model_selection"]
+    selected.setdefault("host_application",
+                        "not-applicable" if selected["mode"] == "preserve" else "unverified")
     if (not isinstance(selected["host_application"], str)
             or selected["host_application"] not in _APPLICATIONS):
         raise ChoiceError("unsupported host_application")
@@ -62,7 +70,7 @@ def validate_choice(choice: dict) -> dict:
         raise ChoiceError("preserve must not apply host model overrides")
     if selected["mode"] == "automatic" and selected["host_application"] == "not-applicable":
         raise ChoiceError("automatic requires an explicit application status")
-    return deepcopy(choice)
+    return normalized
 
 
 def _out(action: str, reason: str, choice: dict | None = None,
@@ -163,7 +171,8 @@ def resume(choice: dict | None, execution_id: str, workspace_ref: str, *,
 def change(choice: dict, execution_id: str, workspace_ref: str, *,
            mode: str, decision_evidence_ref: str,
            user_choice_verified: bool = False,
-           handoff_verified: bool = False) -> dict:
+           handoff_verified: bool = False,
+           native_auto_available: bool | None = None) -> dict:
     """A fresh explicit user decision revises only subsequent handoffs."""
     prior = inherit(choice, execution_id, workspace_ref,
                     handoff_verified=handoff_verified)
@@ -175,15 +184,22 @@ def change(choice: dict, execution_id: str, workspace_ref: str, *,
         _decision_ref(decision_evidence_ref)
     except ChoiceError:
         return _out("BLOCKED", "missing_or_invalid_user_evidence")
+    if native_auto_available is not None and type(native_auto_available) is not bool:
+        return _out("BLOCKED", "invalid_host_capability")
     current = prior["choice"]
     detail = current["model_selection"]
     detail["mode"] = mode
     detail["decision_evidence_ref"] = decision_evidence_ref
     detail["revision"] += 1
     detail["host_application"] = (
-        "not-applicable" if mode == "preserve" else "unverified"
+        "not-applicable" if mode == "preserve"
+        else ("unverified" if native_auto_available is True else "fallback")
     )
-    return _out("REUSE", "explicit_user_revision", validate_choice(current))
+    current = validate_choice(current)
+    if mode == "automatic" and native_auto_available is not True:
+        return _out("FALLBACK", "native_automatic_not_verified", current)
+    return _out("REUSE", "explicit_user_revision", current,
+                native_auto_request=(mode == "automatic"))
 
 
 def close(choice: dict, execution_id: str, workspace_ref: str, *,
