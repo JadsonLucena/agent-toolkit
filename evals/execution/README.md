@@ -40,3 +40,19 @@ python3 scripts/requirements_evals.py --catalog evals/execution/cases.json \
 
 Host model discovery, concrete mapping and escalation after diagnosed failures
 require independent runtime mechanisms and evidence.
+
+## Native model resolution
+
+MS-R3-01–MS-R3-20 exercise candidate eligibility, official host delegation,
+verified user-choice provenance, missing effort, stale inventory, provider allowlists,
+cross-session evidence, substitution conflicts and preservation of Review,
+Design and Git boundaries. Validate structure with the same catalog command;
+**no host behavior is proven** by CI. Fixtures use fictional model identities
+and attributed mock evaluations; these are **not** claims about real model
+performance or availability.
+
+The optional [native host resolution](../../adapters/execution/native-model-resolution.md)
+is a deterministic reference implementation. Its Claude Code builder emits
+documented `Agent` call parameters but does not invoke the host. The
+isolated real-host pilot remains NOT_MEASURED until source-authenticated
+native Agent requests and execution observations exist.
