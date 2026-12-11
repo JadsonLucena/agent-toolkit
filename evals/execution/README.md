@@ -40,3 +40,19 @@ python3 scripts/requirements_evals.py --catalog evals/execution/cases.json \
 
 Round 3 is responsible for host model discovery and concrete mapping; Round 4
 for escalation after diagnosed failures. Neither is implemented here.
+
+## Round 3 — Native-first model resolution
+
+MS-R3-01–MS-R3-20 exercise candidate eligibility, official host delegation,
+consent semantics v1/v2, missing effort, stale inventory, provider allowlists,
+cross-session evidence, substitution conflicts and preservation of Review,
+Design and Git boundaries. Validate structure with the same catalog command;
+**no host behavior is proven** by CI. Fixtures use fictional model identities
+and attributed mock evaluations; these are **not** claims about real model
+performance or availability.
+
+The optional [native host resolution](../../adapters/execution/native-model-resolution.md)
+is a deterministic reference implementation. Its Claude Code builder emits
+documented `Agent` call parameters but does not invoke the host. The
+isolated real-host pilot remains NOT_MEASURED until source-authenticated
+native Agent requests and execution observations exist.

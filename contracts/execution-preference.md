@@ -54,3 +54,15 @@ optional checkpoints: it does not change `revision`, prompt again, add a
 model override or update the approved Design Plan. In `preserve`, no
 recommendation is applicable. Host application remains unverified unless
 observed independently.
+
+## Optional Round 3 native delegation
+
+For consent confirmed under **v2** semantics, a task-appropriate model and
+effort may be **requested** using the host's documented native delegation
+interface. See [Native-First model resolution](../adapters/execution/native-model-resolution.md).
+This is not a provider migration or new source/Git/plan authority. The
+Round 1 preference record remains unchanged and one-time across descendants;
+the caller must independently verify that the original human choice covered
+v2. Unknown/v1 consent allows only v1 native-auto behavior (or no override),
+never a silent explicit model or effort selection. A model selected in a
+pure resolver is **not** evidence that the host executed it.
