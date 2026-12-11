@@ -243,10 +243,16 @@ def resolve_profile(choice: dict, *, context: str, policy: dict,
         and not concerns
         and review_risk not in {"R2", "R3"}
     )
+    safe_agent_reduction = safe_low and (
+        kind == "mechanical" or (
+            context == "review" and kind == "review"
+            and review_risk in {"R0", "R1"}
+        )
+    )
     agent_override = validated["agents"].get(agent) if agent is not None else None
     if agent_override is not None:
         agent_profile = agent_override["profile"]
-        if _below(agent_profile, result) and not safe_low:
+        if _below(agent_profile, result) and not safe_agent_reduction:
             insufficient = True
             reasons.append("unsubstantiated_agent_downgrade")
         else:

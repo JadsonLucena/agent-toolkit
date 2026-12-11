@@ -243,6 +243,26 @@ class CapabilityPolicyTests(unittest.TestCase):
                          ("advanced", "high"))
         self.assertEqual(x["status"], "insufficient_evidence")
 
+    def test_agent_downgrade_requires_mechanical_or_safe_r0_review(self):
+        custom = copy.deepcopy(POLICY)
+        custom["agents"]["requirements-specifier"] = {
+            "context": "requirements",
+            "profile": {"capability_tier": "economy", "reasoning_effort": "low"},
+        }
+        ordinary_low = resolve("requirements", agent="requirements-specifier",
+                               policy=custom, task_data=task(
+                                   "routine", "low", verification="concrete",
+                                   semantic_change=False), verified=True)
+        self.assertEqual((ordinary_low["capability_tier"],
+                          ordinary_low["reasoning_effort"]), ("advanced", "high"))
+        self.assertEqual(ordinary_low["status"], "insufficient_evidence")
+        mechanical = resolve("requirements", agent="requirements-specifier",
+                             policy=custom, task_data=task(
+                                 "mechanical", "low", verification="concrete",
+                                 semantic_change=False), verified=True)
+        self.assertEqual((mechanical["capability_tier"],
+                          mechanical["reasoning_effort"]), ("economy", "low"))
+
     def test_never_claims_host_model_or_effort_applied(self):
         result = resolve("requirements", task_data=task(
             "requirements_refinement", "high"), verified=True)
@@ -295,6 +315,14 @@ class CapabilityPolicyTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             with self.assertRaises(PolicyError):
                 load_reference_policy(d, catalog=CATALOG)
+
+    def test_execution_evaluation_catalog_is_versioned_and_valid(self):
+        from scripts.requirements_evals import load_catalog
+        data = load_catalog(ROOT / "evals/execution/cases.json")
+        self.assertEqual(data["version"], 1)
+        ids = {case["id"] for case in data["cases"]}
+        self.assertEqual(ids, {f"MS-R2-{i:02d}" for i in range(1, 18)})
+        self.assertTrue(all(len(case["checks"]) == 3 for case in data["cases"]))
 
     def test_invalid_closed_choice_rejected(self):
         selected = choice()
