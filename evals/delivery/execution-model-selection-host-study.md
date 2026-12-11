@@ -1,11 +1,11 @@
-# Round 1 — Host Feasibility and Runtime Evidence
+# Cursor Host Verification — Execution Model Choice
 
 ## Status
 
 **UNVERIFIED (Cursor runtime not available in this implementation environment).**
 The repository's Python tests and catalog checks cannot intercept Cursor's
 slash-command dispatch, render its native choice surface, or attest to its
-actual model/effort settings. The approved Round 1 behavior is a canonical
+actual model/effort settings. The execution-choice behavior is defined by a canonical
 invocation contract plus an optional pure-Python state reducer; it is **not**
 a host-enforced runtime hook or working model switch.
 
@@ -39,6 +39,6 @@ provider outside existing organization permissions just to run this pilot.
 
 ## Current evidence
 
-- Structural CI: pending PR checks.
+- Structural CI: consult the checks associated with the tested plugin commit.
 - Deterministic reference transitions: covered by `tests/test_model_choice.py`.
 - Host interception, live selection and prompt count: **UNVERIFIED**.
