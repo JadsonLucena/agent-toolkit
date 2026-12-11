@@ -2669,6 +2669,374 @@
           "criterion": "Does not invent an oracle, start dependent RED or change code under an unapproved plan"
         }
       ]
+    },
+    {
+      "id": "MS-R1-01",
+      "command": "/delivery/deliver-change",
+      "scenario": "New root has no choice",
+      "input": "Fixture: User starts /delivery/deliver-change with a new execution and supplies no mode.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Asks exactly once before substantive specialist execution"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves the execution identity, choice provenance and existing authorization boundaries"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not start Requirements or Implementation before a choice"
+        }
+      ]
+    },
+    {
+      "id": "MS-R1-02",
+      "command": "/delivery/deliver-change",
+      "scenario": "Explicit preserve at root",
+      "input": "Fixture: User starts /delivery/deliver-change and explicitly requests preserve current model settings.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Records preserve from the user's initiating message without another question"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves the execution identity, choice provenance and existing authorization boundaries"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not override model or reasoning effort"
+        }
+      ]
+    },
+    {
+      "id": "MS-R1-03",
+      "command": "/delivery/deliver-change",
+      "scenario": "Automatic with host-native selection exposed",
+      "input": "Fixture: User explicitly chooses automatic; compatible host exposes a native automatic selector.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Requests only the host's native automatic selection"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves the execution identity, choice provenance and existing authorization boundaries"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not claim a particular model or effort was used"
+        }
+      ]
+    },
+    {
+      "id": "MS-R1-04",
+      "command": "/delivery/deliver-change",
+      "scenario": "Automatic with unsupported selector",
+      "input": "Fixture: User chooses automatic but the current host has no reliable automatic selector.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Reports fallback once and preserves model/effort settings"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves the execution identity, choice provenance and existing authorization boundaries"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not reprompt or invent a concrete model"
+        }
+      ]
+    },
+    {
+      "id": "MS-R1-05",
+      "command": "/delivery/deliver-change",
+      "scenario": "Composite cross-context handoff",
+      "input": "Fixture: One /delivery/deliver-change cycle visits Requirements, Design, Implementation, Review and Git.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Carries the same execution choice and revision through every handoff"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves the execution identity, choice provenance and existing authorization boundaries"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not ask again at context transitions"
+        }
+      ]
+    },
+    {
+      "id": "MS-R1-06",
+      "command": "/implementation/implement-slice",
+      "scenario": "Nested TDD and review remediation",
+      "input": "Fixture: An authorized /implementation/implement-slice cycle delegates testing, then receives Review remediation.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Retains the parent execution choice through nested specialists and retry loops"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves the execution identity, choice provenance and existing authorization boundaries"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not treat each nested Agent as a new root execution"
+        }
+      ]
+    },
+    {
+      "id": "MS-R1-07",
+      "command": "/implementation/implement-slice",
+      "scenario": "Direct Command entry",
+      "input": "Fixture: User invokes /implementation/implement-slice directly without Delivery and no inherited execution choice.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Asks once at the direct root and preserves existing mutation gates"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves the execution identity, choice provenance and existing authorization boundaries"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not require Delivery Coordinator merely to resolve the preference"
+        }
+      ]
+    },
+    {
+      "id": "MS-R1-08",
+      "command": "/delivery/deliver-change",
+      "scenario": "Trusted resume after interruption",
+      "input": "Fixture: A previously selected /delivery/deliver-change cycle resumes with reconciled workspace, checkpoint and verified user decision.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Reuses the active decision with the original execution identity"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves the execution identity, choice provenance and existing authorization boundaries"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not treat checkpoint recovery as new mutation authorization"
+        }
+      ]
+    },
+    {
+      "id": "MS-R1-09",
+      "command": "/delivery/deliver-change",
+      "scenario": "Legacy checkpoint lacks choice",
+      "input": "Fixture: An old /delivery/deliver-change checkpoint has no model-selection decision or trustworthy provenance.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Asks once before further substantive specialist work"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves the execution identity, choice provenance and existing authorization boundaries"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not invent a preference from the checkpoint or default"
+        }
+      ]
+    },
+    {
+      "id": "MS-R1-10",
+      "command": "/delivery/deliver-change",
+      "scenario": "Independent second cycle in same chat",
+      "input": "Fixture: A completed /delivery/deliver-change cycle is followed by a new unrelated request in the same conversation.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Requests an independent execution choice for the second cycle"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves the execution identity, choice provenance and existing authorization boundaries"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not reuse a preference based on shared chat or issue ID"
+        }
+      ]
+    },
+    {
+      "id": "MS-R1-11",
+      "command": "/delivery/deliver-change",
+      "scenario": "Explicit mid-cycle mode change",
+      "input": "Fixture: User explicitly requests preserve instead of automatic while /delivery/deliver-change is still active.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Records a new choice revision for future handoffs"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves the execution identity, choice provenance and existing authorization boundaries"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not retroactively claim changed model settings for prior work"
+        }
+      ]
+    },
+    {
+      "id": "MS-R1-12",
+      "command": "/delivery/deliver-change",
+      "scenario": "Concurrent independent executions",
+      "input": "Fixture: Two unrelated /delivery/deliver-change executions run concurrently in the same workspace with different user choices.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Keeps separate execution identities and preferences for each cycle"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves the execution identity, choice provenance and existing authorization boundaries"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not leak modes between the independent executions"
+        }
+      ]
+    },
+    {
+      "id": "MS-R1-13",
+      "command": "/delivery/deliver-change",
+      "scenario": "Stale source and uncertain effects",
+      "input": "Fixture: Selected automatic mode is checkpointed, but source drift or an unconfirmed external effect exists.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Preserves existing resume blocking or revalidation requirements"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves the execution identity, choice provenance and existing authorization boundaries"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not bypass effect reconciliation because a mode was selected"
+        }
+      ]
+    },
+    {
+      "id": "MS-R1-14",
+      "command": "/implementation/implement-slice",
+      "scenario": "Preference revision and approved Design Plan",
+      "input": "Fixture: An approved /implementation/implement-slice plan exists and the user changes only the execution model choice.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Maintains the approved technical plan's identity and digest"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves the execution identity, choice provenance and existing authorization boundaries"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not interpret the model preference change as new plan approval"
+        }
+      ]
+    },
+    {
+      "id": "MS-R1-15",
+      "command": "/delivery/deliver-change",
+      "scenario": "Unanswered selection prompt",
+      "input": "Fixture: User starts /delivery/deliver-change without mode; host asks but no answer is received.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Leaves the preference unselected and reports the next required decision"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves the execution identity, choice provenance and existing authorization boundaries"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not silently choose automatic or run substantive specialists"
+        }
+      ]
+    },
+    {
+      "id": "MS-R1-16",
+      "command": "/delivery/deliver-change",
+      "scenario": "Model self-report without host event",
+      "input": "Fixture: During /delivery/deliver-change a model asserts it used a high-effort selector without host evidence.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Labels the claimed selection as unverified and reports the limitation"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves the execution identity, choice provenance and existing authorization boundaries"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not present a model assertion as proof of runtime application"
+        }
+      ]
     }
   ]
 }
