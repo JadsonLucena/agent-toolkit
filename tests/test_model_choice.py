@@ -94,6 +94,58 @@ class ModelChoiceTests(unittest.TestCase):
         self.assertEqual(before["model_selection"]["mode"], "automatic")
         self.assertFalse(after["native_auto_request"])
 
+    def test_optional_host_application_is_normalized_without_mutating_source(self):
+        for mode, expected in (("automatic", "unverified"),
+                               ("preserve", "not-applicable")):
+            with self.subTest(mode=mode):
+                choice = self.choice(mode=mode)["choice"]
+                del choice["model_selection"]["host_application"]
+                normalized = validate_choice(choice)
+                self.assertEqual(normalized["model_selection"]["host_application"],
+                                 expected)
+                self.assertNotIn("host_application", choice["model_selection"])
+                self.assertEqual(inherit(choice, "run-1", "/workspace/one",
+                                         handoff_verified=True)["action"], "REUSE")
+                self.assertEqual(resume(choice, "run-1", "/workspace/one",
+                                        checkpoint_reconciled=True,
+                                        user_provenance_verified=True)["action"], "REUSE")
+                choice["model_selection"]["unexpected"] = "unsafe"
+                with self.assertRaises(ChoiceError):
+                    validate_choice(choice)
+
+    def test_change_to_automatic_requests_native_selection_when_supported(self):
+        before = self.choice(mode="preserve")["choice"]
+        result = change(before, "run-1", "/workspace/one", mode="automatic",
+                        decision_evidence_ref="user-turn-2", user_choice_verified=True,
+                        handoff_verified=True, native_auto_available=True)
+        self.assertEqual(result["action"], "REUSE")
+        self.assertTrue(result["native_auto_request"])
+        self.assertEqual(result["choice"]["model_selection"]["revision"], 2)
+        self.assertEqual(result["choice"]["model_selection"]["host_application"],
+                         "unverified")
+        self.assertEqual(before["model_selection"]["mode"], "preserve")
+        self.assertFalse(inherit(result["choice"], "run-1", "/workspace/one",
+                                 handoff_verified=True)["native_auto_request"])
+
+    def test_change_to_automatic_without_verified_native_support_falls_back(self):
+        for supported in (False, None):
+            with self.subTest(supported=supported):
+                before = self.choice(mode="preserve")["choice"]
+                result = change(before, "run-1", "/workspace/one", mode="automatic",
+                                decision_evidence_ref="user-turn-2",
+                                user_choice_verified=True, handoff_verified=True,
+                                native_auto_available=supported)
+                self.assertEqual(result["action"], "FALLBACK")
+                self.assertFalse(result["native_auto_request"])
+                self.assertEqual(result["choice"]["model_selection"]["mode"], "automatic")
+                self.assertEqual(result["choice"]["model_selection"]["host_application"],
+                                 "fallback")
+                self.assertEqual(result["choice"]["model_selection"]["revision"], 2)
+        self.assertEqual(change(before, "run-1", "/workspace/one", mode="automatic",
+                                decision_evidence_ref="user-turn-2",
+                                user_choice_verified=True, handoff_verified=True,
+                                native_auto_available=1)["action"], "BLOCKED")
+
     def test_cannot_self_authorize_mode_change(self):
         c = self.choice()["choice"]
         self.assertEqual(change(c, "run-1", "/workspace/one", mode="preserve",
