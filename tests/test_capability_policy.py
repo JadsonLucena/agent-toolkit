@@ -150,8 +150,7 @@ class CapabilityPolicyTests(unittest.TestCase):
                                  verified=True)
                 self.assertEqual((result["capability_tier"], result["reasoning_effort"]),
                                  ("advanced", "high"))
-                self.assertEqual(result["status"], "insufficient_evidence"
-                                 if review_risk is None else "recommended")
+                self.assertEqual(result["status"], "insufficient_evidence")
         for review_risk in ("R0", "R1"):
             with self.subTest(review_risk=review_risk):
                 result = resolve("review", agent=agent, policy=custom,
