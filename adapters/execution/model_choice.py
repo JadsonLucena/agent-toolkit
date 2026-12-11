@@ -146,7 +146,7 @@ def resume(choice: dict | None, execution_id: str, workspace_ref: str, *,
     if checkpoint_reconciled is not True:
         return _out("BLOCKED", "checkpoint_reconciliation_required")
     if choice is None:
-        return _out("ASK", "legacy_or_missing_selection")
+        return _out("ASK", "missing_selection")
     try:
         current = validate_choice(choice)
     except ChoiceError:

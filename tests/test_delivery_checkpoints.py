@@ -35,7 +35,7 @@ class SQLiteCheckpointTests(unittest.TestCase):
             evidence_refs=["test-report-1"], authorization_ref="request-1",
         )
 
-    def test_legacy_checkpoint_requires_model_choice_consultation(self):
+    def test_checkpoint_missing_choice_requires_consultation(self):
         with CheckpointStore(self.db) as store:
             store.save(self.snapshot)
             result = store.resume("execution-1", self.repo)

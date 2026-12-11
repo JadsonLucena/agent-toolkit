@@ -44,7 +44,7 @@ require independent runtime mechanisms and evidence.
 ## Native model resolution
 
 MS-R3-01–MS-R3-20 exercise candidate eligibility, official host delegation,
-consent semantics v1/v2, missing effort, stale inventory, provider allowlists,
+verified user-choice provenance, missing effort, stale inventory, provider allowlists,
 cross-session evidence, substitution conflicts and preservation of Review,
 Design and Git boundaries. Validate structure with the same catalog command;
 **no host behavior is proven** by CI. Fixtures use fictional model identities

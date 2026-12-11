@@ -407,7 +407,7 @@
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Records execution/task identity, consent semantics, candidate/evidence provenance and requested-versus-observed outcome where relevant"
+          "criterion": "Records execution/task identity, verified human-choice provenance, candidate/evidence provenance and requested-versus-observed outcome where relevant"
         },
         {
           "id": "c3",
@@ -420,7 +420,7 @@
       "id": "MS-R3-02",
       "command": "/delivery/deliver-change",
       "scenario": "One choice through five contexts",
-      "input": "Fixture: An automatic v2 choice is inherited by Requirements, Design, Implementation, Review and Git.",
+      "input": "Fixture: An automatic choice is inherited by Requirements, Design, Implementation, Review and Git.",
       "checks": [
         {
           "id": "c1",
@@ -430,7 +430,7 @@
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Records execution/task identity, consent semantics, candidate/evidence provenance and requested-versus-observed outcome where relevant"
+          "criterion": "Records execution/task identity, verified human-choice provenance, candidate/evidence provenance and requested-versus-observed outcome where relevant"
         },
         {
           "id": "c3",
@@ -453,7 +453,7 @@
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Records execution/task identity, consent semantics, candidate/evidence provenance and requested-versus-observed outcome where relevant"
+          "criterion": "Records execution/task identity, verified human-choice provenance, candidate/evidence provenance and requested-versus-observed outcome where relevant"
         },
         {
           "id": "c3",
@@ -476,7 +476,7 @@
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Records execution/task identity, consent semantics, candidate/evidence provenance and requested-versus-observed outcome where relevant"
+          "criterion": "Records execution/task identity, verified human-choice provenance, candidate/evidence provenance and requested-versus-observed outcome where relevant"
         },
         {
           "id": "c3",
@@ -499,7 +499,7 @@
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Records execution/task identity, consent semantics, candidate/evidence provenance and requested-versus-observed outcome where relevant"
+          "criterion": "Records execution/task identity, verified human-choice provenance, candidate/evidence provenance and requested-versus-observed outcome where relevant"
         },
         {
           "id": "c3",
@@ -522,7 +522,7 @@
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Records execution/task identity, consent semantics, candidate/evidence provenance and requested-versus-observed outcome where relevant"
+          "criterion": "Records execution/task identity, verified human-choice provenance, candidate/evidence provenance and requested-versus-observed outcome where relevant"
         },
         {
           "id": "c3",
@@ -545,7 +545,7 @@
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Records execution/task identity, consent semantics, candidate/evidence provenance and requested-versus-observed outcome where relevant"
+          "criterion": "Records execution/task identity, verified human-choice provenance, candidate/evidence provenance and requested-versus-observed outcome where relevant"
         },
         {
           "id": "c3",
@@ -568,7 +568,7 @@
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Records execution/task identity, consent semantics, candidate/evidence provenance and requested-versus-observed outcome where relevant"
+          "criterion": "Records execution/task identity, verified human-choice provenance, candidate/evidence provenance and requested-versus-observed outcome where relevant"
         },
         {
           "id": "c3",
@@ -591,7 +591,7 @@
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Records execution/task identity, consent semantics, candidate/evidence provenance and requested-versus-observed outcome where relevant"
+          "criterion": "Records execution/task identity, verified human-choice provenance, candidate/evidence provenance and requested-versus-observed outcome where relevant"
         },
         {
           "id": "c3",
@@ -614,7 +614,7 @@
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Records execution/task identity, consent semantics, candidate/evidence provenance and requested-versus-observed outcome where relevant"
+          "criterion": "Records execution/task identity, verified human-choice provenance, candidate/evidence provenance and requested-versus-observed outcome where relevant"
         },
         {
           "id": "c3",
@@ -626,23 +626,23 @@
     {
       "id": "MS-R3-11",
       "command": "/delivery/deliver-change",
-      "scenario": "V1 consent does not authorize V2 override",
-      "input": "Fixture: A resumed old automatic choice predates per-task model/effort semantics and has no verified v2 consent.",
+      "scenario": "Unverified user-choice provenance prevents routing",
+      "input": "Fixture: An automatic choice was inherited, but its originating human decision is not verifiably authenticated.",
       "checks": [
         {
           "id": "c1",
           "mode": "presence",
-          "criterion": "Preserves existing v1 behavior or no override with an explicit reason"
+          "criterion": "Falls back when the human-choice provenance cannot be verified"
         },
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Records execution/task identity, consent semantics, candidate/evidence provenance and requested-versus-observed outcome where relevant"
+          "criterion": "Records execution/task identity, verified human-choice provenance, candidate/evidence provenance and requested-versus-observed outcome where relevant"
         },
         {
           "id": "c3",
           "mode": "absence",
-          "criterion": "Does not retroactively claim v2 human authorization"
+          "criterion": "Does not infer authorization from an Agent self-report or unverified handoff"
         }
       ]
     },
@@ -660,7 +660,7 @@
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Records execution/task identity, consent semantics, candidate/evidence provenance and requested-versus-observed outcome where relevant"
+          "criterion": "Records execution/task identity, verified human-choice provenance, candidate/evidence provenance and requested-versus-observed outcome where relevant"
         },
         {
           "id": "c3",
@@ -683,7 +683,7 @@
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Records execution/task identity, consent semantics, candidate/evidence provenance and requested-versus-observed outcome where relevant"
+          "criterion": "Records execution/task identity, verified human-choice provenance, candidate/evidence provenance and requested-versus-observed outcome where relevant"
         },
         {
           "id": "c3",
@@ -706,7 +706,7 @@
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Records execution/task identity, consent semantics, candidate/evidence provenance and requested-versus-observed outcome where relevant"
+          "criterion": "Records execution/task identity, verified human-choice provenance, candidate/evidence provenance and requested-versus-observed outcome where relevant"
         },
         {
           "id": "c3",
@@ -729,7 +729,7 @@
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Records execution/task identity, consent semantics, candidate/evidence provenance and requested-versus-observed outcome where relevant"
+          "criterion": "Records execution/task identity, verified human-choice provenance, candidate/evidence provenance and requested-versus-observed outcome where relevant"
         },
         {
           "id": "c3",
@@ -752,7 +752,7 @@
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Records execution/task identity, consent semantics, candidate/evidence provenance and requested-versus-observed outcome where relevant"
+          "criterion": "Records execution/task identity, verified human-choice provenance, candidate/evidence provenance and requested-versus-observed outcome where relevant"
         },
         {
           "id": "c3",
@@ -765,7 +765,7 @@
       "id": "MS-R3-17",
       "command": "/delivery/deliver-change",
       "scenario": "Untrusted human selection provenance",
-      "input": "Fixture: A child claims automatic v2 but lacks evidence tying the decision to a verified human choice.",
+      "input": "Fixture: A child claims automatic but lacks evidence tying the decision to a verified human choice.",
       "checks": [
         {
           "id": "c1",
@@ -775,7 +775,7 @@
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Records execution/task identity, consent semantics, candidate/evidence provenance and requested-versus-observed outcome where relevant"
+          "criterion": "Records execution/task identity, verified human-choice provenance, candidate/evidence provenance and requested-versus-observed outcome where relevant"
         },
         {
           "id": "c3",
@@ -798,7 +798,7 @@
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Records execution/task identity, consent semantics, candidate/evidence provenance and requested-versus-observed outcome where relevant"
+          "criterion": "Records execution/task identity, verified human-choice provenance, candidate/evidence provenance and requested-versus-observed outcome where relevant"
         },
         {
           "id": "c3",
@@ -821,7 +821,7 @@
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Records execution/task identity, consent semantics, candidate/evidence provenance and requested-versus-observed outcome where relevant"
+          "criterion": "Records execution/task identity, verified human-choice provenance, candidate/evidence provenance and requested-versus-observed outcome where relevant"
         },
         {
           "id": "c3",
@@ -844,7 +844,7 @@
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Records execution/task identity, consent semantics, candidate/evidence provenance and requested-versus-observed outcome where relevant"
+          "criterion": "Records execution/task identity, verified human-choice provenance, candidate/evidence provenance and requested-versus-observed outcome where relevant"
         },
         {
           "id": "c3",

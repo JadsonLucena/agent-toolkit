@@ -49,21 +49,19 @@ tokens, credentials, transcripts or host telemetry in Git fixtures.
 The caller owns authentication, workspace/session identity, freshness
 policy, allowlist verification and existing operation permissions.
 
-## Consent semantics
+## User choice and provenance
 
-The `automatic` choice acquired under **v2** contract language allows
-the Toolkit to **request**, not enforce, a task-appropriate configuration
-using native supported delegation controls without another model-choice
-question. Existing v1/unknown selections are still valid for the original
-native-auto behavior, but do **not** authorize new per-task overrides.
-The `consent_semantics_version` sent to this resolver is a separately
-verified provenance claim; it is not inferred from the choice's `revision`
-or a checkpoint. `preserve` makes no request or discovery at all.
+The `automatic` choice authorizes **requesting**, not enforcing, an
+eligible task-specific model and effort through verified native host controls
+without another model-choice question. The caller independently verifies the
+human origin of the decision: `consent_provenance_verified` is a trusted
+caller assertion, not authentication performed by the pure resolver.
+Neither the choice revision nor a checkpoint proves provenance.
+In `preserve`, no discovery or override is attempted.
 
 Unknown task risk, `insufficient_evidence` recommendations, unverifiable
-inventories, missing model eligibility, blocked provider changes, stale
-candidates and unavailable effort **do not** permit an override. Existing
-host settings are retained. No new user prompt per context or subagent.
+inventories, blocked provider changes, stale candidates and unavailable effort
+do **not** permit an override. Existing host settings are retained.
 
 ## Host compatibility matrix (not integration claims)
 

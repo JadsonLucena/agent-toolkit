@@ -88,7 +88,7 @@ def snapshot(models=None, host="claude-code", version="2.1.292",
 
 
 def resolve(selected=None, recommended=None, observed=None, *,
-            consent=2, consent_proof=True, inventory_proof=True,
+            consent_proof=True, inventory_proof=True,
             **kwargs):
     return resolve_native_model(
         selected if selected is not None else choice(),
@@ -97,7 +97,6 @@ def resolve(selected=None, recommended=None, observed=None, *,
         task_ref="task-1", host="claude-code", workspace_ref=str(ROOT),
         current_provider="anthropic", required_features=["tools"],
         now=1003, max_age_seconds=60,
-        consent_semantics_version=consent,
         consent_provenance_verified=consent_proof,
         snapshot_provenance_verified=inventory_proof,
         **kwargs,
@@ -142,12 +141,11 @@ class NativeRouterTests(unittest.TestCase):
         self.assertEqual(state["state"], "NO_OVERRIDE")
         self.assertIsNone(state["model_id"])
 
-    def test_v1_or_unverified_v2_consent_never_implies_new_permission(self):
-        for consent, proof in ((None, False), (1, True), (2, False)):
-            with self.subTest(consent=consent, proof=proof):
-                x = resolve(consent=consent, consent_proof=proof)
-                self.assertEqual(x["state"], "FALLBACK")
-                self.assertIsNone(x["delegate_alias"])
+    def test_unverified_user_choice_provenance_cannot_route(self):
+        result = resolve(consent_proof=False)
+        self.assertEqual(result["state"], "FALLBACK")
+        self.assertIn("unverified_user_choice_provenance", result["reason_codes"])
+        self.assertIsNone(result["delegate_alias"])
 
     def test_advanced_high_finds_attributable_candidate(self):
         x = resolve()
@@ -210,7 +208,7 @@ class NativeRouterTests(unittest.TestCase):
             choice(), recommendation(), None, task_ref="task-1",
             host="claude-code", workspace_ref=str(ROOT),
             current_provider="anthropic", now=1003, max_age_seconds=60,
-            consent_semantics_version=2, consent_provenance_verified=True,
+            consent_provenance_verified=True,
             snapshot_provenance_verified=True,
         )
         self.assertEqual(state["state"], "UNSUPPORTED")
@@ -376,7 +374,7 @@ class NativeRouterTests(unittest.TestCase):
         self.assertNotIn("effort:", canonical.split("---", 2)[1])
         self.assertEqual(resolve()["application_status"], "not_attempted")
 
-    def test_legacy_user_and_plan_remain_unchanged(self):
+    def test_user_choice_and_plan_remain_unchanged(self):
         c = choice()
         p = recommendation()
         snapshot_c = copy.deepcopy(c)

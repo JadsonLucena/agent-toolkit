@@ -142,13 +142,12 @@ def validate_snapshot(snapshot):
 def resolve_native_model(choice, recommendation, snapshot=None, *,
                          task_ref, host, workspace_ref, current_provider,
                          required_features=(), now, max_age_seconds,
-                         consent_semantics_version=None,
                          consent_provenance_verified=False,
                          snapshot_provenance_verified=False):
     """Select only if ALL verified boundaries agree; no host tool is called.
 
     Caller must authenticate source of choice and snapshot, not merely set flags.
-    Unknown consent version is v1 legacy (no explicit model override).
+    The caller authenticates the originating human decision independently.
     """
     try:
         selected = validate_choice(choice)
@@ -169,14 +168,10 @@ def resolve_native_model(choice, recommendation, snapshot=None, *,
             or any(type(f) is not str or not _ALIAS.fullmatch(f)
                    for f in required_features)):
         raise RoutingError("invalid requested features")
-    if (consent_semantics_version is not None and
-            (type(consent_semantics_version) is not int
-             or consent_semantics_version not in (1, 2))):
-        raise RoutingError("unsupported consent semantics")
     if selected["model_selection"]["mode"] == "preserve":
         return _result("NO_OVERRIDE", "explicit_preserve", selected)
-    if consent_semantics_version != 2 or consent_provenance_verified is not True:
-        return _result("FALLBACK", "legacy_or_unverified_v2_consent", selected)
+    if consent_provenance_verified is not True:
+        return _result("FALLBACK", "unverified_user_choice_provenance", selected)
     if (type(recommendation) is not dict or set(recommendation) != _RECOMMENDATION):
         raise RoutingError("malformed capability recommendation")
     if (recommendation["execution_ref"] != selected["execution_id"]
@@ -244,7 +239,6 @@ def resolve_native_model(choice, recommendation, snapshot=None, *,
         task_ref=task_ref, current_provider=current_provider,
         model_id=chosen["model_id"], delegate_alias=chosen["delegate_alias"],
         reasoning_effort=effort, capability_tier=chosen["capability_tier"],
-        consent_semantics_version=2,
         provenance_refs=[observed["source_ref"], control["source_ref"],
                          chosen["tier_source_ref"], chosen["effort_source_ref"]],
     )
