@@ -31,3 +31,14 @@ Only the bounded decision record travels to descendants, not raw transcripts or 
 - The mutable execution preference stays **outside** the immutable approved `contracts/design-plan.md` digest. Changing preference alone does not change an approved technical plan.
 - Optional Delivery checkpoints may retain only this bounded metadata, while source, Git and external-effect reconciliation stay mandatory. Old snapshots without this field remain valid but do not establish a selected mode.
 - Structural CI and a pure-function test cannot prove host prompt interception or actual model use. Host tests must distinguish `observed`, `unverified` and `unsupported`.
+
+## Optional Round 2 capability recommendation
+
+When the human-selected mode is `automatic`, an authorized caller may
+recalculate a **nonbinding** capability/effort recommendation per specialist
+task using [reference capability profiles](../adapters/execution/README.md).
+The recommendation is separate from this strict execution-choice record and
+optional checkpoints: it does not change `revision`, prompt again, add a
+model override or update the approved Design Plan. In `preserve`, no
+recommendation is applicable. Host application remains unverified unless
+observed independently.

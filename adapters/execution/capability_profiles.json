@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "policy_version": "1",
+  "description": "Round 2 reference preferences only; never a host model or effort override.",
+  "contexts": {
+    "requirements": {
+      "capability_tier": "advanced",
+      "reasoning_effort": "high"
+    },
+    "design": {
+      "capability_tier": "advanced",
+      "reasoning_effort": "high"
+    },
+    "review": {
+      "capability_tier": "advanced",
+      "reasoning_effort": "high"
+    },
+    "implementation": {
+      "capability_tier": "balanced",
+      "reasoning_effort": "medium"
+    },
+    "testing": {
+      "capability_tier": "balanced",
+      "reasoning_effort": "medium"
+    },
+    "delivery": {
+      "capability_tier": "balanced",
+      "reasoning_effort": "medium"
+    },
+    "git": {
+      "capability_tier": "economy",
+      "reasoning_effort": "low"
+    },
+    "debugging": {
+      "capability_tier": "balanced",
+      "reasoning_effort": "medium"
+    },
+    "refactoring": {
+      "capability_tier": "balanced",
+      "reasoning_effort": "medium"
+    }
+  },
+  "agents": {}
+}
