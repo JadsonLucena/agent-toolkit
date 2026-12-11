@@ -1,4 +1,4 @@
-"""Round 2: deterministic, provider-neutral recommendations and safeguards."""
+"""Deterministic, provider-neutral recommendations and safeguards."""
 from __future__ import annotations
 
 import copy

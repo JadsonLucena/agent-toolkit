@@ -114,12 +114,12 @@ session or new global contract is implied.
 
 ## Execution-Scoped Model Preference
 
-Round 2 adds optional [capability profiles](adapters/execution/README.md)
+Optional [capability profiles](adapters/execution/README.md)
 for deterministic, evidence-sensitive **recommendations** per task. The
 reference JSON and pure resolver live in `adapters/execution/`, not in
 canonical Agent frontmatter, Rules, or the approved Design Plan. Selecting a
 qualitative tier/effort is not selecting, applying, or observing a host
-model; host integration belongs to later rounds. Review's existing R0–R3
+model; host-native selection requires a separate verified integration. Review's existing R0–R3
 activation and independence requirements remain separately authoritative.
 
 

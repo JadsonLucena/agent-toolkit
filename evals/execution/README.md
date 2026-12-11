@@ -1,9 +1,9 @@
-# Round 2 — Execution capability recommendation evaluations
+# Execution capability recommendation evaluations
 
 [Capability Profiles](../../adapters/execution/README.md) calculate a
 **recommendation**, not a selected model. The 17 cases in [cases.json](cases.json)
 are portable behavior rubrics. A real host must invoke an already-authorized
-Command, inherit the Round 1 choice and (only in automatic mode) consult the
+Command, inherit the execution choice and (only in automatic mode) consult the
 reference policy for the current task. No additional choice prompt is allowed.
 
 ## Structural CI (not runtime evidence)
@@ -18,9 +18,9 @@ Unit tests validate the pure Python resolver, not task signals, provider
 availability, host invocation or model quality. In the absence of an actual
 host run, every behavioral case is `INCOMPLETE` / **NOT_MEASURED**.
 
-## Host study (later integration)
+## Host verification
 
-Use an isolated, synthetic workspace and a **verified, supported** Round 1
+Use an isolated, synthetic workspace and a **verified, supported**
 execution handoff. Record installed plugin SHA, host version, source/trace
 references, chosen mode, Command/Agent identity, task evidence, policy
 version, recommendation, actual delegate/host events (if any), and host
@@ -38,5 +38,5 @@ python3 scripts/requirements_evals.py --catalog evals/execution/cases.json \
   --observations /path/to/real-host-observations.json
 ```
 
-Round 3 is responsible for host model discovery and concrete mapping; Round 4
-for escalation after diagnosed failures. Neither is implemented here.
+Host model discovery, concrete mapping and escalation after diagnosed failures
+require independent runtime mechanisms and evidence.
