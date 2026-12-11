@@ -11,6 +11,8 @@ Prepare a concise pre-publication review for a ready backlog and, only after exp
 
 ## Invocation
 
+Resolve the [execution-scoped model choice](../../../contracts/execution-preference.md) at a new root invocation; a verified child handoff inherits the same choice without re-prompting. This preference does not authorize operations.
+
 Invocation authorizes preparation of the publication preview. It does **not** grant standing permission to mutate the tracker.
 
 A mutation may proceed only after the user or authorized decision-maker explicitly approves the presented Change Publication Preview. That approval covers only the presented semantic mutation batch. A later material change to scope, content, hierarchy, affected items, comments, state transitions, cancellation, deletion, or target requires a new preview and approval.

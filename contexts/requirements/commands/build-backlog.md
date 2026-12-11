@@ -11,6 +11,8 @@ Create a structured, traceable backlog from sufficiently defined requirements an
 
 ## Invocation
 
+Resolve the [execution-scoped model choice](../../../contracts/execution-preference.md) at a new root invocation; a verified child handoff inherits the same choice without re-prompting. This preference does not authorize operations.
+
 This command selects the Backlog Planner and the `build` mode of the backlog-planning skill. It does not authorize requirement changes, architecture selection, implementation, repository mutation, or external tracker mutation. Publication requires `/requirements/publish-backlog` or an equivalent separately authorized publication capability.
 
 ## Uses
