@@ -78,7 +78,7 @@ def validate_snapshot(snapshot):
         raise RoutingError("invalid host snapshot shape")
     if type(snapshot["schema_version"]) is not int or snapshot["schema_version"] != 1:
         raise RoutingError("unknown snapshot schema")
-    if snapshot["host"] not in _HOSTS or type(snapshot["host"]) is not str:
+    if type(snapshot["host"]) is not str or snapshot["host"] not in _HOSTS:
         raise RoutingError("unknown host")
     _reference(snapshot["host_version"], "host version")
     if snapshot["surface"] != "agent-tool":
@@ -115,7 +115,7 @@ def validate_snapshot(snapshot):
         _reference(raw["provider"], "provider")
         if type(raw["capability_tier"]) is not str or raw["capability_tier"] not in _TIERS:
             raise RoutingError("invalid model capability tier")
-        if raw["tier_basis"] not in ("evaluation", "unknown"):
+        if type(raw["tier_basis"]) is not str or raw["tier_basis"] not in ("evaluation", "unknown"):
             raise RoutingError("unsupported tier evidence kind")
         for field in ("tier_source_ref", "effort_source_ref", "capability_source_ref"):
             if raw[field] is not None:
@@ -143,6 +143,7 @@ def resolve_native_model(choice, recommendation, snapshot=None, *,
                          task_ref, host, workspace_ref, current_provider,
                          required_features=(), now, max_age_seconds,
                          consent_semantics_version=None,
+                         consent_provenance_verified=False,
                          snapshot_provenance_verified=False):
     """Select only if ALL verified boundaries agree; no host tool is called.
 
@@ -157,7 +158,7 @@ def resolve_native_model(choice, recommendation, snapshot=None, *,
         raise RoutingError("closed execution")
     _reference(task_ref, "task reference")
     _reference(current_provider, "current provider")
-    if host not in _HOSTS or type(host) is not str:
+    if type(host) is not str or host not in _HOSTS:
         raise RoutingError("unsupported host")
     if workspace_ref != selected["workspace_ref"]:
         raise RoutingError("execution workspace mismatch")
@@ -174,8 +175,8 @@ def resolve_native_model(choice, recommendation, snapshot=None, *,
         raise RoutingError("unsupported consent semantics")
     if selected["model_selection"]["mode"] == "preserve":
         return _result("NO_OVERRIDE", "explicit_preserve", selected)
-    if consent_semantics_version != 2:
-        return _result("FALLBACK", "legacy_consent_no_per_task_override", selected)
+    if consent_semantics_version != 2 or consent_provenance_verified is not True:
+        return _result("FALLBACK", "legacy_or_unverified_v2_consent", selected)
     if (type(recommendation) is not dict or set(recommendation) != _RECOMMENDATION):
         raise RoutingError("malformed Round 2 recommendation")
     if (recommendation["execution_ref"] != selected["execution_id"]
@@ -189,7 +190,8 @@ def resolve_native_model(choice, recommendation, snapshot=None, *,
                        selected, recommendation)
     tier = recommendation["capability_tier"]
     effort = recommendation["reasoning_effort"]
-    if tier not in _TIERS or effort not in _EFFORTS:
+    if (type(tier) is not str or tier not in _TIERS
+            or type(effort) is not str or effort not in _EFFORTS):
         raise RoutingError("invalid recommended capability or effort")
     if snapshot is None:
         return _result("UNSUPPORTED", "no_host_capability_snapshot",
