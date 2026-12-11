@@ -44,7 +44,7 @@ def validate_choice(choice: dict) -> dict:
     selected = choice["model_selection"]
     if not isinstance(selected, dict) or set(selected) != _SELECTION:
         raise ChoiceError("unsupported model_selection fields")
-    if selected["mode"] not in _MODES:
+    if not isinstance(selected["mode"], str) or selected["mode"] not in _MODES:
         raise ChoiceError("unsupported selection mode")
     if selected["decision_source"] != "explicit_user_choice":
         raise ChoiceError("selection requires explicit user choice")
@@ -55,7 +55,8 @@ def validate_choice(choice: dict) -> dict:
         raise ChoiceError("invalid selection revision")
     if selected["status"] not in {"active", "closed"}:
         raise ChoiceError("invalid selection status")
-    if selected["host_application"] not in _APPLICATIONS:
+    if (not isinstance(selected["host_application"], str)
+            or selected["host_application"] not in _APPLICATIONS):
         raise ChoiceError("unsupported host_application")
     if selected["mode"] == "preserve" and selected["host_application"] != "not-applicable":
         raise ChoiceError("preserve must not apply host model overrides")
@@ -83,7 +84,7 @@ def begin(execution_id: str, workspace_ref: str, *, mode: str | None = None,
     _identity(execution_id, workspace_ref)
     if mode is None:
         return _out("ASK", "explicit_root_choice_required")
-    if mode not in _MODES or type(user_choice_verified) is not bool:
+    if not isinstance(mode, str) or mode not in _MODES or type(user_choice_verified) is not bool:
         return _out("BLOCKED", "invalid_or_untrusted_user_choice")
     if not user_choice_verified:
         return _out("BLOCKED", "user_decision_not_verified")
@@ -91,7 +92,7 @@ def begin(execution_id: str, workspace_ref: str, *, mode: str | None = None,
         _decision_ref(decision_evidence_ref)
     except ChoiceError:
         return _out("BLOCKED", "missing_or_invalid_user_evidence")
-    if native_auto_available not in (None, True, False):
+    if native_auto_available is not None and type(native_auto_available) is not bool:
         return _out("BLOCKED", "invalid_host_capability")
     if mode == "preserve":
         application = "not-applicable"
@@ -168,7 +169,7 @@ def change(choice: dict, execution_id: str, workspace_ref: str, *,
                     handoff_verified=handoff_verified)
     if prior["action"] != "REUSE":
         return prior
-    if mode not in _MODES or user_choice_verified is not True:
+    if not isinstance(mode, str) or mode not in _MODES or user_choice_verified is not True:
         return _out("BLOCKED", "invalid_or_untrusted_user_choice")
     try:
         _decision_ref(decision_evidence_ref)

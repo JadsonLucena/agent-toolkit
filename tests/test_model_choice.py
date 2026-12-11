@@ -120,6 +120,23 @@ class ModelChoiceTests(unittest.TestCase):
         with self.assertRaises(ChoiceError):
             validate_choice(c)
 
+    def test_malicious_unhashable_fields_and_host_flags_do_not_crash(self):
+        c = self.choice()["choice"]
+        c["model_selection"]["mode"] = []
+        with self.assertRaises(ChoiceError):
+            validate_choice(c)
+        c["model_selection"]["mode"] = "automatic"
+        c["model_selection"]["host_application"] = []
+        with self.assertRaises(ChoiceError):
+            validate_choice(c)
+        self.assertEqual(begin("run-1", "/workspace/one", mode=[],
+                               user_choice_verified=True,
+                               decision_evidence_ref="user-turn-1")["action"], "BLOCKED")
+        self.assertEqual(begin("run-1", "/workspace/one", mode="automatic",
+                               user_choice_verified=True,
+                               decision_evidence_ref="user-turn-1",
+                               native_auto_available=1)["action"], "BLOCKED")
+
     def test_model_report_is_not_runtime_attestation(self):
         c = self.choice()["choice"]
         c["model_selection"]["host_application"] = "supported"
