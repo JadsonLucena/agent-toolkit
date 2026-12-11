@@ -326,6 +326,12 @@ class NativeRouterTests(unittest.TestCase):
             prepare_native_agent_request(
                 malformed, agent_name="requirements-specifier",
                 allowed_subagents=["requirements-specifier"])
+        invalid = copy.deepcopy(selection)
+        invalid["required_features"] = [[]]
+        with self.assertRaises(RoutingError):
+            prepare_native_agent_request(
+                invalid, agent_name="requirements-specifier",
+                allowed_subagents=["requirements-specifier"])
         valid = prepare_native_agent_request(
             selection, agent_name="agent-toolkit:requirements-specifier",
             allowed_subagents=["agent-toolkit:requirements-specifier"])

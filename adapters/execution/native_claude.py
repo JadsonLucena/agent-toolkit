@@ -46,9 +46,9 @@ def prepare_native_agent_request(selection, *, agent_name, allowed_subagents,
     # A previous SELECTED decision cannot survive permission/model drift.
     required_features = selection.get("required_features")
     if (type(required_features) is not list or len(required_features) > 24
-            or len(set(required_features)) != len(required_features)
             or any(type(f) is not str or not _FEATURE.fullmatch(f)
-                   for f in required_features)):
+                   for f in required_features)
+            or len(set(required_features)) != len(required_features)):
         raise RoutingError("selected task features are missing or invalid")
     if (snapshot_provenance_verified is not True or type(now) is not int
             or type(max_age_seconds) is not int or max_age_seconds <= 0):
