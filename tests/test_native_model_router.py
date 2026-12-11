@@ -294,6 +294,23 @@ class NativeRouterTests(unittest.TestCase):
                 allowed_subagents=["requirements-specifier"],
                 snapshot_provenance_verified=False)
 
+    def test_model_tier_and_source_drift_requires_reselection(self):
+        selected = resolve()
+        changed = snapshot()
+        changed["models"][-1]["capability_tier"] = "economy"
+        with self.assertRaises(RoutingError):
+            prepare_native_agent_request(
+                selected, agent_name="requirements-specifier",
+                allowed_subagents=["requirements-specifier"],
+                current_snapshot=changed)
+        changed = snapshot()
+        changed["models"][-1]["tier_source_ref"] = "eval:changed"
+        with self.assertRaises(RoutingError):
+            prepare_native_agent_request(
+                selected, agent_name="requirements-specifier",
+                allowed_subagents=["requirements-specifier"],
+                current_snapshot=changed)
+
     def test_claude_version_and_available_subagent_are_required(self):
         selection = resolve(observed=snapshot(version="2.1.291"))
         with self.assertRaises(RoutingError):

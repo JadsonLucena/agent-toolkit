@@ -59,8 +59,9 @@ def prepare_native_agent_request(selection, *, agent_name, allowed_subagents,
         m["provider"] == selection["current_provider"] and
         m["permitted"] is True and m["available"] is True and
         m["tier_basis"] == "evaluation" and
-        m["tier_source_ref"] is not None and
-        m["effort_source_ref"] is not None and
+        m["capability_tier"] == selection["capability_tier"] and
+        m["tier_source_ref"] in selection["provenance_refs"] and
+        m["effort_source_ref"] in selection["provenance_refs"] and
         m["capability_source_ref"] is not None and
         selection["reasoning_effort"] in m["supported_efforts"]
     )]
