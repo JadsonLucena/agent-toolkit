@@ -8,14 +8,16 @@ from __future__ import annotations
 
 import re
 
-from adapters.execution.native_model_router import RoutingError
+from adapters.execution.native_model_router import RoutingError, validate_snapshot
 
 _VERSION = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)(?:[-+][\w.-]+)?$")
 _AGENT = re.compile(r"^[a-z][a-z0-9-]{0,63}$")
 _MIN_EFFORT_VERSION = (2, 1, 292)
 
 
-def prepare_native_agent_request(selection, *, agent_name, allowed_subagents):
+def prepare_native_agent_request(selection, *, agent_name, allowed_subagents,
+                                 current_snapshot, now, max_age_seconds,
+                                 snapshot_provenance_verified=False):
     """Build only the official Agent call fragment, never a hosted tool call.
 
     `allowed_subagents` must come from verified host discovery, not
@@ -33,6 +35,38 @@ def prepare_native_agent_request(selection, *, agent_name, allowed_subagents):
                    for x in allowed_subagents)
             or agent_name not in allowed_subagents):
         raise RoutingError("subagent is not verified available in this host")
+    # Reconcile host inventory again at the native invocation boundary.
+    # A previous SELECTED decision cannot survive permission/model drift.
+    if (snapshot_provenance_verified is not True or type(now) is not int
+            or type(max_age_seconds) is not int or max_age_seconds <= 0):
+        raise RoutingError("trusted fresh host snapshot is required before delegation")
+    fresh = validate_snapshot(current_snapshot)
+    if (fresh["source_kind"] != "host_observed"
+            or fresh["host"] != "claude-code"
+            or fresh["execution_id"] != selection["execution_id"]
+            or fresh["snapshot_ref"] != selection["snapshot_ref"]
+            or fresh["host_version"] != selection["host_version"]
+            or now < fresh["captured_at"]
+            or now - fresh["captured_at"] > max_age_seconds):
+        raise RoutingError("host capability snapshot changed or expired")
+    controls = fresh["controls"]
+    if not (controls["per_invocation"] and controls["model_override"]
+            and controls["effort_override"]):
+        raise RoutingError("native delegation control unavailable at dispatch")
+    match_model = [m for m in fresh["models"] if (
+        m["model_id"] == selection["model_id"] and
+        m["delegate_alias"] == selection["delegate_alias"] and
+        m["provider"] == selection["current_provider"] and
+        m["permitted"] is True and m["available"] is True and
+        m["tier_basis"] == "evaluation" and
+        m["tier_source_ref"] is not None and
+        m["effort_source_ref"] is not None and
+        m["capability_source_ref"] is not None and
+        selection["reasoning_effort"] in m["supported_efforts"]
+    )]
+    if len(match_model) != 1:
+        raise RoutingError("selected model no longer verified eligible")
+
     version = selection.get("host_version")
     match = _VERSION.fullmatch(version) if type(version) is str else None
     if match is None:

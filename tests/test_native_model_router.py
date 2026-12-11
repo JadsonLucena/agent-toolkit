@@ -9,7 +9,18 @@ from adapters.execution.capability_policy import (
     discover_canonical_agents, load_reference_policy, resolve_profile,
 )
 from adapters.execution.model_choice import begin
-from adapters.execution.native_claude import prepare_native_agent_request
+from adapters.execution.native_claude import prepare_native_agent_request as _prepare
+
+def prepare_native_agent_request(selection, *, agent_name, allowed_subagents,
+                                 current_snapshot=None, now=1003,
+                                 max_age_seconds=60, snapshot_provenance_verified=True):
+    return _prepare(
+        selection, agent_name=agent_name, allowed_subagents=allowed_subagents,
+        current_snapshot=current_snapshot or snapshot(), now=now,
+        max_age_seconds=max_age_seconds,
+        snapshot_provenance_verified=snapshot_provenance_verified,
+    )
+
 from adapters.execution.native_model_router import (
     RoutingError, validate_snapshot, resolve_native_model,
     record_host_request, observe_host_result,
@@ -262,6 +273,26 @@ class NativeRouterTests(unittest.TestCase):
             "effort": "high",
         })
         self.assertEqual(args["application_status"], "not_attempted")
+
+    def test_pre_dispatch_eligibility_recheck_blocks_disallowed_candidate(self):
+        chosen = resolve()
+        old = snapshot()
+        old["models"][-1]["available"] = False
+        with self.assertRaises(RoutingError):
+            prepare_native_agent_request(
+                chosen, agent_name="requirements-specifier",
+                allowed_subagents=["requirements-specifier"],
+                current_snapshot=old)
+        with self.assertRaises(RoutingError):
+            prepare_native_agent_request(
+                chosen, agent_name="requirements-specifier",
+                allowed_subagents=["requirements-specifier"],
+                current_snapshot=snapshot(captured_at=800))
+        with self.assertRaises(RoutingError):
+            prepare_native_agent_request(
+                chosen, agent_name="requirements-specifier",
+                allowed_subagents=["requirements-specifier"],
+                snapshot_provenance_verified=False)
 
     def test_claude_version_and_available_subagent_are_required(self):
         selection = resolve(observed=snapshot(version="2.1.291"))
