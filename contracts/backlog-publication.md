@@ -52,6 +52,10 @@ After an authorized mutation, preserve when known:
 
 Do not convert an attempted mutation into successful effect evidence.
 
+## Artifact association and effect semantics
+
+When material, the mutation batch includes artifact link, attachment, replacement or removal intent; target item, artifact reference/revision or content identity (see [Artifact Reference Contract](artifact-reference.md)), intended audience/exposure, operation and permission constraints. Observed effects may include actual attachment/link identifiers, source revision/content identity, destination, observed access or uncertainty, and operation-level results. An item creation success does not establish attachment success. Changed material content, target or exposure changes the semantic batch; an unknown upload/link effect remains unknown until reconciled.
+
 ## Integrity
 
 * The Original Change Boundary is historical scope evidence; the Current Change Boundary is the presently approved scope.

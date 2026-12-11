@@ -82,6 +82,7 @@ This is the exhaustive declared inventory of canonical Rules, Skills, Commands, 
 | Git | `commands/resolve-conflicts.md` | Command | Begin read-only conflict diagnosis or explicitly authorized scoped application |
 | Git | `commands/create-pull-request.md` | Command | Create an authorized remote PR, including only required first-time non-force publication of its unpublished source branch |
 | Git | `agents/git-engineer.md` | Agent | Own Git specialization, evidence discipline, operation routing, and boundaries |
+| Cross-context | `contracts/artifact-reference.md` | Contract | Portable identity, revision, authority, scope and representation semantics for project knowledge |
 | Cross-context | `contracts/outcome-evidence.md` | Contract | Optional post-delivery outcome observations and feedback |
 | Cross-context | `contracts/refactoring-evidence.md` | Contract | Neutral source-bound assessment and transformation evidence, residual coverage and handoff semantics |
 | Cross-context | `contracts/design-evidence.md` | Contract | Portable technical design decisions and handoff to Implementation |

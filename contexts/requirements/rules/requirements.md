@@ -186,6 +186,8 @@ When a project, organization, regulation, or stakeholder process already defines
 
 Template completeness is not requirements completeness, and requirements completeness does not require a particular template.
 
+Use the shared [Preferred artifact formats](../../../ARCHITECTURE.md#preferred-artifact-formats) when no adequate local convention governs. For independently represented behavioral scenarios, prefer Gherkin only when it preserves material semantics and serves their consumers; reuse equivalent accepted scenarios or executable specifications instead of duplicating them. Scenario identity and evidence remain independent of serialization or execution tooling.
+
 ## Requirement Quality
 
 A requirement should be, to the degree appropriate for its scope and rigor:
@@ -386,6 +388,20 @@ Outcome Evidence
 * Do not impose Scrum, a specific ticketing system, a specific requirements notation, or a vendor-specific schema.
 * Do not require every artifact or technique in this rule for every change; apply only the knowledge concerns justified by `tailoring.md`.
 
+
+## Durable Requirements Knowledge
+
+* Apply the shared [Minimal Living Documentation principles](../../../ARCHITECTURE.md#minimal-living-documentation). Discover and reuse relevant accepted domain knowledge, rules, requirements, use cases, scenarios and quality/temporal/data guarantees in existing authoritative sources. Prefer consolidation into the applicable requirements family; preserve local conventions, existing identities and references to executable scenarios instead of duplicating their full semantics.
+* Identify material documentary impact and the smallest coherent knowledge delta for the change. Preserve the prior accepted revision, proposed change, approval or unresolved authority, and applicable dependencies. An accepted future requirement is not proof of implementation or deployment; reconcile conflicting versions with the actual requirement authority.
+* Definition and validation may describe proposed maintenance without writing consumer repository documentation or mutating an external tracker. Preserve applicable source revisions, relevant sections and authority through the requirements handoff; do not infer permission from linked or attached content.
+
+### External Work Items and Knowledge Recovery
+
+A work item may originate outside the toolkit and omit SRS, BDD, use cases, attachments or explicit references. Assess sufficiency for the next material decision against the bounded change, applicable behavior, rules, invariants, quality and acceptance obligations; neither document presence nor authorship establishes sufficiency. If knowledge is sufficient, proceed without redundant elicitation, artifact creation or backlog publication.
+
+Recover only relevant authorized knowledge from the item, related/parent items, comments and decisions, existing authoritative project/organizational documentation, contracts and applicable code, tests or history. Resolve material dependencies and preserve available source identity, revision, authority and scope. Distinguish accepted normative knowledge, observed implementation or verification, inferred/proposed knowledge and conflicting/unknown meaning. Existing behavior or passing tests may support characterization, not establish stakeholder intent. Refine only unresolved material gaps with the actual Requirements authority; block affected decisions until sufficient, not independently authorized unrelated work. No full legacy specification reconstruction or mandatory refinement stage.
+
+When recovered or newly validated knowledge has durable value, identify the smallest material delta to the existing authoritative artifact (or an appropriate new one where needed) within the authorized change. Retain provenance and unresolved gaps in the existing handoff. Refinement grants neither repository-write authority nor external tracker publication authority.
 
 ## Foundational Guidance
 

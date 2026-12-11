@@ -84,6 +84,14 @@ alwaysApply: false
 * Preserve long-lived technical knowledge independently from the temporary execution baseline: identify affected ADRs, architecture/interface models and documentation to update, and include their maintenance in the authorized execution scope when necessary. Design does not silently edit repository artifacts or imply publication.
 * Return material technical drift to Design for evaluation and update; changed business semantics to Requirements; execution-only changes to their actual planning owner. Material changes to the approved execution plan require a new presented version and explicit approval before affected edits.
 
+### External item readiness
+
+Before a material technical decision, apply the Requirements Rule's External Work Items and Knowledge Recovery guidance when the supplied item lacks sufficient source evidence, regardless of direct or coordinated entry. Reuse adequate accepted meaning, including informal item content and recovered sources; return only unresolved material business meaning to Requirements. Do not require formal SRS, BDD or use-case documents or full backlog refinement. Distinguish observed code/tests from accepted intent and carry source provenance and any scoped durable documentation delta into Design Evidence and the execution plan.
+
+## Durable design knowledge
+
+Apply the [Minimal Living Documentation principles](../../../ARCHITECTURE.md#minimal-living-documentation). Reuse authoritative technical sources and identify the smallest material delta in SDD-equivalent knowledge, meaningful ADR decisions and native interface contracts; preserve provenance and supersession rather than rewriting history. Select faithful models for affected interfaces, data, state, interactions and constraints. Do not mandate a document, diagram or ADR where existing knowledge is sufficient. Record relevant source revisions, intended target/owner and verification obligations through Design Evidence and the existing Design Plan. Distinguish proposed, accepted and realized design. Route late backlog artifact association through existing publication authority; read-only Design neither edits repository documents nor publishes attachments.
+
 ## Foundational Guidance
 
 Apply design reasoning proportionally, drawing where relevant on architecture decision records, design by contract, DDD boundaries, quality attributes, evolutionary architecture and risk-based decision making. These sources inform judgment; they do not become mandatory practices or override the project.

@@ -17,6 +17,8 @@ additional gate.
 
 For material relational decomposition or migration, trace accepted dependencies, keys, ownership and preservation obligations to the actual constraints and affected consumers; investigate missing/spurious facts and incompatible intermediate states. Use the Design evidence and existing Review policy, not a preferred normal form as a finding criterion.
 
+When material technical models or native interface contracts change, inspect their source revision, guards, transitions, relationships, constraints and affected consumers against the actual implementation and accepted design. A diagram can be syntactically valid yet semantically wrong; apply the existing Documentation Consistency and Drift policy rather than a new diagram gate.
+
 ## Investigation Reference
 
 Discover repository-owned, versioned conventions and honor their evidence/severity policy in `contexts/review/rules/code-review.md`. For applicable architectural concerns, ask:

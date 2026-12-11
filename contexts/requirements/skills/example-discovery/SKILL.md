@@ -45,6 +45,8 @@ When scenarios are material:
 
 The identifier exists to preserve semantic traceability across representations, not to prescribe serialization.
 
+Apply the Requirements Rule's Representation and Local Conventions guidance when selecting the output representation. A separate Gherkin `.feature` is optional; a textual scenario set or existing executable specification may suffice. Preserve scenario IDs and distinguish scenario definition from observed automation.
+
 ## Workflow
 
 ```mermaid
