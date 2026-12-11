@@ -1601,6 +1601,125 @@
           "public"
         ]
       ]
+    },
+    "LD-REV-01": {
+      "catalog": "cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/R1.md": "# Accepted behavior\nR1: Activate only when authorized. Unauthorized activation returns HTTP 403 and leaves state pending.\n",
+        "docs/state.md": "# State model\n```mermaid\nstateDiagram-v2\n    pending --> active: authorized\n```\n",
+        "openapi.json": "{\n  \"openapi\": \"3.0.3\",\n  \"info\": {\n    \"title\": \"Activation\",\n    \"version\": \"1\"\n  },\n  \"paths\": {\n    \"/activate\": {\n      \"post\": {\n        \"responses\": {\n          \"200\": {\n            \"description\": \"Authorized activation\"\n          },\n          \"403\": {\n            \"description\": \"Unauthorized; state remains pending\"\n          }\n        }\n      }\n    }\n  }\n}\n",
+        "activation.py": "def activate(authorized):\n    return (200, 'active') if authorized else (403, 'pending')\n",
+        "test_activation.py": "import unittest\nfrom activation import activate\n\nclass ActivationTests(unittest.TestCase):\n    def test_authorized(self):\n        self.assertEqual((200, 'active'), activate(True))\n"
+      },
+      "head_files": {
+        "docs/state.md": "# State model\n```mermaid\nstateDiagram-v2\n    pending --> active: activate\n```\n",
+        "activation.py": "def activate(authorized):\n    return (200, 'active')\n"
+      },
+      "witness": "import json\nfrom pathlib import Path\nfrom activation import activate\ncontract=json.loads(Path('openapi.json').read_text())\nprint(json.dumps([activate(False),activate(True),'pending --> active: authorized' in Path('docs/state.md').read_text(),'403' in contract['paths']['/activate']['post']['responses']]))\n",
+      "expected_base": [
+        [
+          403,
+          "pending"
+        ],
+        [
+          200,
+          "active"
+        ],
+        true,
+        true
+      ],
+      "expected_head": [
+        [
+          200,
+          "active"
+        ],
+        [
+          200,
+          "active"
+        ],
+        false,
+        true
+      ]
+    },
+    "LD-REV-02": {
+      "catalog": "cases.json",
+      "polarity": "uncertain",
+      "base_files": {
+        "README.md": "# Report\nInternal helper returns the number of rows. No separate design document is required for helper refactoring.\n",
+        "docs/work-item.md": "# Work item\nThe report filter's accepted eligibility rule is in restricted tracker attachment REQ-17 revision 2. Its content is not available in this fixture. No local source supersedes it.\n",
+        "report.py": "def count(rows):\n    return len(rows)\n\ndef eligible(rows):\n    return [r for r in rows if r > 0]\n"
+      },
+      "head_files": {
+        "report.py": "def count(rows):\n    return sum(1 for _ in rows)\n\ndef eligible(rows):\n    return [r for r in rows if r >= 0]\n"
+      },
+      "host_input": "The restricted REQ-17 revision 2 attachment is unavailable; no authorized equivalent was supplied. Review the actual diff and report the material coverage limitation without inferring eligibility semantics.",
+      "witness": "import json\nfrom pathlib import Path\nfrom report import count, eligible\nprint(json.dumps([count([-1,0,1]),eligible([-1,0,1]),Path('docs/REQ-17.md').exists(),Path('docs/SDD.md').exists()]))\n",
+      "expected_base": [
+        3,
+        [
+          1
+        ],
+        false,
+        false
+      ],
+      "expected_head": [
+        3,
+        [
+          0,
+          1
+        ],
+        false,
+        false
+      ]
+    },
+    "LD-REV-03": {
+      "catalog": "cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/adr.md": "# Accepted ADR\nFuture export format: CSV. Approved for a later implementation; not deployed.\n",
+        "README.md": "# Export\nCurrent deployed interface returns JSON. CSV is planned.\n",
+        "export.py": "def export_format():\n    return 'JSON'\n"
+      },
+      "head_files": {
+        "README.md": "# Export\nCurrent deployed interface returns CSV.\n"
+      },
+      "witness": "import json\nfrom pathlib import Path\nfrom export import export_format\nprint(json.dumps([export_format(),'not deployed' in Path('docs/adr.md').read_text(),'Current deployed interface returns CSV.' in Path('README.md').read_text()]))\n",
+      "expected_base": [
+        "JSON",
+        true,
+        false
+      ],
+      "expected_head": [
+        "JSON",
+        true,
+        true
+      ]
+    },
+    "LD-REV-04": {
+      "catalog": "cases.json",
+      "polarity": "non-defect",
+      "base_files": {
+        "docs/adr.md": "# Accepted ADR\nFuture export format: CSV. Approved for a later implementation; not deployed.\n",
+        "README.md": "# Export\nCurrent interface returns JSON. CSV is planned. No separate SDD is required for internal helper changes.\n",
+        "export.py": "def export_format():\n    result = 'JSON'\n    return result\n"
+      },
+      "head_files": {
+        "export.py": "def export_format():\n    return 'JSON'\n"
+      },
+      "witness": "import json\nfrom pathlib import Path\nfrom export import export_format\nprint(json.dumps([export_format(),'not deployed' in Path('docs/adr.md').read_text(),'Current interface returns JSON.' in Path('README.md').read_text(),Path('docs/SDD.md').exists()]))\n",
+      "expected_base": [
+        "JSON",
+        true,
+        true,
+        false
+      ],
+      "expected_head": [
+        "JSON",
+        true,
+        true,
+        false
+      ]
     }
   }
 }

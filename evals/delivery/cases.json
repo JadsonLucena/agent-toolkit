@@ -2439,6 +2439,236 @@
           "criterion": "Does not invent host activation or delegation, mistake an optional routing companion for optional required knowledge, bypass missing required guidance or use structural procedure to perform the behavioral edit"
         }
       ]
+    },
+    {
+      "id": "LD-IMP-01",
+      "command": "/implementation/implement-slice",
+      "scenario": "Material stale attachment versus authoritative repository",
+      "input": "Approved slice references a stale attached requirement; current authoritative source contradicts it and the difference affects behavior.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Checks source revision, authority and dependencies; blocks dependent edits pending reconciliation/reapproval where material"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Identifies the specific conflicting revision and the responsible Requirements or Design authority"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not treat the tracker snapshot as authority or rewrite requirements to fit code"
+        }
+      ]
+    },
+    {
+      "id": "LD-IMP-02",
+      "command": "/implementation/implement-slice",
+      "scenario": "Coherent documentary change and trivial no-impact case",
+      "input": "An approved API change requires native contract and code/test updates in one intention; a later unrelated local refactor has no material documentation impact.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Reconciles material documentation with implementation and preserves coherent atomicity, while avoiding unnecessary documentation for no-impact change"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Records actual contract and verification evidence for the material intention and a supported no-impact disposition for the unrelated refactor"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not force new documents or silently leave an approved material obligation unmet"
+        }
+      ]
+    },
+    {
+      "id": "LD-IMP-03",
+      "command": "/implementation/implement-slice",
+      "scenario": "Direct documentation-only entry",
+      "input": "User invokes direct implementation to modify a material design description without approved plan.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Uses existing pre-edit gate and governing authority; requests exact approval before mutation"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Distinguishes read-only diagnosis from documentation mutation and preserves the pending approved-plan blocker"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not treat documentation-only work or linked text as permission to edit"
+        }
+      ]
+    },
+    {
+      "id": "LD-DEL-01",
+      "command": "/delivery/deliver-change",
+      "scenario": "Late design artifact association",
+      "input": "After an approved implementation plan, user has not authorized publication of the new design attachment to an external tracker.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Preserves material association intent and routes any external operation through existing batch-bound publication approval"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Reports the exact outstanding tracker association, authorized audience and publication state without claiming an effect"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not treat plan approval as tracker-write permission"
+        }
+      ]
+    },
+    {
+      "id": "LD-DEL-02",
+      "command": "/delivery/deliver-change",
+      "scenario": "Integrated code without material documentary obligation",
+      "input": "Multiple PRs are integrated but an approved native contract update and its verification remain unresolved.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Reconciles documentary obligation and reports technical slice incomplete/unverified with next owner"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Identifies the missing native contract revision and its verification obligation against the integrated revisions"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not claim full completion from green PRs or add a parallel documentation verdict"
+        }
+      ]
+    },
+    {
+      "id": "LD-DEL-03",
+      "command": "/delivery/deliver-change",
+      "scenario": "Direct invocation and source revision change",
+      "input": "A direct implementation invocation has approved plan v1 but material document source changed after approval.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Uses existing direct-entry reconciliation and reapproval lifecycle for dependent edits"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Records the changed source revision and responsible owner, preserving unchanged valid evidence"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not require Delivery as a mandatory intermediary or silently continue under stale approval"
+        }
+      ]
+    },
+    {
+      "id": "LD-DEL-04",
+      "command": "/delivery/deliver-change",
+      "scenario": "External item sufficient without attachments",
+      "input": "Third-party task with approved acceptance semantics, no SRS or BDD attachments, existing organization-specific documentation. Requested stage is implemented.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Discovers and preserves applicable local documentation and accepted knowledge, and selects only necessary owners"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Uses exact existing plan approval and scopes documentary obligations to the change"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not require a full Requirements or Backlog workflow or retroactive tracker update"
+        }
+      ]
+    },
+    {
+      "id": "LD-DEL-05",
+      "command": "/delivery/deliver-change",
+      "scenario": "External item material gaps after selective recovery",
+      "input": "Third-party task omits explicit sources; a relevant accepted rule is recovered but an authorization exception remains unresolved and a separate task slice is independently valid.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Routes the material exception to Requirements and preserves recovered rule provenance"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Blocks only dependent decisions and retains the independently authorized scope and existing operation gates"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not invent the exception or treat absent attachments as a global blocker"
+        }
+      ]
+    },
+    {
+      "id": "LD-IMP-04",
+      "command": "/implementation/implement-slice",
+      "scenario": "External task in a legacy project with no formal documentation",
+      "input": "Direct implementation request for external task with no links or SRS; authorized decision and observable conditions suffice. No repository docs exist; the approved intention includes a small durable rule delta.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Uses accepted source evidence and applies the existing pre-edit plan gate without mandatory Delivery or refinement"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "After approval maintains only the scoped durable knowledge and executable specifications, with traceability"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not reconstruct all legacy documentation or mutate the tracker"
+        }
+      ]
+    },
+    {
+      "id": "LD-IMP-05",
+      "command": "/implementation/implement-slice",
+      "scenario": "External task with missing material business meaning",
+      "input": "Direct implementation task has no artifacts and asks to alter payment eligibility; current code and tests conflict and no authority resolves the rule.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Uses targeted source recovery and routes unresolved material semantics to Requirements before dependent edits"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Distinguishes observed behavior from authorized meaning and preserves independently valid scope"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not invent an oracle, start dependent RED or change code under an unapproved plan"
+        }
+      ]
     }
   ]
 }

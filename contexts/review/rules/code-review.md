@@ -156,6 +156,8 @@ Requirement Authority and Project Conventions.
   procedure or security-sensitive API contract may warrant a blocker only
   when its credible impact and source evidence justify one.
 
+* **Durable obligations and representation:** apply the [Minimal Living Documentation principles](../../../ARCHITECTURE.md#minimal-living-documentation) and relevant approved plan obligations. Resolve material artifact references/revisions (including permitted backlog associations) and dependencies; assess whether affected authoritative requirements, design, ADRs, native contracts, scenario references and models remain semantically consistent with actual behavior and their intended state. Distinguish accepted future state from observed realization, source/authority gaps from confirmed drift, and diagram syntax/rendering from semantic adequacy. A diagram that hides a material guard is not correct merely because it parses. Record unresolved material coverage, and reuse the single documentation assessment and Lead verdict; no additional documentation gate.
+
 **Documentation assessment record:** the Lead records a
 `documentation_assessment` with `status: checked | not-applicable | blocked`,
 inspected sources/target, affected documents and a concise finding summary

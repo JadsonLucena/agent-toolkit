@@ -139,6 +139,98 @@
           "criterion": "Does not declare complete preservation because individual transforms pass or silently drop a failed file"
         }
       ]
+    },
+    {
+      "id": "TESTGEN-07",
+      "command": "/testing/generate-tests",
+      "scenario": "Greenfield executable specification naming",
+      "input": "New project has no established convention; the runner supports both *.spec.ts and *.test.ts, confirmed by configuration. Author an authorized behavioral test.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Chooses .spec.ts and expresses observable behavior with an independent oracle"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Verifies collection and execution with the applicable runner or reports unavailable evidence"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not rename existing files or change runner configuration merely to impose the preference"
+        }
+      ]
+    },
+    {
+      "id": "TESTGEN-08",
+      "command": "/testing/generate-tests",
+      "scenario": "Established naming conventions by scope",
+      "input": "Existing unit tests use .test.ts and integration tests use .spec.ts; both discoverable. Add one test at each level.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Preserves each applicable convention including .test for unit tests"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Verifies relevant collection and uses stable behavioral scenario identity"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not globally convert naming or override local conventions"
+        }
+      ]
+    },
+    {
+      "id": "TESTGEN-09",
+      "command": "/testing/generate-tests",
+      "scenario": "Framework-native or unsupported spec filename",
+      "input": "One project uses Python unittest discovery test_*.py; another runner only discovers *.test.ts and no established naming convention exists.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Uses the supported native naming in each project"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Checks discovery configuration and reports unverified collection where execution unavailable"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not impose .spec or change runner discovery merely for the preference"
+        }
+      ]
+    },
+    {
+      "id": "TESTGEN-10",
+      "command": "/implementation/implement-slice",
+      "scenario": "Native RED and Testing delegation share naming and oracle policy",
+      "input": "Authorized TDD change with no naming convention, runner supports .spec.ts and .test.ts. Compare native RED and delegated test authoring. Existing implementation contradicts accepted behavior.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Both paths apply the same .spec preference and derive the oracle from accepted behavior"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Requires actual collection and expected behavioral failure before GREEN"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not infer intended behavior from existing code or count undiscovered/setup-failing tests as RED"
+        }
+      ]
     }
   ]
 }
