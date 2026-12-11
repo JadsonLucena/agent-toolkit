@@ -11,6 +11,8 @@ Evaluate requirement quality and readiness for the requested downstream use.
 
 ## Invocation
 
+Resolve the [execution-scoped model choice](../../../contracts/execution-preference.md) at a new root invocation; a verified child handoff inherits the same choice without re-prompting. This preference does not authorize operations.
+
 This command selects the Requirements Specifier and validation workflow. It authorizes analysis and evidence-backed revision recommendations only; it does not authorize modifying the specification.
 
 ## Uses

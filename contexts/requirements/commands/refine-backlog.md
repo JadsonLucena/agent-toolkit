@@ -11,6 +11,8 @@ Refine an existing backlog while preserving requirement semantics and traceabili
 
 ## Invocation
 
+Resolve the [execution-scoped model choice](../../../contracts/execution-preference.md) at a new root invocation; a verified child handoff inherits the same choice without re-prompting. This preference does not authorize operations.
+
 This command selects the Backlog Planner and the `refine` mode of the backlog-planning skill. It authorizes planning refinement, not silent requirement change, unsupported scope expansion, or external tracker mutation. Publication requires `/requirements/publish-backlog` or an equivalent separately authorized publication capability.
 
 ## Uses
