@@ -37,12 +37,12 @@ class ExecutionPreferenceEntrypointTests(unittest.TestCase):
         self.assertNotIn("effort", manifest)
         self.assertNotIn("model", manifest)
 
-    def test_automatic_contract_v2_preserves_once_per_execution_without_expanding_consent(self):
+    def test_automatic_requires_verified_native_controls_without_expanding_authority(self):
         text = (ROOT / "contracts/execution-preference.md").read_text(encoding="utf-8")
-        self.assertIn("Consent semantics version: v2", text)
+        self.assertIn("At the **root of each new independent user-initiated execution**", text)
         self.assertIn("host-native delegation control", text)
-        self.assertIn("does **not** retroactively authorize", text)
-        self.assertIn("without a new per-stage prompt", text)
+        self.assertIn("not permission to change provider", text)
+        self.assertIn("without another question", text)
         self.assertIn("preserve", text)
 
     def test_preference_does_not_change_design_plan_contract(self):

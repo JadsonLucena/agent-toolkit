@@ -32,8 +32,8 @@ The adapter does not install SQLite or create the parent directory.
 A checkpoint may include `execution_preference` using the bounded
 [execution preference contract](../../contracts/execution-preference.md).
 It must bind to the same execution ID and normalized repository workspace.
-Old checkpoints without this field remain valid but require a new model-choice
-consultation before specialist execution. Checkpoint data alone does **not**
+A checkpoint without this field requires a model-choice consultation
+before specialist execution. Checkpoint data alone does **not**
 authenticate the user's choice: resume reports `model_selection_reuse` as
 `requires-verified-provenance` or `ask-before-specialist-execution`.
 The host must reconcile the decision evidence and existing source, Git, plan,
