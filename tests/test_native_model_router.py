@@ -1,0 +1,364 @@
+"""Round 3 pure native-first model-routing contract tests (not host runtime)."""
+from __future__ import annotations
+
+import copy
+import unittest
+from pathlib import Path
+
+from adapters.execution.capability_policy import (
+    discover_canonical_agents, load_reference_policy, resolve_profile,
+)
+from adapters.execution.model_choice import begin
+from adapters.execution.native_claude import prepare_native_agent_request
+from adapters.execution.native_model_router import (
+    RoutingError, validate_snapshot, resolve_native_model,
+    record_host_request, observe_host_result,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+CATALOG = discover_canonical_agents(ROOT)
+POLICY = load_reference_policy(ROOT, catalog=CATALOG)
+
+
+def choice(mode="automatic", execution_id="run-A"):
+    return begin(execution_id, str(ROOT), mode=mode,
+                 decision_evidence_ref="human-event:choice-7",
+                 user_choice_verified=True, native_auto_available=False)["choice"]
+
+
+def recommendation(selected=None, context="requirements", kind="requirements_refinement",
+                   risk="medium", **kw):
+    selected = selected or choice()
+    return resolve_profile(selected, context=context, policy=POLICY, catalog=CATALOG,
+                           task={
+                               "kind": kind, "risk": risk,
+                               "verification": "concrete",
+                               "semantic_change": False,
+                               "evidence_refs": ["approved:task-1"],
+                               **kw,
+                           },
+                           source_evidence_verified=True)
+
+
+def model(mid, alias, tier, effort=None, *, provider="anthropic",
+          available=True, permitted=True, tier_basis="evaluation",
+          features=None):
+    return {
+        "model_id": mid, "delegate_alias": alias, "provider": provider,
+        "capability_tier": tier, "tier_basis": tier_basis,
+        "tier_source_ref": f"eval:{mid}" if tier_basis == "evaluation" else None,
+        "supported_efforts": effort if effort is not None else ["low", "medium", "high"],
+        "effort_source_ref": f"docs:{mid}",
+        "available": available, "permitted": permitted,
+        "features": features if features is not None else ["tools"],
+        "capability_source_ref": f"host:{mid}",
+    }
+
+
+def snapshot(models=None, host="claude-code", version="2.1.292",
+             execution_id="run-A", captured_at=1000, controls=None, provider=None):
+    return {
+        "schema_version": 1, "host": host, "host_version": version,
+        "surface": "agent-tool", "execution_id": execution_id,
+        "workspace_ref": str(ROOT), "snapshot_ref": "host:snapshot-1",
+        "captured_at": captured_at,
+        "source_kind": "host_observed", "source_ref": "host:inventory-1",
+        "controls": controls if controls is not None else {
+            "per_invocation": True, "model_override": True,
+            "effort_override": True, "model_observable": True,
+            "effort_observable": True, "source_ref": "host:controls-1",
+        },
+        "models": models if models is not None else [
+            model("fixture-economy", "haiku", "economy"),
+            model("fixture-balanced", "sonnet", "balanced"),
+            model("fixture-advanced", "opus", "advanced"),
+        ],
+    }
+
+
+def resolve(selected=None, recommended=None, observed=None, *,
+            consent=2, consent_proof=True, inventory_proof=True,
+            **kwargs):
+    return resolve_native_model(
+        selected if selected is not None else choice(),
+        recommended if recommended is not None else recommendation(selected),
+        observed if observed is not None else snapshot(),
+        task_ref="task-1", host="claude-code", workspace_ref=str(ROOT),
+        current_provider="anthropic", required_features=["tools"],
+        now=1003, max_age_seconds=60,
+        consent_semantics_version=consent,
+        consent_provenance_verified=consent_proof,
+        snapshot_provenance_verified=inventory_proof,
+        **kwargs,
+    )
+
+
+def request(selection=None):
+    s = selection or resolve()
+    return record_host_request(s, event={
+        "host": "claude-code", "execution_id": "run-A",
+        "task_ref": "task-1", "delegation_ref": "host:delegation-1",
+        "model_alias": s["delegate_alias"], "effort": s["reasoning_effort"],
+        "event_kind": "native_agent_tool_call", "evidence_ref": "host:tool-call-1",
+    }, event_provenance_verified=True)
+
+
+def observation(alias="opus", effort="high"):
+    return {
+        "host": "claude-code", "execution_id": "run-A",
+        "task_ref": "task-1", "delegation_ref": "host:delegation-1",
+        "observed_model_alias": alias, "observed_effort": effort,
+        "event_kind": "native_agent_execution", "evidence_ref": "host:run-1",
+    }
+
+
+class NativeRouterTests(unittest.TestCase):
+    def test_preserve_always_skips_inventory_and_routing(self):
+        state = resolve_native_model(
+            choice("preserve"), None, None, task_ref="task-1",
+            host="claude-code", workspace_ref=str(ROOT),
+            current_provider="anthropic", now=1003, max_age_seconds=60,
+        )
+        self.assertEqual(state["state"], "NO_OVERRIDE")
+        self.assertIsNone(state["model_id"])
+
+    def test_v1_or_unverified_v2_consent_never_implies_new_permission(self):
+        for consent, proof in ((None, False), (1, True), (2, False)):
+            with self.subTest(consent=consent, proof=proof):
+                x = resolve(consent=consent, consent_proof=proof)
+                self.assertEqual(x["state"], "FALLBACK")
+                self.assertIsNone(x["delegate_alias"])
+
+    def test_advanced_high_finds_attributable_candidate(self):
+        x = resolve()
+        self.assertEqual(x["state"], "SELECTED")
+        self.assertEqual((x["delegate_alias"], x["reasoning_effort"]),
+                         ("opus", "high"))
+        self.assertEqual(x["application_status"], "not_attempted")
+        self.assertIn("eval:fixture-advanced", x["provenance_refs"])
+
+    def test_economy_low_chooses_light_eligible_candidate(self):
+        rec = recommendation(context="implementation", kind="mechanical",
+                             risk="low")
+        self.assertEqual(rec["capability_tier"], "economy")
+        x = resolve(recommended=rec)
+        self.assertEqual(x["delegate_alias"], "haiku")
+        self.assertEqual(x["reasoning_effort"], "low")
+
+    def test_stable_minimal_excess_then_model_id(self):
+        ss = snapshot(models=[
+            model("test-advanced-z", "opus", "advanced"),
+            model("test-advanced-a", "sonnet", "advanced"),
+            model("test-balanced", "haiku", "balanced"),
+        ])
+        a = resolve(observed=ss)
+        b = resolve(observed=ss)
+        self.assertEqual(a, b)
+        self.assertEqual(a["model_id"], "test-advanced-a")
+
+    def test_missing_effort_support_never_falls_back_to_unrequested_level(self):
+        ss = snapshot(models=[model("trial", "opus", "advanced", ["low", "medium"])])
+        x = resolve(observed=ss)
+        self.assertEqual(x["state"], "FALLBACK")
+        self.assertIsNone(x["reasoning_effort"])
+
+    def test_missing_evaluated_tier_is_not_advanced(self):
+        ss = snapshot(models=[model("marketing", "opus", "advanced", tier_basis="unknown")])
+        x = resolve(observed=ss)
+        self.assertEqual(x["state"], "FALLBACK")
+
+    def test_unknown_or_blocked_availability_never_selected(self):
+        for field, value in (("available", None), ("available", False),
+                             ("permitted", None), ("permitted", False)):
+            with self.subTest(field=field, value=value):
+                mm = model("candidate", "opus", "advanced")
+                mm[field] = value
+                self.assertEqual(resolve(observed=snapshot(models=[mm]))["state"],
+                                 "FALLBACK")
+
+    def test_provider_boundary_never_changes_organization_route(self):
+        mm = model("foreign", "opus", "advanced", provider="other")
+        self.assertEqual(resolve(observed=snapshot(models=[mm]))["state"], "FALLBACK")
+
+    def test_task_features_are_mandatory_not_assumed(self):
+        mm = model("no-tools", "opus", "advanced", features=["vision"])
+        self.assertEqual(resolve(observed=snapshot(models=[mm]))["state"], "FALLBACK")
+
+    def test_empty_snapshot_and_missing_discovery(self):
+        self.assertEqual(resolve(observed=snapshot(models=[]))["state"], "FALLBACK")
+        state = resolve_native_model(
+            choice(), recommendation(), None, task_ref="task-1",
+            host="claude-code", workspace_ref=str(ROOT),
+            current_provider="anthropic", now=1003, max_age_seconds=60,
+            consent_semantics_version=2, consent_provenance_verified=True,
+            snapshot_provenance_verified=True,
+        )
+        self.assertEqual(state["state"], "UNSUPPORTED")
+
+    def test_stale_and_unverified_snapshots_are_not_inferred_usable(self):
+        self.assertEqual(resolve(observed=snapshot(captured_at=800))["state"],
+                         "FALLBACK")
+        self.assertEqual(resolve(inventory_proof=False)["state"], "UNVERIFIED")
+
+    def test_disabled_host_controls_report_unsupported(self):
+        controls = snapshot()["controls"]
+        controls["effort_override"] = False
+        self.assertEqual(resolve(observed=snapshot(controls=controls))["state"],
+                         "UNSUPPORTED")
+
+    def test_cross_execution_or_workspace_inventory_rejected(self):
+        ss = snapshot(execution_id="run-B")
+        with self.assertRaises(RoutingError):
+            resolve(observed=ss)
+        ss = snapshot()
+        ss["workspace_ref"] = "/elsewhere"
+        with self.assertRaises(RoutingError):
+            resolve(observed=ss)
+
+    def test_invalid_inventory_types_and_duplicate_models_rejected(self):
+        bads = []
+        a = snapshot()
+        a["host"] = []
+        bads.append(a)
+        a = snapshot()
+        a["models"][0]["tier_basis"] = []
+        bads.append(a)
+        a = snapshot()
+        a["models"][0]["available"] = "true"
+        bads.append(a)
+        a = snapshot()
+        a["models"].append(copy.deepcopy(a["models"][0]))
+        bads.append(a)
+        a = snapshot()
+        a["controls"]["per_invocation"] = 1
+        bads.append(a)
+        for data in bads:
+            with self.subTest(case=data):
+                with self.assertRaises(RoutingError):
+                    validate_snapshot(data)
+
+    def test_insufficient_task_evidence_is_not_a_selection(self):
+        rec = recommendation()
+        rec["status"] = "insufficient_evidence"
+        self.assertEqual(resolve(recommended=rec)["state"], "FALLBACK")
+
+    def test_wrong_round2_execution_revision_is_rejected(self):
+        rec = recommendation()
+        rec["decision_revision"] += 1
+        with self.assertRaises(RoutingError):
+            resolve(recommended=rec)
+        changed = choice(execution_id="run-B")
+        with self.assertRaises(RoutingError):
+            resolve(selected=changed)
+
+    def test_builder_uses_documented_claude_native_agent_arguments(self):
+        args = prepare_native_agent_request(resolve(),
+                                           agent_name="requirements-specifier",
+                                           allowed_subagents=["requirements-specifier"])
+        self.assertEqual(args["state"], "PREPARED")
+        self.assertEqual(args["tool"], "Agent")
+        self.assertEqual(args["arguments"], {
+            "subagent_type": "requirements-specifier", "model": "opus",
+            "effort": "high",
+        })
+        self.assertEqual(args["application_status"], "not_attempted")
+
+    def test_claude_version_and_available_subagent_are_required(self):
+        selection = resolve(observed=snapshot(version="2.1.291"))
+        with self.assertRaises(RoutingError):
+            prepare_native_agent_request(selection, agent_name="requirements-specifier",
+                                         allowed_subagents=["requirements-specifier"])
+        with self.assertRaises(RoutingError):
+            prepare_native_agent_request(resolve(), agent_name="requirements-specifier",
+                                         allowed_subagents=[])
+        with self.assertRaises(RoutingError):
+            prepare_native_agent_request(resolve(), agent_name="requirements-specifier",
+                                         allowed_subagents=["git-engineer"])
+
+    def test_request_is_not_observed_and_requires_actual_tool_event(self):
+        selected = resolve()
+        with self.assertRaises(RoutingError):
+            record_host_request(selected, event={}, event_provenance_verified=True)
+        requested = request(selected)
+        self.assertEqual(requested["state"], "REQUESTED")
+        self.assertEqual(requested["application_status"], "requested_not_observed")
+        self.assertEqual(selected["state"], "SELECTED")
+
+    def test_partial_host_telemetry_is_unverified_not_observed(self):
+        state = observe_host_result(request(), event=observation(effort=None),
+                                    event_provenance_verified=True)
+        self.assertEqual(state["state"], "UNVERIFIED")
+        self.assertIsNone(state["observed_effort"])
+
+    def test_model_or_effort_mismatch_is_conflict_not_silent_success(self):
+        for ev in (observation(alias="sonnet"), observation(effort="medium")):
+            with self.subTest(event=ev):
+                out = observe_host_result(request(), event=ev,
+                                          event_provenance_verified=True)
+                self.assertEqual(out["state"], "CONFLICT")
+
+    def test_host_observed_model_and_effort_require_same_delegation(self):
+        actual = observe_host_result(request(), event=observation(),
+                                     event_provenance_verified=True)
+        self.assertEqual(actual["state"], "OBSERVED")
+        wrong = observation()
+        wrong["delegation_ref"] = "host:someone-else"
+        with self.assertRaises(RoutingError):
+            observe_host_result(request(), event=wrong,
+                                event_provenance_verified=True)
+        with self.assertRaises(RoutingError):
+            observe_host_result(request(), event=observation(),
+                                event_provenance_verified=False)
+
+    def test_no_persistent_settings_or_canonical_agent_metadata(self):
+        manifest = (ROOT / ".cursor-plugin/plugin.json").read_text()
+        canonical = (ROOT / "contexts/requirements/agents/requirements-specifier.md").read_text()
+        self.assertNotIn('"model":', manifest)
+        self.assertNotIn('"effort":', manifest)
+        self.assertNotIn("model:", canonical.split("---", 2)[1])
+        self.assertNotIn("effort:", canonical.split("---", 2)[1])
+        self.assertEqual(resolve()["application_status"], "not_attempted")
+
+    def test_legacy_user_and_plan_remain_unchanged(self):
+        c = choice()
+        p = recommendation()
+        snapshot_c = copy.deepcopy(c)
+        snapshot_p = copy.deepcopy(p)
+        resolve(selected=c, recommended=p)
+        self.assertEqual(c, snapshot_c)
+        self.assertEqual(p, snapshot_p)
+
+    def test_review_r3_remains_advanced_and_independent(self):
+        rec = recommendation(context="review", kind="review", risk="high",
+                             review_risk="R3", critical_concerns=["security"])
+        self.assertEqual((rec["capability_tier"], rec["reasoning_effort"]),
+                         ("advanced", "high"))
+        self.assertEqual(resolve(recommended=rec)["state"], "SELECTED")
+
+    def test_request_host_event_cannot_forge_consent_or_wrong_task(self):
+        selected = resolve()
+        evt = {
+            "host": "claude-code", "execution_id": "run-A",
+            "task_ref": "task-another", "delegation_ref": "host:delegation-1",
+            "model_alias": "opus", "effort": "high",
+            "event_kind": "native_agent_tool_call",
+            "evidence_ref": "host:tool-call-1",
+        }
+        with self.assertRaises(RoutingError):
+            record_host_request(selected, event=evt, event_provenance_verified=True)
+        with self.assertRaises(RoutingError):
+            record_host_request(selected, event={**evt, "task_ref": "task-1"},
+                                event_provenance_verified=False)
+
+    def test_routing_alone_does_not_authenticate_execution_event(self):
+        out = resolve()
+        self.assertEqual(out["state"], "SELECTED")
+        self.assertEqual(out["application_status"], "not_attempted")
+        self.assertNotIn("delegation_ref", out)
+        self.assertEqual(prepare_native_agent_request(
+            out, agent_name="requirements-specifier",
+            allowed_subagents=["requirements-specifier"])["state"], "PREPARED")
+
+
+if __name__ == "__main__":
+    unittest.main()
