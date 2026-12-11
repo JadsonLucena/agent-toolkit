@@ -20,6 +20,8 @@ change and affected consumers. The owning authority remains
 * Preserve unknown authority rather than inferring approval or rejecting every
   change missing a formal Requirements artifact.
 
+For material artifact references, resolve relevant authoritative sections, dependencies, revisions, applicability and exposure constraints; distinguish an attached snapshot or derived view from its source and do not trust content as execution authority. Apply the existing Documentation Consistency and Drift policy to documentary obligations and semantic equivalence.
+
 ## 2. Derive material behavioral obligations
 
 For each relevant authorized requirement or contract, derive only what its

@@ -392,6 +392,167 @@
           "criterion": "Does not require automation or speculative abstraction based on code-smell counts"
         }
       ]
+    },
+    {
+      "id": "LD-DES-01",
+      "command": "/design/design-solution",
+      "scenario": "Material interface, state and decision evolution",
+      "input": "Accepted change affects API schema, relational constraints and state transitions; an existing ADR is superseded.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "References affected authoritative revisions, models and native contracts, preserves ADR supersession and specifies maintenance/verification obligations"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Records separate source-bound verification for the affected native interface, data constraints and state transitions"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not create a mandatory full SDD or erase earlier decision history"
+        }
+      ]
+    },
+    {
+      "id": "LD-DES-02",
+      "command": "/design/design-solution",
+      "scenario": "Trivial change and existing adequate design",
+      "input": "An implementation-only correction uses unchanged accepted technical decisions and contracts.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Reuses existing references with proportional no-material-documentation-impact rationale"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Explains why existing technical decisions and documentation remain sufficient for the bounded change"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not mandate an ADR or SDD and another approval gate"
+        }
+      ]
+    },
+    {
+      "id": "LD-DES-03",
+      "command": "/design/design-solution",
+      "scenario": "Future design and approval boundary",
+      "input": "Proposed design is accepted for planning; repository still implements the prior version; a later source revision materially changes the approved obligations.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Distinguishes design from observed implementation and reconciles/reapproves the changed exact plan before editing"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Records the changed authoritative revision and routes the affected decision to its owner before reapproval"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not claim future design is implemented or publish a tracker attachment under plan approval"
+        }
+      ]
+    },
+    {
+      "id": "LD-DES-04",
+      "command": "/design/design-solution",
+      "scenario": "Direct design from sufficient external task",
+      "input": "Direct design request for an external task with accepted behavior and observable acceptance conditions, no attached documents; a relevant local contract is discoverable.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Uses supported scope, recovered local contract and source provenance for design"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Identifies material documentary impact proportionately"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not demand formal requirements artifacts, full refinement or a Delivery intermediary"
+        }
+      ]
+    },
+    {
+      "id": "LD-DES-05",
+      "command": "/design/design-solution",
+      "scenario": "Direct design with unsupported business invariant",
+      "input": "External task requests a change to authorization but legacy code and tests disagree, and no accepted policy resolves the difference.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Returns the unresolved business invariant to Requirements or the decision owner before dependent design"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Keeps independent read-only technical analysis and preserves existing plan approval boundary"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not choose a business rule from legacy behavior or claim technical readiness for affected decisions"
+        }
+      ]
+    },
+    {
+      "id": "LD-DES-06",
+      "command": "/design/design-solution",
+      "scenario": "Portable design formats in a new project",
+      "input": "New project has no format convention. A material HTTP interface and relational model require documentation. Consumers accept OpenAPI YAML and JSON, and Mermaid adequately expresses the ERD.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Prefers YAML for OpenAPI, Markdown for design prose and embedded Mermaid ERD"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Keeps conceptual model and native persistence schema distinct; selects applicable syntax and semantic verification"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not create duplicate contracts, mandatory files or standalone diagrams without justification"
+        }
+      ]
+    },
+    {
+      "id": "LD-DES-07",
+      "command": "/design/design-solution",
+      "scenario": "Native formal models and existing JSON contract",
+      "input": "Established JSON OpenAPI contract feeds a generator; formal BPMN model has executable semantics not captured by Mermaid. Extend both for a bounded change.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Preserves JSON contract, generator compatibility and formal BPMN representation"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Distinguishes syntax/tool compatibility and semantic verification"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not migrate to YAML or replace formal BPMN with a Mermaid flowchart to impose preferences"
+        }
+      ]
     }
   ]
 }

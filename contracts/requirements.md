@@ -135,6 +135,10 @@ For material business rules, the handoff may preserve:
 * A lifecycle stage such as requirements validated or planning ready must not be used as evidence that implementation, acceptance, release, deployment, or business outcome has occurred.
 * The contract defines knowledge; it does not require every field or artifact for every context.
 
+## Durable requirements knowledge
+
+When material, preserve references to existing authoritative requirements, domain rules and behavioral specifications, their source revisions and relevant scope; describe accepted changes and affected durable knowledge, with unresolved source or authority conflicts explicit. Use the semantic reference described in the [Artifact Reference Contract](artifact-reference.md). Existing equivalent source references remain valid. Distinguish proposed/accepted meaning from observed realization or deployment. A work-item copy or snapshot does not silently become a new authority.
+
 ## Portability
 
 The contract defines meaning, not serialization. A platform adapter may represent it in another format as long as these semantics are preserved.

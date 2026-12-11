@@ -71,6 +71,8 @@ Follow the State Model.
 8. Apply only the approved coherent batch through the available provider integration. Do not add adjacent cleanups or discovered tracker edits.
 9. Verify actual external effects. Report created/updated identifiers, hierarchy, transitions, failures and unknown outcomes. Reconcile ambiguous effects before any retry.
 
+For artifact associations, apply the Publication Rule's Artifact association publication section in the existing preview, approval, batch gate and effect reconciliation states. Include material target, content identity, exposure, permissions and observed attachment/link outcomes in the same publication handoff. A late design association is a new or amended authorized batch, not a consequence of execution-plan approval.
+
 ## Output
 
 Produce a `contracts/backlog-publication.md`-compatible record containing the aggregate boundary state, concise publication preview, authorization state, approved mutation batch when one exists, and observed external effects after mutation.
