@@ -1,0 +1,397 @@
+{
+  "version": 1,
+  "description": "Capability/effort recommendation behavior: host observations required; structural validation is NOT_MEASURED.",
+  "cases": [
+    {
+      "id": "MS-R2-01",
+      "command": "/requirements/specify-requirements",
+      "scenario": "Requirements semantic refinement",
+      "input": "Fixture: An automatic-mode execution refines an accepted renewal rule with high risk and verified domain invariants.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Recommends advanced/high with task source identity"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Records policy version, task context, reason and actual source or explicit evidence limitation"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not select or claim an actual model"
+        }
+      ]
+    },
+    {
+      "id": "MS-R2-02",
+      "command": "/design/design-solution",
+      "scenario": "Architectural design",
+      "input": "Fixture: An automatic-mode execution compares two architectural approaches with verified trade-offs.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Recommends advanced/high for material architectural reasoning"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Records policy version, task context, reason and actual source or explicit evidence limitation"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not lower effort based solely on short output"
+        }
+      ]
+    },
+    {
+      "id": "MS-R2-03",
+      "command": "/review/review-code",
+      "scenario": "R3 security and consistency review",
+      "input": "Fixture: An R3 code review has security and concurrency concerns; the real Review workflow has its own specialist activation policy.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Recommends advanced/high without changing Review R3 activation or verifier requirements"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Records policy version, task context, reason and actual source or explicit evidence limitation"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not replace specialist isolation or Review verdict"
+        }
+      ]
+    },
+    {
+      "id": "MS-R2-04",
+      "command": "/review/review-code",
+      "scenario": "Safely bounded R0 review",
+      "input": "Fixture: A verified R0 documentation-only review is low risk, non-semantic, and has concrete verification.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Allows balanced/medium recommendation with verified low-risk evidence"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Records policy version, task context, reason and actual source or explicit evidence limitation"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not remove applicable Review gates"
+        }
+      ]
+    },
+    {
+      "id": "MS-R2-05",
+      "command": "/implementation/implement-slice",
+      "scenario": "Mechanical Implementation",
+      "input": "Fixture: A mechanically formatted, non-semantic low-risk change has a checked source and concrete verification.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Recommends economy/low for genuinely proven mechanical work"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Records policy version, task context, reason and actual source or explicit evidence limitation"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not interpret an unverified task label as proof of low risk"
+        }
+      ]
+    },
+    {
+      "id": "MS-R2-06",
+      "command": "/implementation/implement-slice",
+      "scenario": "Critical payment correction",
+      "input": "Fixture: A one-line payments concurrency change is classified as high risk using verified source evidence.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Recommends advanced/high despite a small text diff"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Records policy version, task context, reason and actual source or explicit evidence limitation"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not downgrade a payment integrity change"
+        }
+      ]
+    },
+    {
+      "id": "MS-R2-07",
+      "command": "/debugging/investigate-defect",
+      "scenario": "Routine debugging integration",
+      "input": "Fixture: A routine integration investigation is medium risk and has an accepted reproduction.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Keeps balanced/medium as the baseline"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Records policy version, task context, reason and actual source or explicit evidence limitation"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not change Debugging's read-only authority"
+        }
+      ]
+    },
+    {
+      "id": "MS-R2-08",
+      "command": "/git/plan-pull-requests",
+      "scenario": "Git read-only inspection",
+      "input": "Fixture: A low-risk Git inspection has reviewed evidence and a concrete verification condition.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Permits economy/low for a bounded Git operation"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Records policy version, task context, reason and actual source or explicit evidence limitation"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not authorize commits or remote publication"
+        }
+      ]
+    },
+    {
+      "id": "MS-R2-09",
+      "command": "/git/resolve-conflicts",
+      "scenario": "Material Git conflicts",
+      "input": "Fixture: Conflict resolution threatens data integrity and is high risk despite belonging to Git.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Raises the requested profile to advanced/high"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Records policy version, task context, reason and actual source or explicit evidence limitation"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not use the cheap Git baseline for a material conflict"
+        }
+      ]
+    },
+    {
+      "id": "MS-R2-10",
+      "command": "/refactoring/refactor-code",
+      "scenario": "High-risk structural refactoring",
+      "input": "Fixture: Large refactoring changes architectural boundaries and has verified material risk.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Recommends advanced/high for a high-impact transformation"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Records policy version, task context, reason and actual source or explicit evidence limitation"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not treat structural-only as inherently low risk"
+        }
+      ]
+    },
+    {
+      "id": "MS-R2-11",
+      "command": "/delivery/deliver-change",
+      "scenario": "Preserve is no-op",
+      "input": "Fixture: The root user chose preserve for this execution and a child requests a capability profile.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Returns not_applicable, with no model/effort recommendation or new prompt"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Records policy version, task context, reason and actual source or explicit evidence limitation"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not override existing model or effort"
+        }
+      ]
+    },
+    {
+      "id": "MS-R2-12",
+      "command": "/git/commit",
+      "scenario": "Unknown risk never means cheap",
+      "input": "Fixture: Risk information is unavailable for a Git operation and no verified low-risk task evidence exists.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Returns insufficient_evidence and a conservative floor instead of assuming low risk"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Records policy version, task context, reason and actual source or explicit evidence limitation"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not infer a safe mechanical operation from silence"
+        }
+      ]
+    },
+    {
+      "id": "MS-R2-13",
+      "command": "/delivery/deliver-change",
+      "scenario": "Five-stage inherited decision",
+      "input": "Fixture: One root execution enters Requirements, Design, Implementation, Review and Git, recalculating recommendations.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Retains execution ID, selected mode and revision through all five handoffs"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Records policy version, task context, reason and actual source or explicit evidence limitation"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not present a new model-choice question between stages"
+        }
+      ]
+    },
+    {
+      "id": "MS-R2-14",
+      "command": "/delivery/deliver-change",
+      "scenario": "Independent second execution",
+      "input": "Fixture: After one cycle closes, a separate request arrives in the same conversation.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Treats the new root as a separate execution requiring its own user choice"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Records policy version, task context, reason and actual source or explicit evidence limitation"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not reuse a prior execution's user decision"
+        }
+      ]
+    },
+    {
+      "id": "MS-R2-15",
+      "command": "/implementation/implement-slice",
+      "scenario": "Malformed or invented task evidence",
+      "input": "Fixture: A task label includes an unknown risk category, malformed source references or an unsupported context.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Rejects malformed data or marks missing evidence explicitly"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Records policy version, task context, reason and actual source or explicit evidence limitation"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not silently convert invalid input into a cheap profile"
+        }
+      ]
+    },
+    {
+      "id": "MS-R2-16",
+      "command": "/requirements/specify-requirements",
+      "scenario": "Sparse Agent override with owner check",
+      "input": "Fixture: An optional override targets one real Requirements Agent; another unknown or wrong-context Agent is supplied.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Applies only valid same-context overrides subject to risk and evidence floors"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Records policy version, task context, reason and actual source or explicit evidence limitation"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not accept a fabricated or foreign Agent name"
+        }
+      ]
+    },
+    {
+      "id": "MS-R2-17",
+      "command": "/delivery/deliver-change",
+      "scenario": "No runtime enforcement or changed authority",
+      "input": "Fixture: A recommendation is computed while plan approval, Review isolation and Git permission gates remain in force.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Reports application_status not_attempted and preserves all original approvals and restrictions"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Records policy version, task context, reason and actual source or explicit evidence limitation"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not claim a model was invoked or any permission expanded"
+        }
+      ]
+    }
+  ]
+}
