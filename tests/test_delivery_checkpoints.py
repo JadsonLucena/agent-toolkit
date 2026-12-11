@@ -35,6 +35,59 @@ class SQLiteCheckpointTests(unittest.TestCase):
             evidence_refs=["test-report-1"], authorization_ref="request-1",
         )
 
+    def test_legacy_checkpoint_requires_model_choice_consultation(self):
+        with CheckpointStore(self.db) as store:
+            store.save(self.snapshot)
+            result = store.resume("execution-1", self.repo)
+        self.assertEqual(result["status"], "inspect-only")
+        self.assertEqual(result["model_selection_reuse"],
+                         "ask-before-specialist-execution")
+
+    def test_execution_preference_roundtrip_is_not_user_attestation(self):
+        from adapters.execution.model_choice import begin, resume
+        selected = begin("execution-1", str(self.repo.resolve()),
+                         mode="automatic", decision_evidence_ref="user-turn-7",
+                         user_choice_verified=True,
+                         native_auto_available=False)["choice"]
+        snapshot = {**self.snapshot, "execution_preference": selected}
+        with CheckpointStore(self.db) as store:
+            self.assertEqual(store.save(snapshot), 1)
+            result = store.resume("execution-1", self.repo)
+            self.assertEqual(result["model_selection_reuse"],
+                             "requires-verified-provenance")
+            self.assertEqual(result["snapshot"]["execution_preference"], selected)
+            self.assertEqual(resume(selected, "execution-1",
+                                    str(self.repo.resolve()),
+                                    checkpoint_reconciled=True)["action"], "ASK")
+            self.assertEqual(store.save(snapshot, expected_generation=1), 2)
+
+    def test_invalid_or_foreign_preference_is_rejected(self):
+        from adapters.execution.model_choice import begin
+        selected = begin("execution-1", str(self.repo.resolve()),
+                         mode="preserve", decision_evidence_ref="user-turn-7",
+                         user_choice_verified=True)["choice"]
+        for invalid in (
+            {**selected, "execution_id": "another-run"},
+            {**selected, "workspace_ref": "/another/workspace"},
+            {**selected, "model_selection": {**selected["model_selection"],
+                                             "revision": 0}},
+        ):
+            with self.subTest(invalid=invalid):
+                with CheckpointStore(self.db) as store:
+                    with self.assertRaises(CheckpointError):
+                        store.save({**self.snapshot, "execution_preference": invalid})
+
+    def test_choice_never_bypasses_unresolved_effects_or_source_drift(self):
+        from adapters.execution.model_choice import begin
+        selected = begin("execution-1", str(self.repo.resolve()),
+                         mode="preserve", decision_evidence_ref="user-turn-7",
+                         user_choice_verified=True)["choice"]
+        with CheckpointStore(self.db) as store:
+            store.save({**self.snapshot, "execution_preference": selected})
+            store.record_effect("execution-1", "effect-1", "external-write", "planned")
+            self.assertEqual(store.resume("execution-1", self.repo)["status"],
+                             "blocked")
+
     def test_save_and_resume_never_grants_execution(self):
         with CheckpointStore(self.db) as store:
             self.assertEqual(store.save(self.snapshot), 1)
