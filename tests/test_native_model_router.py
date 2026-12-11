@@ -1,4 +1,4 @@
-"""Round 3 pure native-first model-routing contract tests (not host runtime)."""
+"""Pure native-first model-routing contract tests (not host runtime)."""
 from __future__ import annotations
 
 import copy

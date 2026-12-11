@@ -1,4 +1,4 @@
-"""Pure, vendor-neutral task capability recommendations (Round 2).
+"""Pure, vendor-neutral task capability recommendations.
 
 No provider lookup, host model selection, invocation or effort override.
 Only load_reference_policy/discover_canonical_agents perform local reads.
@@ -198,7 +198,7 @@ def resolve_profile(choice: dict, *, context: str, policy: dict,
     try:
         selected = validate_choice(choice)
     except (ChoiceError, TypeError) as exc:
-        raise PolicyError("invalid Round 1 execution choice") from exc
+        raise PolicyError("invalid execution choice") from exc
     if selected["model_selection"]["status"] != "active":
         raise PolicyError("execution choice is not active")
     if type(context) is not str or context not in CONTEXTS:

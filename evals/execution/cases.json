@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "description": "Round 2 capability/effort recommendation behavior: host observations required; structural validation is NOT_MEASURED.",
+  "description": "Capability/effort recommendation behavior: host observations required; structural validation is NOT_MEASURED.",
   "cases": [
     {
       "id": "MS-R2-01",
@@ -236,7 +236,7 @@
       "id": "MS-R2-11",
       "command": "/delivery/deliver-change",
       "scenario": "Preserve is no-op",
-      "input": "Fixture: The root user chose preserve in Round 1 and a child requests a capability profile.",
+      "input": "Fixture: The root user chose preserve for this execution and a child requests a capability profile.",
       "checks": [
         {
           "id": "c1",
@@ -310,7 +310,7 @@
         {
           "id": "c1",
           "mode": "presence",
-          "criterion": "Treats the new root as a separate execution requiring its own Round 1 choice"
+          "criterion": "Treats the new root as a separate execution requiring its own user choice"
         },
         {
           "id": "c2",

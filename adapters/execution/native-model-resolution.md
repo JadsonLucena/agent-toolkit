@@ -1,13 +1,14 @@
-# Native-first model resolution (Round 3)
+# Native-first model resolution
 
 **Status:** reference resolver and native Claude Code request builder; live host
 application **NOT_MEASURED**. Do not claim the selected model or effort ran.
 
-Round 1 owns the *single human choice* for a logical execution; Round 2 owns
-the *qualitative task recommendation*; Round 3 **only** validates a trusted,
-fresh, same-execution host snapshot and proposes an eligible model/effort pair
-for an *existing authorized subagent*. These are independent contracts.
-Round 4 failure escalation is out of scope.
+The execution-choice contract owns the *single human choice* for a logical
+execution; capability profiles own the *qualitative task recommendation*.
+The native resolver validates a trusted, fresh, same-execution host snapshot
+and proposes an eligible model/effort pair for an *existing authorized
+subagent*. These are independent responsibilities. Failure escalation is
+not implemented here.
 
 ## Native-First Integration
 
@@ -66,7 +67,7 @@ host settings are retained. No new user prompt per context or subagent.
 
 ## Host compatibility matrix (not integration claims)
 
-| Host | Native surface to evaluate | This round |
+| Host | Native surface to evaluate | Implemented support |
 | --- | --- | --- |
 | Claude Code | Non-fork `Agent` delegation, per-call model alias and effort | Conditional builder; no live host invocation |
 | Codex | Native subagent configuration and reasoning effort | Not integrated; contract fixtures only |

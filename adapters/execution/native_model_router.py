@@ -1,6 +1,6 @@
-"""Native-first, deterministic model resolution (Round 3).
+"""Native-first, deterministic model resolution.
 
-Consumes separately established Round 1 human consent, Round 2 recommendation
+Consumes separately established execution consent, capability recommendation
 and a trusted *host* snapshot. Pure functions: no host calls, files, network,
 model invocation, credentials or persistent host configuration. Caller remains
 responsible for validating source provenance and actual tool-event identity.
@@ -178,7 +178,7 @@ def resolve_native_model(choice, recommendation, snapshot=None, *,
     if consent_semantics_version != 2 or consent_provenance_verified is not True:
         return _result("FALLBACK", "legacy_or_unverified_v2_consent", selected)
     if (type(recommendation) is not dict or set(recommendation) != _RECOMMENDATION):
-        raise RoutingError("malformed Round 2 recommendation")
+        raise RoutingError("malformed capability recommendation")
     if (recommendation["execution_ref"] != selected["execution_id"]
             or recommendation["decision_revision"] != selected["model_selection"]["revision"]):
         raise RoutingError("stale or cross-execution recommendation")

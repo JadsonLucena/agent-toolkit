@@ -114,21 +114,21 @@ session or new global contract is implied.
 
 ## Execution-Scoped Model Preference
 
-Round 3 adds an optional [native-only host resolution contract](adapters/execution/native-model-resolution.md):
+An optional [native-only host resolution contract](adapters/execution/native-model-resolution.md):
 trusted, fresh host capability snapshots are filtered against independent
-Round 2 task requirements; eligible candidates may be **requested** via
+evidence-backed task capability requirements; eligible candidates may be **requested** via
 documented per-invocation host controls. Request, observed execution and
 partial telemetry are distinct evidence states. A pure Claude Code Agent
 parameter builder is provided, not a replacement runtime. No consumer or
 global configuration mutation, Agent duplication, manifest override,
 permission expansion or workaround for unsupported host behavior is allowed.
 
-Round 2 adds optional [capability profiles](adapters/execution/README.md)
+Optional [capability profiles](adapters/execution/README.md)
 for deterministic, evidence-sensitive **recommendations** per task. The
 reference JSON and pure resolver live in `adapters/execution/`, not in
 canonical Agent frontmatter, Rules, or the approved Design Plan. Selecting a
 qualitative tier/effort is not selecting, applying, or observing a host
-model; host integration belongs to later rounds. Review's existing R0–R3
+model; actual host application requires independent runtime evidence. Review's existing R0–R3
 activation and independence requirements remain separately authoritative.
 
 

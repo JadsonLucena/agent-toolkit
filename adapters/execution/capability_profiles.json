@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "policy_version": "1",
-  "description": "Round 2 reference preferences only; never a host model or effort override.",
+  "description": "Reference preferences only; never a host model or effort override.",
   "contexts": {
     "requirements": {
       "capability_tier": "advanced",
