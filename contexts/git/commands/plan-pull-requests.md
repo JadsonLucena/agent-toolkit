@@ -11,6 +11,8 @@ Plan one or more coherent pull-request boundaries for a larger change before imp
 
 ## Invocation
 
+Resolve the [execution-scoped model choice](../../../contracts/execution-preference.md) at a new root invocation; a verified child handoff inherits the same choice without re-prompting. This preference does not authorize operations.
+
 Use when a feature, defect, migration, refactor, use-case slice, Product Slice, work item, or other change may require more than one review unit.
 
 Invocation authorizes read-only analysis and PR-boundary planning. It does not authorize implementation or repository mutation.

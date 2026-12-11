@@ -11,6 +11,8 @@ Create a remote pull request using a verified head/base, truthful description, r
 
 ## Invocation
 
+Resolve the [execution-scoped model choice](../../../contracts/execution-preference.md) at a new root invocation; a verified child handoff inherits the same choice without re-prompting. This preference does not authorize operations.
+
 **Before any remote action:** An explicit PR-creation request may include **only the necessary initial non-force publication of its unpublished source branch** to the verified hosting remote. Confirm the user did not prohibit push, branch and remote are unambiguous, the destination ref is absent, and Git/host policy permits it. Stop on missing permission or any existing divergent remote ref. Do not infer force-push, merge, release or deployment authority. Apply the Git-owned remote authorization invariant before acting.
 
 Use only when remote pull-request creation is explicitly requested, with or without prior Delivery. Reconcile current evidence, scope, restrictions and blockers under the Git-owned workflow. **Before creating either a ready PR or a Draft**, require passing applicable tests/lint and complete Code Review `PASS` for the exact final head/base. This request authorizes the missing separate read-only `/review/review-code` evaluation (`review_profile=advisory`) without a second authorization. Consume contract-eligible evidence under `contracts/review-evidence.md`; a bare PASS or missing, failed, stale, or incomplete material evidence blocks creation. Route unresolved findings to their owner for correction and fresh review. Git does not perform Review internals.

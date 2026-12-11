@@ -11,6 +11,8 @@ Coordinate a change from Requirements and backlog through Design, Implementation
 
 ## Invocation
 
+Resolve the [execution-scoped model choice](../../../contracts/execution-preference.md) at a new root invocation; a verified child handoff inherits the same choice without re-prompting. This preference does not authorize operations.
+
 Select the Delivery Coordinator and its cross-context workflow.
 
 * An explicit feedback request without a delivery target routes only the read-only `assess-feedback` capability.
