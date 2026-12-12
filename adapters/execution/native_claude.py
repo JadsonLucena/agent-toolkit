@@ -57,6 +57,7 @@ def prepare_native_agent_request(selection, *, agent_name, allowed_subagents,
     if (fresh["source_kind"] != "host_observed"
             or fresh["host"] != "claude-code"
             or fresh["execution_id"] != selection["execution_id"]
+            or fresh["workspace_ref"] != selection.get("workspace_ref")
             or fresh["snapshot_ref"] != selection["snapshot_ref"]
             or fresh["host_version"] != selection["host_version"]
             or now < fresh["captured_at"]

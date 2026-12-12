@@ -337,6 +337,38 @@ class NativeRouterTests(unittest.TestCase):
             allowed_subagents=["agent-toolkit:requirements-specifier"])
         self.assertEqual(valid["state"], "PREPARED")
 
+    def test_pre_dispatch_rejects_workspace_drift_and_missing_binding(self):
+        selected = resolve()
+        self.assertEqual(selected["workspace_ref"], str(ROOT))
+        agent = "requirements-specifier"
+        allowed = [agent]
+
+        # Unchanged execution and snapshot IDs must not authorize another
+        # workspace's permission or capability evidence.
+        other_workspace = snapshot()
+        other_workspace["workspace_ref"] = "/elsewhere"
+        with self.assertRaises(RoutingError):
+            prepare_native_agent_request(
+                selected, agent_name=agent, allowed_subagents=allowed,
+                current_snapshot=other_workspace)
+
+        missing_binding = copy.deepcopy(selected)
+        missing_binding.pop("workspace_ref")
+        with self.assertRaises(RoutingError):
+            prepare_native_agent_request(
+                missing_binding, agent_name=agent, allowed_subagents=allowed)
+
+        changed_binding = copy.deepcopy(selected)
+        changed_binding["workspace_ref"] = "/elsewhere"
+        with self.assertRaises(RoutingError):
+            prepare_native_agent_request(
+                changed_binding, agent_name=agent, allowed_subagents=allowed)
+
+        self.assertEqual(
+            prepare_native_agent_request(
+                selected, agent_name=agent, allowed_subagents=allowed)["state"],
+            "PREPARED")
+
     def test_pre_dispatch_eligibility_recheck_blocks_disallowed_candidate(self):
         chosen = resolve()
         old = snapshot()
