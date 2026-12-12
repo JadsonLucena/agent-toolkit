@@ -212,5 +212,8 @@ Foundational references used to shape this rule include:
 * Ivar Jacobson, Ian Spence, and Kurt Bittner, *Use-Case 2.0*.
 * Alberto Bacchelli and Christian Bird (2013), *Expectations, Outcomes, and Challenges of Modern Code Review*.
 * Google Engineering Practices, *Small CLs* and *Writing Good CL Descriptions*.
+* DORA, [Working in small batches](https://dora.dev/capabilities/working-in-small-batches/), [Continuous integration](https://dora.dev/capabilities/continuous-integration/), and [Continuous delivery](https://dora.dev/capabilities/continuous-delivery/).
+
+DORA connects small changes and frequent integration with rapid feedback and safer delivery. An integrated PR alone does not establish deployability, actual deployment, or validated product outcomes.
 
 These references inform reviewability and flow principles; the numeric size ranges in this rule remain heuristics for local calibration, not universal laws.
