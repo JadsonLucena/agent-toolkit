@@ -189,5 +189,8 @@ Foundational references used to shape this rule include:
 * Ivar Jacobson, Ian Spence, and Kurt Bittner (2011), *Use-Case 2.0: The Guide to Succeeding with Use Cases*.
 * Bill Wake (2003), *INVEST in Good Stories, and SMART Tasks*.
 * Donald Reinertsen (2009), *The Principles of Product Development Flow*.
+* DORA, [Working in small batches](https://dora.dev/capabilities/working-in-small-batches/).
+
+DORA relates small-batch planning to INVEST and rapid feedback, providing empirical context for the existing slicing guidance.
 
 User-story, INVEST, story-mapping, and slicing guidance remains diagnostic and optional unless the surrounding project explicitly adopts those practices.
