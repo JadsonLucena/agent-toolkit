@@ -81,8 +81,11 @@ The resolver does not change the execution-choice schema or checkpoint persisten
   supported host provides actual dispatch/model evidence. Unknown is not PASS.
 - Review team size, selection R0–R3, isolated verification, the sole Review
   verdict, budgets and operation-specific Git/plan permissions are untouched.
-- Host model discovery, tier-to-model mapping, actual invocation control,
-  price/latency optimization and failure escalation require separate mechanisms.
+- The optional [native resolver](native-model-resolution.md) validates
+  caller-authenticated host snapshots and prepares conditional native Claude
+  Code delegation parameters. It does not invoke a model or write settings.
+  Actual host discovery/application, cost/latency optimization and escalation
+  are not proved by this code; failure escalation is a separate mechanism.
 
 Do not inject the whole policy into every Agent's instructions. Retrieve the
 small applicable profile only when the authorized task needs a recommendation.

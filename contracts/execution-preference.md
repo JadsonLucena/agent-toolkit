@@ -43,3 +43,13 @@ optional checkpoints: it does not change `revision`, prompt again, add a
 model override or update the approved Design Plan. In `preserve`, no
 recommendation is applicable. Host application remains unverified unless
 observed independently.
+
+## Native delegation
+
+An explicit `automatic` choice permits requesting an eligible model and
+effort for the task through documented, supported native host controls. The
+originating human decision and same-execution handoff must have verified
+provenance. A checkpoint or resolver output alone is not consent or evidence
+of execution. See [Native-first model resolution](../adapters/execution/native-model-resolution.md).
+`preserve` forbids a new override. No additional provider, source/Git/plan,
+budget or operational authority is granted.
