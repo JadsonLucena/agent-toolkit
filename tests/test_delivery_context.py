@@ -109,15 +109,26 @@ class DeliveryContextTests(unittest.TestCase):
 
     def test_review_publication_and_draft_gates_survive(self):
         skill = doc(SKILL)
-        for marker in ("authorized tests/lint", "request Code Review through Review",
-                       "advisory ", "no remote PR (including Draft)",
+        for marker in ("authorized tests/lint", "review-change/SKILL.md",
+                       "contracts/review-evidence.md", "exact final head/base and full diff",
+                       "stop before any PR-purpose push", "before remote PR creation (including Draft)",
                        "pr-prepared", "pr-created", "post-PR checks"):
             self.assertIn(marker, skill)
         self.assertIn("review_profile=advisory", doc(RULE))
+        for transition in ("T06", "T08"):
+            row = next(line for line in doc(TRANSITIONS).splitlines()
+                       if line.startswith(f"| {transition} |"))
+            self.assertIn("push", row)
+            self.assertIn("PR creation", row)
 
     def test_advisory_review_does_not_claim_attested_independence(self):
         skill, rule = doc(SKILL), doc(RULE)
-        self.assertIn("An `advisory` review may be self-performed", rule)
+        advisory = next(line for line in rule.splitlines()
+                        if "An `advisory` review may run in the author session" in line)
+        for marker in ("must execute", "review-change/SKILL.md", "contracts/review-evidence.md",
+                       "not coverage or source investigation", "actually separate reviewer session"):
+            self.assertIn(marker, advisory)
+        self.assertNotIn("An `advisory` review may be self-performed", rule)
         self.assertIn("externally attested `gate`", rule)
         self.assertNotIn("independent Code Review", skill + rule)
         self.assertNotIn("independent Review", skill + rule)

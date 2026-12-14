@@ -7,7 +7,7 @@ description: "Create a remote pull request after verified checks and review; whe
 
 ## Intent
 
-Create a remote pull request using a verified head/base, truthful description, repository template/conventions and explicit readiness state. Publish the intended source branch first only when needed and permitted by the Git-owned remote authorization invariant.
+Create a remote pull request using a verified head/base, truthful description, repository template/conventions and explicit readiness state. Publish the intended source branch only after the Pre-Creation Quality Gate passes, when needed and permitted by the Git-owned remote authorization invariant.
 
 ## Invocation
 
@@ -15,7 +15,7 @@ Resolve the [execution-scoped model choice](../../../contracts/execution-prefere
 
 **Before any remote action:** An explicit PR-creation request may include **only the necessary initial non-force publication of its unpublished source branch** to the verified hosting remote. Confirm the user did not prohibit push, branch and remote are unambiguous, the destination ref is absent, and Git/host policy permits it. Stop on missing permission or any existing divergent remote ref. Do not infer force-push, merge, release or deployment authority. Apply the Git-owned remote authorization invariant before acting.
 
-Use only when remote pull-request creation is explicitly requested, with or without prior Delivery. Reconcile current evidence, scope, restrictions and blockers under the Git-owned workflow. **Before creating either a ready PR or a Draft**, require passing applicable tests/lint and complete Code Review `PASS` for the exact final head/base. This request authorizes the missing separate read-only `/review/review-code` evaluation (`review_profile=advisory`) without a second authorization. Consume contract-eligible evidence under `contracts/review-evidence.md`; a bare PASS or missing, failed, stale, or incomplete material evidence blocks creation. Route unresolved findings to their owner for correction and fresh review. Git does not perform Review internals.
+Use only when remote pull-request creation is explicitly requested, with or without prior Delivery. Reconcile current evidence, scope, restrictions and blockers under the Git-owned workflow. **Before any PR-purpose push and before creating either a ready PR or a Draft**, satisfy the Pre-Creation Quality Gate in `contexts/git/rules/pull-request.md`. This request authorizes the missing Review-owned, read-only `/review/review-code` evaluation (`review_profile=advisory`) without a second authorization. Consume contract-eligible evidence under `contracts/review-evidence.md`; a bare PASS or missing, failed, stale, or incomplete material evidence blocks both operations. Route unresolved findings to their owner for correction and fresh review. Git does not perform Review internals.
 
 Readiness, draft, and gate claims are the Pre-Creation Quality Gate in `contexts/git/rules/pull-request.md`. Execute that decision through `contexts/git/skills/manage-pull-request/SKILL.md` in `create` mode. Check discovery stays in `contexts/git/rules/git.md`. This invocation does not authorize a description that claims gate when that rule does not.
 
@@ -62,4 +62,4 @@ This command authorizes remote PR creation, the necessary read-only checks, and 
 
 It does not authorize creating commits, updating existing remote refs, force-pushing, rewriting history, changing the implementation, changing the remote or source repository, assigning reviewers, applying labels or milestones, enabling auto-merge, merging, closing an existing PR, deleting branches, releasing or deploying unless separately authorized. A push explicitly prohibited by the user is never inferred from a PR request.
 
-Do not create **any** pull request, including Draft, when `contexts/git/rules/pull-request.md` does not allow that publication. Do not claim gate in the description unless that rule says the gate is satisfied.
+Do not push to open a PR or create **any** pull request, including Draft, when `contexts/git/rules/pull-request.md` does not allow that publication. Report the blocker. Do not claim gate in the description unless that rule says the gate is satisfied.

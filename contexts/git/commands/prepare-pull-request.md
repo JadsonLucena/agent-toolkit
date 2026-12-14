@@ -15,7 +15,7 @@ Resolve the [execution-scoped model choice](../../../contracts/execution-prefere
 
 Use when a branch or diff is intended for review and needs to be reconciled with its objective, repository conventions, PR template, tests/evidence, and reviewability constraints.
 
-Invocation authorizes read-only repository inspection and non-destructive project verification when available, including discovery of effective hooks/CI, execution of missing authorized lint/tests and established coverage checks, and reconciliation of independent code-review evidence. It does not authorize remote PR creation or modification. Preparation may report missing evidence as a local `draft`/`blocked` state, but neither ready nor Draft remote PR may be created until all applicable pre-creation checks and Code Review have passed.
+Invocation authorizes read-only repository inspection and non-destructive project verification when available, including discovery of effective hooks/CI, execution of missing authorized lint/tests and established coverage checks, and reconciliation of contract-eligible Code Review evidence under `contracts/review-evidence.md`. Advisory does not require a separate reviewer session or gate attestation; a gate claim still requires both. It does not authorize push or remote PR creation or modification. Preparation may report missing evidence as a local `draft`/`blocked` state, but PR-purpose push and remote PR creation (ready or Draft) require the Pre-Creation Quality Gate in `contexts/git/rules/pull-request.md` to pass first.
 
 ## Uses
 
@@ -35,7 +35,7 @@ Invocation authorizes read-only repository inspection and non-destructive projec
 * Intended base or repository workflow evidence from which it can be determined.
 * Optional PR Boundary or prior PR plan.
 * Optional requirement, rule, use case, scenario, work item, defect, or slice references.
-* Optional independent code-review evidence and identity/coverage for the intended change.
+* Optional contract-eligible Code Review evidence, including the actual review profile, target identity and coverage.
 * Optional completed test/verification evidence, effective hook and CI information, and corresponding code revision/scope.
 
 ## Output
@@ -48,7 +48,7 @@ A PR preparation result containing:
 * the applicable repository PR template source, or explicit fallback decision;
 * proposed PR title;
 * complete PR description based on the final diff;
-* observed independent Code Review status/coverage/identity and applicable tests/lint evidence;
+* observed Code Review verdict/profile, target identity, coverage and applicable tests/lint evidence;
 * effective hooks/CI evidence, required checks discovered, and explicitly executed missing checks;
 * observed tests/checks and their results;
 * unexecuted, failed, or blocked verification;

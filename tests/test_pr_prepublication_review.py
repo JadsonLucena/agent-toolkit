@@ -25,15 +25,21 @@ class PrPrepublicationReviewTests(unittest.TestCase):
         rule = read("contexts/git/rules/pull-request.md")
         gate = rule.split("## Pre-Creation Quality Gate", 1)[1].split("## Template Precedence", 1)[0]
         for expected in (
-            "Before creating any remote pull request, including a Draft",
+            "Before any remote publication to open a PR",
+            "first non-force topic-branch push",
+            "before creating any remote PR, including a Draft",
+            "contexts/review/skills/review-change/SKILL.md",
+            "contracts/review-evidence.md",
+            "implementation evidence, not a Code Review verdict",
+            "request to review and open a PR does not satisfy this floor",
             "passing applicable project tests and lint",
             "review_status=PASS",
             "complete coverage",
             "exact intended head/base",
-            "Missing, failed, incomplete, stale or uncorroborated evidence blocks remote creation",
+            "Missing, failed, incomplete, stale or uncorroborated evidence blocks both the PR-purpose push and remote creation",
             "Do not publish a Draft to bypass",
             "same explicit PR-creation request authorizes requesting",
-            "read-only Review evaluation",
+            "Review-owned, read-only evaluation",
             "Local preparation is allowed without this floor",
         ):
             with self.subTest(expected=expected):
@@ -44,7 +50,7 @@ class PrPrepublicationReviewTests(unittest.TestCase):
         command = read("contexts/git/commands/create-pull-request.md")
         skill = read("contexts/git/skills/manage-pull-request/SKILL.md")
         workflow = skill.split("```mermaid", 1)[1].split("```", 1)[0]
-        self.assertIn("Before creating either a ready PR or a Draft", command)
+        self.assertIn("Before any PR-purpose push and before creating either a ready PR or a Draft", command)
         self.assertIn("without a second authorization", command)
         self.assertIn('Verify --> ReviewCheck', workflow)
         self.assertIn('ReviewCheck -->|Missing or stale| RequestReview["Review: request read-only Review-owned evaluation (advisory)"]', workflow)
@@ -58,6 +64,12 @@ class PrPrepublicationReviewTests(unittest.TestCase):
         self.assertIn('ExistingPR -->|none| InspectDiff', workflow)
         self.assertNotIn('ExistingPR -->|none| Gate', workflow)
         self.assertIn('Gate -->|create: passed pre-publication checks and Review;', workflow)
+        self.assertIn('PrePublishPlanGate -->|No| Blocked', workflow)
+        self.assertIn('PrePublishPlanGate -->|Yes| EnsureHead', workflow)
+        self.assertIn('FinalPlanGate -->|No| Blocked', workflow)
+        self.assertIn('FinalPlanGate -->|Yes| CreateRemotePR', workflow)
+        self.assertIn("The author's tests, lint, coverage and implementation-time diff reread do not satisfy", skill)
+        self.assertIn("neither does a chat PASS or a to-do/plan line", skill)
 
     def test_delivery_and_git_checks_protect_draft_publication(self):
         git_rule = read("contexts/git/rules/git.md")
@@ -66,7 +78,30 @@ class PrPrepublicationReviewTests(unittest.TestCase):
         self.assertIn("including Draft", git_rule)
         self.assertIn("remote Draft PR", delivery_rule)
         self.assertIn("same mandatory pre-publication tests/lint and Code Review", delivery_rule)
-        self.assertIn("no remote PR (including Draft)", delivery_skill)
+        self.assertIn("stop before any PR-purpose push", delivery_skill)
+        self.assertIn("before remote PR creation (including Draft)", delivery_skill)
+        self.assertIn("before the push", git_rule)
+        self.assertIn("never retroactively authorize the push", git_rule)
+        self.assertIn("Missing or invalid evidence blocks both operations", git_rule)
+        self.assertNotIn("pre-PR checks/review remain mandatory at creation", git_rule)
+        agent = read("contexts/git/agents/git-engineer.md")
+        self.assertIn("Block PR-purpose push and remote Draft or ready creation", agent)
+
+    def test_prepare_accepts_advisory_without_claiming_gate_independence(self):
+        command = read("contexts/git/commands/prepare-pull-request.md")
+        invocation = command.split("## Invocation", 1)[1].split("## Uses", 1)[0]
+        inputs = command.split("## Inputs", 1)[1].split("## Output", 1)[0]
+        output = command.split("## Output", 1)[1].split("## Boundary", 1)[0]
+        self.assertNotIn("independent code-review evidence", command.lower())
+        self.assertNotIn("independent code review status", command.lower())
+        self.assertIn("contracts/review-evidence.md", invocation)
+        self.assertIn("Advisory does not require a separate reviewer session or gate attestation", invocation)
+        self.assertIn("a gate claim still requires both", invocation)
+        self.assertIn("PR-purpose push and remote PR creation (ready or Draft)", invocation)
+        self.assertIn("Pre-Creation Quality Gate", invocation)
+        self.assertIn("does not authorize push", invocation)
+        self.assertIn("actual review profile, target identity and coverage", inputs)
+        self.assertIn("Code Review verdict/profile, target identity, coverage", output)
 
     def test_optional_adapter_no_longer_publishes_unsigned_drafts(self):
         adapter = read("adapters/github/guarded_pr.py")
