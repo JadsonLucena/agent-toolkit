@@ -1,13 +1,13 @@
 ---
 name: publish-backlog
-description: "Preview and publish a ready backlog to an external work tracker after aggregate scope reconciliation and explicit approval of the presented mutation batch."
+description: "Preview and publish a ready backlog or work-item/PR associations to an external tracker after scope reconciliation and explicit batch approval."
 ---
 
 # Publish Backlog
 
 ## Intent
 
-Prepare a concise pre-publication review for a ready backlog and, only after explicit approval of that exact semantic batch, publish the approved operations to an external tracker.
+Prepare a concise pre-publication review for a ready backlog or scoped work-item/PR association and, only after explicit approval of that exact semantic batch, publish the approved operations to an external tracker.
 
 ## Invocation
 
@@ -30,7 +30,7 @@ A mutation may proceed only after the user or authorized decision-maker explicit
 
 ## Inputs
 
-* Ready backlog/work items and source traceability.
+* Ready backlog/work items and source traceability, or a scoped association-only handoff under the Backlog Publication Contract.
 * Original and Current Change Boundary when available.
 * Material scope decisions and discovery classifications.
 * Target external tracker/project and existing item state when updating.

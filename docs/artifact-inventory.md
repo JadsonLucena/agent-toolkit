@@ -12,8 +12,8 @@ This is the exhaustive declared inventory of canonical Rules, Skills, Commands, 
 | Requirements | `skills/requirements-definition/SKILL.md` | Skill | Transform supported needs into verifiable requirement definitions at the required rigor |
 | Requirements | `skills/example-discovery/SKILL.md` | Skill | Discover domain examples, counterexamples, boundaries, and questions before test automation |
 | Requirements | `skills/requirements-validation/SKILL.md` | Skill | Read-only, risk-proportional validation and cross-artifact consistency analysis |
-| Requirements | `skills/backlog-planning/SKILL.md` | Skill | Build or refine traceable planning items while preserving source semantics |
-| Requirements | `skills/backlog-publication/SKILL.md` | Skill | Reconcile aggregate scope, present a concise publication preview, apply only an approved tracker batch, and verify effects |
+| Requirements | `skills/backlog-planning/SKILL.md` | Skill | Build or refine traceable, prioritized and dependency-aware planning items while preserving source semantics |
+| Requirements | `skills/backlog-publication/SKILL.md` | Skill | Reconcile aggregate scope, preview and apply approved tracker batches including work-item/PR relationships, and verify effects |
 | Requirements | `commands/specify-and-plan-change.md` | Command | Route the minimum necessary Requirements capabilities toward validated planning; specialist orchestration remains with agents |
 | Requirements | `commands/elicit-requirements.md` | Command | Start requirements discovery |
 | Requirements | `commands/specify-requirements.md` | Command | Start formal requirement definition |
@@ -74,7 +74,7 @@ This is the exhaustive declared inventory of canonical Rules, Skills, Commands, 
 | Git | `skills/determine-semantic-version/SKILL.md` | Skill | Compatibility analysis, version-policy evaluation, and evidence-backed semantic-version recommendation |
 | Git | `skills/manage-branch-work/SKILL.md` | Skill | Branch, synchronization, integration, and worktree decision and verification workflow |
 | Git | `skills/resolve-merge-conflicts/SKILL.md` | Skill | Three-way intent reconstruction, reconciliation, authorized patching and integrated-behavior verification |
-| Git | `skills/manage-pull-request/SKILL.md` | Skill | Plan, prepare, and explicitly create coherent pull requests with scoped authorization |
+| Git | `skills/manage-pull-request/SKILL.md` | Skill | Plan, prepare, and explicitly create coherent pull requests with scoped authorization and verified work-item association handoffs |
 | Git | `commands/commit.md` | Command | Start explicitly requested semantic commit creation |
 | Git | `commands/determine-semantic-version.md` | Command | Start semantic-version analysis without release mutation |
 | Git | `commands/plan-pull-requests.md` | Command | Plan coherent PR boundaries without repository mutation |

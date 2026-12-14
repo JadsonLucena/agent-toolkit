@@ -34,7 +34,7 @@ This command selects the Backlog Planner and the `build` mode of the backlog-pla
 
 ## Output
 
-Traceable work items with coherent intent, `change_boundary_ref` when applicable, acceptance evidence, dependencies, risks, assumptions, blockers, readiness, and closure findings.
+Traceable work items with coherent intent, `change_boundary_ref` when applicable, acceptance evidence, supported priorities, dependency conditions, feasible ordering/parallel eligibility, risks, assumptions, blockers, readiness, and closure findings under the Work Item Contract.
 
 ## Boundary
 

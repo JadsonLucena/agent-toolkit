@@ -59,7 +59,7 @@ Maintain, when relevant:
 * Code Review verdict and profile (`advisory` or `gate`), target identity, coverage, required execution/investigation evidence, and known gaps;
 * title and description;
 * readiness: `ready`, `draft`, or `blocked`;
-* remote PR identity and verified state after creation.
+* remote PR identity and verified state after creation or discovery, supported work-item mapping and association handoff state under the PR Rule.
 
 Before selecting a remote action, reconcile available earlier handoffs (including
 Delivery) with the actual current diff, accepted Change/PR Boundary, relevant
@@ -125,24 +125,27 @@ flowchart TD
     CreationGate["Remote Creation Safety in pull-request.md"]
 
     CreationGate -->|blocked| Blocked
-    CreationGate -->|authorized and publishable| PrePublishPlanGate{"Current plan/provenance, exact head/base, checks/Review and publication authority?"}
+    CreationGate -->|authorized and publishable| PrePublishPlanGate{"Current plan/provenance, exact head/base, checks/Review, publication authority and Work-item traceability preflight?"}
     PrePublishPlanGate -->|No| Blocked
     PrePublishPlanGate -->|Yes| EnsureHead["Verify or conditionally publish source branch"]
     EnsureHead --> VerifyRemoteHead["Confirm exact remote head/base SHA"]
-    VerifyRemoteHead --> FinalPlanGate{"Current plan/provenance, exact remote refs, checks/Review and creation authority?"}
+    VerifyRemoteHead --> FinalPlanGate{"Current plan/provenance, exact remote refs, checks/Review, creation authority and Work-item traceability preflight?"}
     FinalPlanGate -->|Yes| CreateRemotePR
     FinalPlanGate -->|No| Blocked
     CreateRemotePR --> VerifyCreated
-    VerifyCreated --> Done
+    VerifyCreated --> AssociationHandoff["Work-item traceability in pull-request.md"]
+    AssociationHandoff --> Done
 
     PlanResult --> Done
     PreparedReady --> Done
     PreparedDraft --> Done
-    ReportExisting --> Done
+    ReportExisting --> AssociationHandoff
     Blocked --> Done
 ```
 
 The diagram is the procedure. Apply the rule section named on each decision node. In both `prepare` and `create` modes, check the final PR diff for existing Code Review evidence; if missing, stale or lacking mandatory execution/investigation metadata, request an authorized read-only Review through its owning `contexts/review/skills/review-change/SKILL.md` (a host-native invocation must execute the same workflow) with `review_profile=advisory`. Git consumes the resulting evidence under the contract's Pre-Pull-Request Consumption conditions and must not claim that its own inspection is Review. The author's tests, lint, coverage and implementation-time diff reread do not satisfy the pre-creation floor; neither does a chat PASS or a to-do/plan line to review and open the PR. Inconsistent mode, missing mandatory investigation evidence or unsupported PASS blocks push and creation; do not fill missing facts on behalf of Review. If Review or required tests/lint fail, `prepare` may return a local Draft, but `create` blocks publication regardless of `--draft`. A confirmed Review `FAIL` or unresolved material `INCOMPLETE` must be routed to its responsible correction owner; do not repeat unchanged Review merely to seek a different verdict. For existing diffs, assess decomposition in `prepare` without claiming that pre-implementation planning occurred. A scoped request for one increment does not authorize implementing the entire roadmap.
+
+Apply the PR Rule's Work-item traceability section at PrePublishPlanGate and FinalPlanGate, before any triggering push or create. A pending association is not permission to trigger a tracker mutation; consume the Backlog Publication preflight decision when needed, and verify actual effects in the association handoff.
 
 ## Description template selection
 
@@ -184,6 +187,7 @@ Produce:
 Produce:
 
 * remote PR identifier and URL/reference;
+* supported work-item mappings and verified/pending association handoff under the PR Rule, including equivalent existing PRs;
 * verified head/base;
 * verified draft/ready state;
 * title and description used;

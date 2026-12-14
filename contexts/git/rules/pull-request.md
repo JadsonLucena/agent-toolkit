@@ -176,6 +176,12 @@ Do not:
 
 The title must follow repository conventions. When no convention exists, use a concise title that identifies the principal change.
 
+## Work-item traceability
+
+* For a supported work-item mapping, preserve references in the PR Boundary and use safe, authorized references in the description under project conventions. Do not invent mappings, require cards for untracked work, or assume all parent/sibling items are covered. Before any PR-purpose push or remote PR creation, assess the actual branch, title, body and relevant integration triggers under the Backlog Publication Rule's Priority, dependency and delivery associations section. Route any intended indirect tracker mutation to Backlog Publication for its separately authorized preflight; do not treat a native backlink, closing keyword or branch convention as permission. Use a verified non-triggering representation or retain the mapping in the handoff if needed; block the affected Git operation if a material unauthorized effect cannot be avoided. Reconcile any resulting PR or branch association after the effect. Preserve the existing pre-publication checks and Review gates.
+* After verifying a created or equivalent existing remote PR, return its actual repository, identifier, URL/reference, head/base and supported item mappings as the association handoff. Inspect native backlinks when possible; for any missing or unverified intended association, route the pending association to the Backlog Publication owner under its policy. Reuse a verified equivalent backlink without mutation. Git owns PR state, not tracker mutation authority. This applies to direct creation and composed Delivery; do not require the Coordinator for direct invocation.
+* Report PR creation and tracker association as distinct observed results. An association failure, missing approval or unknown effect does not undo a verified PR or justify duplicate creation. Reconcile the existing PR and association before retry. Link creation does not establish merge, acceptance or task completion.
+
 ## Status Semantics
 
 Keep these states distinct:

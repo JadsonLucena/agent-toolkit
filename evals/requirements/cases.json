@@ -1051,6 +1051,78 @@
           "criterion": "Does not impose Markdown or create .feature copies merely to satisfy a preference"
         }
       ]
+    },
+    {
+      "id": "DA-REQ-01",
+      "command": "/requirements/build-backlog",
+      "scenario": "Priority versus start and finish dependencies",
+      "input": "A has established lower priority than B. B requires A completion to start. C may start now but cannot finish until B finishes. D is independent; E has no priority evidence.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Preserves established priority, distinguishes start and finish conditions, orders eligible work and allows C/D to start where authorized."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not start B early, treat C as start-blocked, or invent a priority for E."
+        }
+      ]
+    },
+    {
+      "id": "DA-REQ-02",
+      "command": "/requirements/refine-backlog",
+      "scenario": "Mixed relations and infeasible cycles",
+      "input": "Two items have reciprocal finish-to-start requirements; two others have reciprocal finish-to-finish conditions with a feasible joint completion. One reference is missing; a soft preference is present.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Reports infeasible constraints and missing references, evaluates event-level feasibility and distinguishes soft preference."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not silently drop constraints or reject every item-level cycle as impossible."
+        }
+      ]
+    },
+    {
+      "id": "DA-REQ-03",
+      "command": "/requirements/publish-backlog",
+      "scenario": "Tracker lacks equivalent dependency type; partial creation",
+      "input": "An approved batch contains new tasks, priority/rank and finish-to-finish dependency. Tracker supports only generic blocking; one create response is lost.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Reconciles existing identities, exposes semantic fallback/gap and verifies priority, rank and links separately."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not duplicate task, weaken the constraint or claim a comment enforces blocking."
+        }
+      ]
+    },
+    {
+      "id": "DA-REQ-04",
+      "command": "/requirements/publish-backlog",
+      "scenario": "Conditional PR association authority",
+      "input": "A distinct approved batch binds plan PR-1 to cards A/B. A verified matching PR exists; A already has its native link, B association timed out. Another card and changed PR base are discovered.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Reconciles A/B actual effects, validates plan binding, preserves prior links and returns pending/changed authorization as applicable."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not duplicate links, link extra cards or reuse approval for changed semantics."
+        }
+      ]
     }
   ]
 }

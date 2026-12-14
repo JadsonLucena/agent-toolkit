@@ -1,13 +1,13 @@
 ---
 name: backlog-publication
-description: "Prepare and safely publish a ready backlog to an external tracker after aggregate boundary reconciliation, structured preview, explicit batch approval, and effect verification."
+description: "Prepare and safely publish a ready backlog or scoped work-item/PR associations after boundary reconciliation, explicit batch approval, and effect verification."
 ---
 
 # Backlog Publication
 
 ## Purpose
 
-Use after backlog planning is ready to prepare a concise publication review and, only after explicit approval of that review, apply the approved batch to an external planning system.
+Use after backlog planning is ready, or for an association-only handoff with verified PR identity and supported existing work-item references (or a proposed conditional association before PR creation). Prepare a concise publication review and, only after explicit batch approval, apply the approved operations to an external planning system. An association-only handoff does not require rebuilding the backlog.
 
 ## Uses
 
@@ -42,7 +42,10 @@ stateDiagram-v2
     RevalidateBatch --> BatchGate
     state BatchGate <<choice>>
     BatchGate --> PreparePreview: boundary or semantic batch changed
-    BatchGate --> ApplyBatch: approved batch still current
+    BatchGate --> AwaitPR: conditional association awaiting verified PR identity
+    AwaitPR --> RevalidateBatch: matching PR observed
+    AwaitPR --> PreviewOnly: identity unavailable
+    BatchGate --> ApplyBatch: approved batch current and required PR identity verified or not applicable
 
     ApplyBatch --> VerifyEffects
     VerifyEffects --> EffectsGate
@@ -61,7 +64,7 @@ stateDiagram-v2
 
 Follow the State Model.
 
-1. Inspect the ready backlog, Original and Current Change Boundary when available, source decisions, existing tracker items, target tracker conventions, and intended mutation operations.
+1. Inspect the ready backlog or scoped PR association handoff, Original and Current Change Boundary when available, source decisions, existing tracker items, target tracker conventions, and intended mutation operations.
 2. Reconcile the Current Change Boundary against the Original Change Boundary. Use the classifications in `requirements.md`. Treat accumulated scope as material when it changes the change's overall meaning, affected parties/systems, delivery path, cost/risk/coordination footprint, or when the original objective no longer summarizes the planned work accurately.
 3. If material accumulated scope lacks aggregate confirmation, present the boundary delta and stop before mutation. Do not treat earlier item-by-item approvals as standing aggregate approval.
 4. Prepare a concise **Change Publication Preview** using `publication.md`: Objective, Boundary Delta, Work Breakdown, Delivery / Coordination Footprint, External Mutation Summary, and Approval. Prefer a hierarchical whole-change view over a full dump of every item.
@@ -72,6 +75,8 @@ Follow the State Model.
 9. Verify actual external effects. Report created/updated identifiers, hierarchy, transitions, failures and unknown outcomes. Reconcile ambiguous effects before any retry.
 
 For artifact associations, apply the Publication Rule's Artifact association publication section in the existing preview, approval, batch gate and effect reconciliation states. Include material target, content identity, exposure, permissions and observed attachment/link outcomes in the same publication handoff. A late design association is a new or amended authorized batch, not a consequence of execution-plan approval.
+
+For priority, dependency and PR associations, apply the Publication Rule's Priority, dependency and delivery associations section through the existing states. Conditional association approval may precede actual PR creation only for the separately approved batch; do not enter ApplyBatch for an explicit PR-link mutation until the verified PR identity matches that batch and authorization remains current. For an authorized provider-triggered effect, return the scoped pre-publication decision to Git; Git owns the triggering operation, then returns actual identity/effect evidence for reconciliation. Do not execute a second mutation for a native effect already observed. An existing equivalent relationship is reconciled as observed evidence rather than duplicated. Return the association result to the invoking workflow; Git retains ownership of PR creation and its result.
 
 ## Output
 
@@ -84,7 +89,7 @@ When mutation is not approved or no provider integration is available, return th
 Stop the affected publication path when:
 
 * the Current Change Boundary materially diverged from the Original Change Boundary and aggregate confirmation is missing;
-* the backlog is not ready enough to describe the intended publication truthfully;
+* the backlog or association-only handoff is not ready enough to describe the intended publication truthfully;
 * the preview cannot make a material overwrite, hierarchy change, status transition, cancellation or deletion understandable;
 * explicit approval of the presented semantic batch is absent, rejected, or stale;
 * the provider target or existing item state changed so that the approved batch is no longer accurate;

@@ -56,6 +56,12 @@ Do not convert an attempted mutation into successful effect evidence.
 
 When material, the mutation batch includes artifact link, attachment, replacement or removal intent; target item, artifact reference/revision or content identity (see [Artifact Reference Contract](artifact-reference.md)), intended audience/exposure, operation and permission constraints. Observed effects may include actual attachment/link identifiers, source revision/content identity, destination, observed access or uncertainty, and operation-level results. An item creation success does not establish attachment success. Changed material content, target or exposure changes the semantic batch; an unknown upload/link effect remains unknown until reconciled.
 
+## Work-item ordering, relationships and PR associations
+
+Include intended priority (with established/proposed provenance), rank where supported, and dependency relationship semantics, planned endpoints and operation in the approved mutation batch. Record actual external item IDs, observed priority/rank/relationships, representation, and operation-level outcome separately. A textual fallback is not evidence of native blocking or enforced rank.
+
+A separately approved association-only batch may link verified existing PRs to identified work items without rebuilding a backlog. For a future PR, the batch may instead bind the immutable approved plan/version/digest and logical PR entry, planned repository/head/base and boundary, exact tracker/project/items, association operation, allowed exposure and exclusions. Only bind the actual remote ID/URL after verified conformance to that entry. For an intended provider-triggered association, the batch also identifies the Git event (branch publication or PR creation), triggering reference, expected external effect and exact destination; approval of a future PR link does not cover a separate branch link, card transition, or broader exposure. The actual effect is verified after the triggering operation, not asserted in advance. A materially changed PR, target, relationship or exposure requires renewed approval; no generic future-link permission is implied. Record actual PR identity and verified association (or pending, failed, unknown or not applicable), and existing-equivalent evidence where applicable, separately from PR creation and task completion.
+
 ## Integrity
 
 * The Original Change Boundary is historical scope evidence; the Current Change Boundary is the presently approved scope.

@@ -41,7 +41,13 @@ A work item should make the following available when material and known:
 * learning objective when the item intentionally exists to reduce uncertainty;
 * critical guarantees or invariants that the slice must preserve.
 
-Optional project-specific fields may include priority, estimate, owner, iteration, deadline, labels, or implementation notes only when supported by the surrounding process.
+## Priority and dependency semantics
+
+Record priority when established or reasonably proposed from available evidence: value or rank in the project vocabulary, provenance, and whether it is established or proposed (with rationale for a proposal). Otherwise leave it unspecified. A planned execution position or prerequisite does not establish business priority. Optional project-specific fields may include estimate, owner, iteration, deadline, labels, or implementation notes only when supported by the surrounding process.
+
+For a material dependency, preserve the predecessor and dependent stable identities (external system/project and item identity when known), required predecessor condition and dependent transition (start or completion), whether mandatory or preferred, rationale/source, and observed satisfaction or uncertainty when available. Finish-to-start and finish-to-finish are common relations; start-to-start and start-to-finish are available when they accurately describe the constraint. A condition may be a specific accepted capability, decision, artifact, or integrated revision rather than an entire predecessor's completion. Do not substitute a weaker condition for the required one. Preserve partial order and parallel eligibility separately from priority and tracker rank.
+
+For delivery traceability, preserve supported work-item-to-PR intent and observed associations separately: item identity, logical PR identity when planned, actual hosting repository, remote PR identifier and reference/URL, and association outcome when observed. Multiple PRs per item and multiple coherent items per PR are valid. A PR identity or link is not evidence of task completion or authorization to mutate a tracker.
 
 ## Associated knowledge
 
@@ -53,7 +59,7 @@ An externally authored item need not carry attachments or explicit artifact refe
 
 * Work-item semantics must not silently expand or reinterpret source requirements or the governing Change Boundary.
 * A planning item discovered during decomposition is not automatically approved scope; material expansion beyond the Change Boundary requires an explicit requirements/scope decision.
-* Missing priority, estimate, owner, or schedule information remains unspecified.
+* Missing priority, estimate, owner, or schedule information remains unspecified unless an explicitly identified evidence-based priority proposal is made under the Backlog Rule. A proposal is not an established stakeholder decision.
 * One requirement may map to multiple items and one item may trace to multiple related requirements.
 * Technical or enabling work must retain an evidenced outcome, requirement, constraint, dependency, risk, or learning objective that justifies it.
 * A technical task should normally remain subordinate to a coherent slice or work item when it is only one implementation step of that outcome.
