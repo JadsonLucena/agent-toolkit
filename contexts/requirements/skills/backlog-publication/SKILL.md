@@ -78,6 +78,8 @@ For artifact associations, apply the Publication Rule's Artifact association pub
 
 For priority, dependency and PR associations, apply the Publication Rule's Priority, dependency and delivery associations section through the existing states. Conditional association approval may precede actual PR creation only for the separately approved batch; do not enter ApplyBatch for an explicit PR-link mutation until the verified PR identity matches that batch and authorization remains current. For an authorized provider-triggered effect, return the scoped pre-publication decision to Git; Git owns the triggering operation, then returns actual identity/effect evidence for reconciliation. Do not execute a second mutation for a native effect already observed. An existing equivalent relationship is reconciled as observed evidence rather than duplicated. Return the association result to the invoking workflow; Git retains ownership of PR creation and its result.
 
+For planned operational and lifecycle closure items, including scoped late discoveries, apply the Publication Rule's Operational and lifecycle work-item publication section in the existing preview, approval, batch and effect states. Return verified item identities, associations and unresolved effects to the caller; do not execute the underlying operation.
+
 ## Output
 
 Produce a `contracts/backlog-publication.md`-compatible record containing the aggregate boundary state, concise publication preview, authorization state, approved mutation batch when one exists, and observed external effects after mutation.

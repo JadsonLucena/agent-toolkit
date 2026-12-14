@@ -62,6 +62,10 @@ Include intended priority (with established/proposed provenance), rank where sup
 
 A separately approved association-only batch may link verified existing PRs to identified work items without rebuilding a backlog. For a future PR, the batch may instead bind the immutable approved plan/version/digest and logical PR entry, planned repository/head/base and boundary, exact tracker/project/items, association operation, allowed exposure and exclusions. Only bind the actual remote ID/URL after verified conformance to that entry. For an intended provider-triggered association, the batch also identifies the Git event (branch publication or PR creation), triggering reference, expected external effect and exact destination; approval of a future PR link does not cover a separate branch link, card transition, or broader exposure. The actual effect is verified after the triggering operation, not asserted in advance. A materially changed PR, target, relationship or exposure requires renewed approval; no generic future-link permission is implied. Record actual PR identity and verified association (or pending, failed, unknown or not applicable), and existing-equivalent evidence where applicable, separately from PR creation and task completion.
 
+## Operational and lifecycle work-item effects
+
+For a batch containing operational or lifecycle closure items, preserve their Work Item Contract semantics, originating and intervention/closure references, intended hierarchy or linked follow-up, target environment/resource references permitted for the audience, exit conditions and dependency constraints. Distinguish proposed or reused identities, verified external item identities and observed relationship effects. Record unresolved creation/link effects independently; an existing operational item does not establish that its closure item or link exists. Neither item publication nor batch approval authorizes the underlying operational change.
+
 ## Integrity
 
 * The Original Change Boundary is historical scope evidence; the Current Change Boundary is the presently approved scope.

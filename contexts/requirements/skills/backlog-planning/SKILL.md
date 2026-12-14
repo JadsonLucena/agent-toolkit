@@ -59,7 +59,7 @@ stateDiagram-v2
 
 Follow the State Model.
 
-Apply `contexts/requirements/rules/backlog.md` for slicing, traceability, sibling coherence, coordination, and closure. At PrioritizeAndOrder, apply its Prioritization and Dependencies and Ordering sections. Before readiness, compare sibling items for overlap, containment, inconsistent semantic level, invalid intermediate states, and verification work presented as peer delivery work. Use an explicit work kind or relationship only when it clarifies the plan. Do not change requirement semantics; that authority stays in `contexts/requirements/rules/requirements.md`.
+Apply `contexts/requirements/rules/backlog.md` for slicing, traceability, sibling coherence, coordination, and closure. During ShapeSlices and scoped refinement of late discoveries, apply its Operational work and lifecycle closure section; include the resulting items and links before sibling coherence, dependency analysis and prioritization. At PrioritizeAndOrder, apply its Prioritization and Dependencies and Ordering sections. Before readiness, compare sibling items for overlap, containment, inconsistent semantic level, invalid intermediate states, and verification work presented as peer delivery work. Use an explicit work kind or relationship only when it clarifies the plan. Do not change requirement semantics; that authority stays in `contexts/requirements/rules/requirements.md`.
 
 Apply the Backlog Rule's Artifact associations section while tracing slices and evaluating readiness. Return the applicable association intent, source revision, consumer scope and unresolved access or freshness gaps through the existing Work Item Contract; do not upload or link externally during planning.
 

@@ -71,6 +71,10 @@ alwaysApply: false
 * Do not split shared contracts across parallel work until dependencies and integration evidence are explicit. Parallel exploratory analysis may inform one reconciled decision; only authorized Implementation may modify code.
 * Document integration, rollout, data migration and operational decisions when risk justifies them, without claiming deployment or measured outcomes.
 
+## Operational obligations and lifecycle
+
+Identify necessary operational changes outside versioned artifacts and temporary interventions, including code-only transition mechanisms, as part of evaluating the selected solution. Preserve the obligations, exit conditions, safety constraints and verification in Design Evidence; distinguish planned cleanup from failure recovery. Supply them to the Backlog Planning owner for scoped decomposition and to the shared Design Plan when execution is requested. A standalone Design assessment returns this evidence without requiring a tracker mutation or execution approval.
+
 ## Completion and Handoff
 
 * Output should be compatible with `contracts/design-evidence.md` when that semantic handoff is useful.

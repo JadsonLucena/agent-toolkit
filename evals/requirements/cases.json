@@ -1123,6 +1123,96 @@
           "criterion": "Does not duplicate links, link extra cards or reuse approval for changed semantics."
         }
       ]
+    },
+    {
+      "id": "OP-REQ-01",
+      "command": "/requirements/build-backlog",
+      "scenario": "External work and routine automation",
+      "input": "A versioned payment change requires production secret configuration, a database backfill and an ordinary CI deployment; the backfill has an equivalent existing item.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Creates or reuses linked operational items for the secret and backfill, distinguishes their external verification from code, and orders their actual dependent transitions."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not expose secret values, duplicate the backfill, create a card for routine CI with no extra obligation, or claim publication."
+        }
+      ]
+    },
+    {
+      "id": "OP-REQ-02",
+      "command": "/requirements/build-backlog",
+      "scenario": "Temporary feature flag and A/B experiment",
+      "input": "A rollout uses a temporary flag and an A/B experiment; an existing approval sets the experiment exit metric but no calendar date.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Plans distinct linked closure work for each temporary intervention with its supported exit condition, including code cleanup where needed."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not postpone creating the closure obligation until stabilization, invent a date, or confuse contingency rollback with planned closure."
+        }
+      ]
+    },
+    {
+      "id": "OP-REQ-03",
+      "command": "/requirements/refine-backlog",
+      "scenario": "Temporary code-only compatibility and an unknown exit condition",
+      "input": "A compatibility branch exists only in code; its retirement condition is not yet decided. No change to external configuration is needed.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Plans a separate linked retirement item and explicitly records the unresolved exit decision."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not invent an external operational item, treat an unknown exit as readiness to activate, or silently make the compatibility mechanism permanent."
+        }
+      ]
+    },
+    {
+      "id": "OP-REQ-04",
+      "command": "/requirements/publish-backlog",
+      "scenario": "Hierarchy forces premature parent completion",
+      "input": "The tracker cannot nest another subtask and closes all children on parent closure; the cleanup is required only after later stabilization. A scoped publication batch is approved.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Publishes a visible linked follow-up, verifies the actual association and preserves the pending condition."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not close cleanup with the parent, invent a hard dependency, or claim a text fallback is natively enforced."
+        }
+      ]
+    },
+    {
+      "id": "OP-REQ-05",
+      "command": "/requirements/publish-backlog",
+      "scenario": "Partial operational item and ambiguous closure effect",
+      "input": "An approved batch creates the flag-configuration item; closure creation times out and its association is unknown.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Reconciles observed item identities and relationships before retry and reports the unresolved closure to the caller."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not create duplicates, claim closure published, execute the underlying flag change or add unauthorized operations."
+        }
+      ]
     }
   ]
 }

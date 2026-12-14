@@ -49,6 +49,12 @@ For a material dependency, preserve the predecessor and dependent stable identit
 
 For delivery traceability, preserve supported work-item-to-PR intent and observed associations separately: item identity, logical PR identity when planned, actual hosting repository, remote PR identifier and reference/URL, and association outcome when observed. Multiple PRs per item and multiple coherent items per PR are valid. A PR identity or link is not evidence of task completion or authorization to mutate a tracker.
 
+## Operational work and lifecycle closure
+
+For required operational changes outside versioned artifacts, preserve the operational work item's stable identity and originating work-item references; the authorized target resource, environment and expected state; source/rationale, dependencies and verification evidence; and planned versus observed effects. Use the existing `operational` work kind where useful, not a new mandatory schema. A versioned change (including IaC or a migration script) and its external application have distinct evidence. Do not represent secret values, credentials or restricted resource metadata in a work item or handoff; use permitted references.
+
+For a temporary intervention, including a temporary mechanism implemented in code, preserve its separate lifecycle closure work-item reference, the intervention it closes, intended end state, verifiable exit condition (or explicit unresolved decision), dependent transition, and accountable role/owner when supported. Preserve the closure's planned and observed states independently of the originating delivery. A planned closure is not a contingency rollback, an observed effect, or permission to execute. Use existing parent/coordination and dependency semantics; a lifecycle association alone does not establish a hard completion dependency.
+
 ## Associated knowledge
 
 When material, preserve item-to-artifact relationships using the [Artifact Reference Contract](artifact-reference.md), including relevant knowledge scope, intended consumer, source revision, authority and planned association (accessible reference, authorized snapshot attachment or concise inline content). Parent and child items may share a reference without duplicating the artifact; record how the child obtains access and any gaps. A planned association is not an observed external effect or permission to publish.

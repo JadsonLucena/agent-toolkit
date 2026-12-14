@@ -41,6 +41,8 @@ Neither term overrides a Requirements Change Boundary, a project's established s
 * Immediately before any initial branch publication, revalidate exact approved plan, current head/base, scope, dependencies, applicable checks/Review and operation authority, or supported eligible retrospective provenance. After publication, verify actual refs and revalidate again before PR creation; if evidence becomes stale, stop and report the observed publication without claiming PR success, undoing the remote effect or retrying blindly. Apply the same rule to authorized updates of existing remote branches for planned PRs. No plan or Review gate can create new remote authority.
 * Record actual PR identity and observed head/base after creation; do not replace pre-publication tests/lint, Review evidence, explicit operation authority or repository protections. A separately authorized retrospective assessment of independently existing work remains possible without inventing pre-edit planning; preserve provenance and known blockers.
 
+* When a Git action would foreseeably activate a temporary intervention or trigger another required operational mutation through repository automation, apply the Design Plan Contract's operational execution conditions before the triggering action, including direct entry. Do not infer operation or deployment authority from Git authorization; do not block a Git-only milestone on an unrelated later operation.
+
 ## PR Boundary
 
 Before preparing or creating a PR, establish a PR Boundary containing, when relevant:
