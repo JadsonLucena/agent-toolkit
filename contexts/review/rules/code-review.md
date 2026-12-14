@@ -8,7 +8,7 @@ alwaysApply: false
 ## Core Principles
 
 * Review the intended change against the actual repository state, applicable requirements, contracts, and risk. A diff locates the change; surrounding callers, consumers, tests, and prior behavior establish its meaning.
-* Review is read-only. An author may self-review in `advisory` mode, but that is not independent `gate` verification. Review profile governs independence; risk governs specialist activation and verification. Self-review is not permission to choose native-solo contrary to the canonical team policy.
+* Review is read-only. An author may execute `contexts/review/skills/review-change/SKILL.md` in `advisory` mode and record its verdict in `contracts/review-evidence.md`, but that is not independent `gate` verification. Only that workflow produces `PASS`, `FAIL` or `INCOMPLETE`; project tests, lint, coverage, an implementation-time diff reread or a chat PASS do not constitute Review. Review profile governs independence; risk governs specialist activation and verification. Self-review is not permission to choose native-solo contrary to the canonical team policy.
 * Requirements, business rules, acceptance criteria, scenarios, Change Boundaries, and architecture decisions are optional **inputs** whose semantics remain owned by their original contexts. Their absence must not disable a native technical review.
 * Evidence precedes assertions. Do not claim tests passed, checks succeeded, requirements were met, or a change is safe without relevant evidence bound to the examined state.
 * Judge concrete reachable consequences, not checklist compliance. A code smell, metric, pattern preference, or undocumented speculative future use is not by itself a defect.

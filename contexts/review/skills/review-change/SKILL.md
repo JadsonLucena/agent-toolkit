@@ -7,7 +7,7 @@ description: "Review a bounded diff read-only with evidence-backed findings and 
 
 ## Purpose
 
-Perform a complete read-only review in `advisory` or `gate` profile with portable findings under `contracts/review-evidence.md`. The ready review record consumes a frozen advisory result. A gate claim consumes only externally attested gate evidence. Optional helper preparation can accelerate investigation but never defines scope, correctness or review completeness.
+This is the sole verdict-producing workflow under `contexts/review/rules/code-review.md`. Perform a complete read-only review in `advisory` or `gate` profile with portable findings under `contracts/review-evidence.md`. For PR-purpose publication, complete this workflow and record the verdict against the exact final head/base and full diff before any push or PR creation. The author session may execute the advisory profile without independent reviewer identity or gate signature; all other Review obligations remain. The ready review record consumes a frozen advisory result. A gate claim consumes only externally attested gate evidence. Optional helper preparation can accelerate investigation but never defines scope, correctness or review completeness.
 
 ## Uses
 
@@ -101,7 +101,7 @@ not six mandatory checks or additional gates.
 
 ## Output
 
-A review result conforming semantically to `contracts/review-evidence.md`. Prioritize actionable verified findings and clear coverage/status over cosmetic commentary. A native result is equally valid whether OCR or another helper was present, provided mode selection and required verification comply with the team policy. A PASS needs actual source-backed material investigations, not a list of planned probes or opened files.
+Record `PASS`, `FAIL` or `INCOMPLETE` and the frozen profile in a `contracts/review-evidence.md`-conforming record bound to the exact target and full diff. Tests, lint, coverage, the author's implementation-time reread and a chat summary are not substitutes. Prioritize actionable verified findings and clear coverage/status over cosmetic commentary. A native result is equally valid whether OCR or another helper was present, provided mode selection and required verification comply with the team policy. A PASS needs actual source-backed material investigations, not a list of planned probes or opened files.
 
 ## Boundaries
 

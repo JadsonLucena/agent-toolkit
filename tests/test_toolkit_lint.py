@@ -41,6 +41,19 @@ class ToolkitLintTests(unittest.TestCase):
         self.assertIn(old, text)
         target.write_text(text.replace(old, new, 1), encoding="utf-8")
 
+    def change_invocation(self, path, old, new):
+        target = self.root / path
+        text = target.read_text(encoding="utf-8")
+        before, heading, rest = text.partition("\n## Invocation\n")
+        self.assertTrue(heading, "missing Invocation section")
+        invocation, next_heading, after = rest.partition("\n## Uses\n")
+        self.assertTrue(next_heading, "missing Uses section after Invocation")
+        self.assertIn(old, invocation)
+        # The linter checks Invocation, not references elsewhere in the command.
+        # Remove every occurrence there so duplicated references cannot mask a mutation.
+        target.write_text(before + heading + invocation.replace(old, new)
+                          + next_heading + after, encoding="utf-8")
+
     def assert_error(self, needle):
         errors = lint_toolkit(self.root)
         self.assertTrue(any(needle in error for error in errors), errors)
@@ -284,21 +297,21 @@ class ToolkitLintTests(unittest.TestCase):
         )
         self.assert_error("signed gate must not be required for ready")
 
-    def test_pr_creation_requires_independent_review(self):
-        self.change(
+    def test_pr_creation_requires_review_policy_reference(self):
+        self.change_invocation(
             "contexts/git/commands/create-pull-request.md",
             "contexts/git/rules/pull-request.md",
             "optional analysis",
         )
-        self.assert_error("missing pre-PR quality gate")
+        self.assert_error("missing pre-PR quality gate for contexts/git/rules/pull-request.md")
 
-    def test_pr_creation_requires_lint(self):
-        self.change(
+    def test_pr_creation_requires_pr_workflow_reference(self):
+        self.change_invocation(
             "contexts/git/commands/create-pull-request.md",
             "contexts/git/skills/manage-pull-request/SKILL.md",
             "optional procedure",
         )
-        self.assert_error("missing pre-PR quality gate")
+        self.assert_error("missing pre-PR quality gate for contexts/git/skills/manage-pull-request/skill.md")
 
     def test_shared_gate_policy_is_required(self):
         self.change(
@@ -324,13 +337,13 @@ class ToolkitLintTests(unittest.TestCase):
         )
         self.assert_error("missing pre-PR check discovery or execution")
 
-    def test_prepr_must_execute_missing_checks(self):
-        self.change(
+    def test_prepr_requires_quality_gate_reference(self):
+        self.change_invocation(
             "contexts/git/commands/create-pull-request.md",
             "Pre-Creation Quality Gate",
             "local checklist",
         )
-        self.assert_error("missing pre-PR quality gate")
+        self.assert_error("missing pre-PR quality gate for pre-creation quality gate")
 
     def test_review_team_lead_cannot_drop_coordination(self):
         self.change(
