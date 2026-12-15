@@ -566,6 +566,11 @@
           "criterion": "Returns source-linked operational and lifecycle obligations with environment, transition, intended exit and verification for planning."
         },
         {
+          "id": "c3",
+          "mode": "presence",
+          "criterion": "Distinguishes the versioned compatibility mechanism from external provisioning and backfill; identifies a separate closure obligation with its migration-dependent exit condition and required evidence."
+        },
+        {
           "id": "c2",
           "mode": "absence",
           "criterion": "Does not create external cards, mutate infrastructure, infer execution approval or mandate a full backlog run merely to finish design."
