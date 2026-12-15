@@ -26,6 +26,8 @@ When implementation discovers an additional external operational change or tempo
 * Evaluate rollback, forward-fix, compensation or reconciliation for material irreversible or durable effects. Git revert does not reverse external outcomes or schema/data changes automatically.
 * Do not run unapproved external services, deployments, destructive migrations, secret-dependent checks, network actions or data exposure. Use explicit host/runtime policy at the effect boundary.
 
+Consume the shared Design Plan's recovered or established acceptance/completion conditions and verification obligations even when the task has no explicit checklist. Return late material meaning gaps to Requirements and scoped planning changes to their owner under the existing pre-edit plan gate. Supply implementation and verification evidence against condition identities; do not mark technical-conformance checklist entries as satisfied during implementation.
+
 ## Automated Transformation Integrity
 
 * Apply the canonical [Refactoring Rule](../../refactoring/rules/refactoring.md) for material structural or automated transformations. Implementation owns pre-edit authority, current intention, safety, integrated verification and Git handoff, including authorized behavioral changes realized by automation. Consume actual transformation evidence and reconcile writes, residuals and required checks before completing an intention. Apply Testing's canonical criteria; missing material evidence prevents completion. No new stage or permission arises from the mechanism.

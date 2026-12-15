@@ -66,6 +66,12 @@ A separately approved association-only batch may link verified existing PRs to i
 
 For a batch containing operational or lifecycle closure items, preserve their Work Item Contract semantics, originating and intervention/closure references, intended hierarchy or linked follow-up, target environment/resource references permitted for the audience, exit conditions and dependency constraints. Distinguish proposed or reused identities, verified external item identities and observed relationship effects. Record unresolved creation/link effects independently; an existing operational item does not establish that its closure item or link exists. Neither item publication nor batch approval authorizes the underlying operational change.
 
+## Acceptance checklist publication and effects
+
+A ready backlog batch may include checklist creation/complementation, and a scoped checklist-only batch may synchronize attributable individual assessments for existing work items without rebuilding the backlog or requiring a PR. Bind exact tracker/project/item and criterion/source identities, expected current entry identity/content/state and revision or equivalent concurrency evidence, intended representation and per-entry change (create, link, check, uncheck or equivalent), authorized exposure, applicable source/evidence reference and target/scope. For review-based changes bind the actual Review Evidence record and reviewed revision; for later verification bind the competent authority's observation and required scope. Preserve original semantic conditions; a changed condition is a Requirements/refinement decision, not status synchronization. Use the same aggregate reconciliation, preview, explicit semantic-batch approval and effect-integrity gates. Approval of implementation, Review or a PR is not tracker authority.
+
+Record observed item/entry identities, persisted representation and individual state, assessment provenance/reference, operation outcome and any stale, conflicting, unsupported, pending or unknown effect separately from intended state. A successful item update is not proof of each check. Preserve evidence history and distinguish a human/externally asserted check from agent-verified conformance. A checkbox is not acceptance, task closure, integration or a Review verdict.
+
 ## Integrity
 
 * The Original Change Boundary is historical scope evidence; the Current Change Boundary is the presently approved scope.

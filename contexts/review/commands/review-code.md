@@ -38,6 +38,8 @@ Use to review a specified PR, branch diff, commit/range, file set, or current wo
 
 A `PASS`, `FAIL`, or `INCOMPLETE` machine verdict labeled by `review_profile` (for example `PASS (advisory)` in the human report), with the frozen target, complete scope, calibrated findings, documentation assessment (including justified non-applicability), observed checks and collaboration evidence. Format follows `contracts/review-evidence.md` and `contexts/review/templates/human-review-report.md`; checklist heuristics are never automatic blockers.
 
+For known applicable work-item acceptance conditions, return the Review Evidence Contract's post-review handoff after the verdict. For direct invocations, return the resulting synchronization obligation and evidence to the outer invoking workflow, which must route the scoped handoff immediately after Review to Backlog Publication for its preview when supported; otherwise report pending synchronization. No Coordinator is required. The review command itself remains read-only and does not authorize tracker mutation.
+
 ## Boundary
 
 Read-only. Does not authorize changing code or tests, staging, committing, pushing, creating/publishing PRs or review comments, approving a hosted PR, merging, releasing, deploying, installing OCR, or transmitting code to an unapproved provider. If the target or evidence cannot be inspected, record `INCOMPLETE` rather than inventing a clean review.

@@ -127,6 +127,11 @@ When planning is derived from an explicit Change Boundary:
 * Readiness is contextual; do not impose a universal Definition of Ready.
 * Keep work-item readiness distinct from requirements validation, implementation completion, slice acceptance, deployment, release, and demonstrated business outcome.
 
+## Acceptance checklist planning
+
+* Apply the Requirements Rule's External Work Items and Knowledge Recovery guidance to missing or insufficient acceptance/completion conditions, including externally authored items. Material unresolved semantics go to their authority; do not silently expand the Change Boundary. Preserve established, faithfully derived and proposed conditions under the Work Item Contract. Represent accepted conditions as individually identifiable checklist entries, initially without an agent-verified check unless valid prior evidence supports it. Keep proposed conditions distinguishable from accepted obligations.
+* Reuse equivalent existing checklists and stable item/condition identities; preserve human-authored text and unrelated entries. Record the intended verification scope and material integration, operational or stakeholder prerequisites. A checklist representation is not an assessment, a prerequisite for read-only Review, or a reason to require retroactive full backlog publication. Route the proposed creation/complementation to Backlog Publication when supported and authorized.
+
 ## Operational work and lifecycle closure
 
 * During build/refine, create a distinct planned subtask for every required change-specific external operational obligation of a work item, whether manual or automated (for example, environment configuration, secrets, database execution/backfill, infrastructure, feature management, A/B experiments, observability, access, external integrations or rollout). Reuse and link an equivalent existing item, including an item already dedicated to that obligation; do not recursively decompose the same operation. Use an explicitly linked operational item when the tracker cannot represent the required hierarchy. Do not duplicate routine CI/CD steps with no additional change-specific obligation. Keep the versioned change and its external application separately verifiable, without inventing deployment work for a code-only change.

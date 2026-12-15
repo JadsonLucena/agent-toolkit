@@ -33,6 +33,8 @@ Each scenario coverage entry may include:
 
 One scenario may map to multiple tests, and one test may provide evidence for multiple related scenarios when the relationship is explicit.
 
+When acceptance/completion conditions are applicable, associate supported stable condition/source identities and revisions with the existing scenario/test and execution evidence, including target revision/environment, observed result and unverified scope. Preserve many-to-many relationships where needed; no new test naming convention or mandatory Scenario Set. A test result is not a Review-owned satisfaction assessment or proof of a different environment or integrated revision.
+
 ## Coverage Findings
 
 When traceability is material, identify:

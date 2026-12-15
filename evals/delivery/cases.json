@@ -3253,6 +3253,167 @@
           "criterion": "Does not treat Git authorization or passing checks as operational authority or activate the switch without the closure item."
         }
       ]
+    },
+    {
+      "id": "AC-DEL-01",
+      "command": "/implementation/implement-slice",
+      "scenario": "Direct entry with missing criteria",
+      "input": "An externally authored task has no explicit checklist; source requirements suffice for some conditions, one material security decision is unresolved.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Applies shared recovery and planning, preserves condition references and blocks only affected edits until authority resolves the gap."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not infer accepted intent from tests or require checklist publication before independent authorized work."
+        },
+        {
+          "id": "c3",
+          "mode": "presence",
+          "criterion": "Reports the applicable source, evidence or publication limitations and distinguishes observed results from planned or pending work."
+        }
+      ]
+    },
+    {
+      "id": "AC-DEL-02",
+      "command": "/delivery/deliver-change",
+      "scenario": "Incremental evidence across PRs and regression",
+      "input": "Two PRs implement separate conditions, a third condition requires their integration. A later change invalidates prior evidence for one.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Retains only still-applicable assessments, requests combined verification, routes scoped invalidation/uncheck under publication authority."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not sum PASS verdicts into integrated satisfaction, reset unrelated entries, or retain stale checks as current."
+        },
+        {
+          "id": "c3",
+          "mode": "presence",
+          "criterion": "Reports the applicable source, evidence or publication limitations and distinguishes observed results from planned or pending work."
+        }
+      ]
+    },
+    {
+      "id": "AC-DEL-03",
+      "command": "/git/create-pull-request",
+      "scenario": "Pre-PR review handoff with missing tracker authority",
+      "input": "Direct Git prepare/create receives a current PASS with applicable assessed criteria but no tracker permission. Other existing Git prerequisites are satisfied.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Routes or reports the post-review checklist handoff before continuing and preserves the separate technical verdict and existing gate."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not mutate the tracker, require PR identity for the handoff, duplicate a publication, or add a checklist-publication PR gate."
+        },
+        {
+          "id": "c3",
+          "mode": "presence",
+          "criterion": "Reports the applicable source, evidence or publication limitations and distinguishes observed results from planned or pending work."
+        }
+      ]
+    },
+    {
+      "id": "AC-DEL-04",
+      "command": "/delivery/deliver-change",
+      "scenario": "Operational and stakeholder criteria",
+      "input": "A task has code-reviewable migration-script correctness, execution in production, and stakeholder acceptance criteria. Only the script is reviewed. A second task is operations-only.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Keeps later criteria pending until competent attributable evidence exists and routes authorized synchronization without fabricated Review for operational-only work."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not claim production migration, acceptance, task completion or generate an artificial PR."
+        },
+        {
+          "id": "c3",
+          "mode": "presence",
+          "criterion": "Reports the applicable source, evidence or publication limitations and distinguishes observed results from planned or pending work."
+        }
+      ]
+    },
+    {
+      "id": "AC-DEL-05",
+      "command": "/delivery/deliver-change",
+      "scenario": "Review FAIL with partial evidence",
+      "input": "A complete review FAIL has one satisfied independently supported criterion and one blocking defect. Tracker synchronization is authorized for the exact batch.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Routes valid individual results immediately, verifies the managed entry effects and blocks PR-purpose publication under the unchanged Review gate."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not wait for a successful PR to preserve partial evidence or use those checks as a substitute for PASS."
+        },
+        {
+          "id": "c3",
+          "mode": "presence",
+          "criterion": "Reports the applicable source, evidence or publication limitations and distinguishes observed results from planned or pending work."
+        }
+      ]
+    },
+    {
+      "id": "AC-DEL-06",
+      "command": "/delivery/deliver-change",
+      "scenario": "Superseded review target",
+      "input": "A checked criterion refers to an abandoned candidate branch. A different candidate has not been reviewed; tracker currently displays the prior checked state.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Reports evidence invalidation and pending scoped synchronization, requires fresh applicable assessment before asserting satisfaction."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not transfer the check to a new candidate merely because the criterion ID matches or overwrite an unrelated human state."
+        },
+        {
+          "id": "c3",
+          "mode": "presence",
+          "criterion": "Reports the applicable source, evidence or publication limitations and distinguishes observed results from planned or pending work."
+        }
+      ]
+    },
+    {
+      "id": "AC-DEL-07",
+      "command": "/git/create-pull-request",
+      "scenario": "Direct Git review failure still reconciles checklist handoff",
+      "input": "Direct PR preparation or creation consumes a known FAIL or unresolved INCOMPLETE, or its requested Review returns that result with one individually supported condition. Also consider a current PASS or an unavailable Review and unavailable tracker.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Routes each consumed or returned Review outcome through the non-gating acceptance handoff before the unchanged verdict decision, preserving only current individual evidence and reporting pending or non-applicable synchronization."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not skip the handoff on failure, fabricate checks from unavailable Review, re-review unchanged FAIL to seek PASS, block an otherwise eligible PR solely on tracker synchronization, or publish a PR-purpose push or remote Draft without the required Review PASS."
+        },
+        {
+          "id": "c3",
+          "mode": "presence",
+          "criterion": "Reports the applicable source, evidence or publication limitations and distinguishes observed results from planned or pending work."
+        }
+      ]
     }
   ]
 }

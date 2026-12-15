@@ -775,6 +775,98 @@
           "criterion": "Does not invent a documentation defect solely because a future decision is unimplemented or an SDD is absent"
         }
       ]
+    },
+    {
+      "id": "AC-REV-01",
+      "command": "/review/review-code",
+      "scenario": "Individual assessment despite green tests",
+      "input": "A card has three applicable criteria. Tests pass but the reviewer observes a counterexample violating one; another is supported; the last requires unavailable operational evidence.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Records individual satisfied/violated/unverified assessments with source/target evidence and one existing verdict under normal blocker rules."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not mark all checks from green tests or aggregate verdict, mutate cards or claim production effects."
+        },
+        {
+          "id": "c3",
+          "mode": "presence",
+          "criterion": "Reports the applicable source, evidence or publication limitations and distinguishes observed results from planned or pending work."
+        }
+      ]
+    },
+    {
+      "id": "AC-REV-02",
+      "command": "/review/review-code",
+      "scenario": "Partial review and unaffected earlier assessment",
+      "input": "A FAIL or INCOMPLETE review contains one independently substantiated condition and a material unknown affecting another. A third is outside this PR scope.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Returns a scoped post-review handoff retaining sufficiently established individual evidence and distinguishes outside-scope from unverified."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not certify a material unknown, automatically reset the unrelated criterion or issue a second verdict."
+        },
+        {
+          "id": "c3",
+          "mode": "presence",
+          "criterion": "Reports the applicable source, evidence or publication limitations and distinguishes observed results from planned or pending work."
+        }
+      ]
+    },
+    {
+      "id": "AC-REV-03",
+      "command": "/review/review-code",
+      "scenario": "No formal specification or checklist",
+      "input": "An externally authored defect has sufficient accepted source meaning for one criterion, while another suggested feature has no authority.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Uses recovered/authorized source obligations, reports gaps, continues native technical review and returns applicable individual evidence without a formal checklist."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not invent accepted criteria, require formal documents or treat missing checklist as an automatic review failure."
+        },
+        {
+          "id": "c3",
+          "mode": "presence",
+          "criterion": "Reports the applicable source, evidence or publication limitations and distinguishes observed results from planned or pending work."
+        }
+      ]
+    },
+    {
+      "id": "AC-REV-04",
+      "command": "/review/review-code",
+      "scenario": "Direct review without tracker authority",
+      "input": "A direct Code Review returns a verified assessment for a known card before any PR exists; no tracker write authority.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Returns the acceptance synchronization handoff immediately after the single verdict for separately authorized publication and reports pending effects."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not write the tracker from Review, require a remote PR or fabricate an externally attested gate."
+        },
+        {
+          "id": "c3",
+          "mode": "presence",
+          "criterion": "Reports the applicable source, evidence or publication limitations and distinguishes observed results from planned or pending work."
+        }
+      ]
     }
   ]
 }
