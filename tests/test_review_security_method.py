@@ -18,6 +18,8 @@ LEAD_EVIDENCE = ROOT / "contracts/review-evidence.md"
 class SecurityReviewMethodTests(unittest.TestCase):
     def test_native_reference_is_linked_from_existing_review_flow(self):
         self.assertTrue(REFERENCE.is_file())
+        self.assertTrue(SHARED.is_file())
+        self.assertIn("investigation-method.md", REFERENCE.read_text(encoding="utf-8"))
         self.assertIn("references/security-investigation.md", REVIEW_SKILL.read_text(encoding="utf-8"))
         self.assertIn("references/security-investigation.md", AGENT.read_text(encoding="utf-8"))
 

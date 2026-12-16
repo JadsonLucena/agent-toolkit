@@ -243,4 +243,4 @@ These references inform safety and integration principles; they do not impose a 
 
 ## Cross-cutting security
 
-Apply the [canonical Security Rule](../../security/rules/security.md) at relevant protected decisions, including direct invocation. Actually load and apply applicable policy and selective security knowledge when material; do not require a specialist or new artifact for trivial work. Assess secrets exposure, repository and pipeline permissions, untrusted build inputs and artifact integrity when material to the authorized Git operation. Do not transmit secrets or broaden Git authorization. Use bounded Security assessment only as authorized by the shared architecture; preserve source authority and evidence limits.
+Screen the affected decisions, including direct entry; when material, load and apply the [canonical Security Rule](../../security/rules/security.md). Assess secrets exposure, repository and pipeline permissions, untrusted build inputs and artifact integrity in the authorized Git operation. Do not transmit secrets or broaden Git authorization.

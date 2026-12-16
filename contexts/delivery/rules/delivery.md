@@ -115,4 +115,4 @@ Use the SDLC as a coverage model, SDD as a conformance discipline, PDCA as an ou
 
 ## Cross-cutting security
 
-Apply the [canonical Security Rule](../../security/rules/security.md) at relevant protected decisions, including direct invocation. Actually load and apply applicable policy and selective security knowledge when material; do not require a specialist or new artifact for trivial work. Preserve security obligations, unresolved risks, source identities, and actual evidence across handoffs; route external security prerequisites through existing work-item and operational lifecycle rules without performing Ops. Use bounded Security assessment only as authorized by the shared architecture; preserve source authority and evidence limits.
+Screen the affected decisions, including direct entry; when material, load and apply the [canonical Security Rule](../../security/rules/security.md). Preserve security obligations, unresolved risks, source identities, and actual evidence across handoffs; route external security prerequisites through existing Work Item and operational lifecycle rules without performing Ops.
