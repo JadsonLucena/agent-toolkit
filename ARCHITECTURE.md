@@ -13,7 +13,7 @@ are intentionally noncanonical and remain under their owning context.
 
 ```text
 contexts/
-  <context>/                       # requirements, design, debugging,
+  <context>/                       # requirements, design, debugging, security,
                                    # implementation, delivery, testing, review, git
     rules/<concern>.md              # owns durable policy
     skills/<capability>/SKILL.md    # owns reusable procedure
@@ -32,7 +32,7 @@ Canonical Rules, Skills, Commands, Agents and Contracts remain usable without pr
 
 The [integration guides](docs/integrations.md) own host-specific details and version constraints. Host APIs must actually implement isolation, peer messaging, remote effects and protected policy checks; Markdown cannot do so. Optional hints never reduce required native review coverage. On failure, fall back only when the relevant evidence and operation remain safely verifiable.
 
-Bundled third-party security guidance under `.agents/skills/security-audit/` is an **explicitly approved external skill**, not another canonical agent, rule, or source of policy. Its pinned Skills CLI lock and read-only adapter are described in `adapters/security-audit/README.md`. Design and Review may consume its selected references as conditional knowledge in guidance mode, without invoking the full audit workflow or acquiring new authority. Design owns technical decisions and intended assurance; Review owns independent source investigation and the Code Review Lead retains the verdict. Plugin manifests may expose this single noncanonical skill; availability of guidance does not prove host activation, coverage or verification.
+Bundled third-party security guidance under `.agents/skills/security-audit/` is an **explicitly approved external skill**, not another canonical agent, rule, or source of policy. Its pinned Skills CLI lock and read-only adapter are described in `adapters/security-audit/README.md`. Security and other authorized contexts may consume its selected references as conditional knowledge in guidance mode, without invoking the full audit workflow or acquiring new authority. Design owns technical decisions and intended assurance; Review owns independent source investigation and the Code Review Lead retains the verdict. Plugin manifests may expose this single noncanonical skill; availability of guidance does not prove host activation, coverage or verification.
 
 ## Responsibility Model
 
@@ -80,6 +80,10 @@ Additional rules:
 * Git and Testing must remain independently usable when Requirements artifacts are absent.
 * Requirements must remain independently usable when no repository exists.
 * Vendor adapters may depend on canonical artifacts; canonical artifacts never depend on a vendor adapter.
+
+## Cross-cutting Security knowledge and collaboration
+
+Security owns shared secure-development policy, advisory assessment, threat modeling and investigation knowledge. All contexts apply applicable security policy at their own protected decisions, including direct entry, with risk-proportional knowledge selection. No mandatory stage or universal subagent spawn. A link to a Rule/reference is knowledge consultation, not execution; use the owning context's workflow to authorize bounded read-only specialist collaboration. The Security Engineer may receive a source-bound question within an explicitly shared workflow and return optional `contracts/security-evidence.md` evidence; no dependency on caller internals, command invocation, recursive orchestration or authority expansion. The caller retains artifact and decision ownership. Security Reviewer consumes shared knowledge under Review's frozen-scope and independence rules, not a second assessment or gate. The existing Lead remains the sole verdict authority. Security does not execute Ops; existing planning and delivery owners retain external prerequisites and closure semantics. Actual host capabilities and evidence determine delegation and fallback; static registration does not prove activation.
 
 ## Authorization Policy and Runtime Enforcement
 

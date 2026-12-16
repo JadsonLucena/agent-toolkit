@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class ExecutionPreferenceEntrypointTests(unittest.TestCase):
     def test_every_public_command_references_one_execution_choice_contract(self):
         paths = sorted((ROOT / "contexts").glob("*/commands/*.md"))
-        self.assertEqual(len(paths), 20)
+        self.assertEqual(len(paths), 21)
         for path in paths:
             with self.subTest(command=path.relative_to(ROOT)):
                 source = path.read_text(encoding="utf-8")

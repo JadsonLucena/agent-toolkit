@@ -24,6 +24,13 @@ This is the exhaustive declared inventory of canonical Rules, Skills, Commands, 
 | Requirements | `agents/requirements-elicitor.md` | Agent | Own discovery scope, provenance, clarification, and elicitation handoff |
 | Requirements | `agents/requirements-specifier.md` | Agent | Own formal requirement semantics, evidence discipline, and validation routing |
 | Requirements | `agents/backlog-planner.md` | Agent | Own backlog decomposition, traceability, dependencies, tracker alignment, and readiness boundaries |
+| Security | `rules/security.md` | Rule | Shared secure-development properties, applicability, authority and evidence invariants |
+| Security | `agents/security-engineer.md` | Agent | Bounded read-only cross-context security assessment and handoff |
+| Security | `commands/assess-security.md` | Command | Explicit read-only security assessment, modeling or investigation |
+| Security | `skills/assess-security/SKILL.md` | Skill | Risk-proportional source-bound security assessment |
+| Security | `skills/model-threats/SKILL.md` | Skill | Threat-to-control and intended verification analysis |
+| Security | `skills/investigate-vulnerability/SKILL.md` | Skill | Source-grounded adversarial investigation and counterevidence |
+| Cross-context | `contracts/security-evidence.md` | Contract | Optional advisory security evidence and handoff semantics |
 | Design | `rules/design.md` | Rule | Technical decision, risk, traceability, compatibility and reversible slice invariants |
 | Design | `skills/design-solution/SKILL.md` | Skill | Synthesize and evaluate Solution Design for the next bounded slice |
 | Design | `commands/design-solution.md` | Command | Start scoped technical design without implementation authority |
