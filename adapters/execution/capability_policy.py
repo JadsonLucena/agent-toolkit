@@ -14,7 +14,7 @@ from adapters.execution.model_choice import ChoiceError, validate_choice
 
 CONTEXTS = frozenset({
     "requirements", "design", "review", "implementation", "testing",
-    "delivery", "git", "debugging", "refactoring",
+    "delivery", "git", "debugging", "refactoring", "security",
 })
 CAPABILITIES = ("economy", "balanced", "advanced")
 EFFORTS = ("low", "medium", "high")
@@ -90,7 +90,7 @@ def validate_policy(policy: dict, *, catalog: dict[str, str] | None = None) -> d
         raise PolicyError("missing capability policy description")
     contexts, agents = policy["contexts"], policy["agents"]
     if not isinstance(contexts, dict) or set(contexts) != CONTEXTS:
-        raise PolicyError("context profiles must cover the nine canonical contexts")
+        raise PolicyError("context profiles must exactly cover the canonical contexts")
     if not isinstance(agents, dict):
         raise PolicyError("Agent overrides must be a mapping")
     if catalog is not None and (not isinstance(catalog, dict) or any(

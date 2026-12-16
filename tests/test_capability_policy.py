@@ -43,7 +43,7 @@ def resolve(context, *, mode="automatic", task_data=None, agent=None,
 
 
 class CapabilityPolicyTests(unittest.TestCase):
-    def test_all_nine_context_baselines_match_approved_plan(self):
+    def test_all_context_baselines_match_approved_policy(self):
         expected = {
             "requirements": ("advanced", "high"),
             "design": ("advanced", "high"),
@@ -54,7 +54,9 @@ class CapabilityPolicyTests(unittest.TestCase):
             "git": ("economy", "low"),
             "debugging": ("balanced", "medium"),
             "refactoring": ("balanced", "medium"),
+            "security": ("advanced", "high"),
         }
+        self.assertEqual(set(expected), CONTEXTS)
         self.assertEqual(set(POLICY["contexts"]), CONTEXTS)
         self.assertEqual(POLICY["agents"], {})
         for name, desired in expected.items():
@@ -62,6 +64,67 @@ class CapabilityPolicyTests(unittest.TestCase):
                 v = POLICY["contexts"][name]
                 self.assertEqual((v["capability_tier"], v["reasoning_effort"]),
                                  desired)
+
+    def test_canonical_context_inventory_and_profiles_cannot_drift(self):
+        # Derive the expected context set from the canonical artifact tree,
+        # not from the resolver's allowlist or its already validated catalog.
+        contexts = ROOT / "contexts"
+        owners = {
+            path.name for path in contexts.iterdir()
+            if path.is_dir() and (
+                any(path.glob("agents/*.md")) or any(path.glob("rules/*.md"))
+                or any(path.glob("commands/*.md")) or any(path.glob("skills/*/SKILL.md"))
+            )
+        }
+        self.assertEqual(owners, set(CONTEXTS))
+        raw = json.loads((ROOT / "adapters/execution/capability_profiles.json")
+                         .read_text(encoding="utf-8"))
+        self.assertEqual(owners, set(raw["contexts"]))
+        self.assertEqual(owners, set(CATALOG.values()))
+        for owner in sorted(owners):
+            with self.subTest(context=owner):
+                self.assertEqual(
+                    resolve(owner, task_data=task("routine", "medium"),
+                            verified=True)["application_status"], "not_attempted"
+                )
+
+    def test_unknown_context_and_missing_profile_remain_fail_closed(self):
+        with tempfile.TemporaryDirectory() as directory:
+            agents = Path(directory) / "contexts/future-context/agents"
+            agents.mkdir(parents=True)
+            (agents / "future-agent.md").write_text("# Future Agent\n", encoding="utf-8")
+            with self.assertRaisesRegex(PolicyError, "unknown context"):
+                discover_canonical_agents(directory)
+        incomplete = copy.deepcopy(POLICY)
+        del incomplete["contexts"]["security"]
+        with self.assertRaisesRegex(PolicyError, "exactly cover"):
+            validate_policy(incomplete, catalog=CATALOG)
+
+    def test_security_baseline_and_risk_proportional_downgrade(self):
+        self.assertEqual(CATALOG["security-engineer"], "security")
+        high = resolve("security", agent="security-engineer", verified=True,
+                       task_data=task("analysis", "high", critical_concerns=["authorization"]))
+        self.assertEqual((high["status"], high["capability_tier"], high["reasoning_effort"]),
+                         ("recommended", "advanced", "high"))
+        self.assertIn("material_risk_floor", high["reason_codes"])
+        uncertain = resolve("security", agent="security-engineer",
+                            task_data=task("mechanical", "unknown", verified=False))
+        self.assertEqual((uncertain["status"], uncertain["capability_tier"],
+                          uncertain["reasoning_effort"]),
+                         ("insufficient_evidence", "advanced", "high"))
+        low = resolve("security", agent="security-engineer", verified=True,
+                      task_data=task("mechanical", "low", verification="concrete",
+                                     semantic_change=False))
+        self.assertEqual((low["capability_tier"], low["reasoning_effort"]),
+                         ("economy", "low"))
+        preserve = resolve("security", agent="security-engineer", mode="preserve",
+                           task_data=task("analysis", "high"))
+        self.assertEqual(preserve["status"], "not_applicable")
+        self.assertIsNone(preserve["capability_tier"])
+        self.assertIsNone(preserve["reasoning_effort"])
+        self.assertEqual(preserve["application_status"], "not_attempted")
+        with self.assertRaises(PolicyError):
+            resolve("review", agent="security-engineer")
 
     def test_requirements_refinement_advanced_high(self):
         x = resolve("requirements", task_data=task("requirements_refinement", "high"),
@@ -252,7 +315,7 @@ class CapabilityPolicyTests(unittest.TestCase):
     def test_handoffs_recompute_without_mutating_round1_choice(self):
         original = choice()
         frozen = copy.deepcopy(original)
-        for ctx in ("requirements", "design", "implementation", "review", "git"):
+        for ctx in ("requirements", "design", "security", "implementation", "review", "git"):
             handoff = inherit(original, "run-1", str(ROOT), handoff_verified=True)
             self.assertEqual(handoff["action"], "REUSE")
             result = resolve(ctx, selected=handoff["choice"],

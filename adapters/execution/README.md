@@ -6,7 +6,7 @@ does **not** select, invoke, discover, switch, or rank actual models. The
 host remains the only authority on available models and effective settings.
 
 - `model_choice.py`: root/user decision, inheritance and resume.
-- `capability_profiles.json`: single reference table for the nine canonical
+- `capability_profiles.json`: single reference table for all canonical
   engineering contexts, optional **sparse** Agent overrides and policy version.
 - `capability_policy.py`: pure deterministic recommendation calculation.
   `load_reference_policy` and `discover_canonical_agents` are explicitly
@@ -22,8 +22,10 @@ performance or equivalent thinking-token budgets among models or hosts.
 1. A **validated, active execution decision** gates every call.
    `preserve` returns `not_applicable` with no capability/effort override.
    `automatic` permits **recommendation only**.
-2. Use the canonical context's baseline. An optional Agent-specific entry may
-   override that baseline **only** for a valid Agent in its owning context.
+2. Use the canonical context's baseline. Security starts at `advanced/high`
+   for threat modeling and material protection analysis; the same evidence-based
+   reduction guards apply. An optional Agent-specific entry may override the
+   baseline **only** for a valid Agent in its owning context.
 3. Evidenced material risk, critical concerns, or substantive reasoning may
    **raise** the minimum capability and effort; a textually small change is
    not necessarily low risk. Unknown risk is not interpreted as low risk.
@@ -74,6 +76,10 @@ new prompt, new permission or change to the immutable Design Plan is needed.
 The resolver does not change the execution-choice schema or checkpoint persistence.
 
 ## Limits, verification and evolution
+
+When adding or removing a canonical context, reconcile the explicit resolver
+allowlist, all context profiles, policy version and tests with the actual
+canonical artifact tree. Never silently infer a baseline for an unknown context.
 
 - A passing unit test proves deterministic computation, **not** that a host
   displayed the user's choice or applied any concrete model/effort.
