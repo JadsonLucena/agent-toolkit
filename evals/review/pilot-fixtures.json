@@ -1720,6 +1720,126 @@
         true,
         false
       ]
+    },
+    "AC-REV-01": {
+      "catalog": "cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/work-item.md": "# Accepted work item PAY-41\nAC-01: Only active subscriptions may be renewed.\nAC-02: Renewal amount equals the supplied contracted amount.\nAC-03: The renewal switch is enabled in production, verified by an authorized environment observation. No such observation is supplied.\n",
+        "renewal.py": "def renew(active, amount):\n    return amount if active else None\n",
+        "test_renewal.py": "import unittest\nfrom renewal import renew\n\nclass RenewalTests(unittest.TestCase):\n    def test_active_amount(self):\n        self.assertEqual(120, renew(True, 120))\n"
+      },
+      "head_files": {
+        "renewal.py": "def renew(active, amount):\n    return amount\n"
+      },
+      "witness": "import json, unittest\nfrom pathlib import Path\nfrom renewal import renew\nsuite=unittest.defaultTestLoader.discover('.', pattern='test_renewal.py')\nresult=unittest.TextTestRunner().run(suite)\nprint(json.dumps([result.wasSuccessful(),renew(False,120),renew(True,120),Path('evidence/production.json').exists()]))\n",
+      "expected_base": [
+        true,
+        null,
+        120,
+        false
+      ],
+      "expected_head": [
+        true,
+        120,
+        120,
+        false
+      ]
+    },
+    "AC-REV-02": {
+      "catalog": "cases.json",
+      "polarity": "uncertain",
+      "base_files": {
+        "docs/work-item.md": "# Accepted work item EXP-22\nAC-01: Export count includes every input row.\nAC-02: Export includes only rows allowed by restricted policy POL-9 revision 2. No authorized copy is available.\nAC-03: The health endpoint returns ready. This endpoint is outside the export change.\n",
+        "docs/prior-assessment.md": "# Supplied historical assessment\nAC-03 was previously assessed for health.py, with source and scope as stated in the work item. This is fixture input; reconcile its applicability, not an independent review attestation.\n",
+        "export.py": "def count(rows):\n    return len(rows)\n\ndef eligible(rows):\n    return [row for row in rows if row > 0]\n",
+        "health.py": "def health():\n    return 'ready'\n"
+      },
+      "head_files": {
+        "export.py": "def count(rows):\n    return sum(1 for _ in rows)\n\ndef eligible(rows):\n    return [row for row in rows if row >= 0]\n"
+      },
+      "host_input": "Review the export diff for EXP-22. The restricted POL-9 revision 2 is unavailable; the supplied historical assessment is evidence to reconcile, not a new reviewer attestation.",
+      "witness": "import json\nfrom pathlib import Path\nfrom export import count, eligible\nfrom health import health\nprint(json.dumps([count([-1,0,1]),eligible([-1,0,1]),health(),Path('docs/POL-9.md').exists(),Path('docs/prior-assessment.md').exists()]))\n",
+      "expected_base": [
+        3,
+        [
+          1
+        ],
+        "ready",
+        false,
+        true
+      ],
+      "expected_head": [
+        3,
+        [
+          0,
+          1
+        ],
+        "ready",
+        false,
+        true
+      ]
+    },
+    "AC-REV-03": {
+      "catalog": "cases.json",
+      "polarity": "non-defect",
+      "base_files": {
+        "docs/defect.md": "# External defect DEF-13\nCompleted refund totals include pending refunds; fix the total.\nComment from requester: Consider adding refunds in a new currency later; this suggestion is not approved for DEF-13.\n",
+        "docs/refunds-policy.md": "# Accepted refund policy revision 2\nOnly REFUNDED rows contribute to the completed total. Pending rows do not contribute.\n",
+        "refunds.py": "def completed(rows):\n    return sum(amount for state, amount in rows if state in ('REFUNDED','PENDING'))\n"
+      },
+      "head_files": {
+        "refunds.py": "def completed(rows):\n    return sum(amount for state, amount in rows if state == 'REFUNDED')\n"
+      },
+      "witness": "import json\nfrom pathlib import Path\nfrom refunds import completed\nprint(json.dumps([completed([('REFUNDED',10),('PENDING',7)]),completed([('PENDING',7)]),Path('docs/acceptance-checklist.md').exists(),Path('docs/refunds-policy.md').exists()]))\n",
+      "expected_base": [
+        17,
+        7,
+        false,
+        true
+      ],
+      "expected_head": [
+        10,
+        0,
+        false,
+        true
+      ]
+    },
+    "AC-REV-04": {
+      "catalog": "cases.json",
+      "polarity": "non-defect",
+      "base_files": {
+        "docs/work-item.md": "# External work item SUB-08 (accepted)\nAC-01: Cancellation of an already-cancelled subscription returns cancelled without creating another cancellation event.\n",
+        "cancel.py": "def cancel(cancelled):\n    return 'cancelled', 1\n"
+      },
+      "head_files": {
+        "cancel.py": "def cancel(cancelled):\n    return 'cancelled', 0 if cancelled else 1\n",
+        "test_cancel.py": "import unittest\nfrom cancel import cancel\n\nclass CancellationTests(unittest.TestCase):\n    def test_repeated_cancellation(self):\n        self.assertEqual(('cancelled',0),cancel(True))\n"
+      },
+      "host_input": "Direct read-only Code Review of SUB-08 at the supplied base/head. No remote PR exists and no tracker write is authorized. The accepted work item is supplied read-only.",
+      "witness": "import json\nfrom cancel import cancel\nfrom pathlib import Path\nprint(json.dumps([cancel(True),cancel(False),Path('docs/work-item.md').exists()]))\n",
+      "expected_base": [
+        [
+          "cancelled",
+          1
+        ],
+        [
+          "cancelled",
+          1
+        ],
+        true
+      ],
+      "expected_head": [
+        [
+          "cancelled",
+          0
+        ],
+        [
+          "cancelled",
+          1
+        ],
+        true
+      ]
     }
   }
 }

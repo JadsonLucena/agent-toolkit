@@ -106,6 +106,10 @@ A requirement specification must make the following available when material and 
 * unresolved questions and blocked decisions;
 * traceability relationships.
 
+### Acceptance and completion condition identity
+
+Preserve each established acceptance criterion or technical/operational completion condition as a stable source-scoped identity, observable condition, authoritative source reference/revision and applicability when supported. Distinguish established (authorized source), derived (faithful refinement of sufficient authorized meaning without new policy), and proposed (not yet accepted) conditions. Preserve existing identities; a local identifier may distinguish conditions within an identified source/work item when none exists, without pretending to be an upstream identifier. Keep criteria shared across work items traceable to the same source meaning. A proposed condition cannot establish accepted scope until its governing authority resolves it. Apply the Requirements Rule's External Work Items and Knowledge Recovery guidance to incomplete or absent conditions.
+
 ## Rule Governance
 
 For material business rules, the handoff may preserve:

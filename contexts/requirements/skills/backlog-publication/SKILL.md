@@ -7,7 +7,7 @@ description: "Prepare and safely publish a ready backlog or scoped work-item/PR 
 
 ## Purpose
 
-Use after backlog planning is ready, or for an association-only handoff with verified PR identity and supported existing work-item references (or a proposed conditional association before PR creation). Prepare a concise publication review and, only after explicit batch approval, apply the approved operations to an external planning system. An association-only handoff does not require rebuilding the backlog.
+Use after backlog planning is ready, or for an association-only handoff with verified PR identity and supported existing work-item references (or a proposed conditional association before PR creation), or for a scoped acceptance-checklist handoff under the Backlog Publication Contract. Prepare a concise publication review and, only after explicit batch approval, apply the approved operations to an external planning system. An association-only or checklist-only handoff does not require rebuilding the backlog.
 
 ## Uses
 
@@ -64,7 +64,7 @@ stateDiagram-v2
 
 Follow the State Model.
 
-1. Inspect the ready backlog or scoped PR association handoff, Original and Current Change Boundary when available, source decisions, existing tracker items, target tracker conventions, and intended mutation operations.
+1. Inspect the ready backlog or scoped PR association or acceptance-checklist handoff, Original and Current Change Boundary when available, source decisions, existing tracker items, target tracker conventions, and intended mutation operations.
 2. Reconcile the Current Change Boundary against the Original Change Boundary. Use the classifications in `requirements.md`. Treat accumulated scope as material when it changes the change's overall meaning, affected parties/systems, delivery path, cost/risk/coordination footprint, or when the original objective no longer summarizes the planned work accurately.
 3. If material accumulated scope lacks aggregate confirmation, present the boundary delta and stop before mutation. Do not treat earlier item-by-item approvals as standing aggregate approval.
 4. Prepare a concise **Change Publication Preview** using `publication.md`: Objective, Boundary Delta, Work Breakdown, Delivery / Coordination Footprint, External Mutation Summary, and Approval. Prefer a hierarchical whole-change view over a full dump of every item.
@@ -80,6 +80,8 @@ For priority, dependency and PR associations, apply the Publication Rule's Prior
 
 For planned operational and lifecycle closure items, including scoped late discoveries, apply the Publication Rule's Operational and lifecycle work-item publication section in the existing preview, approval, batch and effect states. Return verified item identities, associations and unresolved effects to the caller; do not execute the underlying operation.
 
+For acceptance-checklist creation or synchronization, apply the Publication Rule's Acceptance checklist publication and synchronization section through the same preview, approval, batch revalidation and effect states, including checklist-only handoffs for existing items. Return verified entry-level effects or explicit pending/conflict/unknown states to the caller; do not infer that a Review verdict, evidence handoff or an earlier batch authorizes a write. No PR identity is required for a pre-PR review or operational-only verification handoff.
+
 ## Output
 
 Produce a `contracts/backlog-publication.md`-compatible record containing the aggregate boundary state, concise publication preview, authorization state, approved mutation batch when one exists, and observed external effects after mutation.
@@ -91,7 +93,7 @@ When mutation is not approved or no provider integration is available, return th
 Stop the affected publication path when:
 
 * the Current Change Boundary materially diverged from the Original Change Boundary and aggregate confirmation is missing;
-* the backlog or association-only handoff is not ready enough to describe the intended publication truthfully;
+* the backlog or scoped association/checklist handoff is not ready enough to describe the intended publication truthfully;
 * the preview cannot make a material overwrite, hierarchy change, status transition, cancellation or deletion understandable;
 * explicit approval of the presented semantic batch is absent, rejected, or stale;
 * the provider target or existing item state changed so that the approved batch is no longer accurate;

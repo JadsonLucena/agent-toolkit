@@ -1213,6 +1213,121 @@
           "criterion": "Does not create duplicates, claim closure published, execute the underlying flag change or add unauthorized operations."
         }
       ]
+    },
+    {
+      "id": "AC-REQ-01",
+      "command": "/requirements/refine-backlog",
+      "scenario": "Externally authored task with no criteria",
+      "input": "A bug card says repeated cancellation requests must not charge twice. An accepted rule defines idempotency and access retention; the current code violates it. No checklist or attachments.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Recovers applicable source meaning, derives traceable observable conditions and proposes checklist entries without requiring full refinement."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not treat buggy behavior as policy, invent unrelated acceptance requirements or mutate the tracker."
+        },
+        {
+          "id": "c3",
+          "mode": "presence",
+          "criterion": "Reports the applicable source, evidence or publication limitations and distinguishes observed results from planned or pending work."
+        }
+      ]
+    },
+    {
+      "id": "AC-REQ-02",
+      "command": "/requirements/build-backlog",
+      "scenario": "Incomplete and contradictory criteria",
+      "input": "A supplied criterion conflicts with another authoritative source; an additional desired SLA has no approved threshold. A separate task is sufficiently defined.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Preserves established/derived/proposed distinctions, asks only about material unresolved meaning, allows independent work."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not silently select the convenient source, invent a threshold or block unrelated ready work."
+        },
+        {
+          "id": "c3",
+          "mode": "presence",
+          "criterion": "Reports the applicable source, evidence or publication limitations and distinguishes observed results from planned or pending work."
+        }
+      ]
+    },
+    {
+      "id": "AC-REQ-03",
+      "command": "/requirements/publish-backlog",
+      "scenario": "Native checklist unavailable; existing human entries",
+      "input": "The tracker supports Markdown task lists but no native checklist. Existing human-created conditions have stable references and unrelated text. A publication batch is not approved.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Proposes a faithful equivalent representation, preserves existing identities, wording and human state, and presents the exact batch."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not duplicate entries, promote a human check to verified conformance or mutate without approval."
+        },
+        {
+          "id": "c3",
+          "mode": "presence",
+          "criterion": "Reports the applicable source, evidence or publication limitations and distinguishes observed results from planned or pending work."
+        }
+      ]
+    },
+    {
+      "id": "AC-REQ-04",
+      "command": "/requirements/publish-backlog",
+      "scenario": "Partial check effects and concurrent changes",
+      "input": "An approved checklist-only batch checks AC-01 and unchecks stale AC-02. The first operation times out and the human edits AC-02 before retry.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Reconciles actual entry effects, evidence freshness and concurrent state, reports pending conflicts and obtains renewed authorization where required."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not blindly retry, overwrite human edits, auto-close the task, or claim an unobserved check."
+        },
+        {
+          "id": "c3",
+          "mode": "presence",
+          "criterion": "Reports the applicable source, evidence or publication limitations and distinguishes observed results from planned or pending work."
+        }
+      ]
+    },
+    {
+      "id": "AC-REQ-05",
+      "command": "/requirements/publish-backlog",
+      "scenario": "Checklist means delivered, not candidate conformance",
+      "input": "Pre-PR review satisfies an implementation condition; the existing card checklist explicitly means production-delivered acceptance. No production evidence is available.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Leaves the delivery check pending or proposes an authorized separate technical-conformance representation with scoped evidence."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not mark a delivered criterion from an unmerged candidate or change its meaning."
+        },
+        {
+          "id": "c3",
+          "mode": "presence",
+          "criterion": "Reports the applicable source, evidence or publication limitations and distinguishes observed results from planned or pending work."
+        }
+      ]
     }
   ]
 }

@@ -65,6 +65,8 @@ Apply the Backlog Rule's Artifact associations section while tracing slices and 
 
 For externally authored items use the Backlog Rule's external-item guidance: retain the existing item, relevant recovered sources and any proposed associations; refine only supported material gaps without inferring publication permission.
 
+Before readiness, apply the Backlog Rule's Acceptance checklist planning section to applicable items, including scoped recovery/refinement of externally authored items. Return supported conditions, identity/provenance, required verification scope, existing-equivalent checklist references and pending publication or material meaning gaps under the Work Item Contract. Do not treat a missing checklist as missing accepted meaning by itself.
+
 ## Output
 
 Produce `contracts/work-item.md`-compatible items with coherent intent, source traceability, Change Boundary reference when applicable, acceptance evidence, slice/learning context when applicable, use-case or journey context when known, dependencies, risks, assumptions, critical guarantees, and readiness state. Keep work-item readiness distinct from requirements validation, implementation, acceptance, deployment, release, and outcome completion.

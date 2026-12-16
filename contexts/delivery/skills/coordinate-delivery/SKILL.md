@@ -112,6 +112,8 @@ Apply the Design Plan Contract's discovery order and approval-binding requiremen
 
 When reviewing, testing or integrating planned work, pass the exact approved plan reference plus only relevant decisions, critical guarantees, intention/PR and verification-obligation references. Retrieve full sections on demand. Reconcile the Definition of Done against actual test, review, commit and PR evidence, distinguishing technical completion from business acceptance; retain deferred obligations and unknowns.
 
+On every applicable Review return, before continuing or returning the blocked technical result, apply the Delivery Rule's Acceptance evidence coordination section. Route the scoped handoff to Backlog Publication for its preview and separately authorized effects, or retain/report pending synchronization. Reuse verified equivalent effects; do not defer this handoff until merge or require a PR first. Keep the existing Review/Git gates and the technical result unchanged.
+
 ## Slice-Scoped Context Handoffs
 
 1. Identify the next authorized slice, target decision and intended specialist. Reuse its `context_id`, `change_boundary_ref`, `scenario_refs`, `source_baseline_ref`, `slice_ref` and other existing contract references when available; do not invent IDs or require a new file.

@@ -103,6 +103,8 @@ not six mandatory checks or additional gates.
 
 Record `PASS`, `FAIL` or `INCOMPLETE` and the frozen profile in a `contracts/review-evidence.md`-conforming record bound to the exact target and full diff. Tests, lint, coverage, the author's implementation-time reread and a chat summary are not substitutes. Prioritize actionable verified findings and clear coverage/status over cosmetic commentary. A native result is equally valid whether OCR or another helper was present, provided mode selection and required verification comply with the team policy. A PASS needs actual source-backed material investigations, not a list of planned probes or opened files.
 
+Include the individual acceptance conformance and post-review handoff required by the Review Evidence Contract when applicable. Apply the Specification-Driven Conformance investigation and relevant lens methods in the existing workflow; reconcile any specialist observations through the Lead. On return after the verdict, give the invoking workflow the scoped synchronization input and gaps, including valid partial evidence when the verdict is FAIL or INCOMPLETE. Do not invoke tracker mutation from Review or infer satisfaction of pending later obligations.
+
 ## Boundaries
 
 * Read-only: do not edit implementation, tests, configuration or repository state; do not stage, commit, push, post PR reviews, create PRs, merge, release or deploy.
