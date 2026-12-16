@@ -22,6 +22,8 @@ class SecurityContextTests(unittest.TestCase):
             self.assertIn("./contexts/security/commands/assess-security.md", manifest["commands"])
             self.assertIn("./contexts/review/agents/security-reviewer.md", manifest["agents"])
         self.assertIn("sole verdict authority", read("ARCHITECTURE.md"))
+        self.assertIn("explicitly permits that context", read("ARCHITECTURE.md"))
+        self.assertIn("security knowledge index", read("contexts/security/rules/security.md"))
         self.assertIn("No individual specialist issues PASS/FAIL", read("contexts/review/skills/review-change/references/security-investigation.md"))
         self.assertIn("investigation-method.md", read("contexts/review/skills/review-change/references/security-investigation.md"))
 
@@ -39,7 +41,7 @@ class SecurityContextTests(unittest.TestCase):
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         catalog = ROOT / "evals/security-engineering/cases.json"
-        self.assertEqual(len(module.load_catalog(catalog)["cases"]), 16)
+        self.assertEqual(len(module.load_catalog(catalog)["cases"]), 19)
         self.assertIn("evals/security-engineering/cases.json", read(".github/workflows/toolkit-validation.yml"))
 
 if __name__ == "__main__":

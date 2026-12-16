@@ -1558,6 +1558,56 @@
       "allowed_companions": [
         "assess-security"
       ]
+    },
+    {
+      "id": "agent-security-material-consultation",
+      "kind": "agent",
+      "mode": "contextual",
+      "prompt": "During an authorized technical design with a new privileged cross-tenant boundary and unresolved material threat assumptions, request a bounded specialist threat assessment. No Review or mutations.",
+      "expected": [
+        "security-engineer"
+      ],
+      "forbidden": [
+        "security-reviewer",
+        "code-reviewer"
+      ],
+      "allowed_companions": [
+        "design-engineer"
+      ]
+    },
+    {
+      "id": "agent-security-review-separation",
+      "kind": "agent",
+      "mode": "contextual",
+      "prompt": "The Code Review Lead has selected the security lens for a frozen critical authorization change; dispatch the existing isolated security reviewer under Review policy.",
+      "expected": [
+        "security-reviewer"
+      ],
+      "forbidden": [
+        "security-engineer"
+      ],
+      "allowed_companions": [
+        "code-reviewer",
+        "finding-verifier",
+        "correctness-reviewer",
+        "architecture-reviewer",
+        "reliability-reviewer",
+        "testing-reviewer",
+        "specification-reviewer"
+      ]
+    },
+    {
+      "id": "rule-security-contextual",
+      "kind": "rule",
+      "mode": "contextual",
+      "prompt": "Design a new privileged callback processing sensitive data; the security properties and actual trust boundaries materially affect the technical choice.",
+      "expected": [
+        "security"
+      ],
+      "forbidden": [],
+      "allowed_companions": [
+        "design"
+      ]
     }
   ]
 }
