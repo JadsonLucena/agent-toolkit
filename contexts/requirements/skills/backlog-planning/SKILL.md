@@ -59,11 +59,13 @@ stateDiagram-v2
 
 Follow the State Model.
 
-Apply `contexts/requirements/rules/backlog.md` for slicing, traceability, sibling coherence, coordination, and closure. At PrioritizeAndOrder, apply its Prioritization and Dependencies and Ordering sections. Before readiness, compare sibling items for overlap, containment, inconsistent semantic level, invalid intermediate states, and verification work presented as peer delivery work. Use an explicit work kind or relationship only when it clarifies the plan. Do not change requirement semantics; that authority stays in `contexts/requirements/rules/requirements.md`.
+Apply `contexts/requirements/rules/backlog.md` for slicing, traceability, sibling coherence, coordination, and closure. During ShapeSlices and scoped refinement of late discoveries, apply its Operational work and lifecycle closure section; include the resulting items and links before sibling coherence, dependency analysis and prioritization. At PrioritizeAndOrder, apply its Prioritization and Dependencies and Ordering sections. Before readiness, compare sibling items for overlap, containment, inconsistent semantic level, invalid intermediate states, and verification work presented as peer delivery work. Use an explicit work kind or relationship only when it clarifies the plan. Do not change requirement semantics; that authority stays in `contexts/requirements/rules/requirements.md`.
 
 Apply the Backlog Rule's Artifact associations section while tracing slices and evaluating readiness. Return the applicable association intent, source revision, consumer scope and unresolved access or freshness gaps through the existing Work Item Contract; do not upload or link externally during planning.
 
 For externally authored items use the Backlog Rule's external-item guidance: retain the existing item, relevant recovered sources and any proposed associations; refine only supported material gaps without inferring publication permission.
+
+Before readiness, apply the Backlog Rule's Acceptance checklist planning section to applicable items, including scoped recovery/refinement of externally authored items. Return supported conditions, identity/provenance, required verification scope, existing-equivalent checklist references and pending publication or material meaning gaps under the Work Item Contract. Do not treat a missing checklist as missing accepted meaning by itself.
 
 ## Output
 

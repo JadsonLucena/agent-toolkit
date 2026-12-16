@@ -7,7 +7,7 @@ description: "Preview and publish a ready backlog or work-item/PR associations t
 
 ## Intent
 
-Prepare a concise pre-publication review for a ready backlog or scoped work-item/PR association and, only after explicit approval of that exact semantic batch, publish the approved operations to an external tracker.
+Prepare a concise pre-publication review for a ready backlog or scoped work-item/PR association or acceptance-checklist handoff and, only after explicit approval of that exact semantic batch, publish the approved operations to an external tracker.
 
 ## Invocation
 
@@ -30,7 +30,7 @@ A mutation may proceed only after the user or authorized decision-maker explicit
 
 ## Inputs
 
-* Ready backlog/work items and source traceability, or a scoped association-only handoff under the Backlog Publication Contract.
+* Ready backlog/work items and source traceability, or a scoped association-only or acceptance-checklist handoff under the Backlog Publication Contract.
 * Original and Current Change Boundary when available.
 * Material scope decisions and discovery classifications.
 * Target external tracker/project and existing item state when updating.

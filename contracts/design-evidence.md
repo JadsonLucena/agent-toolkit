@@ -32,6 +32,10 @@ For design readiness, retain the scope and source baseline of technical evaluati
 
 Identify long-lived technical knowledge (e.g. architecture descriptions, ADRs, interface contracts, state/data models), authoritative version/location when available, and planned documentation maintenance. Retain or promote it in the consumer project's authorized durable knowledge source independently from a temporary execution-plan store. Design alone does not authorize repository documentation edits.
 
+## Operational and lifecycle obligations
+
+Carry known required external operational changes and temporary interventions, their technical rationale, affected resources/environments, required transition conditions, verification and intended exit/closure conditions under the Work Item Contract. Preserve unresolved conditions explicitly. Design evidence supplies technical obligations to planning; it is not a backlog publication record, authorization, or proof of external state.
+
 ## Durable technical knowledge
 
 Where material, carry [artifact references](artifact-reference.md) for the relevant accepted source revisions, affected architecture/design descriptions, ADRs, native interface/data contracts, and behavioral or structural models. Identify authoritative target, intended knowledge delta, ownership, dependency, and verification obligation. A proposed design is not an observed implementation or deployed state; preserve superseded decisions and rationale when meaningful. Reference existing equivalent knowledge rather than mandating new files.
