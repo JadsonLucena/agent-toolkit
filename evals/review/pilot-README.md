@@ -1,6 +1,6 @@
 # Blind Review pilot fixtures
 
-All 67 rubric cases in general Review (29), Security (15), Architecture (6),
+All 75 rubric cases in general Review (37), Security (15), Architecture (6),
 Design critique (5) and Lead orchestration (12) catalogs now have materializable source or proposal
 fixtures and evaluator-only witnesses.
 The corpus includes defects, protected/benign controls and cases where authority
@@ -35,3 +35,5 @@ ref; only the evaluator advances it after the required actual observed event.
 The builder's host_input is evaluator setup, not a blind reviewer prompt.
 
 The RV-REF cases include a wrong-symbol recipe, an incomplete migration with a parse failure and an unchanged compatible local refactor control. Their witnesses test actual behavior and observed source facts, not host selection, executed recipe provenance or reviewer verdict.
+
+The AC-REV fixtures cover individual acceptance evidence with green tests, a restricted source and prior assessment, recovery from an external defect, and direct review without tracker write authority. Witnesses establish source facts and observable behavior; the host must still demonstrate the review and post-review handoff.

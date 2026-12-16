@@ -52,7 +52,7 @@ A verified remote PR result containing:
 * preparation and verification summary;
 * relevant limitations, dependencies, and follow-up work.
 
-If an equivalent open PR already exists, report/reuse it instead of creating a duplicate.
+If an equivalent open PR already exists, report/reuse it instead of creating a duplicate. Apply the PR Rule's Work-item traceability section: when a verified result carries supported item mappings, route the association handoff to the Backlog Publication owner (`contexts/requirements/skills/backlog-publication/SKILL.md`) under its own preview, approval and effect policy. Report actual PR state and association outcome separately; this invocation does not grant tracker mutation authority.
 
 Consume the applicable approved `contracts/design-plan.md` PR boundary; verify intended head/base and planned intentions or explicitly eligible retrospective provenance. Missing mandatory plan evidence or unresolved prior blockers prevent remote publication, including Draft. Existing checks and Review requirements remain unchanged.
 

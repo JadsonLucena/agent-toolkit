@@ -35,7 +35,7 @@ This command selects the Backlog Planner and the `refine` mode of the backlog-pl
 
 ## Output
 
-Refined work items plus surfaced traceability, Change Boundary/scope-drift, dependency, ambiguity, closure, and readiness findings.
+Refined work items, supported priority provenance and dependency-feasible ordering/parallel eligibility, plus surfaced traceability, Change Boundary/scope-drift, dependency, ambiguity, closure, and readiness findings under the Work Item Contract, including applicable operational subtasks and lifecycle closure items.
 
 ## Boundary
 

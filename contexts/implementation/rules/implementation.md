@@ -14,8 +14,10 @@ alwaysApply: false
 
 ## Approved Pre-Edit Plan Gate
 
-* Apply `contracts/design-plan.md` before **any** source, test, documentation or configuration edit, including direct commands and RED. Recover exact durable version/digest, verified human approval after presentation, source/workspace reconciliation, authorized intention and satisfied dependencies; record pre-edit start evidence. If missing, apply the shared read-only planning composition in the Design Plan Contract: contribute implementation strategy and candidate intentions, obtain material technical decisions from Design and applicable Testing/Git contributions, then stop before editing pending explicit approval. A direct invocation does not require the Coordinator. Neither implementation authority nor a command switch substitutes for plan approval.
+* Apply `contracts/design-plan.md` before **any** source, test, documentation or configuration edit, including direct commands and RED. Verify applicable work-item dependency start/completion conditions under that contract; do not block a permitted start solely on an unmet completion condition. Recover exact durable version/digest, verified human approval after presentation, source/workspace reconciliation, authorized intention and satisfied dependencies; record pre-edit start evidence. If missing, apply the shared read-only planning composition in the Design Plan Contract: contribute implementation strategy and candidate intentions, obtain material technical decisions from Design and applicable Testing/Git contributions, then stop before editing pending explicit approval. A direct invocation does not require the Coordinator. Neither implementation authority nor a command switch substitutes for plan approval.
 * Stop before editing a new or materially changed intention; return to the actual planning owner and recompose for a new version and reapproval (Design for technical design drift; Requirements for changed business meaning). Do not rewrite approved history or regularize agent edits retrospectively. Record nonmaterial adjustments and observed evidence separately. Reconcile actual state and unresolved effects before resuming.
+
+When implementation discovers an additional external operational change or temporary intervention, apply the Design Plan Contract's shared planning composition and operational execution conditions. Return the new obligation to Backlog Planning for scoped refinement, and to Design or Requirements when their decisions change; reconcile material plan changes before the affected edit. Report pending operational work, keep unsafe/incomplete behavior inactive, and do not execute or publish tracker changes under implementation authority alone. This applies to direct implementation as well as coordinated delivery.
 
 ## Safe Implementation
 
@@ -23,6 +25,8 @@ alwaysApply: false
 * Maintain buildability and required guarantees at each integrable boundary; when incomplete behavior is safely parked, keep it inactive until activation is authorized. Feature flags are an option, not a universal requirement.
 * Evaluate rollback, forward-fix, compensation or reconciliation for material irreversible or durable effects. Git revert does not reverse external outcomes or schema/data changes automatically.
 * Do not run unapproved external services, deployments, destructive migrations, secret-dependent checks, network actions or data exposure. Use explicit host/runtime policy at the effect boundary.
+
+Consume the shared Design Plan's recovered or established acceptance/completion conditions and verification obligations even when the task has no explicit checklist. Return late material meaning gaps to Requirements and scoped planning changes to their owner under the existing pre-edit plan gate. Supply implementation and verification evidence against condition identities; do not mark technical-conformance checklist entries as satisfied during implementation.
 
 ## Automated Transformation Integrity
 

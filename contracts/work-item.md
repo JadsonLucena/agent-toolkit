@@ -41,7 +41,25 @@ A work item should make the following available when material and known:
 * learning objective when the item intentionally exists to reduce uncertainty;
 * critical guarantees or invariants that the slice must preserve.
 
-Optional project-specific fields may include priority, estimate, owner, iteration, deadline, labels, or implementation notes only when supported by the surrounding process.
+## Priority and dependency semantics
+
+Record priority when established or reasonably proposed from available evidence: value or rank in the project vocabulary, provenance, and whether it is established or proposed (with rationale for a proposal). Otherwise leave it unspecified. A planned execution position or prerequisite does not establish business priority. Optional project-specific fields may include estimate, owner, iteration, deadline, labels, or implementation notes only when supported by the surrounding process.
+
+For a material dependency, preserve the predecessor and dependent stable identities (external system/project and item identity when known), required predecessor condition and dependent transition (start or completion), whether mandatory or preferred, rationale/source, and observed satisfaction or uncertainty when available. Finish-to-start and finish-to-finish are common relations; start-to-start and start-to-finish are available when they accurately describe the constraint. A condition may be a specific accepted capability, decision, artifact, or integrated revision rather than an entire predecessor's completion. Do not substitute a weaker condition for the required one. Preserve partial order and parallel eligibility separately from priority and tracker rank.
+
+For delivery traceability, preserve supported work-item-to-PR intent and observed associations separately: item identity, logical PR identity when planned, actual hosting repository, remote PR identifier and reference/URL, and association outcome when observed. Multiple PRs per item and multiple coherent items per PR are valid. A PR identity or link is not evidence of task completion or authorization to mutate a tracker.
+
+## Operational work and lifecycle closure
+
+For required operational changes outside versioned artifacts, preserve the operational work item's stable identity and originating work-item references; the authorized target resource, environment and expected state; source/rationale, dependencies and verification evidence; and planned versus observed effects. Use the existing `operational` work kind where useful, not a new mandatory schema. A versioned change (including IaC or a migration script) and its external application have distinct evidence. Do not represent secret values, credentials or restricted resource metadata in a work item or handoff; use permitted references.
+
+For a temporary intervention, including a temporary mechanism implemented in code, preserve its separate lifecycle closure work-item reference, the intervention it closes, intended end state, verifiable exit condition (or explicit unresolved decision), dependent transition, and accountable role/owner when supported. Preserve the closure's planned and observed states independently of the originating delivery. A planned closure is not a contingency rollback, an observed effect, or permission to execute. Use existing parent/coordination and dependency semantics; a lifecycle association alone does not establish a hard completion dependency.
+
+## Acceptance criteria and checklist semantics
+
+Carry the applicable acceptance/completion condition identities and provenance under the Requirements Contract, their work-item association, intended verification scope (reviewed implementation, integrated behavior, operational state or stakeholder acceptance as applicable), and evidence references. Preserve original wording and meaning; distinguish proposed conditions and unresolved material gaps. A checklist is a projection of these conditions, not an additional requirements authority. Keep condition identity distinct from the provider's checklist-entry identity and from an assessment of satisfaction.
+
+For a managed technical-conformance checklist, a check represents a current, attributable satisfied assessment of the particular condition at the stated reviewed target under the Review Evidence Contract; it does not represent integration, deployment, formal acceptance or task completion. Preserve the assessment scope, source revision, evidence and any dependency on subsequent verification. For non-review conditions use attributable observations from the competent verification authority at the required scope; do not invent a Code Review or PR for operational-only work. Preserve previous observations and the latest supported state separately from the actual tracker state, including missing, stale or unsynchronized evidence. A human check without corresponding evidence is not an agent-verified assessment.
 
 ## Associated knowledge
 
@@ -53,7 +71,7 @@ An externally authored item need not carry attachments or explicit artifact refe
 
 * Work-item semantics must not silently expand or reinterpret source requirements or the governing Change Boundary.
 * A planning item discovered during decomposition is not automatically approved scope; material expansion beyond the Change Boundary requires an explicit requirements/scope decision.
-* Missing priority, estimate, owner, or schedule information remains unspecified.
+* Missing priority, estimate, owner, or schedule information remains unspecified unless an explicitly identified evidence-based priority proposal is made under the Backlog Rule. A proposal is not an established stakeholder decision.
 * One requirement may map to multiple items and one item may trace to multiple related requirements.
 * Technical or enabling work must retain an evidenced outcome, requirement, constraint, dependency, risk, or learning objective that justifies it.
 * A technical task should normally remain subordinate to a coherent slice or work item when it is only one implementation step of that outcome.

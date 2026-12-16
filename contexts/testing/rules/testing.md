@@ -41,6 +41,8 @@ A Scenario Set is optional. When it does not exist, tests may trace directly to 
 
 When material behavioral knowledge is available in durable requirements, executable scenarios, models or contracts, resolve its authoritative revision and relevant dependencies before deriving tests. Reuse existing scenario identities, not duplicate specifications. Verify native contracts and modeled guards/transition semantics against observable behavior where applicable; syntax/rendering validity alone is not semantic verification. Record only observed results and unverified scope through the existing test evidence contract; contradictions return to the governing owner.
 
+When applicable acceptance/completion condition identities are known, preserve their mappings to scenarios, relevant verification and actual results under the Test Evidence Contract, including unexecuted, failed, partial or blocked checks. A condition may require multiple observations at different levels or environments. Distinguish a test's observed result from a Review assessment of the entire condition, and return contradictions or missing meaning to the governing owner; Testing does not mark technical-conformance checklist entries.
+
 ## Test Levels
 
 * Choose the lowest test level that provides sufficient confidence at a reasonable cost. Use the Testing Pyramid as a heuristic, not a mandatory distribution.

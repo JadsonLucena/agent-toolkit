@@ -39,9 +39,15 @@ class BacklogSiblingCoherencePolicyTests(unittest.TestCase):
         diagram = skill.split("stateDiagram-v2", 1)[1].split("```", 1)[0]
         self.assertIn("Trace --> CheckSiblingCoherence", diagram)
         self.assertIn("CheckSiblingCoherence --> AnalyzeDependencies", diagram)
+        self.assertIn("AnalyzeDependencies --> PrioritizeAndOrder", diagram)
+        self.assertIn("PrioritizeAndOrder --> EvaluateReadiness", diagram)
         self.assertLess(
             diagram.index("CheckSiblingCoherence --> AnalyzeDependencies"),
-            diagram.index("AnalyzeDependencies --> EvaluateReadiness"),
+            diagram.index("AnalyzeDependencies --> PrioritizeAndOrder"),
+        )
+        self.assertLess(
+            diagram.index("AnalyzeDependencies --> PrioritizeAndOrder"),
+            diagram.index("PrioritizeAndOrder --> EvaluateReadiness"),
         )
         self.assertIn("verification work presented as peer delivery work", skill)
 

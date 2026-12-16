@@ -127,13 +127,30 @@ When planning is derived from an explicit Change Boundary:
 * Readiness is contextual; do not impose a universal Definition of Ready.
 * Keep work-item readiness distinct from requirements validation, implementation completion, slice acceptance, deployment, release, and demonstrated business outcome.
 
+## Acceptance checklist planning
+
+* Apply the Requirements Rule's External Work Items and Knowledge Recovery guidance to missing or insufficient acceptance/completion conditions, including externally authored items. Material unresolved semantics go to their authority; do not silently expand the Change Boundary. Preserve established, faithfully derived and proposed conditions under the Work Item Contract. Represent accepted conditions as individually identifiable checklist entries, initially without an agent-verified check unless valid prior evidence supports it. Keep proposed conditions distinguishable from accepted obligations.
+* Reuse equivalent existing checklists and stable item/condition identities; preserve human-authored text and unrelated entries. Record the intended verification scope and material integration, operational or stakeholder prerequisites. A checklist representation is not an assessment, a prerequisite for read-only Review, or a reason to require retroactive full backlog publication. Route the proposed creation/complementation to Backlog Publication when supported and authorized.
+
+## Operational work and lifecycle closure
+
+* During build/refine, create a distinct planned subtask for every required change-specific external operational obligation of a work item, whether manual or automated (for example, environment configuration, secrets, database execution/backfill, infrastructure, feature management, A/B experiments, observability, access, external integrations or rollout). Reuse and link an equivalent existing item, including an item already dedicated to that obligation; do not recursively decompose the same operation. Use an explicitly linked operational item when the tracker cannot represent the required hierarchy. Do not duplicate routine CI/CD steps with no additional change-specific obligation. Keep the versioned change and its external application separately verifiable, without inventing deployment work for a code-only change.
+* For each temporary intervention, including temporary code-only compatibility mechanisms, plan a separate linked lifecycle closure item at discovery time (disable, remove, revoke, restore, decommission or replace as appropriate). Cover both versioned and external cleanup when necessary; apply this same decomposition to distinct external closure obligations without duplicating them. Distinguish planned closure from contingency rollback. Preserve the intended exit condition and evidence, explicit unknowns and accountable next owner when supported; do not invent dates, metrics or owners. Reuse equivalent existing closure work.
+* Apply the Work Item Contract and Dependencies and Ordering section to the actual affected transition: development, testing, deployment, activation or completion as applicable. Record separate work items where necessary to express these conditions using start/completion semantics. Do not block independent development or initial delivery on a later lifecycle closure unless the accepted scope, safety or acceptance actually requires it. Where tracker hierarchy would force such a false dependency or hide later work, use a visible linked follow-up that remains open after parent closure.
+* Apply this policy to known obligations and late discoveries from Design, Implementation or Review. Refine only affected work; reconcile scope under Change-Boundary Integrity and preserve obligations not yet ready or published as explicit pending work. Planning does not create external cards or authorize operational effects.
+
+## Prioritization
+
+* Assess priority during build and refinement. Preserve explicit stakeholder or project priorities and use the established vocabulary and prioritization method. Do not silently reprioritize existing items.
+* When useful, propose priority or relative order based on supported value, urgency/cost of delay, risk, learning and ability to unblock work. Identify proposals, rationale and source separately from established priorities; return unresolved material trade-offs to the authorized decision owner. Leave unsupported priority unspecified. Do not invent values, weights, estimates, deadlines or a mandatory prioritization framework.
+* Priority guides selection among eligible work; dependency conditions constrain eligibility. Keep business priority, planned sequence, tracker rank and execution readiness distinct. A lower-priority prerequisite may precede a higher-priority dependent item without changing either business priority.
+
 ## Dependencies and Ordering
 
-* Represent dependencies when one item requires another artifact, decision, capability, migration, interface, learning result, or state before it can be completed safely.
-* Distinguish hard dependencies from preferred sequencing.
-* Do not invent priority from item order alone.
-* Preserve explicit stakeholder or project priority when provided; otherwise report priority as unspecified.
-* Surface dependency cycles and conflicting ordering constraints instead of silently choosing an order.
+* Represent material dependencies using the Work Item Contract: stable identities, required predecessor condition, affected start/completion transition, hard constraint or preferred sequence, and source/rationale. Distinguish coordination or parent relationships from actual dependencies.
+* Identify missing/ambiguous references, self-dependencies, conflicting constraints and infeasible cycles. Analyze start and completion conditions rather than treating every cycle in an item-level graph as a deadlock. Surface unresolved hard constraints and block only affected transitions; never remove a dependency to force an order.
+* Return a dependency-feasible order or partial order for the planning horizon, using supported priorities among eligible items and preserving parallel work. A finish-to-finish dependency does not by itself block start. When order is undetermined, report ties or uncertainty instead of fabricating business priority. Preferred sequencing alone does not impose a hard gate.
+* Distinguish planned prerequisites from satisfied ones. Record the specific required condition and available evidence; an open PR, a reported status or a requested operation does not prove an integration, acceptance or completion condition unless it is the exact required condition and verified.
 
 ## Scope Trimming and Disposition
 
@@ -161,7 +178,7 @@ When planning is derived from an explicit Change Boundary:
 
 ## Quality Guardrails
 
-* Do not use estimates, priorities, owners, iteration assignments, or deadlines unless requested, supported by project policy, or supplied as evidence.
+* Do not invent estimates, priorities, owners, iteration assignments, or deadlines. Apply Prioritization for evidence-based, explicitly labeled proposals; do not publish them as established decisions without applicable authority.
 * Do not force every item into a user-story template.
 * Do not equate small size with readiness, verticality, or value.
 * Do not duplicate the same obligation across multiple items without an explicit coordination reason.
