@@ -1504,6 +1504,60 @@
         "apply-refactoring",
         "create-semantic-commits"
       ]
+    },
+    {
+      "id": "command-security-standalone",
+      "kind": "command",
+      "mode": "explicit",
+      "prompt": "Assess this proposed multi-tenant API's security before code exists; model threats and recommend verification without implementation or Code Review.",
+      "expected": [
+        "assess-security"
+      ],
+      "forbidden": [
+        "implement-slice",
+        "review-code",
+        "create-pull-request"
+      ]
+    },
+    {
+      "id": "command-security-review-only",
+      "kind": "command",
+      "mode": "explicit",
+      "prompt": "Run the existing independent code review gate for a security-sensitive diff, not an advisory assessment.",
+      "expected": [
+        "review-code"
+      ],
+      "forbidden": [
+        "assess-security"
+      ]
+    },
+    {
+      "id": "skill-security-trivial",
+      "kind": "skill",
+      "mode": "contextual",
+      "prompt": "Fix a spelling error in a public documentation paragraph with no security behavior or secrets.",
+      "expected": [],
+      "forbidden": [
+        "assess-security",
+        "model-threats",
+        "investigate-vulnerability"
+      ]
+    },
+    {
+      "id": "skill-security-threat-model",
+      "kind": "skill",
+      "mode": "implicit",
+      "prompt": "Model threats for an unimplemented new privileged API crossing a service trust boundary; no code review or edits.",
+      "expected": [
+        "model-threats"
+      ],
+      "forbidden": [
+        "review-change",
+        "implement-slice"
+      ],
+      "allowed_companions": [
+        "assess-security"
+      ]
     }
   ]
 }

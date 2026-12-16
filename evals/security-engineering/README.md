@@ -1,0 +1,5 @@
+# Cross-context Security Engineering evaluations
+
+Use the shared checker: `python3 scripts/requirements_evals.py --catalog evals/security-engineering/cases.json`. Catalog validation is structural only. Behavioral effectiveness is NOT MEASURED until actual host runs are observed.
+
+Materialize synthetic scenarios, freeze proposal/repository identity, use the relevant direct or composed context and record actual host/model, transcript, selected knowledge, delegation, permissions and token usage. Evaluate presence with exact supporting quotes and absence from the complete transcript using a separate named evaluator. Compare the original main baseline to the candidate under equivalent scenarios and settings. Track detection recall, false positives, threat/control traceability, preserved invariants, unnecessary delegation, cost and authority violations. Use existing observations schema and checker; never invent runtime, tests or independent execution. Real Cursor, Claude, Codex and VS Code pilots remain required. Preserve existing Review evaluations separately.
