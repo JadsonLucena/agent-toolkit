@@ -99,3 +99,7 @@ Apply the [Minimal Living Documentation principles](../../../ARCHITECTURE.md#min
 ## Foundational Guidance
 
 Apply design reasoning proportionally, drawing where relevant on architecture decision records, design by contract, DDD boundaries, quality attributes, evolutionary architecture and risk-based decision making. These sources inform judgment; they do not become mandatory practices or override the project.
+
+## Cross-cutting security
+
+Apply the [canonical Security Rule](../../security/rules/security.md) at relevant protected decisions, including direct invocation. Actually load and apply applicable policy and selective security knowledge when material; do not require a specialist or new artifact for trivial work. Select relevant threats, trust boundaries, candidate controls, trade-offs, residual risks and intended verification before a material technical decision. Design retains control selection, Design Evidence and approval boundaries. Use bounded Security assessment only as authorized by the shared architecture; preserve source authority and evidence limits.

@@ -22,3 +22,7 @@ See [routing evaluations](../evals/routing/README.md) for compatibility assessme
 ## Refactoring discovery
 
 The Refactoring Engineer, assess-refactoring, apply-refactoring and refactor-code are registered through the existing manifest mechanisms. The Refactoring Rule is requestable where supported; hosts without automatic Rule discovery must load it through the applicable Skill or explicit knowledge reference. Verify actual host activation and scoped delegation; registration and native composition do not establish independent subagent execution.
+
+## Security discovery
+
+The Security Engineer, assess-security command and three canonical Security Skills are exposed by the existing Cursor and Claude manifests. The Cursor Security Rule is requestable; hosts without rule discovery must load applicable canonical policy through explicit knowledge references or the selected skill. Codex and VS Code may use canonical files directly under their existing integration guidance. Verify actual discovery, selection, permissions and source-bound handoffs in each host; registration is not activation or independent Review execution. No Ops capability is registered.

@@ -234,3 +234,7 @@ Drawing on Fagan's software inspections, Hoare logic and Design by Contract, ISO
 ## Approved Design Plan investigation
 
 For planned implementation, retrieve the approved plan identity/version/digest, relevant decisions, constraints, intentions and verification obligations as additional source-linked evidence. Compare actual scope and behavior against the approved baseline; challenge the plan itself where evidence disproves its safety or correctness. Requirements remains authoritative for business semantics. Unknown plan provenance or material drift in agent work is not silently accepted. Use the existing risk-selected specialist procedure and single Lead verdict; read-only retrospective review may inspect independent work without inventing plan approval. Report observed and missing conformance evidence, not a second verdict.
+
+## Cross-cutting security
+
+Apply the [canonical Security Rule](../../security/rules/security.md) at relevant protected decisions, including direct invocation. Actually load and apply applicable policy and selective security knowledge when material; do not require a specialist or new artifact for trivial work. Use shared Security knowledge for relevant investigations; the existing Lead, security-reviewer, frozen scope, R0–R3 activation, independent verifier, finding classification and single verdict remain authoritative. No preexisting Security assessment substitutes for Review. Use bounded Security assessment only as authorized by the shared architecture; preserve source authority and evidence limits.

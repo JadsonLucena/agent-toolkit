@@ -94,3 +94,7 @@ For external items with absent or incomplete references, use the read-only plann
 ## Foundational Guidance
 
 Use change-by-change feedback from test-first development, continuous integration and evolutionary design, with risk-based verification and atomic changes. These approaches inform procedures; they are not a universal TDD requirement or a license to bypass project conventions.
+
+## Cross-cutting security
+
+Apply the [canonical Security Rule](../../security/rules/security.md) at relevant protected decisions, including direct invocation. Actually load and apply applicable policy and selective security knowledge when material; do not require a specialist or new artifact for trivial work. Before affected edits, identify applicable approved security obligations and controls; preserve them throughout TDD and implementation. Escalate material newly discovered obligations to Requirements/Design; do not silently expand the approved plan. Use bounded Security assessment only as authorized by the shared architecture; preserve source authority and evidence limits.

@@ -225,3 +225,7 @@ Foundational references used to shape this rule include:
 DORA connects small changes and frequent integration with rapid feedback and safer delivery. An integrated PR alone does not establish deployability, actual deployment, or validated product outcomes.
 
 These references inform reviewability and flow principles; the numeric size ranges in this rule remain heuristics for local calibration, not universal laws.
+
+## Cross-cutting security
+
+Apply the [canonical Security Rule](../../security/rules/security.md) for material risks in the actual Git operation, including secrets exposure, source and build integrity. Preserve existing operation-specific authority, review and publication gates; no separate security verdict or permission expansion.

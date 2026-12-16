@@ -240,3 +240,7 @@ Foundational references used to shape this rule include:
 * Jez Humble and David Farley (2010), *Continuous Delivery*.
 
 These references inform safety and integration principles; they do not impose a universal branching or merge strategy.
+
+## Cross-cutting security
+
+Apply the [canonical Security Rule](../../security/rules/security.md) at relevant protected decisions, including direct invocation. Actually load and apply applicable policy and selective security knowledge when material; do not require a specialist or new artifact for trivial work. Assess secrets exposure, repository and pipeline permissions, untrusted build inputs and artifact integrity when material to the authorized Git operation. Do not transmit secrets or broaden Git authorization. Use bounded Security assessment only as authorized by the shared architecture; preserve source authority and evidence limits.

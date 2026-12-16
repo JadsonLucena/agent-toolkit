@@ -25,3 +25,7 @@ alwaysApply: false
 ## Foundational Guidance
 
 Andreas Zeller, *Why Programs Fail* (experimental causal investigation); David Agans, *Debugging: The 9 Indispensable Rules* (disciplined evidence gathering); and Google SRE, *Effective Troubleshooting* (distributed-system hypotheses) motivate these principles. Superpowers systematic-debugging informs conditional tactics, not mandatory test-first remediation or a fixed three-patch architectural conclusion.
+
+## Cross-cutting security
+
+Apply the [canonical Security Rule](../../security/rules/security.md) at relevant protected decisions, including direct invocation. Actually load and apply applicable policy and selective security knowledge when material; do not require a specialist or new artifact for trivial work. Separate observed protection failures from vulnerability hypotheses; preserve causal evidence and counterevidence. Route security investigation without expanding diagnostic or mutation authority. Use bounded Security assessment only as authorized by the shared architecture; preserve source authority and evidence limits.

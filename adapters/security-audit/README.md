@@ -13,7 +13,7 @@ The upstream MIT-licensed [Cloudflare security-audit-skill](https://github.com/c
 
 `python3 adapters/security-audit/resolve.py --changed-file src/auth/session.py` verifies the local skill and returns applicability hints with status available, unavailable, rejected, or disabled. It does not execute validators, scripts, subagents, installations, network requests, or reviews.
 
-Selection can also use **explicit, allowlisted security topics** supplied by an authorized Design or Review consumer after examining material risks and trust boundaries; for example:
+Selection can also use **explicit, allowlisted security topics** supplied by an authorized Security, Design or Review consumer after examining material risks and trust boundaries; for example:
 ```sh
 python3 adapters/security-audit/resolve.py --changed-file src/billing/charge.ts --security-topic business-integrity
 python3 adapters/review/run_review.py --repo . --base-branch main --risk-profile R3 --concern security --risk-rationale "$RISK_REASON" --no-isolated-subagents --capability-evidence "$CAPABILITY_EVIDENCE" --security-topic business-integrity --prepare-only --out /tmp/review-context.json
@@ -37,3 +37,7 @@ The upstream full audit workflow requires separate explicit authorization and is
 ## Validation
 
 Run `python3 -m unittest discover -s tests -v`, `python3 scripts/toolkit_lint.py`, and `python3 scripts/claude_plugin_lint.py`. These checks verify static packaging and local integrity; they do not establish actual host activation or the security value of model-generated investigations. Real Cursor and Claude plugin pilots remain necessary.
+
+### Cross-context Security consumer (guidance only)
+
+Use the [Security knowledge index](../../contexts/security/skills/assess-security/references/security-knowledge.md) for authorized scoped read-only assessment and threat modeling. The same pinned resolver and allowlisted topics apply; no new external audit execution or adapter is introduced. Review continues to use its frozen prepared context and own independent evidence lifecycle.

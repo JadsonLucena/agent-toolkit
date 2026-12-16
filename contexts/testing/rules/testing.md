@@ -182,3 +182,7 @@ These references inform test structure, feedback, maintainability, behavior orie
 ## Approved Test Mutation
 
 Before creating or changing repository test artifacts, consume the approved durable `contracts/design-plan.md` and active intention, including pre-edit start evidence. Direct test-only work uses a proportional minimal plan under the shared read-only composition, contributing test strategy and candidate intentions. Request Design only for material technical decisions; no mandatory Coordinator intermediary. Missing approval or material drift stops edits. Read-only test analysis and running authorized checks do not require new plan approval. Testing owns test derivation and verification, not business semantics or approval.
+
+## Cross-cutting security
+
+Apply the [canonical Security Rule](../../security/rules/security.md) at relevant protected decisions, including direct invocation. Actually load and apply applicable policy and selective security knowledge when material; do not require a specialist or new artifact for trivial work. Derive adversarial and negative scenarios from supported protection properties and independent expected outcomes; include relevant boundaries, replay, concurrency and failure behavior. Execute only authorized isolated tests and retain actual Test Evidence. Use bounded Security assessment only as authorized by the shared architecture; preserve source authority and evidence limits.

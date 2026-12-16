@@ -424,3 +424,7 @@ Foundational references used to shape this rule include:
 * Ivar Jacobson, Ian Spence, and Kurt Bittner (2011), *Use-Case 2.0: The Guide to Succeeding with Use Cases*.
 
 These references inform the rule's semantics and quality principles; they do not make every technique or artifact mandatory for every change.
+
+## Cross-cutting security
+
+Apply the [canonical Security Rule](../../security/rules/security.md) at relevant protected decisions, including direct invocation. Actually load and apply applicable policy and selective security knowledge when material; do not require a specialist or new artifact for trivial work. Identify supported protection properties, actors, data classification, misuse/abuse cases and missing security obligations; route semantic decisions to the Requirements owner. Backlog planning retains traceable external prerequisites and acceptance conditions. Use bounded Security assessment only as authorized by the shared architecture; preserve source authority and evidence limits.

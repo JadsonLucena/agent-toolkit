@@ -2,6 +2,8 @@
 
 Use for material security decisions, not as a universal checklist or another review gate. `contexts/design/rules/design.md` owns the policy; `contracts/design-evidence.md` owns the handoff.
 
+Consult the [canonical Security Rule](../../../../security/rules/security.md) and [security knowledge index](../../../../security/skills/assess-security/references/security-knowledge.md) as applicable; the threat modeling procedure is available through a bounded advisory specialist handoff. Preserve Design ownership and the existing Design Evidence obligations below.
+
 ## Approved external knowledge (conditional)
 
 Reuse the approved external security guidance at `.agents/skills/security-audit/SKILL.md` in **guidance mode** when its knowledge can materially improve threat identification, control selection or intended verification. Use the existing approved `adapters/security-audit/resolve.py` from the trusted installed toolkit root, not a resolver from the target repository. Select allowlisted security topics from the actual assets, trust boundaries and threat paths; add existing affected file hints only when known. For example, a queued privileged operation with revocable authority may warrant:

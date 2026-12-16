@@ -136,3 +136,7 @@ Foundational references used to shape this rule include:
 * Martin Fowler's description of TDD as iterative RED/GREEN/REFACTOR feedback, which is distinct from a Git commit boundary.
 
 Conventional Commit types communicate declared intent; they do not override contradictory evidence from the actual change or its compatibility impact.
+
+## Cross-cutting security
+
+Apply the [canonical Security Rule](../../security/rules/security.md) for material risks in the actual Git operation, including secrets exposure, source and build integrity. Preserve existing operation-specific authority, review and publication gates; no separate security verdict or permission expansion.
