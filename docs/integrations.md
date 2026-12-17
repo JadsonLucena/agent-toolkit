@@ -50,4 +50,4 @@ Use the new logical Command names below, with the host's namespace or invocation
 | `/plan-pull-requests` | `/plan-prs` |
 | `/determine-semantic-version` | `/semver` |
 
-`/implement` still requires a resolved delivery target and applicable authorization; it does not imply remote publication. `/debug` is read-only, `/code-review` retains the existing review profiles and gate, and `/semver` recommends a version without releasing it.
+`/implement TASK-123` defaults to `implemented` for a new explicit invocation without a different stage or read-only intent. An explicit target or unambiguous requested stage takes precedence; a genuine resumption may preserve its retained target. Scope, approved Design Plan and operation-specific authorization still apply; implementation does not imply remote publication. `/debug` is read-only, `/code-review` retains the existing review profiles and gate, and `/semver` recommends a version without releasing it.

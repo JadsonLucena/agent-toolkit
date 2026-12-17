@@ -87,6 +87,19 @@ class DeliveryContextTests(unittest.TestCase):
         self.assertIn("Known blockers", git)
         self.assertIn("Missing history does not mandate a Delivery replay", git)
 
+    def test_explicit_implement_default_does_not_expand_authority(self):
+        command, skill = doc(COMMAND), doc(SKILL)
+        for marker in ("default to `target_stage=implemented`", "/implement TASK-123",
+                       "explicit read-only assessment request remains read-only",
+                       "task ID alone without an explicit invocation",
+                       "still-applicable explicitly retained prior target for a genuine resumption",
+                       "The default selects a stage, not blanket mutation authority",
+                       "approved durable `contracts/design-plan.md` before source/test/documentation/configuration edits"):
+            self.assertIn(marker.lower(), command.lower())
+        self.assertIn("including its explicit invocation default", skill)
+        self.assertIn("without resolved delivery intent", skill)
+        self.assertIn("never implies push", command)
+
     def test_deliver_change_end_to_end_discovery(self):
         command = doc(COMMAND).lower()
         self.assertIn("requirements and backlog through design", command)

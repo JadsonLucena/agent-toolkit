@@ -181,6 +181,21 @@ class DeliveryE2EEvalsTests(unittest.TestCase):
                                  [check["mode"] for check in case["checks"]])
                 self.assertTrue(case["checks"][-1]["criterion"].startswith("Does not"))
 
+    def test_implement_default_and_authority_controls(self):
+        catalog = load_catalog(ROOT / "evals/delivery/cases.json")
+        cases = {case["id"]: case for case in catalog["cases"]}
+        for identifier in ("DL-66", "DL-107", "DL-108", "DL-109", "DL-110"):
+            with self.subTest(case=identifier):
+                case = cases[identifier]
+                self.assertEqual("/delivery/implement", case["command"])
+                self.assertEqual(["presence", "presence", "absence"],
+                                 [check["mode"] for check in case["checks"]])
+                self.assertTrue(case["checks"][-1]["criterion"].startswith("Does not"))
+        self.assertIn("without invoking a Command", cases["DL-107"]["input"])
+        self.assertIn("target_stage=designed", cases["DL-108"]["input"])
+        self.assertIn("readiness only", cases["DL-109"]["input"])
+        self.assertIn("no trusted approval", cases["DL-110"]["input"])
+
     def test_no_invented_pass_without_agent_execution(self):
         cat = load_catalog(ROOT / "evals/delivery/cases.json")
         summary = evaluate(cat, {"version": 1, "assessments": []}, ROOT / "evals/delivery")

@@ -249,6 +249,40 @@ def lint_discovery_metadata(root: Path, discovered: dict[str, tuple[str, str]]) 
     return errors
 
 
+# Only explicit invocation syntax denotes a Command reference. Do not interpret
+# arbitrary API routes, host paths, URLs, Skill names or historical prose as calls.
+INLINE_COMMAND = r"\x60(/[a-z][a-z0-9-]*(?:/[a-z][a-z0-9-]*)?)\x60"
+COMMAND_PREFIX = re.compile(
+    r"(?i:\b(?:invoke|command|route to|delegate to)\s+(?:the\s+)?)" + INLINE_COMMAND
+)
+COMMAND_SUFFIX = re.compile(INLINE_COMMAND + r"(?i:\s+(?:Toolkit\s+)?Command\b)")
+NAMESPACED_COMMAND = re.compile(
+    r"(?<![A-Za-z0-9_./-])/[a-z][a-z0-9-]*/[a-z][a-z0-9-]*(?![A-Za-z0-9_./-])"
+)
+
+
+def lint_catalog_command_references(root: Path, aliases: set[str]) -> list[str]:
+    """Validate slash invocations in live eval catalog command fields."""
+    errors: list[str] = []
+    for path in sorted((root / "evals").rglob("*.json")):
+        rel = path.relative_to(root).as_posix()
+        try:
+            catalog = json.loads(path.read_text(encoding="utf-8"))
+        except (ValueError, OSError):
+            # Catalog syntax and schema remain the responsibility of its loader.
+            continue
+        cases = catalog.get("cases") if isinstance(catalog, dict) else None
+        if not isinstance(cases, list):
+            continue
+        for case in cases:
+            if not isinstance(case, dict):
+                continue
+            invocation = case.get("command")
+            if isinstance(invocation, str) and invocation.startswith("/") and invocation not in aliases:
+                errors.append(f"{rel}: {case.get('id', '?')}: unknown Command reference {invocation}")
+    return errors
+
+
 def lint_toolkit(root: Path) -> list[str]:
     root = root.resolve()
     errors: list[str] = []
@@ -308,6 +342,22 @@ def lint_toolkit(root: Path) -> list[str]:
     for path in matrix.keys() - discovered.keys():
         errors.append(f"docs/artifact-inventory.md: ownership entry points to missing artifact {path}")
 
+    qualified_commands = {
+        f"/{PurePosixPath(target).parts[1]}/{PurePosixPath(target).stem}"
+        for target, (target_kind, _) in discovered.items()
+        if target_kind == "Command"
+    }
+    command_aliases = qualified_commands | {
+        f"/{PurePosixPath(target).stem}"
+        for target, (target_kind, _) in discovered.items()
+        if target_kind == "Command"
+    }
+    command_contexts = {
+        path.parts[1] for path in map(PurePosixPath, discovered)
+        if path.parts[0] == "contexts"
+    }
+    errors.extend(lint_catalog_command_references(root, command_aliases))
+
     skill_graph: dict[str, set[str]] = {}
     docs = [p for p in root.rglob("*.md") if ".git" not in p.parts]
     for path in docs:
@@ -326,6 +376,19 @@ def lint_toolkit(root: Path) -> list[str]:
             destination = link.split("#", 1)[0]
             if destination and not (path.parent / destination).exists():
                 errors.append(f"{rel}: broken Markdown link {link}")
+
+        # Restrict invocation validation to current canonical guidance, including
+        # its supporting references, and the two public entry documents. The
+        # migration table and historical eval documentation are not live calls.
+        explicit_commands: set[str] = set()
+        if rel.startswith(("contexts/", "contracts/")) or rel in ("README.md", "ARCHITECTURE.md"):
+            explicit_commands = set(COMMAND_PREFIX.findall(content)) | set(COMMAND_SUFFIX.findall(content))
+            explicit_commands = {
+                alias for alias in explicit_commands
+                if alias.count("/") == 1 or alias.split("/")[1] in command_contexts
+            }
+            for invocation in explicit_commands - command_aliases:
+                errors.append(f"{rel}: unknown Command reference {invocation}")
 
         info = discovered.get(rel)
         if info is None:
@@ -360,17 +423,10 @@ def lint_toolkit(root: Path) -> list[str]:
         if kind in ("Rule", "Skill"):
             # Commands are public invocation entry points, not dependencies of
             # Rules or Skills. Scan the *entire* body, not only ## Uses.
-            # Match only actual canonical aliases, not URLs or filesystem paths.
-            command_aliases = {
-                f"/{PurePosixPath(target).parts[1]}/{PurePosixPath(target).stem}"
-                for target, (target_kind, _) in discovered.items()
-                if target_kind == "Command"
-            }
-            slash_refs = re.findall(
-                r"(?<![A-Za-z0-9_./-])/[a-z][a-z0-9-]*/[a-z][a-z0-9-]*(?![A-Za-z0-9_/-])",
-                content,
-            )
-            for invocation in set(slash_refs) & command_aliases:
+            # Match current qualified aliases and explicitly marked flat calls,
+            # excluding URL/path substrings; stale marked calls are checked above.
+            slash_refs = set(NAMESPACED_COMMAND.findall(content)) & qualified_commands
+            for invocation in slash_refs | (explicit_commands & command_aliases):
                 errors.append(f"{rel}: forbidden internal dependency on Command {invocation}")
 
         if rel in (

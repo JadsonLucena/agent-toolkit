@@ -1,4 +1,5 @@
 """Negative and positive regressions for structural architecture checks."""
+import json
 import shutil
 import sys
 import tempfile
@@ -426,6 +427,50 @@ class ToolkitLintTests(unittest.TestCase):
             "## Workflow\n\nReference \x60contexts/review/commands/code-review.md\x60 only as a source.",
         )
         self.assertEqual([], lint_toolkit(self.root))
+
+    def test_stale_qualified_command_reference_is_rejected(self):
+        self.change(
+            "contexts/git/commands/create-pr.md",
+            "## Invocation",
+            "## Invocation\n\nInvoke \x60/review/review-code\x60 for the gate.",
+        )
+        self.assert_error("unknown Command reference /review/review-code")
+
+    def test_stale_flat_command_reference_is_rejected(self):
+        self.change(
+            "contexts/git/skills/manage-pull-request/SKILL.md",
+            "## Workflow",
+            "## Workflow\n\nInvoke \x60/review-code\x60 to satisfy the gate.",
+        )
+        self.assert_error("unknown Command reference /review-code")
+
+    def test_current_flat_command_dependency_is_rejected(self):
+        self.change(
+            "contexts/git/skills/manage-pull-request/SKILL.md",
+            "## Workflow",
+            "## Workflow\n\nInvoke \x60/code-review\x60 to satisfy the gate.",
+        )
+        self.assert_error("forbidden internal dependency on Command /code-review")
+
+    def test_command_reference_lint_preserves_non_invocation_references(self):
+        self.change(
+            "contexts/git/skills/manage-pull-request/SKILL.md",
+            "## Workflow",
+            "## Workflow\n\nReference \x60/review/code-review.md\x60 and "
+            "\x60/review/review-code.md\x60 as illustrative paths; "
+            "\x60https://example.org/review/code-review\x60 is a URL; "
+            "\x60/review/status\x60 is an API route; "
+            "\x60generate-tests\x60 is a Skill identifier.",
+        )
+        # The existing migration table includes removed names deliberately.
+        self.assertEqual([], lint_toolkit(self.root))
+
+    def test_catalog_command_reference_must_resolve(self):
+        path = self.root / "evals/delivery/cases.json"
+        catalog = json.loads(path.read_text(encoding="utf-8"))
+        catalog["cases"][0]["command"] = "/delivery/deliver-change"
+        path.write_text(json.dumps(catalog), encoding="utf-8")
+        self.assert_error("unknown Command reference /delivery/deliver-change")
 
     def test_independent_verdict_label_is_rejected_for_advisory_pr(self):
         self.change(
