@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "policy_version": "1",
+  "policy_version": "2",
   "description": "Reference preferences only; never a host model or effort override.",
   "contexts": {
     "requirements": {
@@ -38,6 +38,10 @@
     "refactoring": {
       "capability_tier": "balanced",
       "reasoning_effort": "medium"
+    },
+    "security": {
+      "capability_tier": "advanced",
+      "reasoning_effort": "high"
     }
   },
   "agents": {}

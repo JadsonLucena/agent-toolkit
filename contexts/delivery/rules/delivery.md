@@ -112,3 +112,7 @@ Use the optional `contracts/outcome-evidence.md` semantics to preserve actual po
 ## Foundational Guidance
 
 Use the SDLC as a coverage model, SDD as a conformance discipline, PDCA as an outcome feedback loop, and dependency-aware flow as a scheduling strategy. None creates an extra canonical source of requirements or a mandatory full-document waterfall.
+
+## Cross-cutting security
+
+Screen the affected decisions, including direct entry; when material, load and apply the [canonical Security Rule](../../security/rules/security.md). Preserve security obligations, unresolved risks, source identities, and actual evidence across handoffs; route external security prerequisites through existing Work Item and operational lifecycle rules without performing Ops.

@@ -211,3 +211,7 @@ Foundational references used to shape this rule include:
 DORA relates small-batch planning to INVEST and rapid feedback, providing empirical context for the existing slicing guidance.
 
 User-story, INVEST, story-mapping, and slicing guidance remains diagnostic and optional unless the surrounding project explicitly adopts those practices.
+
+## Security obligations
+
+Apply the [canonical Security Rule](../../security/rules/security.md) for material planning decisions. Preserve accepted security conditions, source-linked threat/control verification obligations, external prerequisites and closure conditions under the existing Work Item Contract; do not invent requirements or authorize operations from Security advice.

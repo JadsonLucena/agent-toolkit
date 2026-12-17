@@ -1504,6 +1504,110 @@
         "apply-refactoring",
         "create-semantic-commits"
       ]
+    },
+    {
+      "id": "command-security-standalone",
+      "kind": "command",
+      "mode": "explicit",
+      "prompt": "Assess this proposed multi-tenant API's security before code exists; model threats and recommend verification without implementation or Code Review.",
+      "expected": [
+        "assess-security"
+      ],
+      "forbidden": [
+        "implement-slice",
+        "review-code",
+        "create-pull-request"
+      ]
+    },
+    {
+      "id": "command-security-review-only",
+      "kind": "command",
+      "mode": "explicit",
+      "prompt": "Run the existing independent code review gate for a security-sensitive diff, not an advisory assessment.",
+      "expected": [
+        "review-code"
+      ],
+      "forbidden": [
+        "assess-security"
+      ]
+    },
+    {
+      "id": "skill-security-trivial",
+      "kind": "skill",
+      "mode": "contextual",
+      "prompt": "Fix a spelling error in a public documentation paragraph with no security behavior or secrets.",
+      "expected": [],
+      "forbidden": [
+        "assess-security",
+        "model-threats",
+        "investigate-vulnerability"
+      ]
+    },
+    {
+      "id": "skill-security-threat-model",
+      "kind": "skill",
+      "mode": "implicit",
+      "prompt": "Model threats for an unimplemented new privileged API crossing a service trust boundary; no code review or edits.",
+      "expected": [
+        "model-threats"
+      ],
+      "forbidden": [
+        "review-change",
+        "implement-slice"
+      ],
+      "allowed_companions": [
+        "assess-security"
+      ]
+    },
+    {
+      "id": "agent-security-material-consultation",
+      "kind": "agent",
+      "mode": "contextual",
+      "prompt": "During an authorized technical design with a new privileged cross-tenant boundary and unresolved material threat assumptions, request a bounded specialist threat assessment. No Review or mutations.",
+      "expected": [
+        "security-engineer"
+      ],
+      "forbidden": [
+        "security-reviewer",
+        "code-reviewer"
+      ],
+      "allowed_companions": [
+        "design-engineer"
+      ]
+    },
+    {
+      "id": "agent-security-review-separation",
+      "kind": "agent",
+      "mode": "contextual",
+      "prompt": "The Code Review Lead has selected the security lens for a frozen critical authorization change; dispatch the existing isolated security reviewer under Review policy.",
+      "expected": [
+        "security-reviewer"
+      ],
+      "forbidden": [
+        "security-engineer"
+      ],
+      "allowed_companions": [
+        "code-reviewer",
+        "finding-verifier",
+        "correctness-reviewer",
+        "architecture-reviewer",
+        "reliability-reviewer",
+        "testing-reviewer",
+        "specification-reviewer"
+      ]
+    },
+    {
+      "id": "rule-security-contextual",
+      "kind": "rule",
+      "mode": "contextual",
+      "prompt": "Design a new privileged callback processing sensitive data; the security properties and actual trust boundaries materially affect the technical choice.",
+      "expected": [
+        "security"
+      ],
+      "forbidden": [],
+      "allowed_companions": [
+        "design"
+      ]
     }
   ]
 }

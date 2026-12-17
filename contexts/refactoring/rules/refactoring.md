@@ -21,3 +21,7 @@ alwaysApply: false
 ## Boundaries
 
 Apply the existing Design Plan and Implementation gates before any edit; do not copy or waive them. Testing owns test quality, Debugging causal diagnosis, Git commits and PRs, Review its single verdict, Delivery coordination. Pause affected work when a material unexpected dependency may invalidate an approved assumption, scope or technical decision; return it to the responsible owner. Missing material evidence prevents transformation completion; an unverified preservation claim is not success. No mandatory specialist, tool, new stage or gate.
+
+## Cross-cutting security
+
+Screen the affected decisions, including direct entry; when material, load and apply the [canonical Security Rule](../../security/rules/security.md). Treat security properties, enforcement points and trust boundaries as behavior-preservation obligations; investigate changed reachability and avoid silently correcting unrelated vulnerabilities.

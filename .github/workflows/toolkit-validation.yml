@@ -22,6 +22,8 @@ jobs:
         run: python3 scripts/requirements_evals.py --catalog evals/review/correctness-cases.json
       - name: Security Review evaluation catalog (structure only)
         run: python3 scripts/requirements_evals.py --catalog evals/security/cases.json
+      - name: Cross-context Security Engineering evaluation catalog (structure only)
+        run: python3 scripts/requirements_evals.py --catalog evals/security-engineering/cases.json
       - name: Architecture Review evaluation catalog (structure only)
         run: python3 scripts/requirements_evals.py --catalog evals/review/architecture-cases.json
       - name: Review Lead orchestration evaluation catalog (structure only)

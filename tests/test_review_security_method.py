@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 AGENT = ROOT / "contexts/review/agents/security-reviewer.md"
 REVIEW_SKILL = ROOT / "contexts/review/skills/review-change/SKILL.md"
 REFERENCE = ROOT / "contexts/review/skills/review-change/references/security-investigation.md"
+SHARED = ROOT / "contexts/security/skills/investigate-vulnerability/references/investigation-method.md"
 SPECIALIST = ROOT / "contracts/review-specialist-evidence.md"
 LEAD_EVIDENCE = ROOT / "contracts/review-evidence.md"
 
@@ -17,6 +18,8 @@ LEAD_EVIDENCE = ROOT / "contracts/review-evidence.md"
 class SecurityReviewMethodTests(unittest.TestCase):
     def test_native_reference_is_linked_from_existing_review_flow(self):
         self.assertTrue(REFERENCE.is_file())
+        self.assertTrue(SHARED.is_file())
+        self.assertIn("investigation-method.md", REFERENCE.read_text(encoding="utf-8"))
         self.assertIn("references/security-investigation.md", REVIEW_SKILL.read_text(encoding="utf-8"))
         self.assertIn("references/security-investigation.md", AGENT.read_text(encoding="utf-8"))
 
@@ -25,7 +28,7 @@ class SecurityReviewMethodTests(unittest.TestCase):
         reference = REFERENCE.read_text(encoding="utf-8")
         for topic in ("attacker", "trust boundary", "counterevidence", "source", "principal", "state"):
             with self.subTest(topic=topic):
-                self.assertIn(topic, (agent + reference).lower())
+                self.assertIn(topic, (agent + reference + SHARED.read_text(encoding="utf-8")).lower())
         self.assertIn("No universal vulnerability checklist", agent)
         self.assertIn("not a mandatory checklist", reference)
         self.assertIn("not proof of exploitation", agent)
