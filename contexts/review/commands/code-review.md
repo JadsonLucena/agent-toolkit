@@ -1,9 +1,9 @@
 ---
-name: review-code
+name: code-review
 description: "Review a bounded code change or PR diff read-only with evidence-backed findings and a verdict in advisory or gate profile. Use for explicit review and pre-PR checks, not routine implementation checks."
 ---
 
-# Review Code
+# Code Review
 
 ## Intent
 

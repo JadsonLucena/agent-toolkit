@@ -44,7 +44,7 @@ class FeedbackLearningStructureTests(unittest.TestCase):
                 self.assertIn(transition, state)
 
     def test_read_only_feedback_does_not_create_delivery_stage_or_permission(self):
-        command = read("contexts/delivery/commands/deliver-change.md")
+        command = read("contexts/delivery/commands/implement.md")
         rule = read("contexts/delivery/rules/delivery.md")
         skill = read("contexts/delivery/skills/assess-feedback/SKILL.md")
         self.assertRegex(command, r"without a delivery target[^\n]*read-only[^\n]*assess-feedback")

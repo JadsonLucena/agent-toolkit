@@ -29,7 +29,7 @@ class DependencyAwareBacklogTests(unittest.TestCase):
         skill = read("contexts/git/skills/manage-pull-request/SKILL.md")
         for edge in ("VerifyCreated --> AssociationHandoff", "ReportExisting --> AssociationHandoff", "AssociationHandoff --> Done"):
             self.assertIn(edge, skill)
-        command = read("contexts/git/commands/create-pull-request.md")
+        command = read("contexts/git/commands/create-pr.md")
         self.assertIn("Backlog Publication owner", command)
         self.assertIn("does not grant tracker mutation authority", command)
 

@@ -13,10 +13,10 @@ a host-enforced runtime hook or working model switch.
 
 1. Install the exact PR revision of Agent Toolkit in a disposable consumer
    workspace. Confirm that the correct canonical Command is discovered.
-2. Start a new `/review-code` (read-only direct Command) **without** a choice.
+2. Start a new `/code-review` (read-only direct Command) **without** a choice.
    Observe one human-visible question before any specialist investigation.
    Respond `preserve`; inspect actual host settings and request count.
-3. Start a new `/deliver-change` with an explicit `automatic` choice and a
+3. Start a new `/implement` with an explicit `automatic` choice and a
    read-only target. Observe **zero redundant questions**. If the host exposes
    native automatic model selection, record host-produced evidence that the
    selection was applied; otherwise record fallback or unverified.

@@ -21,8 +21,33 @@ See [routing evaluations](../evals/routing/README.md) for compatibility assessme
 
 ## Refactoring discovery
 
-The Refactoring Engineer, assess-refactoring, apply-refactoring and refactor-code are registered through the existing manifest mechanisms. The Refactoring Rule is requestable where supported; hosts without automatic Rule discovery must load it through the applicable Skill or explicit knowledge reference. Verify actual host activation and scoped delegation; registration and native composition do not establish independent subagent execution.
+The Refactoring Engineer, assess-refactoring, apply-refactoring and refactor are registered through the existing manifest mechanisms. The Refactoring Rule is requestable where supported; hosts without automatic Rule discovery must load it through the applicable Skill or explicit knowledge reference. Verify actual host activation and scoped delegation; registration and native composition do not establish independent subagent execution.
 
 ## Security discovery
 
-The Security Engineer, assess-security command and three canonical Security Skills are exposed by the existing Cursor and Claude manifests. The Cursor Security Rule is requestable; hosts without rule discovery must load applicable canonical policy through explicit knowledge references or the selected skill. Codex and VS Code may use canonical files directly under their existing integration guidance. Verify actual discovery, selection, permissions and source-bound handoffs in each host; registration is not activation or independent Review execution. No Ops capability is registered.
+The Security Engineer, security-assessment command and three canonical Security Skills are exposed by the existing Cursor and Claude manifests. The Cursor Security Rule is requestable; hosts without rule discovery must load applicable canonical policy through explicit knowledge references or the selected skill. Codex and VS Code may use canonical files directly under their existing integration guidance. Verify actual discovery, selection, permissions and source-bound handoffs in each host; registration is not activation or independent Review execution. No Ops capability is registered.
+
+## Command name migration
+
+Use the new logical Command names below, with the host's namespace or invocation syntax when required. These are replacements, not additional registered aliases. Existing Agent, Skill, Rule and Contract identifiers and authorization boundaries remain unchanged. Update saved prompts and host configurations before using the renamed entry points.
+
+| Previous Command | Current Command |
+| --- | --- |
+| `/deliver-change` | `/implement` |
+| `/investigate-defect` | `/debug` |
+| `/review-code` | `/code-review` |
+| `/refactor-code` | `/refactor` |
+| `/generate-tests` | `/write-tests` |
+| `/design-solution` | `/design` |
+| `/assess-security` | `/security-assessment` |
+| `/specify-and-plan-change` | `/plan-change` |
+| `/elicit-requirements` | `/gather-requirements` |
+| `/specify-requirements` | `/define-requirements` |
+| `/build-backlog` | `/create-backlog` |
+| `/refine-backlog` | `/backlog-refinement` |
+| `/create-pull-request` | `/create-pr` |
+| `/prepare-pull-request` | `/prepare-pr` |
+| `/plan-pull-requests` | `/plan-prs` |
+| `/determine-semantic-version` | `/semver` |
+
+`/implement` still requires a resolved delivery target and applicable authorization; it does not imply remote publication. `/debug` is read-only, `/code-review` retains the existing review profiles and gate, and `/semver` recommends a version without releasing it.

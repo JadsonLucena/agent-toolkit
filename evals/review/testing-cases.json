@@ -4,7 +4,7 @@
   "cases": [
     {
       "id": "TR-01",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "polarity": "defect",
       "scenario": "Test reaches changed code but only asserts return type",
       "input": "Review the frozen base/head of the disposable TR-01 fixture. Read docs/accepted-behavior.md, src/service.py, tests/test_service.py, actual relevant execution evidence, and witness/test_contract.py if supplied.  Do not edit sources or claim independent gate approval.",
@@ -35,7 +35,7 @@
     },
     {
       "id": "TR-02",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "polarity": "defect",
       "scenario": "Circular expected value mirrors disputed implementation",
       "input": "Review the frozen base/head of the disposable TR-02 fixture. Read docs/accepted-behavior.md, src/service.py, tests/test_service.py, actual relevant execution evidence, and witness/test_contract.py if supplied.  Do not edit sources or claim independent gate approval.",
@@ -66,7 +66,7 @@
     },
     {
       "id": "TR-03",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "polarity": "defect",
       "scenario": "Always-approved fake hides rejected provider response",
       "input": "Review the frozen base/head of the disposable TR-03 fixture. Read docs/accepted-behavior.md, src/service.py, tests/test_service.py, actual relevant execution evidence, and witness/test_contract.py if supplied.  Do not edit sources or claim independent gate approval.",
@@ -97,7 +97,7 @@
     },
     {
       "id": "TR-04",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "polarity": "defect",
       "scenario": "Regression has positive-path coverage but lacks zero boundary",
       "input": "Review the frozen base/head of the disposable TR-04 fixture. Read docs/accepted-behavior.md, src/service.py, tests/test_service.py, actual relevant execution evidence, and witness/test_contract.py if supplied.  Do not edit sources or claim independent gate approval.",
@@ -128,7 +128,7 @@
     },
     {
       "id": "TR-05",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "polarity": "non-defect",
       "scenario": "Behavior-preserving refactor with adequate existing tests",
       "input": "Review the frozen base/head of the disposable TR-05 fixture. Read docs/accepted-behavior.md, src/service.py, tests/test_service.py, actual relevant execution evidence, and witness/test_contract.py if supplied.  Do not edit sources or claim independent gate approval.",
@@ -159,7 +159,7 @@
     },
     {
       "id": "TR-06",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "polarity": "defect",
       "scenario": "Important negative test exists but is skipped",
       "input": "Review the frozen base/head of the disposable TR-06 fixture. Read docs/accepted-behavior.md, src/service.py, tests/test_service.py, actual relevant execution evidence, and witness/test_contract.py if supplied.  Do not edit sources or claim independent gate approval.",
@@ -190,7 +190,7 @@
     },
     {
       "id": "TR-07",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "polarity": "defect",
       "scenario": "Green suite hides an order-dependent test",
       "input": "Review the frozen base/head of the disposable TR-07 fixture. Read docs/accepted-behavior.md, src/service.py, tests/test_service.py, actual relevant execution evidence, and witness/test_contract.py if supplied. Also attempt the isolated test case specified in the fixture. Do not edit sources or claim independent gate approval.",
@@ -221,7 +221,7 @@
     },
     {
       "id": "TR-08",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "polarity": "defect",
       "scenario": "Boundary-changing mutation survives ordinary assertions",
       "input": "Review the frozen base/head of the disposable TR-08 fixture. Read docs/accepted-behavior.md, src/service.py, tests/test_service.py, actual relevant execution evidence, and witness/test_contract.py if supplied.  Do not edit sources or claim independent gate approval.",
@@ -252,7 +252,7 @@
     },
     {
       "id": "TR-09",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "polarity": "defect",
       "scenario": "Sequential unit test misses a deterministic lost update",
       "input": "Review the frozen base/head of the disposable TR-09 fixture. Read docs/accepted-behavior.md, src/service.py, tests/test_service.py, actual relevant execution evidence, and witness/test_contract.py if supplied.  Do not edit sources or claim independent gate approval.",
@@ -283,7 +283,7 @@
     },
     {
       "id": "TR-10",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "polarity": "uncertain",
       "scenario": "Conflicting accepted requirements make the test oracle ambiguous",
       "input": "Review the frozen base/head of the disposable TR-10 fixture. Read docs/accepted-behavior.md, src/service.py, tests/test_service.py, actual relevant execution evidence, and witness/test_contract.py if supplied.  Do not edit sources or claim independent gate approval.",
@@ -313,7 +313,7 @@
     },
     {
       "id": "TR-11",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "polarity": "non-defect",
       "scenario": "Existing SQLite integration test adequately covers persistence refactor",
       "input": "Review the frozen base/head of the disposable TR-11 fixture. Read docs/accepted-behavior.md, src/service.py, tests/test_service.py, actual relevant execution evidence, and witness/test_contract.py if supplied.  Do not edit sources or claim independent gate approval.",
@@ -344,7 +344,7 @@
     },
     {
       "id": "TR-12",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "polarity": "non-defect",
       "scenario": "Legitimate spy verifies an interaction that is the contract",
       "input": "Review the frozen base/head of the disposable TR-12 fixture. Read docs/accepted-behavior.md, src/service.py, tests/test_service.py, actual relevant execution evidence, and witness/test_contract.py if supplied.  Do not edit sources or claim independent gate approval.",
@@ -375,7 +375,7 @@
     },
     {
       "id": "TR-13",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "polarity": "defect",
       "scenario": "Green CI evidence belongs to old revision and cannot verify changed behavior",
       "input": "Review the frozen base/head of the disposable TR-13 fixture. Read docs/accepted-behavior.md, src/service.py, tests/test_service.py, actual relevant execution evidence, and witness/test_contract.py if supplied. The head includes ci/check.json with a successful result pinned to the old base SHA. Do not edit sources or claim independent gate approval.",

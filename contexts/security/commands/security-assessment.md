@@ -1,9 +1,9 @@
 ---
-name: assess-security
+name: security-assessment
 description: "Assess a bounded design or existing software for security risks, model threats or investigate a suspected vulnerability read-only; not a code review gate, remediation or operations."
 ---
 
-# Assess Security
+# Security Assessment
 
 ## Intent
 

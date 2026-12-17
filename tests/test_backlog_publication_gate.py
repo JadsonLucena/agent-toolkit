@@ -70,9 +70,9 @@ class BacklogPublicationGateTests(unittest.TestCase):
 
     def test_planning_commands_do_not_authorize_tracker_mutation(self):
         for path in (
-            "contexts/requirements/commands/build-backlog.md",
-            "contexts/requirements/commands/refine-backlog.md",
-            "contexts/requirements/commands/specify-and-plan-change.md",
+            "contexts/requirements/commands/create-backlog.md",
+            "contexts/requirements/commands/backlog-refinement.md",
+            "contexts/requirements/commands/plan-change.md",
         ):
             with self.subTest(path=path):
                 content = read(path)

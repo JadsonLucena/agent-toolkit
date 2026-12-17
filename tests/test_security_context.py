@@ -18,15 +18,15 @@ class SecurityContextTests(unittest.TestCase):
         # Verify the declared invocation path, not just the existence of a link
         # in a Rule that might never be loaded by a direct consumer.
         consumers = {
-            "requirements": ("specify-requirements", "requirements-definition", "requirements"),
-            "design": ("design-solution", "design-solution", "design"),
+            "requirements": ("define-requirements", "requirements-definition", "requirements"),
+            "design": ("design", "design-solution", "design"),
             "implementation": ("implement-slice", "implement-slice", "implementation"),
-            "testing": ("generate-tests", "generate-tests", "testing"),
-            "refactoring": ("refactor-code", "assess-refactoring", "refactoring"),
-            "debugging": ("investigate-defect", "systematic-debugging", "debugging"),
-            "review": ("review-code", "review-change", "code-review"),
-            "git": ("prepare-pull-request", "manage-pull-request", "git"),
-            "delivery": ("deliver-change", "coordinate-delivery", "delivery"),
+            "testing": ("write-tests", "generate-tests", "testing"),
+            "refactoring": ("refactor", "assess-refactoring", "refactoring"),
+            "debugging": ("debug", "systematic-debugging", "debugging"),
+            "review": ("code-review", "review-change", "code-review"),
+            "git": ("prepare-pr", "manage-pull-request", "git"),
+            "delivery": ("implement", "coordinate-delivery", "delivery"),
         }
         for context, (command, skill, rule) in consumers.items():
             with self.subTest(context=context):
@@ -97,7 +97,7 @@ class SecurityContextTests(unittest.TestCase):
             manifest = json.loads(read(f".{host}-plugin/plugin.json"))
             self.assertIn("./contexts/security/skills", manifest["skills"])
             self.assertIn("./contexts/security/agents/security-engineer.md", manifest["agents"])
-            self.assertIn("./contexts/security/commands/assess-security.md", manifest["commands"])
+            self.assertIn("./contexts/security/commands/security-assessment.md", manifest["commands"])
             self.assertIn("./contexts/review/agents/security-reviewer.md", manifest["agents"])
         self.assertIn("sole verdict authority", read("ARCHITECTURE.md"))
         self.assertIn("explicitly permits that context", read("ARCHITECTURE.md"))
@@ -106,7 +106,7 @@ class SecurityContextTests(unittest.TestCase):
         self.assertIn("investigation-method.md", read("contexts/review/skills/review-change/references/security-investigation.md"))
 
     def test_read_only_and_no_operational_authority(self):
-        self.assertIn("Read-only", read("contexts/security/commands/assess-security.md"))
+        self.assertIn("Read-only", read("contexts/security/commands/security-assessment.md"))
         rule = read("contexts/security/rules/security.md")
         self.assertIn("No live probes", rule)
         self.assertIn("risk acceptance", rule)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Host entrypoint for /review/review-code: OCR-first preparation, then review.
+"""Host entrypoint for /review/code-review: OCR-first preparation, then review.
 
 The provider-approved reviewer command receives the complete JSON context on
 stdin. This entrypoint is not a model and cannot independently perform a review.

@@ -32,7 +32,7 @@ class DebuggingCatalogTests(unittest.TestCase):
         self.assertEqual({"skill", "agent", "command", "rule"}, {case["kind"] for case in debugging})
         self.assertTrue(any("systematic-debugging" in case["expected"] for case in debugging))
         self.assertTrue(any("systematic-debugging" in case["forbidden"] for case in debugging))
-        self.assertTrue(any("investigate-defect" in case["expected"] for case in debugging))
+        self.assertTrue(any("debug" in case["expected"] for case in debugging))
         self.assertTrue(any("debugging" in case["expected"] for case in debugging if case["kind"] == "rule"))
         self.assertTrue(any("debugging-investigator" in case["expected"] for case in debugging))
 

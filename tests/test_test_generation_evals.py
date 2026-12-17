@@ -14,7 +14,7 @@ class TestGenerationEvals(unittest.TestCase):
         catalog = load_catalog(path)
         self.assertEqual({f"TESTGEN-{n:02d}" for n in range(1, 11)},
                          {c["id"] for c in catalog["cases"]})
-        self.assertEqual({"/testing/generate-tests", "/implementation/implement-slice"},
+        self.assertEqual({"/testing/write-tests", "/implementation/implement-slice"},
                          {c["command"] for c in catalog["cases"]})
         self.assertEqual(len(catalog["cases"]), len({c["id"] for c in catalog["cases"]}))
         for case in catalog["cases"]:

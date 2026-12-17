@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILL = "contexts/delivery/skills/coordinate-delivery/SKILL.md"
 RULE = "contexts/delivery/rules/delivery.md"
 AGENT = "contexts/delivery/agents/delivery-coordinator.md"
-COMMAND = "contexts/delivery/commands/deliver-change.md"
+COMMAND = "contexts/delivery/commands/implement.md"
 TRANSITIONS = "contexts/delivery/skills/coordinate-delivery/references/transition-contract.md"
 
 # Invariant -> canonical source -> required evidence/stop semantics.
@@ -98,7 +98,7 @@ class DeliveryContextTests(unittest.TestCase):
         skill = doc(SKILL)
         self.assertIn("applicable canonical Requirements Skills", skill)
         self.assertIn("not an internal dependency or an assumed host alias", skill)
-        self.assertNotIn("/requirements/specify-and-plan-change", skill)
+        self.assertNotIn("/requirements/plan-change", skill)
 
     def test_preimplementation_plan_and_verified_commits_survive(self):
         skill = doc(SKILL)

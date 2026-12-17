@@ -61,7 +61,7 @@ class StrategicDomainDiscoveryPolicyTests(unittest.TestCase):
         for case_id in (f"EL-{n:02d}" for n in range(11, 19)):
             with self.subTest(case_id=case_id):
                 case = self.cases[case_id]
-                self.assertEqual("/requirements/elicit-requirements", case["command"])
+                self.assertEqual("/requirements/gather-requirements", case["command"])
                 self.assertEqual({"presence", "absence"}, {c["mode"] for c in case["checks"]})
                 self.assertTrue(all(c["criterion"] for c in case["checks"]))
         self.assertIn("no actual eventstorming workshop", self.cases["EL-12"]["input"].lower())

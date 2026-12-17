@@ -29,14 +29,14 @@ class RemotePermissionFrontloadTests(unittest.TestCase):
     def test_rule_and_command_separate_publication_authority(self):
         self.assertIn("An explicit request to create a remote PR authorizes only its necessary first-time",
                       read("contexts/git/rules/pull-request.md").split("## Core Principle", 1)[0])
-        command = read("contexts/git/commands/create-pull-request.md")
+        command = read("contexts/git/commands/create-pr.md")
         self.assertIn("explicit PR-creation request may include",
                       command.split("## Uses", 1)[0])
 
     def test_bounded_first_publication_never_grants_remote_ref_update(self):
         rule = read("contexts/git/rules/pull-request.md")
         git_rule = read("contexts/git/rules/git.md")
-        command = read("contexts/git/commands/create-pull-request.md")
+        command = read("contexts/git/commands/create-pr.md")
         self.assertIn("existing remote branch", rule)
         self.assertIn("different SHA", rule)
         self.assertIn("does not authorize publication", git_rule)

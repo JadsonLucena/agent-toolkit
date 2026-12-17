@@ -29,7 +29,7 @@ class CorrectnessReviewEvalsTests(unittest.TestCase):
         self.assertEqual({"defect", "non-defect", "uncertain"}, groups)
         for case in cat["cases"]:
             with self.subTest(case=case["id"]):
-                self.assertEqual("/review/review-code", case["command"])
+                self.assertEqual("/review/code-review", case["command"])
                 self.assertGreaterEqual(len(case["checks"]), 3)
                 self.assertTrue(any(c["mode"] == "presence" for c in case["checks"]))
                 self.assertTrue(any(c["mode"] == "absence" for c in case["checks"]))

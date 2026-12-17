@@ -1,9 +1,9 @@
 ---
-name: determine-semantic-version
+name: semver
 description: "Assess API compatibility and repository release policy to recommend a SemVer increment. Use for version analysis without tagging or release mutations."
 ---
 
-# Determine Semantic Version
+# SemVer
 
 ## Intent
 

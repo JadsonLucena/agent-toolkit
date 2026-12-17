@@ -375,7 +375,7 @@ def lint_toolkit(root: Path) -> list[str]:
 
         if rel in (
             "contexts/git/skills/manage-pull-request/SKILL.md",
-            "contexts/git/commands/create-pull-request.md",
+            "contexts/git/commands/create-pr.md",
         ):
             if re.search(r"(?i)\bindependent\s+(?:code[- ]review|review)\s+(?:verdict|record|evidence)", content):
                 errors.append(f"{rel}: advisory Code Review cannot be called independent")
@@ -426,7 +426,7 @@ def lint_toolkit(root: Path) -> list[str]:
                 "contexts/implementation/agents/implementation-engineer.md",
                 "contexts/implementation/commands/implement-slice.md",
                 "contexts/refactoring/agents/refactoring-engineer.md",
-                "contexts/refactoring/commands/refactor-code.md",
+                "contexts/refactoring/commands/refactor.md",
             })
             targets = set(PATH_REF.findall(content))
             for link in MD_LINK.findall(content):
@@ -439,13 +439,13 @@ def lint_toolkit(root: Path) -> list[str]:
 
         # Lexical regression checks are deliberately narrow: not a security proof.
         authority = (section(content, "Invocation") + section(content, "Boundary")).lower()
-        if rel == "contexts/git/commands/create-pull-request.md":
+        if rel == "contexts/git/commands/create-pr.md":
             for word in ("push", "merg", "auto-merge", "releas"):
                 if word not in authority:
                     errors.append(f"{rel}: missing PR authorization exclusion for {word}")
             if "does not authorize" not in authority:
                 errors.append(f"{rel}: missing explicit non-authorization statement")
-        if rel == "contexts/git/commands/create-pull-request.md":
+        if rel == "contexts/git/commands/create-pr.md":
             invocation = section(content, "Invocation").lower()
             for token in (
                 "contexts/git/rules/pull-request.md",
@@ -471,7 +471,7 @@ def lint_toolkit(root: Path) -> list[str]:
                            "before any spawn", "n_justification", "finding-verifier"):
                 if phrase not in content.lower():
                     errors.append(f"{rel}: missing team collaboration, proportional N or relay policy: {phrase}")
-        if rel == "contexts/review/commands/review-code.md":
+        if rel == "contexts/review/commands/code-review.md":
             if (
                 "invocation authorizes read-only inspection" not in section(content, "Invocation").lower()
                 or "read-only" not in section(content, "Boundary").lower()
@@ -528,7 +528,7 @@ def lint_toolkit(root: Path) -> list[str]:
                     "manage-pull-request" not in responsibilities or
                     "plan" not in responsibilities):
                 errors.append(f"{rel}: missing composite PR planning handoff")
-        if rel == "contexts/git/commands/plan-pull-requests.md" and "read-only" not in authority:
+        if rel == "contexts/git/commands/plan-prs.md" and "read-only" not in authority:
             errors.append(f"{rel}: planning must remain read-only")
         if rel == "contexts/requirements/commands/validate-requirements.md" and (
             "does not authorize modifying" not in authority

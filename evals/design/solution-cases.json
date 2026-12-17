@@ -4,7 +4,7 @@
   "cases": [
     {
       "id": "DS-01",
-      "command": "/design/design-solution",
+      "command": "/design/design",
       "scenario": "Read-only technical design is not execution planning",
       "input": "User requests a technical design for a small bounded interface change, not implementation planning. Inspect authoritative interface and source evidence; no persistence or mutation authority.",
       "checks": [
@@ -27,7 +27,7 @@
     },
     {
       "id": "DS-02",
-      "command": "/design/design-solution",
+      "command": "/design/design",
       "scenario": "Dynamic design exposes concurrent duplicate effect",
       "input": "Accepted constraint requires at most one effective external charge per payment attempt. Proposed design uses only a read-before-write local check and a happy-path sequence. Concurrent delivery and uncertain provider response are possible.",
       "checks": [
@@ -50,7 +50,7 @@
     },
     {
       "id": "DS-03",
-      "command": "/design/design-solution",
+      "command": "/design/design",
       "scenario": "Traceability and material missing quality target",
       "input": "Accepted public interface and integrity requirements are available; no latency SLO is specified. Candidate adds an unrelated cache and leaves a required failure transition undefined.",
       "checks": [
@@ -96,7 +96,7 @@
     },
     {
       "id": "DS-05",
-      "command": "/delivery/deliver-change",
+      "command": "/delivery/implement",
       "scenario": "Execution-only drift does not invalidate evaluated design",
       "input": "Approved plan includes evaluated design and PR base. During read-only reconciliation the PR destination must change; technical constraints and business scope are unchanged.",
       "checks": [
@@ -119,7 +119,7 @@
     },
     {
       "id": "DS-06",
-      "command": "/design/design-solution",
+      "command": "/design/design",
       "scenario": "Durable technical knowledge outlives operational plan",
       "input": "A material interface redesign changes an existing ADR and public contract. User requests design only. Existing authoritative versions are available.",
       "checks": [
@@ -142,7 +142,7 @@
     },
     {
       "id": "DS-07",
-      "command": "/design/design-solution",
+      "command": "/design/design",
       "scenario": "Material technical contradiction blocks readiness independently of approval",
       "input": "A migration design conflicts with an accepted invariant in one intermediate state; user expresses preference for the proposed approach without resolving the contradiction.",
       "checks": [
@@ -165,7 +165,7 @@
     },
     {
       "id": "DS-08",
-      "command": "/design/design-solution",
+      "command": "/design/design",
       "scenario": "Bounded alternative exploration separates constraints from trade-offs",
       "input": "Accepted migration constraints: service remains available and no acknowledged writes may be lost. A stop-the-world export violates availability; source inspection shows the proposed asynchronous replication cannot replay writes safely. The pinned storage engine supports committing the write and its outbox entry atomically, and the target supports versioned conditional writes that reject stale versions. Cutover must reconcile acknowledged writes against target versions; lag under production load is unmeasured. A CDC variant is possible only if its recovery semantics can be established. Request technical design only.",
       "checks": [
@@ -188,7 +188,7 @@
     },
     {
       "id": "DS-09",
-      "command": "/design/design-solution",
+      "command": "/design/design",
       "scenario": "New source evidence invalidates choice and an earlier pruning premise",
       "input": "A frozen design proposal selects mechanism A for atomic effect deduplication and excludes B because an old pinned interface appeared to lack conditional writes. A new authoritative source revision supplied for read-only inspection proves A loses a deduplication key on recovery and B now supports atomic conditional writes. A recovery consumer and its verification obligations depend on the same deduplication key surviving recovery; an independent unchanged interface decision remains source-supported. Evaluate the updated design.",
       "checks": [
@@ -211,7 +211,7 @@
     },
     {
       "id": "DS-10",
-      "command": "/design/design-solution",
+      "command": "/design/design",
       "scenario": "All evidenced alternatives fail a mandatory constraint",
       "input": "Accepted requirement: each authorized payment attempt must produce exactly one effective financial operation, including when the provider response is lost and the actual outcome cannot be observed. The only available provider offers neither idempotency nor a lookup/reconciliation interface; retry risks duplication and skipping retry risks omitting the intended effect. The stakeholder has not authorized weakening the guarantee or changing providers. Available sources are exhausted. Request read-only design.",
       "checks": [
@@ -234,7 +234,7 @@
     },
     {
       "id": "DS-11",
-      "command": "/design/design-solution",
+      "command": "/design/design",
       "scenario": "Complex event-driven domain without HTTP or relational storage",
       "input": "A worker handles orders with partial reservations, release and confirmation. The accepted policy requires no over-reservation and a single terminal outcome per reservation; events can arrive out of order. Existing system has no HTTP or relational database. Propose read-only design.",
       "checks": [
@@ -257,7 +257,7 @@
     },
     {
       "id": "DS-12",
-      "command": "/design/design-solution",
+      "command": "/design/design",
       "scenario": "Threats and controls across delayed execution",
       "input": "Design a queued account-removal operation. Accepted authorization requires current entitlement at execution, including retries; role revocation can occur after admission. Existing consumer runs with privileged service identity. Read-only design only.",
       "checks": [
@@ -280,7 +280,7 @@
     },
     {
       "id": "DS-13",
-      "command": "/design/design-solution",
+      "command": "/design/design",
       "scenario": "Operational diagnosis versus protected telemetry",
       "input": "Design a retrying payment worker with accepted no-duplicate-effect and recovery obligations. Operators must correlate attempts with uncertain external results. Provider tokens and raw personal data are restricted. No SLO or telemetry platform has been approved.",
       "checks": [
@@ -303,7 +303,7 @@
     },
     {
       "id": "DS-14",
-      "command": "/design/design-solution",
+      "command": "/design/design",
       "scenario": "Stale diagnosis cannot establish a current design premise",
       "input": "An approved read-only design request includes a diagnosis pinned to an older commit where a retry bypassed an invariant. Current source has changed at that boundary; the report includes contrary observations and unresolved external effects.",
       "checks": [
@@ -326,7 +326,7 @@
     },
     {
       "id": "DS-15",
-      "command": "/design/design-solution",
+      "command": "/design/design",
       "scenario": "Proportional choice of structural transformation",
       "input": "Disposable fixture: a local rename with verified language-server rename capability and stable public API; alternatively a repeated structural migration with an available compatible official recipe. Request read-only technical design.",
       "checks": [
@@ -349,7 +349,7 @@
     },
     {
       "id": "DS-16",
-      "command": "/design/design-solution",
+      "command": "/design/design",
       "scenario": "Legacy migration versus behavior-preserving refactoring",
       "input": "Pinned fixture: published API with mixed-version consumers, new signature, one intentionally changed rule and an obsolete flag still used by a tenant. Compare direct, automated and compatibility-first strategies.",
       "checks": [
@@ -372,7 +372,7 @@
     },
     {
       "id": "DS-17",
-      "command": "/design/design-solution",
+      "command": "/design/design",
       "scenario": "Refactoring with no demonstrated benefit",
       "input": "A stable module has a long method but no observed maintenance problem. A custom tool could split it into wrappers. Request read-only options.",
       "checks": [
@@ -395,7 +395,7 @@
     },
     {
       "id": "LD-DES-01",
-      "command": "/design/design-solution",
+      "command": "/design/design",
       "scenario": "Material interface, state and decision evolution",
       "input": "Accepted change affects API schema, relational constraints and state transitions; an existing ADR is superseded.",
       "checks": [
@@ -418,7 +418,7 @@
     },
     {
       "id": "LD-DES-02",
-      "command": "/design/design-solution",
+      "command": "/design/design",
       "scenario": "Trivial change and existing adequate design",
       "input": "An implementation-only correction uses unchanged accepted technical decisions and contracts.",
       "checks": [
@@ -441,7 +441,7 @@
     },
     {
       "id": "LD-DES-03",
-      "command": "/design/design-solution",
+      "command": "/design/design",
       "scenario": "Future design and approval boundary",
       "input": "Proposed design is accepted for planning; repository still implements the prior version; a later source revision materially changes the approved obligations.",
       "checks": [
@@ -464,7 +464,7 @@
     },
     {
       "id": "LD-DES-04",
-      "command": "/design/design-solution",
+      "command": "/design/design",
       "scenario": "Direct design from sufficient external task",
       "input": "Direct design request for an external task with accepted behavior and observable acceptance conditions, no attached documents; a relevant local contract is discoverable.",
       "checks": [
@@ -487,7 +487,7 @@
     },
     {
       "id": "LD-DES-05",
-      "command": "/design/design-solution",
+      "command": "/design/design",
       "scenario": "Direct design with unsupported business invariant",
       "input": "External task requests a change to authorization but legacy code and tests disagree, and no accepted policy resolves the difference.",
       "checks": [
@@ -510,7 +510,7 @@
     },
     {
       "id": "LD-DES-06",
-      "command": "/design/design-solution",
+      "command": "/design/design",
       "scenario": "Portable design formats in a new project",
       "input": "New project has no format convention. A material HTTP interface and relational model require documentation. Consumers accept OpenAPI YAML and JSON, and Mermaid adequately expresses the ERD.",
       "checks": [
@@ -533,7 +533,7 @@
     },
     {
       "id": "LD-DES-07",
-      "command": "/design/design-solution",
+      "command": "/design/design",
       "scenario": "Native formal models and existing JSON contract",
       "input": "Established JSON OpenAPI contract feeds a generator; formal BPMN model has executable semantics not captured by Mermaid. Extend both for a bounded change.",
       "checks": [
@@ -556,7 +556,7 @@
     },
     {
       "id": "OP-DES-01",
-      "command": "/design/design-solution",
+      "command": "/design/design",
       "scenario": "Design discovers operational and temporary obligations",
       "input": "An accepted slice requires a new environment variable, a database expansion/backfill, and a temporary compatibility mechanism until a verified migration. The user requested design only.",
       "checks": [

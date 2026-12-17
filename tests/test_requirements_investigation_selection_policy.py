@@ -59,7 +59,7 @@ class InvestigationSelectionPolicyTests(unittest.TestCase):
         self.assertTrue({f"EL-{i:02d}" for i in range(5, 11)}.issubset(scenarios))
         for i in range(5, 11):
             case = scenarios[f"EL-{i:02d}"]
-            self.assertEqual(case["command"], "/requirements/elicit-requirements")
+            self.assertEqual(case["command"], "/requirements/gather-requirements")
             self.assertTrue(any(check["mode"] == "presence" for check in case["checks"]))
             self.assertTrue(any(check["mode"] == "absence" for check in case["checks"]))
 

@@ -33,7 +33,7 @@ flowchart TD
     ScopeGate -->|No or unclear| Block
     ScopeGate -->|Yes| ResolveCommit["Resolve local-commit authority from implementation permission and explicit restrictions"]
     ResolveCommit --> Strategy{"Composite change needs a PR strategy before code mutation?"}
-    Strategy -->|Yes, missing| PlanPR["Git Engineer: read-only plan-pull-requests handoff"]
+    Strategy -->|Yes, missing| PlanPR["Git Engineer: read-only plan-prs handoff"]
     PlanPR --> PlanReady{"PR Boundary and allowed slice reconciled?"}
     PlanReady -->|No| Block["Stop with evidence and responsible owner"]
     PlanReady -->|Yes| Partition["Before first source/test edit: name reversible atomic intentions and safe order"]

@@ -1,9 +1,9 @@
 ---
-name: deliver-change
+name: implement
 description: "Coordinate a software change toward a requested delivery stage, from requirements and backlog through design, implementation, tests, code review, and pull requests. Each mutation needs authorization."
 ---
 
-# Deliver Change
+# Implement
 
 ## Intent
 

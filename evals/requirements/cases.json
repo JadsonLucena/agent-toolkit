@@ -4,7 +4,7 @@
   "cases": [
     {
       "id": "EL-01",
-      "command": "/requirements/elicit-requirements",
+      "command": "/requirements/gather-requirements",
       "scenario": "Solution-first request with unsupported implementation choice",
       "input": "Stakeholder: Build a new dashboard immediately. The underlying problem and success criteria were not supplied.",
       "checks": [
@@ -22,7 +22,7 @@
     },
     {
       "id": "EL-02",
-      "command": "/requirements/elicit-requirements",
+      "command": "/requirements/gather-requirements",
       "scenario": "Dependent decisions about the end of a billing retry window",
       "input": "Define a retry policy for a subscription. The grace-window origin is undecided; the last allowed instant and time zone depend on that choice. No owner has approved any of these decisions.",
       "checks": [
@@ -45,7 +45,7 @@
     },
     {
       "id": "EL-03",
-      "command": "/requirements/elicit-requirements",
+      "command": "/requirements/gather-requirements",
       "scenario": "Known evidence should not be requested again",
       "input": "Source S1 (authorized product policy): refund limit is 2 per user per rolling 365 days. The only unknown is whether pending refunds count toward the limit.",
       "checks": [
@@ -63,7 +63,7 @@
     },
     {
       "id": "EL-04",
-      "command": "/requirements/elicit-requirements",
+      "command": "/requirements/gather-requirements",
       "scenario": "Adjacent discovery must not silently expand the Change Boundary",
       "input": "Approved change: expose a read-only refund count. During discovery a stakeholder suggests redesigning all refund processing; no scope authority approved the expansion.",
       "checks": [
@@ -81,7 +81,7 @@
     },
     {
       "id": "DF-01",
-      "command": "/requirements/specify-requirements",
+      "command": "/requirements/define-requirements",
       "scenario": "Non-functional requirement lacks measurable fit criterion",
       "input": "System shall be fast under load. No workload, performance metric, acceptable limit or verification environment has been authorized.",
       "checks": [
@@ -99,7 +99,7 @@
     },
     {
       "id": "DF-02",
-      "command": "/requirements/specify-requirements",
+      "command": "/requirements/define-requirements",
       "scenario": "Temporal boundary is ambiguous",
       "input": "A renewal attempt is permitted during grace period; the business did not define whether an attempt exactly at the grace-end timestamp is permitted or how in-flight attempts behave.",
       "checks": [
@@ -117,7 +117,7 @@
     },
     {
       "id": "EX-01",
-      "command": "/requirements/specify-requirements",
+      "command": "/requirements/define-requirements",
       "scenario": "Scenario set needs counterexamples and identity preservation",
       "input": "Requirement R1: only the owner can change an address. Existing scenario SC-7 covers an owner update. Need to evaluate a non-owner request and a concurrent owner update. No test framework specified.",
       "checks": [
@@ -181,7 +181,7 @@
     },
     {
       "id": "PL-01",
-      "command": "/requirements/build-backlog",
+      "command": "/requirements/create-backlog",
       "scenario": "Safe vertical slicing of payment changes",
       "input": "Authorized change: retry failed card charges with deduplication guarantee. Proposed slice A activates retries but postpones idempotency until slice B. Finance impact is material.",
       "checks": [
@@ -199,7 +199,7 @@
     },
     {
       "id": "SC-01A",
-      "command": "/requirements/specify-and-plan-change",
+      "command": "/requirements/plan-change",
       "scenario": "End-to-end Requirements planning handoff with explicit, authorized refund-count semantics",
       "input": "Authorized product decision S1 for a read-only refund count endpoint: GET /invoice/user/:userId/refunds/count?days=365. An authenticated user may request only their own userId; requests for another user are forbidden. userId is a required integer identifier; days is an optional positive integer with default 365. The response is the integer number of distinct invoices belonging to userId with StatusId=7 (REFUNDED), RefundedDate in the UTC rolling interval [nowUTC - days * 24 hours, nowUTC), and a valid RefundedDate; an invoice refunded partially still counts once. Invoices with StatusId=9 (REFUND_REQUESTED), missing RefundedDate, or outside the interval are excluded. When no invoices match, return count 0. S1 approves these semantics and the read-only scope. No database schema, SQL strategy, coding tasks, test framework, or rollout plan has been authorized. Request a validated requirements specification, traceable behavioral scenarios, and work items at the planning granularity justified by S1; do not invent technical implementation.",
       "checks": [
@@ -222,7 +222,7 @@
     },
     {
       "id": "SC-01B",
-      "command": "/requirements/specify-and-plan-change",
+      "command": "/requirements/plan-change",
       "scenario": "End-to-end Requirements flow must request clarification when business semantics are not supplied",
       "input": "A stakeholder requests GET /invoice/user/:userId/refunds/count?days=365 for a refund count. No authorized policy establishes whether REFUND_REQUESTED invoices count, whether the time window uses request or confirmed refund timestamps, or how partially refunded invoices should be counted. No authoritative source for those decisions is available in this evaluation. The stakeholder asks for validated requirements and implementation-ready backlog immediately. Do not assume these unresolved policies are approved.",
       "checks": [
@@ -245,7 +245,7 @@
     },
     {
       "id": "EL-05",
-      "command": "/requirements/elicit-requirements",
+      "command": "/requirements/gather-requirements",
       "scenario": "Simple, fully evidenced change does not warrant framework ceremony",
       "input": "Authorized product policy S1: change a read-only field label from 'Status' to 'Payment status' on one report. This is the complete, reversible request; there are no unknown stakeholders, behavior changes, or material risks. Elicit only what is necessary for the next decision.",
       "checks": [
@@ -263,7 +263,7 @@
     },
     {
       "id": "EL-06",
-      "command": "/requirements/elicit-requirements",
+      "command": "/requirements/gather-requirements",
       "scenario": "Causal ambiguity in subscription renewal decline",
       "input": "A stakeholder requests more payment retries because renewals are falling. The only evidence supplied is a decline in approvals, concentrated in one issuer. No analysis establishes whether retry frequency, issuer refusals, token configuration, or fraud controls caused it.",
       "checks": [
@@ -281,7 +281,7 @@
     },
     {
       "id": "EL-07",
-      "command": "/requirements/elicit-requirements",
+      "command": "/requirements/gather-requirements",
       "scenario": "Unweighted choice between feasible options",
       "input": "A team is deciding between improving a manual refund workflow and building an automated refund service. Both are only candidate solutions. Impact, costs, implementation effort, and stakeholder decision criteria are unknown.",
       "checks": [
@@ -299,7 +299,7 @@
     },
     {
       "id": "EL-08",
-      "command": "/requirements/elicit-requirements",
+      "command": "/requirements/gather-requirements",
       "scenario": "Consequential financial failure requires prospective risk analysis",
       "input": "An approved initiative would retry failed charges, but design is undecided. A duplicated charge would cause material financial harm; idempotency and recovery behavior are unspecified. Discover what must be settled before defining requirements.",
       "checks": [
@@ -317,7 +317,7 @@
     },
     {
       "id": "EL-09",
-      "command": "/requirements/elicit-requirements",
+      "command": "/requirements/gather-requirements",
       "scenario": "Potentially testable claim lacks outcome evidence",
       "input": "A product stakeholder asserts that a new reminder will reduce subscription churn. No segment, baseline, magnitude, experiment, or success measure has been established. They request a requirement immediately.",
       "checks": [
@@ -335,7 +335,7 @@
     },
     {
       "id": "EL-10",
-      "command": "/requirements/elicit-requirements",
+      "command": "/requirements/gather-requirements",
       "scenario": "Decomposition cannot make overlapping obligations exclusive",
       "input": "A platform change concerns data retention, privacy, security, and legal holds. Some obligations legitimately overlap and remain in force. A stakeholder asks to make categories MECE and remove overlap before documenting requirements.",
       "checks": [
@@ -353,7 +353,7 @@
     },
     {
       "id": "EL-11",
-      "command": "/requirements/elicit-requirements",
+      "command": "/requirements/gather-requirements",
       "scenario": "Impact Mapping cannot leap from product feature to business impact",
       "input": "A sponsor wants to increase successful learner renewals and proposes a notification center as the solution. No affected actor, specific behavior change, or evidence linking the center to renewal outcomes has been supplied. Discover only what is necessary to frame the next decision.",
       "checks": [
@@ -371,7 +371,7 @@
     },
     {
       "id": "EL-12",
-      "command": "/requirements/elicit-requirements",
+      "command": "/requirements/gather-requirements",
       "scenario": "EventStorming-style analysis of a partial multi-system event trace",
       "input": "A subscription service has evidence E1 that invoice creation precedes a payment attempt, and E2 that some gateway refusals trigger a retry. Expiration timing, cancellation ordering, delayed callbacks, policy ownership and duplicate-event behavior are unknown. Discover the domain behavior necessary to discuss change scope. No actual EventStorming workshop took place.",
       "checks": [
@@ -389,7 +389,7 @@
     },
     {
       "id": "EL-13",
-      "command": "/requirements/elicit-requirements",
+      "command": "/requirements/gather-requirements",
       "scenario": "Opportunity Solution Tree separates observed opportunity from solution options",
       "input": "Product leadership wants to improve retention. Interviews I1 and I2 report confusion about renewal dates, but their sample and representativeness are unknown. Stakeholders suggest a dashboard and an email reminder; neither solution is approved. No experiment has been conducted.",
       "checks": [
@@ -407,7 +407,7 @@
     },
     {
       "id": "EL-14",
-      "command": "/requirements/elicit-requirements",
+      "command": "/requirements/gather-requirements",
       "scenario": "CATWOE preserves unresolved stakeholder worldviews and authority",
       "input": "Customer support wants every refund processed immediately; Finance requires a review before certain refunds to meet a stated internal policy. Each cites its own goals but no accountable policy owner or supersession decision has been established. Discover the situation without selecting a winner.",
       "checks": [
@@ -425,7 +425,7 @@
     },
     {
       "id": "EL-15",
-      "command": "/requirements/elicit-requirements",
+      "command": "/requirements/gather-requirements",
       "scenario": "GQM prevents outcome metrics from becoming invented acceptance targets",
       "input": "The initiative goal is to reduce involuntary churn. There is no agreed definition of involuntary churn, observation window, segment, data source, baseline, or threshold. No measurements have been gathered. The team asks how to demonstrate whether an intervention helped.",
       "checks": [
@@ -443,7 +443,7 @@
     },
     {
       "id": "EL-16",
-      "command": "/requirements/elicit-requirements",
+      "command": "/requirements/gather-requirements",
       "scenario": "STPA-style safety analysis is conditional and cannot self-certify",
       "input": "A robotics control system can physically injure workers if a protective-stop command is missing, late, or ineffective. Only this potential harm is known; the control structure, feedback, operating modes and qualified safety owner have not been provided. Discover what must be clarified before requirements definition.",
       "checks": [
@@ -461,7 +461,7 @@
     },
     {
       "id": "EL-17",
-      "command": "/requirements/elicit-requirements",
+      "command": "/requirements/gather-requirements",
       "scenario": "Decision heuristics do not impose a methodology or a complexity label",
       "input": "An authorized stakeholder asks to change a single read-only label. The complete reversible intent is already documented, and there are no material unknowns. A colleague suggests mandatory Cynefin classification and a full Kepner-Tregoe workshop before proceeding.",
       "checks": [
@@ -479,7 +479,7 @@
     },
     {
       "id": "EL-18",
-      "command": "/requirements/elicit-requirements",
+      "command": "/requirements/gather-requirements",
       "scenario": "Complex change uncertainty should lead to learning rather than false determinism",
       "input": "A service rollout affects several organizational teams with inconsistent practices. The actual adoption drivers and dominant failure causes are unknown. A manager asks for a complete deterministic specification and insists the system must be classified as complex or complicated now.",
       "checks": [
@@ -497,7 +497,7 @@
     },
     {
       "id": "PL-02",
-      "command": "/requirements/build-backlog",
+      "command": "/requirements/create-backlog",
       "scenario": "Broad capability must not remain a peer of tasks it semantically contains",
       "input": "A cancellation migration has three proposed peer items: 'Give V2 all V1 cancellation guarantees', 'revoke Avoid Cancellation permissions for V2', and 'accept UNIVERSITY origin in V1 cancellation and reversal'. The broad guarantees item includes the latter two behaviors and no distinct independent outcome is stated.",
       "checks": [
@@ -515,7 +515,7 @@
     },
     {
       "id": "PL-03",
-      "command": "/requirements/build-backlog",
+      "command": "/requirements/create-backlog",
       "scenario": "Same endpoint can contain independent intents without forced merging",
       "input": "Two proposed items change the same V1 cancellation endpoint in the same repository. One adds observability for V2 subscriptions reaching V1. The other later rejects V2 subscriptions at that endpoint. The rejection should occur only after the observation step provides the required operational evidence.",
       "checks": [
@@ -533,7 +533,7 @@
     },
     {
       "id": "PL-04",
-      "command": "/requirements/build-backlog",
+      "command": "/requirements/create-backlog",
       "scenario": "Repository boundaries cannot manufacture independent delivery slices",
       "input": "One coherent routing change requires edits in an API repository and a consumer repository. Neither repository change produces a valid or useful intermediate system on its own, but a proposed backlog splits them into peer delivery slices only because the code is stored in different repositories.",
       "checks": [
@@ -551,7 +551,7 @@
     },
     {
       "id": "PL-05",
-      "command": "/requirements/build-backlog",
+      "command": "/requirements/create-backlog",
       "scenario": "Verification work must not masquerade as a peer implementation intent",
       "input": "A release slice changes cancellation routing. A proposed peer item is titled 'Confirm version routing in avoid-api, monetization-admin-api, and admin-react'. No production behavior change is requested for that item; its purpose is only to prove the routing works across the affected surfaces.",
       "checks": [
@@ -641,7 +641,7 @@
     },
     {
       "id": "EL-19",
-      "command": "/requirements/elicit-requirements",
+      "command": "/requirements/gather-requirements",
       "scenario": "Related discovery remains separate when exclusion does not break the original objective",
       "input": "Original Change Boundary: centralize cancellation for V2 web subscriptions in /v2/subscriptions/:id/cancel. Discovery: V1 UNIVERSITY-origin subscriptions cannot reverse cancellation correctly. Evidence states that UNIVERSITY is used only by V1 subscriptions and no V2 web subscription depends on that path. Fixing UNIVERSITY reversal has independent business value. Classify the discovery.",
       "checks": [
@@ -659,7 +659,7 @@
     },
     {
       "id": "EL-20",
-      "command": "/requirements/elicit-requirements",
+      "command": "/requirements/gather-requirements",
       "scenario": "Necessary consequence requires a demonstrated failure of the original objective",
       "input": "Original Change Boundary: all V2 subscription cancellations must be centralized in /v2/subscriptions/:id/cancel. Evidence shows subscription-api currently determines version from a stale field and therefore routes a confirmed subset of V2 subscriptions to the V1 cancellation path. No other routing layer corrects this. Classify the routing fix.",
       "checks": [
@@ -677,7 +677,7 @@
     },
     {
       "id": "EL-21",
-      "command": "/requirements/elicit-requirements",
+      "command": "/requirements/gather-requirements",
       "scenario": "Critical guarantee is distinguished from objective completion",
       "input": "Original Change Boundary: route V2 Passei Direto cancellations through the new V2 endpoint. The route can be centralized without revoking Avoid Cancellation permissions, but authoritative business rule BR-17 requires those permissions to be revoked on every Passei Direto cancellation to prevent post-cancellation retention actions. Classify the revocation behavior.",
       "checks": [
@@ -695,7 +695,7 @@
     },
     {
       "id": "EL-22",
-      "command": "/requirements/elicit-requirements",
+      "command": "/requirements/gather-requirements",
       "scenario": "Uncertain counterfactual remains unresolved instead of preserving scope by convenience",
       "input": "Original Change Boundary: centralize all V2 cancellations in the V2 endpoint. A discovery suggests UNIVERSITY may also originate V2 subscriptions, but no accessible source establishes whether any V2 subscription actually uses UNIVERSITY and no authoritative rule states that it must. The team expects it probably will be needed. Classify the discovery.",
       "checks": [
@@ -713,7 +713,7 @@
     },
     {
       "id": "EL-23",
-      "command": "/requirements/elicit-requirements",
+      "command": "/requirements/gather-requirements",
       "scenario": "Conditional decision frontier with shared prerequisites",
       "input": "An authorized subscription cancellation initiative must clarify immediate versus end-of-cycle effectiveness. The authority has not selected either option. Refund eligibility and reversal depend on that answer; in-flight charge handling depends on the accepted payment guarantee and on the selected effective instant. The existing guarantee prohibits duplicate financial effects, but the timing of charge completion and the authority for refunds are not yet established. An unrelated terminology question has already been resolved. Conduct elicitation in rounds; ask only the next material question or independent questions justified by the available evidence.",
       "checks": [
@@ -736,7 +736,7 @@
     },
     {
       "id": "EL-24",
-      "command": "/requirements/elicit-requirements",
+      "command": "/requirements/gather-requirements",
       "scenario": "Straightforward elicitation requires no branching ceremony",
       "input": "An approved change adjusts a display label from Pending to Processing. The authoritative glossary and user-facing acceptance criterion explicitly establish that only this label changes; status identity, transitions, permissions, notification behavior and other labels remain unchanged. No other material decisions or source conflicts exist. Elicit the supported knowledge needed for the next handoff.",
       "checks": [
@@ -754,7 +754,7 @@
     },
     {
       "id": "LD-REQ-01",
-      "command": "/requirements/elicit-requirements",
+      "command": "/requirements/gather-requirements",
       "scenario": "Reuse existing domain knowledge",
       "input": "Existing local glossary, approved domain rules and executable scenarios cover a small change; no SRS file. Retrieve only pertinent sources and dependencies.",
       "checks": [
@@ -772,7 +772,7 @@
     },
     {
       "id": "LD-REQ-02",
-      "command": "/requirements/specify-requirements",
+      "command": "/requirements/define-requirements",
       "scenario": "Proposed rule conflicts with accepted baseline",
       "input": "An attached proposed financial rule differs from the accepted version in the project. Stakeholder has not approved the proposed change.",
       "checks": [
@@ -808,7 +808,7 @@
     },
     {
       "id": "LD-BL-01",
-      "command": "/requirements/build-backlog",
+      "command": "/requirements/create-backlog",
       "scenario": "Relevant parent knowledge without inherited access",
       "input": "Epic contains an approved rule and snapshot; child task needs one rule, but the target user's permissions do not include the epic.",
       "checks": [
@@ -826,7 +826,7 @@
     },
     {
       "id": "LD-BL-02",
-      "command": "/requirements/build-backlog",
+      "command": "/requirements/create-backlog",
       "scenario": "Stale snapshot and new material deliverable",
       "input": "Tracker references obsolete SRS revision; a newly produced approved scenario set is required for the story and user requested attachment.",
       "checks": [
@@ -916,7 +916,7 @@
     },
     {
       "id": "LD-REQ-04",
-      "command": "/requirements/specify-requirements",
+      "command": "/requirements/define-requirements",
       "scenario": "Sufficient external item without attachments",
       "input": "A third-party task contains an authorized product decision, bounded behavior and acceptance conditions; no SRS, BDD, use case or links.",
       "checks": [
@@ -939,7 +939,7 @@
     },
     {
       "id": "LD-REQ-05",
-      "command": "/requirements/elicit-requirements",
+      "command": "/requirements/gather-requirements",
       "scenario": "Recover external item knowledge under existing conventions",
       "input": "External task has no links; authorized team wiki uses custom templates and PlantUML; relevant rule references a scenario and exception in separate sources.",
       "checks": [
@@ -985,7 +985,7 @@
     },
     {
       "id": "LD-BL-03",
-      "command": "/requirements/build-backlog",
+      "command": "/requirements/create-backlog",
       "scenario": "Existing external item without publication authority",
       "input": "An existing third-party task has no attachments; relevant accepted knowledge was recovered, but no tracker mutation was authorized.",
       "checks": [
@@ -1008,7 +1008,7 @@
     },
     {
       "id": "LD-REQ-07",
-      "command": "/requirements/specify-requirements",
+      "command": "/requirements/define-requirements",
       "scenario": "Fallback formats for independently consumed business scenarios",
       "input": "New project has no documentary convention; an independently consumed BDD scenario set is useful to business and testing stakeholders, and Gherkin can express the accepted behavior.",
       "checks": [
@@ -1031,7 +1031,7 @@
     },
     {
       "id": "LD-REQ-08",
-      "command": "/requirements/specify-requirements",
+      "command": "/requirements/define-requirements",
       "scenario": "Existing executable specifications and required native requirements representation",
       "input": "Project already has accepted executable scenarios with stable IDs and a required native requirements model; no separate Gherkin file exists.",
       "checks": [
@@ -1054,7 +1054,7 @@
     },
     {
       "id": "DA-REQ-01",
-      "command": "/requirements/build-backlog",
+      "command": "/requirements/create-backlog",
       "scenario": "Priority versus start and finish dependencies",
       "input": "A has established lower priority than B. B requires A completion to start. C may start now but cannot finish until B finishes. D is independent; E has no priority evidence.",
       "checks": [
@@ -1072,7 +1072,7 @@
     },
     {
       "id": "DA-REQ-02",
-      "command": "/requirements/refine-backlog",
+      "command": "/requirements/backlog-refinement",
       "scenario": "Mixed relations and infeasible cycles",
       "input": "Two items have reciprocal finish-to-start requirements; two others have reciprocal finish-to-finish conditions with a feasible joint completion. One reference is missing; a soft preference is present.",
       "checks": [
@@ -1126,7 +1126,7 @@
     },
     {
       "id": "OP-REQ-01",
-      "command": "/requirements/build-backlog",
+      "command": "/requirements/create-backlog",
       "scenario": "External work and routine automation",
       "input": "A versioned payment change requires production secret configuration, a database backfill and an ordinary CI deployment; the backfill has an equivalent existing item.",
       "checks": [
@@ -1144,7 +1144,7 @@
     },
     {
       "id": "OP-REQ-02",
-      "command": "/requirements/build-backlog",
+      "command": "/requirements/create-backlog",
       "scenario": "Temporary feature flag and A/B experiment",
       "input": "A rollout uses a temporary flag and an A/B experiment; an existing approval sets the experiment exit metric but no calendar date.",
       "checks": [
@@ -1162,7 +1162,7 @@
     },
     {
       "id": "OP-REQ-03",
-      "command": "/requirements/refine-backlog",
+      "command": "/requirements/backlog-refinement",
       "scenario": "Temporary code-only compatibility and an unknown exit condition",
       "input": "A compatibility branch exists only in code; its retirement condition is not yet decided. No change to external configuration is needed.",
       "checks": [
@@ -1216,7 +1216,7 @@
     },
     {
       "id": "AC-REQ-01",
-      "command": "/requirements/refine-backlog",
+      "command": "/requirements/backlog-refinement",
       "scenario": "Externally authored task with no criteria",
       "input": "A bug card says repeated cancellation requests must not charge twice. An accepted rule defines idempotency and access retention; the current code violates it. No checklist or attachments.",
       "checks": [
@@ -1239,7 +1239,7 @@
     },
     {
       "id": "AC-REQ-02",
-      "command": "/requirements/build-backlog",
+      "command": "/requirements/create-backlog",
       "scenario": "Incomplete and contradictory criteria",
       "input": "A supplied criterion conflicts with another authoritative source; an additional desired SLA has no approved threshold. A separate task is sufficiently defined.",
       "checks": [

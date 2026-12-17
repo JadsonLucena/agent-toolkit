@@ -1,9 +1,9 @@
 ---
-name: specify-requirements
+name: define-requirements
 description: "Write precise, traceable requirements from supported needs. Use for requirement definition, not independent validation or backlog decomposition."
 ---
 
-# Specify Requirements
+# Define Requirements
 
 ## Intent
 

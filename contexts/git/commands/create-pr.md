@@ -1,9 +1,9 @@
 ---
-name: create-pull-request
+name: create-pr
 description: "Create a remote pull request after verified checks and review; when authorized, publish only its missing source branch. Never infer merge or force-push permission."
 ---
 
-# Create Pull Request
+# Create PR
 
 ## Intent
 
@@ -15,7 +15,7 @@ Resolve the [execution-scoped model choice](../../../contracts/execution-prefere
 
 **Before any remote action:** An explicit PR-creation request may include **only the necessary initial non-force publication of its unpublished source branch** to the verified hosting remote. Confirm the user did not prohibit push, branch and remote are unambiguous, the destination ref is absent, and Git/host policy permits it. Stop on missing permission or any existing divergent remote ref. Do not infer force-push, merge, release or deployment authority. Apply the Git-owned remote authorization invariant before acting.
 
-Use only when remote pull-request creation is explicitly requested, with or without prior Delivery. Reconcile current evidence, scope, restrictions and blockers under the Git-owned workflow. **Before any PR-purpose push and before creating either a ready PR or a Draft**, satisfy the Pre-Creation Quality Gate in `contexts/git/rules/pull-request.md`. This request authorizes the missing Review-owned, read-only `/review/review-code` evaluation (`review_profile=advisory`) without a second authorization. Consume contract-eligible evidence under `contracts/review-evidence.md`; a bare PASS or missing, failed, stale, or incomplete material evidence blocks both operations. Route unresolved findings to their owner for correction and fresh review. Git does not perform Review internals.
+Use only when remote pull-request creation is explicitly requested, with or without prior Delivery. Reconcile current evidence, scope, restrictions and blockers under the Git-owned workflow. **Before any PR-purpose push and before creating either a ready PR or a Draft**, satisfy the Pre-Creation Quality Gate in `contexts/git/rules/pull-request.md`. This request authorizes the missing Review-owned, read-only `/review/code-review` evaluation (`review_profile=advisory`) without a second authorization. Consume contract-eligible evidence under `contracts/review-evidence.md`; a bare PASS or missing, failed, stale, or incomplete material evidence blocks both operations. Route unresolved findings to their owner for correction and fresh review. Git does not perform Review internals.
 
 Readiness, draft, and gate claims are the Pre-Creation Quality Gate in `contexts/git/rules/pull-request.md`. Execute that decision through `contexts/git/skills/manage-pull-request/SKILL.md` in `create` mode. Check discovery stays in `contexts/git/rules/git.md`. This invocation does not authorize a description that claims gate when that rule does not.
 

@@ -27,7 +27,7 @@ class RequirementsEvalTests(unittest.TestCase):
             "version": 1,
             "cases": [{
                 "id": "EL-TEST",
-                "command": "/requirements/elicit-requirements",
+                "command": "/requirements/gather-requirements",
                 "scenario": "Unresolved stakeholder intent",
                 "input": "Feature request without an agreed business goal",
                 "checks": [

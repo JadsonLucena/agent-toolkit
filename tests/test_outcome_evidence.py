@@ -25,7 +25,7 @@ class OutcomeEvidenceTests(unittest.TestCase):
 
     def test_delivery_consumes_portable_handoff(self):
         self.assertIn("contracts/outcome-evidence.md", doc("contexts/delivery/rules/delivery.md"))
-        self.assertIn("contracts/outcome-evidence.md", doc("contexts/delivery/commands/deliver-change.md"))
+        self.assertIn("contracts/outcome-evidence.md", doc("contexts/delivery/commands/implement.md"))
         self.assertIn("| Cross-context | `contracts/outcome-evidence.md` | Contract |", doc("docs/artifact-inventory.md"))
 
 

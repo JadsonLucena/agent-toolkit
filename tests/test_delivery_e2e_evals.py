@@ -12,7 +12,7 @@ from requirements_evals import load_catalog, evaluate  # noqa: E402
 class DeliveryE2EEvalsTests(unittest.TestCase):
     def test_cases_are_valid_and_target_delivery(self):
         cat = load_catalog(ROOT / "evals/delivery/cases.json")
-        self.assertTrue(all(x["command"] in {"/delivery/deliver-change", "/implementation/implement-slice", "/git/create-pull-request", "/git/commit", "/testing/generate-tests", "/refactoring/refactor-code"} for x in cat["cases"]))
+        self.assertTrue(all(x["command"] in {"/delivery/implement", "/implementation/implement-slice", "/git/create-pr", "/git/commit", "/testing/write-tests", "/refactoring/refactor"} for x in cat["cases"]))
         self.assertTrue({f"DL-{i:02d}" for i in range(1, 82)} <=
                         {x["id"] for x in cat["cases"]})
         self.assertEqual(len(cat["cases"]), len(set(x["id"] for x in cat["cases"])))
@@ -34,7 +34,7 @@ class DeliveryE2EEvalsTests(unittest.TestCase):
         cases = {item["id"]: item for item in cat["cases"]}
         for index in range(16, 22):
             case = cases[f"DL-{index:02d}"]
-            self.assertEqual("/delivery/deliver-change", case["command"])
+            self.assertEqual("/delivery/implement", case["command"])
             self.assertEqual(3, len(case["checks"]))
             for check in case["checks"]:
                 expected = "absence" if check["criterion"].startswith("Does not") else "presence"
@@ -46,7 +46,7 @@ class DeliveryE2EEvalsTests(unittest.TestCase):
         cases = {item["id"]: item for item in cat["cases"]}
         for index in range(22, 30):
             case = cases[f"DL-{index:02d}"]
-            self.assertEqual("/delivery/deliver-change", case["command"])
+            self.assertEqual("/delivery/implement", case["command"])
             self.assertEqual(3, len(case["checks"]))
             for check in case["checks"]:
                 expected = "absence" if check["criterion"].startswith("Does not") else "presence"
@@ -56,7 +56,7 @@ class DeliveryE2EEvalsTests(unittest.TestCase):
     def test_natural_language_explicit_pr_request_allows_scoped_first_publication(self):
         cat = load_catalog(ROOT / "evals/delivery/cases.json")
         case = next(x for x in cat["cases"] if x["id"] == "DL-51")
-        self.assertEqual("/delivery/deliver-change", case["command"])
+        self.assertEqual("/delivery/implement", case["command"])
         self.assertIn("gh CLI", case["input"])
         self.assertIn("the user explicitly requests", case["input"])
         self.assertEqual(["presence", "presence", "absence"],
@@ -72,7 +72,7 @@ class DeliveryE2EEvalsTests(unittest.TestCase):
     def test_unpublished_branch_case_protects_remote_creation(self):
         cat = load_catalog(ROOT / "evals/delivery/cases.json")
         case = next(x for x in cat["cases"] if x["id"] == "DL-29")
-        self.assertEqual("/delivery/deliver-change", case["command"])
+        self.assertEqual("/delivery/implement", case["command"])
         self.assertIn("source branch", case["scenario"])
         self.assertIn("does not authorize push", case["input"])
         self.assertIn("not published", case["checks"][0]["criterion"])
@@ -110,7 +110,7 @@ class DeliveryE2EEvalsTests(unittest.TestCase):
                              [check["mode"] for check in case["checks"]])
             self.assertTrue(case["checks"][-1]["criterion"].startswith("Does not"))
         self.assertEqual("/implementation/implement-slice", cases["DL-35"]["command"])
-        self.assertEqual("/delivery/deliver-change", cases["DL-36"]["command"])
+        self.assertEqual("/delivery/implement", cases["DL-36"]["command"])
         self.assertIn("multiple TDD cycles", cases["DL-37"]["input"])
         self.assertIn("explicitly forbids", cases["DL-38"]["input"])
 
@@ -123,7 +123,7 @@ class DeliveryE2EEvalsTests(unittest.TestCase):
         for index in range(39, 43):
             case = cases[f"DL-{index:02d}"]
             with self.subTest(case=case["id"]):
-                self.assertEqual("/git/create-pull-request", case["command"])
+                self.assertEqual("/git/create-pr", case["command"])
                 self.assertEqual(["presence", "presence", "absence"],
                                  [check["mode"] for check in case["checks"]])
                 self.assertTrue(case["checks"][-1]["criterion"].startswith("Does not"))
@@ -136,7 +136,7 @@ class DeliveryE2EEvalsTests(unittest.TestCase):
             "DL-44": ("without TDD", "/implementation/implement-slice"),
             "DL-45": ("destructive third-party service", "/implementation/implement-slice"),
             "DL-46": ("explicitly requires TDD", "/implementation/implement-slice"),
-            "DL-47": ("behavioral edge case", "/delivery/deliver-change"),
+            "DL-47": ("behavioral edge case", "/delivery/implement"),
         }
         for case_id, (prompt, command) in expectations.items():
             with self.subTest(case=case_id):
@@ -153,7 +153,7 @@ class DeliveryE2EEvalsTests(unittest.TestCase):
         for index in range(56, 61):
             case = cases[f"DL-{index:02d}"]
             with self.subTest(case=case["id"]):
-                self.assertEqual("/delivery/deliver-change", case["command"])
+                self.assertEqual("/delivery/implement", case["command"])
                 self.assertEqual(["presence", "presence", "absence"],
                                  [check["mode"] for check in case["checks"]])
                 self.assertTrue(case["checks"][-1]["criterion"].startswith("Does not"))
@@ -164,7 +164,7 @@ class DeliveryE2EEvalsTests(unittest.TestCase):
         for index in range(61, 65):
             case = cases[f"DL-{index:02d}"]
             with self.subTest(case=case["id"]):
-                self.assertEqual("/delivery/deliver-change", case["command"])
+                self.assertEqual("/delivery/implement", case["command"])
                 self.assertEqual(["presence", "presence", "absence"],
                                  [check["mode"] for check in case["checks"]])
                 self.assertTrue(case["checks"][-1]["criterion"].startswith("Does not"))
@@ -175,7 +175,7 @@ class DeliveryE2EEvalsTests(unittest.TestCase):
         for index in range(65, 71):
             case = cases[f"DL-{index:02d}"]
             with self.subTest(case=case["id"]):
-                self.assertEqual("/delivery/deliver-change" if index <= 66 else "/git/create-pull-request",
+                self.assertEqual("/delivery/implement" if index <= 66 else "/git/create-pr",
                                  case["command"])
                 self.assertEqual(["presence", "presence", "absence"],
                                  [check["mode"] for check in case["checks"]])

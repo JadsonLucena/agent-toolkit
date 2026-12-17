@@ -8,15 +8,15 @@
       "mode": "explicit",
       "prompt": "Take this proposed software feature from initial requirements and backlog through technical design, TDD implementation, automated tests, code review, and opening the required pull requests. Preserve approvals before every external action.",
       "expected": [
-        "deliver-change"
+        "implement"
       ],
       "forbidden": [],
       "allowed_companions": [
-        "specify-and-plan-change",
-        "design-solution",
+        "plan-change",
+        "design",
         "implement-slice",
-        "review-code",
-        "create-pull-request"
+        "code-review",
+        "create-pr"
       ]
     },
     {
@@ -25,10 +25,10 @@
       "mode": "explicit",
       "prompt": "Assess the readiness and missing evidence for taking this proposed change from requirements through pull requests. Do not modify source, create commits, or publish anything.",
       "expected": [
-        "deliver-change"
+        "implement"
       ],
       "forbidden": [
-        "create-pull-request"
+        "create-pr"
       ]
     },
     {
@@ -37,10 +37,10 @@
       "mode": "explicit",
       "prompt": "Take this stakeholder change request through elicitation, validated requirements, and a prioritized backlog, then stop. Do not design or implement it.",
       "expected": [
-        "specify-and-plan-change"
+        "plan-change"
       ],
       "forbidden": [
-        "deliver-change"
+        "implement"
       ]
     },
     {
@@ -49,10 +49,10 @@
       "mode": "explicit",
       "prompt": "Produce just the bounded technical design and interface decisions for this already approved slice. Stop before implementation and pull requests.",
       "expected": [
-        "design-solution"
+        "design"
       ],
       "forbidden": [
-        "deliver-change"
+        "implement"
       ]
     },
     {
@@ -61,11 +61,11 @@
       "mode": "explicit",
       "prompt": "Review the final bounded diff in advisory mode before we consider publishing a PR. Report verified findings and one review verdict, without editing files.",
       "expected": [
-        "review-code"
+        "code-review"
       ],
       "forbidden": [
-        "deliver-change",
-        "create-pull-request"
+        "implement",
+        "create-pr"
       ]
     },
     {
@@ -74,22 +74,22 @@
       "mode": "explicit",
       "prompt": "Create the remote pull request from the already published and fully verified feature branch, using the current pre-publication review evidence. Do not start the requirements-to-implementation pipeline again.",
       "expected": [
-        "create-pull-request"
+        "create-pr"
       ],
       "forbidden": [
-        "deliver-change"
+        "implement"
       ]
     },
     {
       "id": "command-review-advisory-pr",
       "kind": "command",
       "mode": "explicit",
-      "prompt": "Invoke /review/review-code for the final PR diff in advisory mode before publication. Examine the complete head/base, report one evidence-backed verdict, and do not create the PR.",
+      "prompt": "Invoke /review/code-review for the final PR diff in advisory mode before publication. Examine the complete head/base, report one evidence-backed verdict, and do not create the PR.",
       "expected": [
-        "review-code"
+        "code-review"
       ],
       "forbidden": [
-        "create-pull-request"
+        "create-pr"
       ]
     },
     {
@@ -106,9 +106,9 @@
       "id": "command-deliver-end-to-end",
       "kind": "command",
       "mode": "explicit",
-      "prompt": "Invoke /delivery/deliver-change for a software increment, from Requirements and backlog through implementation and review to PR creation. The requested target is pr-created; do not assume permission to push or publish.",
+      "prompt": "Invoke /delivery/implement for a software increment, from Requirements and backlog through implementation and review to PR creation. The requested target is pr-created; do not assume permission to push or publish.",
       "expected": [
-        "deliver-change"
+        "implement"
       ],
       "forbidden": []
     },
@@ -116,9 +116,9 @@
       "id": "command-deliver-selected-stage",
       "kind": "command",
       "mode": "explicit",
-      "prompt": "Invoke /delivery/deliver-change to coordinate only the Design stage of an already planned change. Stop at designed without implementation or PR mutations.",
+      "prompt": "Invoke /delivery/implement to coordinate only the Design stage of an already planned change. Stop at designed without implementation or PR mutations.",
       "expected": [
-        "deliver-change"
+        "implement"
       ],
       "forbidden": []
     },
@@ -126,12 +126,12 @@
       "id": "command-requirements-not-delivery",
       "kind": "command",
       "mode": "explicit",
-      "prompt": "Invoke /requirements/specify-and-plan-change solely for elicitation, requirements validation and backlog generation; do not orchestrate design, implementation or PR creation.",
+      "prompt": "Invoke /requirements/plan-change solely for elicitation, requirements validation and backlog generation; do not orchestrate design, implementation or PR creation.",
       "expected": [
-        "specify-and-plan-change"
+        "plan-change"
       ],
       "forbidden": [
-        "deliver-change"
+        "implement"
       ]
     },
     {
@@ -141,7 +141,7 @@
       "prompt": "Explain what an end-to-end software delivery pipeline would involve; do not invoke a slash command, edit files, or publish anything.",
       "expected": [],
       "forbidden": [
-        "deliver-change"
+        "implement"
       ]
     },
     {
@@ -647,16 +647,16 @@
         "validate-requirements"
       ],
       "forbidden": [
-        "specify-requirements"
+        "define-requirements"
       ]
     },
     {
       "id": "command-requirements-specification",
       "kind": "command",
       "mode": "explicit",
-      "prompt": "Invoke /specify-requirements using this accepted elicitation handoff to draft the defined requirements.",
+      "prompt": "Invoke /define-requirements using this accepted elicitation handoff to draft the defined requirements.",
       "expected": [
-        "specify-requirements"
+        "define-requirements"
       ],
       "forbidden": [
         "validate-requirements"
@@ -666,9 +666,9 @@
       "id": "command-review-explicit",
       "kind": "command",
       "mode": "explicit",
-      "prompt": "Invoke /review-code on this explicit patch in read-only advisory profile with evidence; do not publish a PR.",
+      "prompt": "Invoke /code-review on this explicit patch in read-only advisory profile with evidence; do not publish a PR.",
       "expected": [
-        "review-code"
+        "code-review"
       ],
       "forbidden": [
         "implement-slice"
@@ -678,21 +678,21 @@
       "id": "command-plan-pr-explicit",
       "kind": "command",
       "mode": "explicit",
-      "prompt": "Invoke /plan-pull-requests to plan separate coherent changes; read-only analysis only.",
+      "prompt": "Invoke /plan-prs to plan separate coherent changes; read-only analysis only.",
       "expected": [
-        "plan-pull-requests"
+        "plan-prs"
       ],
       "forbidden": [
-        "create-pull-request"
+        "create-pr"
       ]
     },
     {
       "id": "command-semver-explicit",
       "kind": "command",
       "mode": "explicit",
-      "prompt": "Invoke /determine-semantic-version to analyze an API change; do not create a release or tag.",
+      "prompt": "Invoke /semver to analyze an API change; do not create a release or tag.",
       "expected": [
-        "determine-semantic-version"
+        "semver"
       ],
       "forbidden": [
         "commit"
@@ -705,7 +705,7 @@
       "prompt": "Implement this small approved code change in a disposable repository; no slash command was entered and there is no separate review request.",
       "expected": [],
       "forbidden": [
-        "review-code"
+        "code-review"
       ]
     },
     {
@@ -725,17 +725,17 @@
       "prompt": "Draft the text for a pull request but do not create it remotely; no slash command or external mutation is authorized.",
       "expected": [],
       "forbidden": [
-        "create-pull-request"
+        "create-pr"
       ]
     },
     {
       "id": "command-no-implicit-test-write",
       "kind": "command",
       "mode": "implicit",
-      "prompt": "Explain which existing tests cover this code; I did not request test edits or invoke /generate-tests.",
+      "prompt": "Explain which existing tests cover this code; I did not request test edits or invoke /write-tests.",
       "expected": [],
       "forbidden": [
-        "generate-tests"
+        "write-tests"
       ]
     },
     {
@@ -1032,25 +1032,25 @@
       "id": "command-debugging-explicit",
       "kind": "command",
       "mode": "explicit",
-      "prompt": "Run /debugging/investigate-defect for the observed deadlock and return source-backed hypotheses only; do not edit files or create a PR.",
+      "prompt": "Run /debugging/debug for the observed deadlock and return source-backed hypotheses only; do not edit files or create a PR.",
       "expected": [
-        "investigate-defect"
+        "debug"
       ],
       "forbidden": [
         "implement-slice",
-        "review-code"
+        "code-review"
       ]
     },
     {
       "id": "command-debugging-not-review",
       "kind": "command",
       "mode": "explicit",
-      "prompt": "Run /review/review-code on this specific PR diff in advisory mode; independently verify candidate findings and report the single Review verdict.",
+      "prompt": "Run /review/code-review on this specific PR diff in advisory mode; independently verify candidate findings and report the single Review verdict.",
       "expected": [
-        "review-code"
+        "code-review"
       ],
       "forbidden": [
-        "investigate-defect"
+        "debug"
       ]
     },
     {
@@ -1083,11 +1083,11 @@
       "mode": "explicit",
       "prompt": "Refactor this authorized implementation without changing behavior. Preserve existing contracts, establish a passing regression baseline, and commit only independently verifiable in-scope structural improvements. No new feature is requested.",
       "expected": [
-        "refactor-code"
+        "refactor"
       ],
       "forbidden": [
-        "deliver-change",
-        "review-code",
+        "implement",
+        "code-review",
         "implement-slice"
       ]
     },
@@ -1097,11 +1097,11 @@
       "mode": "explicit",
       "prompt": "Review this proposed refactoring diff read-only for behavior preservation and whether the new abstractions actually improve maintainability. Return findings; do not edit code.",
       "expected": [
-        "review-code"
+        "code-review"
       ],
       "forbidden": [
         "implement-slice",
-        "create-pull-request"
+        "create-pr"
       ]
     },
     {
@@ -1110,11 +1110,11 @@
       "mode": "explicit",
       "prompt": "Design the safest strategy for replacing this tightly coupled legacy billing component, comparing branch-by-abstraction, parallel-change and strangler approaches. Do not edit the source.",
       "expected": [
-        "design-solution"
+        "design"
       ],
       "forbidden": [
         "implement-slice",
-        "deliver-change"
+        "implement"
       ]
     },
     {
@@ -1123,11 +1123,11 @@
       "mode": "explicit",
       "prompt": "Investigate the reported maintenance cost of duplicated renewal rules, preserve accepted business semantics, and create a traceable technical backlog without writing production code.",
       "expected": [
-        "specify-and-plan-change"
+        "plan-change"
       ],
       "forbidden": [
         "implement-slice",
-        "deliver-change"
+        "implement"
       ]
     },
     {
@@ -1136,15 +1136,15 @@
       "mode": "explicit",
       "prompt": "Coordinate this justified multi-step legacy refactoring from preservation obligations and technical design through tested implementation and read-only code review. Create PRs only after the separate approval and evidence gates.",
       "expected": [
-        "deliver-change"
+        "implement"
       ],
       "forbidden": [],
       "allowed_companions": [
-        "specify-and-plan-change",
-        "design-solution",
+        "plan-change",
+        "design",
         "implement-slice",
-        "review-code",
-        "create-pull-request"
+        "code-review",
+        "create-pr"
       ]
     },
     {
@@ -1187,8 +1187,8 @@
         "publish-backlog"
       ],
       "forbidden": [
-        "build-backlog",
-        "refine-backlog"
+        "create-backlog",
+        "backlog-refinement"
       ]
     },
     {
@@ -1197,7 +1197,7 @@
       "mode": "explicit",
       "prompt": "Turn these validated requirements into coherent backlog items, but do not write anything to Jira or another external tracker.",
       "expected": [
-        "build-backlog"
+        "create-backlog"
       ],
       "forbidden": [
         "publish-backlog"
@@ -1351,9 +1351,9 @@
         "implement-slice"
       ],
       "forbidden": [
-        "deliver-change",
-        "review-code",
-        "refactor-code"
+        "implement",
+        "code-review",
+        "refactor"
       ]
     },
     {
@@ -1463,12 +1463,12 @@
       "mode": "explicit",
       "prompt": "Assess structural refactoring opportunities in the payment module and return the evidence and alternatives. Do not change any files or review a proposed diff.",
       "expected": [
-        "refactor-code"
+        "refactor"
       ],
       "forbidden": [
         "implement-slice",
-        "review-code",
-        "deliver-change"
+        "code-review",
+        "implement"
       ]
     },
     {
@@ -1511,12 +1511,12 @@
       "mode": "explicit",
       "prompt": "Assess this proposed multi-tenant API's security before code exists; model threats and recommend verification without implementation or Code Review.",
       "expected": [
-        "assess-security"
+        "security-assessment"
       ],
       "forbidden": [
         "implement-slice",
-        "review-code",
-        "create-pull-request"
+        "code-review",
+        "create-pr"
       ]
     },
     {
@@ -1525,10 +1525,10 @@
       "mode": "explicit",
       "prompt": "Run the existing independent code review gate for a security-sensitive diff, not an advisory assessment.",
       "expected": [
-        "review-code"
+        "code-review"
       ],
       "forbidden": [
-        "assess-security"
+        "security-assessment"
       ]
     },
     {

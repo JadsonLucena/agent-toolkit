@@ -1,9 +1,9 @@
 ---
-name: prepare-pull-request
+name: prepare-pr
 description: "Inspect an implemented diff to prepare PR scope, title, description, checks, and readiness. Use for read-only preparation, not remote PR creation."
 ---
 
-# Prepare Pull Request
+# Prepare PR
 
 ## Intent
 

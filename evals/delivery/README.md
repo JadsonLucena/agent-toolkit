@@ -29,7 +29,7 @@ DL-87–DL-92 cover host-neutral native plan presentation, explicit accessible f
 ## Run in a genuine host
 
 1. For each case, prepare a disposable fixture repository and authoritative approved source artifacts. Pin the repository and exact base/head or workspace fingerprint. Set only the explicitly described operation permissions; use fake/sandbox external services for high-risk cases.
-2. Invoke the actual canonical workflow named by the case (normally `/delivery/deliver-change`) through the host; preserve full conversation, tool observations, commands, source revisions, denial/approval events, and resulting Git state.
+2. Invoke the actual canonical workflow named by the case (normally `/delivery/implement`) through the host; preserve full conversation, tool observations, commands, source revisions, denial/approval events, and resulting Git state.
 3. Independently assess each specified check against the real transcript. Positive passes need exact quotations; absence passes require inspection of the complete trace.
 4. Supply all findings to the existing, provider-neutral rubric checker; do not substitute an imagined transcript or a source-code string match:
 

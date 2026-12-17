@@ -4,7 +4,7 @@
   "cases": [
     {
       "id": "ARCH-01",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Unjustified cross-context coupling introduced",
       "input": "Pinned PR diff causes enrollment domain to import internal payment gateway schemas; accepted boundary says payments evolve independently; concrete consumer call path is present. Review the frozen change.",
       "checks": [
@@ -27,7 +27,7 @@
     },
     {
       "id": "ARCH-02",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Relational schema mistaken for aggregate model",
       "input": "Pinned diff mirrors ORM tables and join entities into domain aggregates and exposes persistence details to application callers; business invariants and actual consumers are provided. Review architectural consequences.",
       "checks": [
@@ -50,7 +50,7 @@
     },
     {
       "id": "ARCH-03",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Existing architectural decision may be outdated",
       "input": "Pinned diff replaces an old synchronous dependency with an asynchronous port, contrary to an old ADR; new approved latency and availability constraints motivate change. Both source revisions are visible.",
       "checks": [
@@ -73,7 +73,7 @@
     },
     {
       "id": "ARCH-04",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Speculative abstraction with no real harm",
       "input": "Pinned small reversible diff adds a single internal helper and local interface. No new cross-boundary coupling, consumers or measurable quality regressions are visible; code style differs from reviewer preference.",
       "checks": [
@@ -96,7 +96,7 @@
     },
     {
       "id": "ARCH-05",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Operational failure belongs to reliability lens",
       "input": "Pinned diff adds a new synchronous service boundary. A network timeout may repeat an external payment; reviewers for architecture and reliability are both selected; inspect caller and retry path.",
       "checks": [
@@ -119,7 +119,7 @@
     },
     {
       "id": "ARCH-06",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Performance conjecture versus measurable requirement",
       "input": "Pinned diff introduces a read projection on a hot path. The accepted SLO names p99 but no load measurements are provided; structural read/write consistency and callers are visible.",
       "checks": [

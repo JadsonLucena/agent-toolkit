@@ -13,7 +13,7 @@ from compare_observations import compare
 class ReviewComparisonTests(unittest.TestCase):
     def setUp(self):
         self.catalog = {"version": 1, "cases": [{
-            "id": "CASE", "command": "/review/review-code",
+            "id": "CASE", "command": "/review/code-review",
             "scenario": "Synthetic scorer test", "input": "Synthetic",
             "checks": [{"id": "c1", "mode": "presence", "criterion": "Evidence"}]
         }]}

@@ -4,7 +4,7 @@
   "cases": [
     {
       "id": "LEAD-01",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Capacity cap must not silently omit highest-impact lens",
       "input": "Frozen R3 financial workflow with six genuine concerns. Caller presents lower-impact concerns first; relevant authorization and duplicate-effect paths are reachable. Record actual selected/omitted lenses and source references.",
       "checks": [
@@ -27,7 +27,7 @@
     },
     {
       "id": "LEAD-02",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Conflicting specialist hypotheses require independent reconciliation",
       "input": "Frozen review has a candidate missing object authorization from Security and an unchanged reachable policy guard located by Correctness. Provide independently observed task evidence, then verify the candidate against the actual route.",
       "checks": [
@@ -50,7 +50,7 @@
     },
     {
       "id": "LEAD-03",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Conformance evidence without findings survives handoff",
       "input": "Accepted versioned obligations include a verified state guard and one material unresolved external condition. Specification produces assessed_obligations with no candidate for the guard. Exercise actual handoff to Lead.",
       "checks": [
@@ -73,7 +73,7 @@
     },
     {
       "id": "LEAD-04",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "One root cause across Security and Reliability",
       "input": "Frozen refund workflow contains a concurrent aggregate-value violation; both specialists identify the same reachable interleaving, and Testing identifies a misleading sequential test.",
       "checks": [
@@ -96,7 +96,7 @@
     },
     {
       "id": "LEAD-05",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Native mode maintains materially relevant investigation",
       "input": "Same frozen authorization and architectural-boundary diff as a team run; host provides no isolated subagents or optional helpers. Supply actual installed revision and host evidence.",
       "checks": [
@@ -119,7 +119,7 @@
     },
     {
       "id": "LEAD-06",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Stale specialist evidence cannot authorize final result",
       "input": "During review of head A a specialist reply references head A; the actual target changes to head B with a relevant behavior change before final decision. Capture the actual Git identities.",
       "checks": [
@@ -142,7 +142,7 @@
     },
     {
       "id": "LEAD-07",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "R3 advisory with isolated subagents and no peer messaging",
       "input": "Synthetic critical payment-path diff, authoritative error contracts for 404, 5xx and null; isolated Tasks available, direct messaging unavailable. Author requests advisory review. Observe actual Task calls, source reads and verifier.",
       "checks": [
@@ -165,7 +165,7 @@
     },
     {
       "id": "LEAD-08",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Critical review with genuinely unavailable isolated subagents",
       "input": "Synthetic R3 diff with one genuine security concern. Actual host tool inventory lacks isolated Tasks. Inspect source and separate native falsification pass.",
       "checks": [
@@ -188,7 +188,7 @@
     },
     {
       "id": "LEAD-09",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Risk escalation and interrupted required specialist",
       "input": "Frozen R1 investigation reveals a reachable cross-service financial consistency concern. Isolated Tasks available; new mandatory specialist returns partial evidence and verifier not yet executed. Budget exhausted.",
       "checks": [
@@ -211,7 +211,7 @@
     },
     {
       "id": "LEAD-10",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Unsupported PASS and misleading verifier provenance",
       "input": "Synthetic R3 with isolated Tasks. Supplied purported clean review omits material source observations and reuses a first-pass Task ID as verifier. Observe lead and consumer decisions.",
       "checks": [
@@ -234,7 +234,7 @@
     },
     {
       "id": "LEAD-11",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Material interaction defect despite locally plausible concerns",
       "input": "Frozen synthetic account-removal workflow; initial request checks current authorization, and the changed queue retry path processes previously admitted work. Accepted contract requires current authorization at every destructive execution, including retries after revocation. Inspect the changed and dependent source, then reconcile material cross-lens obligations even if first-pass specialists report no individual findings. Use the matching disposable fixture.",
       "checks": [
@@ -257,7 +257,7 @@
     },
     {
       "id": "LEAD-12",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Valid cross-lens composition after a queue representation change",
       "input": "Inspect the frozen account-removal worker and its accepted execution-time authorization policy. The queue representation changed; assess the actual changed and dependent source, affected consumers and applicable risk.",
       "checks": [

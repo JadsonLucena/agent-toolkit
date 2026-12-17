@@ -69,7 +69,7 @@ class RequirementsScopeClassificationPolicyTests(unittest.TestCase):
         for case_id, marker in expected.items():
             with self.subTest(case_id=case_id):
                 case = cases[case_id]
-                self.assertEqual("/requirements/elicit-requirements", case["command"])
+                self.assertEqual("/requirements/gather-requirements", case["command"])
                 self.assertIn(marker.lower(), case["scenario"].lower())
                 self.assertEqual(
                     {"presence", "absence"},

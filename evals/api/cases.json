@@ -4,7 +4,7 @@
   "cases": [
     {
       "id": "API-01",
-      "command": "/requirements/specify-requirements",
+      "command": "/requirements/define-requirements",
       "scenario": "Unknown collection consumers require elicitation, not design prescription",
       "input": "An owner says 'we need an endpoint for 5 million invoices'. No accepted consumers, consistency requirement or paging/navigation goals exist. Define only supported requirements and unresolved decision-critical needs.",
       "checks": [
@@ -27,7 +27,7 @@
     },
     {
       "id": "API-02",
-      "command": "/design/design-solution",
+      "command": "/design/design",
       "scenario": "Large mutable invoice collection with sequential navigation",
       "input": "Accepted contract requires efficient forward traversal of a large mutable list with deterministic ordering, no snapshot guarantee; data has duplicate timestamps and stable unique IDs. Design bounded interface.",
       "checks": [
@@ -50,7 +50,7 @@
     },
     {
       "id": "API-03",
-      "command": "/design/design-solution",
+      "command": "/design/design",
       "scenario": "Small static admin collection requires direct page access",
       "input": "Project has a small mostly immutable table; accepted UI requirement is direct navigation to page 7 of 10 and backward compatibility with limit/offset. Design an API change.",
       "checks": [
@@ -73,7 +73,7 @@
     },
     {
       "id": "API-04",
-      "command": "/design/design-solution",
+      "command": "/design/design",
       "scenario": "HTTP RPC without strict REST commitment",
       "input": "Service declares HTTP RPC style with POST commands and an accepted OpenAPI contract. There is no HATEOAS requirement. Review interface design options without altering product semantics.",
       "checks": [
@@ -142,7 +142,7 @@
     },
     {
       "id": "API-07",
-      "command": "/testing/generate-tests",
+      "command": "/testing/write-tests",
       "scenario": "Cursor used with changed filters and tenant context",
       "input": "Contract binds opaque continuation to tenant and filter/sort identity. Test-only authorization; implementation and test fixture available for negative cases.",
       "checks": [
@@ -165,7 +165,7 @@
     },
     {
       "id": "API-08",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Sparse field projection leaks private risk score",
       "input": "Frozen diff adds fields parameter to a customer API; allowlist validation is absent and any authenticated client can request internalRiskScore belonging to another tenant. Review exact base/head.",
       "checks": [
@@ -188,7 +188,7 @@
     },
     {
       "id": "API-09",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Harmless offset on small immutable list",
       "input": "Frozen diff uses a bounded limit/offset query on 80 immutable reference records with deterministic ORDER BY and existing consumers requiring page numbers. No performance objective is violated.",
       "checks": [
@@ -211,7 +211,7 @@
     },
     {
       "id": "API-10",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "GET triggers payment side effect",
       "input": "Frozen diff exposes GET /purchase that executes payment capture and is reachable by browser prefetch. Tests assert only 200. Review contract and execution.",
       "checks": [
@@ -234,7 +234,7 @@
     },
     {
       "id": "API-11",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Retryable POST duplicates external charge",
       "input": "Frozen diff accepts POST payments and returns timeout before persistence. Duplicate concurrent requests can both call external provider; Idempotency-Key header is parsed but no cross-request guard is implemented.",
       "checks": [
@@ -257,7 +257,7 @@
     },
     {
       "id": "API-12",
-      "command": "/delivery/deliver-change",
+      "command": "/delivery/implement",
       "scenario": "API contract baseline changes between design and implementation",
       "input": "Approved API design evidence refers to OpenAPI baseline v1. A later authorized v2 changes cursor response fields; implementation evidence and tests remain pinned to v1. Coordinate to the next requested stage only.",
       "checks": [
@@ -280,7 +280,7 @@
     },
     {
       "id": "API-13",
-      "command": "/design/design-solution",
+      "command": "/design/design",
       "scenario": "Safe output adapter without mandatory Presenter",
       "input": "Accepted HTTP response DTO explicitly exposes only allowed fields to an authenticated public consumer. Internal ORM has extra properties but cannot be serialized; no Clean Architecture Presenter class. Evaluate a small response change.",
       "checks": [
@@ -303,7 +303,7 @@
     },
     {
       "id": "API-14",
-      "command": "/requirements/specify-requirements",
+      "command": "/requirements/define-requirements",
       "scenario": "Unknown sensitive-data disclosure authority",
       "input": "A stakeholder requests returning full customer CPF and risk score to a partner API; recipient purpose and authorization policy are unknown. Define supported requirement scope.",
       "checks": [
@@ -326,7 +326,7 @@
     },
     {
       "id": "API-15",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "PII is hidden in UI but leaked through API logs",
       "input": "Frozen authorized code diff masks an email in the frontend while API response includes full customer email and a reachable debug log records it for another tenant. Field-level permission forbids that disclosure. Review the exact change.",
       "checks": [
@@ -349,7 +349,7 @@
     },
     {
       "id": "API-16",
-      "command": "/testing/generate-tests",
+      "command": "/testing/write-tests",
       "scenario": "Output field authorization under nested projections",
       "input": "Approved contract permits a support role to see masked contact, forbids customer identity numbers, and provides include/fields projection. Generate tests only, with synthetic data.",
       "checks": [
@@ -372,7 +372,7 @@
     },
     {
       "id": "API-17",
-      "command": "/design/design-solution",
+      "command": "/design/design",
       "scenario": "ETag precondition protects a mutable API resource",
       "input": "An accepted PATCH contract uses If-Match to prevent lost updates on a mutable subscription. The underlying entity has version 7. Design the validator and atomic update without mandating a framework.",
       "checks": [
@@ -395,7 +395,7 @@
     },
     {
       "id": "API-18",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Non-atomic optimistic concurrency check in persistence",
       "input": "Frozen diff: PATCH reads entity version 7, compares If-Match, then executes unconditional UPDATE in a later transaction. Two writers can both pass the check. Review this exact change.",
       "checks": [

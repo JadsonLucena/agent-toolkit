@@ -32,12 +32,16 @@ It brings vendor-neutral, reusable software engineering guidance to existing age
 ## Getting started
 
 1. Make the toolkit available to your existing agent using the [integration guide](docs/integrations.md) or your host's supported instruction mechanism.
-2. Choose a focused capability, such as [elicit requirements](contexts/requirements/commands/elicit-requirements.md), [design a solution](contexts/design/commands/design-solution.md), or [review a change](contexts/review/commands/review-code.md). For coordinated delivery, use [deliver change](contexts/delivery/commands/deliver-change.md).
+2. Choose a focused capability, such as [gather requirements](contexts/requirements/commands/gather-requirements.md), [design](contexts/design/commands/design.md), or [code review](contexts/review/commands/code-review.md). For coordinated delivery, use [implement](contexts/delivery/commands/implement.md).
 3. Provide the task, relevant sources, and the required authorization. Command names are logical toolkit entry points, not universally registered slash commands.
 
 For example, ask your agent to review the changes between two specified commits, report source-backed findings, and make no edits.
 
 Agent Toolkit is not a standalone executable agent or a universal CLI. Its portable [Agent Skills](https://agentskills.io/specification), Rules, Commands, Agents, and Contracts guide the host. Actual discovery, execution, isolation, and permission enforcement depend on the host and configured safeguards.
+
+## Command names
+
+Commands use familiar developer vocabulary and identify user intent rather than internal orchestration. Prefer short, recognizable names without sacrificing scope or authorization clarity. Command names are independent of Agent and Skill identifiers. See [command migration](docs/integrations.md#command-name-migration) for previous names.
 
 ## Learn more
 

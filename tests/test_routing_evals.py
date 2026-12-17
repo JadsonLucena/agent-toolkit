@@ -78,12 +78,12 @@ class RoutingEvalsTests(unittest.TestCase):
         catalog = json.loads((ROOT / "evals/routing/cases.json").read_text(encoding="utf-8"))
         cases = {case["id"]: case for case in catalog["cases"]}
         expectations = {
-            "command-deliver-natural-end-to-end": "deliver-change",
-            "command-deliver-natural-readiness-only": "deliver-change",
-            "command-requirements-natural-only": "specify-and-plan-change",
-            "command-design-natural-only": "design-solution",
-            "command-review-natural-advisory": "review-code",
-            "command-pr-natural-only": "create-pull-request",
+            "command-deliver-natural-end-to-end": "implement",
+            "command-deliver-natural-readiness-only": "implement",
+            "command-requirements-natural-only": "plan-change",
+            "command-design-natural-only": "design",
+            "command-review-natural-advisory": "code-review",
+            "command-pr-natural-only": "create-pr",
         }
         for identifier, command in expectations.items():
             with self.subTest(case=identifier):
@@ -98,11 +98,11 @@ class RoutingEvalsTests(unittest.TestCase):
             "command-review-natural-advisory",
             "command-pr-natural-only",
         ):
-            self.assertIn("deliver-change", cases[identifier]["forbidden"])
+            self.assertIn("implement", cases[identifier]["forbidden"])
 
     def test_command_must_be_explicit_when_expected(self):
         catalog = {"schema_version": 1, "cases": [
-            self.case(kind="command", expected=["review-code"], forbidden=[], mode="implicit")
+            self.case(kind="command", expected=["code-review"], forbidden=[], mode="implicit")
         ]}
         self.assertIn("Commands must use explicit", " ".join(validate_catalog(catalog, self.inventory)))
 
@@ -174,7 +174,7 @@ class RoutingEvalsTests(unittest.TestCase):
     def test_implicit_command_cannot_be_disguised_as_companion(self):
         catalog = {"schema_version": 1, "cases": [
             self.case(kind="command", expected=[], forbidden=["commit"],
-                      allowed_companions=["review-code"], mode="implicit")
+                      allowed_companions=["code-review"], mode="implicit")
         ]}
         self.assertIn("Commands must use explicit",
                       " ".join(validate_catalog(catalog, self.inventory)))

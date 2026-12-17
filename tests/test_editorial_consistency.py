@@ -27,7 +27,7 @@ class EditorialConsistencyTests(unittest.TestCase):
         diagram = read("contexts/review/skills/review-change/SKILL.md")
         self.assertNotIn("OCR >= 1.9", diagram)
         self.assertIn("Optional OCR capability check", diagram)
-        cli = read("contexts/review/commands/review-code.md")
+        cli = read("contexts/review/commands/code-review.md")
         inputs = cli.split("## Inputs", 1)[1].split("## Output", 1)[0]
         self.assertNotIn("--task-capable", inputs)
         self.assertIn("adapters/review/README.md", cli)

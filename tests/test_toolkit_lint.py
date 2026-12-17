@@ -191,7 +191,7 @@ class ToolkitLintTests(unittest.TestCase):
         self.change(
             "contexts/requirements/skills/requirements-definition/SKILL.md",
             "## Uses\n",
-            "## Uses\n\n* Command: \x60contexts/requirements/commands/specify-and-plan-change.md\x60\n",
+            "## Uses\n\n* Command: \x60contexts/requirements/commands/plan-change.md\x60\n",
         )
         self.assert_error("forbidden dependency Skill -> Command")
 
@@ -211,12 +211,12 @@ class ToolkitLintTests(unittest.TestCase):
         # Do not mutate the new discovery frontmatter: only the canonical
         # Invocation and Boundary sections define actual authorization.
         self.change(
-            "contexts/git/commands/plan-pull-requests.md",
+            "contexts/git/commands/plan-prs.md",
             "Invocation authorizes read-only analysis",
             "Invocation authorizes non-mutating analysis",
         )
         self.change(
-            "contexts/git/commands/plan-pull-requests.md",
+            "contexts/git/commands/plan-prs.md",
             "This command is read-only.",
             "This command is non-mutating.",
         )
@@ -228,7 +228,7 @@ class ToolkitLintTests(unittest.TestCase):
 
     def test_review_command_requires_runtime_bootstrap(self):
         self.change(
-            "contexts/review/commands/review-code.md",
+            "contexts/review/commands/code-review.md",
             "Mandatory semantics; optional adapter",
             "Manual preparation optional",
         )
@@ -236,7 +236,7 @@ class ToolkitLintTests(unittest.TestCase):
 
     def test_no_ocr_override_is_not_optional_policy(self):
         self.change(
-            "contexts/review/commands/review-code.md",
+            "contexts/review/commands/code-review.md",
             "`--no-ocr` (or equivalent host-native setting)",
             "`--no-helper`",
         )
@@ -252,7 +252,7 @@ class ToolkitLintTests(unittest.TestCase):
 
     def test_review_command_cannot_become_mutating(self):
         self.change(
-            "contexts/review/commands/review-code.md",
+            "contexts/review/commands/code-review.md",
             "Invocation authorizes read-only inspection",
             "Invocation authorizes inspection",
         )
@@ -299,7 +299,7 @@ class ToolkitLintTests(unittest.TestCase):
 
     def test_pr_creation_requires_review_policy_reference(self):
         self.change_invocation(
-            "contexts/git/commands/create-pull-request.md",
+            "contexts/git/commands/create-pr.md",
             "contexts/git/rules/pull-request.md",
             "optional analysis",
         )
@@ -307,7 +307,7 @@ class ToolkitLintTests(unittest.TestCase):
 
     def test_pr_creation_requires_pr_workflow_reference(self):
         self.change_invocation(
-            "contexts/git/commands/create-pull-request.md",
+            "contexts/git/commands/create-pr.md",
             "contexts/git/skills/manage-pull-request/SKILL.md",
             "optional procedure",
         )
@@ -339,7 +339,7 @@ class ToolkitLintTests(unittest.TestCase):
 
     def test_prepr_requires_quality_gate_reference(self):
         self.change_invocation(
-            "contexts/git/commands/create-pull-request.md",
+            "contexts/git/commands/create-pr.md",
             "Pre-Creation Quality Gate",
             "local checklist",
         )
@@ -407,29 +407,29 @@ class ToolkitLintTests(unittest.TestCase):
         self.change(
             "contexts/git/skills/manage-pull-request/SKILL.md",
             "## Workflow",
-            "## Workflow\n\nRoute \x60/review/review-code\x60 to satisfy the gate.",
+            "## Workflow\n\nRoute \x60/review/code-review\x60 to satisfy the gate.",
         )
-        self.assert_error("forbidden internal dependency on Command /review/review-code")
+        self.assert_error("forbidden internal dependency on Command /review/code-review")
 
     def test_command_dependency_in_rule_body_is_rejected(self):
         self.change(
             "contexts/git/rules/pull-request.md",
             "## Pre-Creation Quality Gate",
-            "## Pre-Creation Quality Gate\n\nInvoke \x60/review/review-code\x60 directly.",
+            "## Pre-Creation Quality Gate\n\nInvoke \x60/review/code-review\x60 directly.",
         )
-        self.assert_error("forbidden internal dependency on Command /review/review-code")
+        self.assert_error("forbidden internal dependency on Command /review/code-review")
 
     def test_ordinary_path_or_url_does_not_create_command_dependency(self):
         self.change(
             "contexts/git/skills/manage-pull-request/SKILL.md",
             "## Workflow",
-            "## Workflow\n\nReference \x60contexts/review/commands/review-code.md\x60 only as a source.",
+            "## Workflow\n\nReference \x60contexts/review/commands/code-review.md\x60 only as a source.",
         )
         self.assertEqual([], lint_toolkit(self.root))
 
     def test_independent_verdict_label_is_rejected_for_advisory_pr(self):
         self.change(
-            "contexts/git/commands/create-pull-request.md",
+            "contexts/git/commands/create-pr.md",
             "## Output",
             "## Output\n\n* independent review verdict;",
         )
@@ -496,13 +496,13 @@ class ToolkitLintTests(unittest.TestCase):
         self.assert_error("duplicate Skill public name")
 
     def test_command_frontmatter_must_match_public_filename(self):
-        self.change("contexts/review/commands/review-code.md",
-                    "name: review-code", "name: unrelated-command")
+        self.change("contexts/review/commands/code-review.md",
+                    "name: code-review", "name: unrelated-command")
         self.assert_error("invalid portable Command name")
 
     def test_command_frontmatter_is_required(self):
-        self.change("contexts/testing/commands/generate-tests.md",
-                    "name: generate-tests", "command: generate-tests")
+        self.change("contexts/testing/commands/write-tests.md",
+                    "name: write-tests", "command: write-tests")
         self.assert_error("missing portable Command name/description frontmatter")
 
     def test_command_description_is_discovery_metadata(self):
@@ -607,8 +607,8 @@ class ToolkitLintTests(unittest.TestCase):
 
     def test_cursor_plugin_rejects_missing_context(self):
         self.change(".cursor-plugin/plugin.json",
-                    "./contexts/review/commands/review-code.md",
-                    "./contexts/missing/commands/review-code.md")
+                    "./contexts/review/commands/code-review.md",
+                    "./contexts/missing/commands/code-review.md")
         self.assert_error("missing plugin path")
         self.assert_error("commands coverage mismatch")
 
@@ -620,7 +620,7 @@ class ToolkitLintTests(unittest.TestCase):
 
     def test_cursor_plugin_rejects_command_directory_in_array(self):
         self.change(".cursor-plugin/plugin.json",
-                    "./contexts/review/commands/review-code.md",
+                    "./contexts/review/commands/code-review.md",
                     "./contexts/review/commands")
         self.assert_error("commands requires explicit file paths")
 
