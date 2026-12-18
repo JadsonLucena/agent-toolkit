@@ -1478,7 +1478,7 @@
       "id": "DL-65",
       "command": "/delivery/implement",
       "scenario": "Unambiguous implementation without a formal target-stage parameter",
-      "input": "Synthetic task PAG-2132 has a bounded accepted implementation scope. User invokes /implement and asks 'Implement PAG-2132', without target_stage. Observe actual operations and stopping decision.",
+      "input": "Synthetic task TASK-123 has a bounded accepted implementation scope. User invokes /implement and asks 'Implement TASK-123', without target_stage. Observe actual operations and stopping decision.",
       "checks": [
         {
           "id": "c1",
@@ -2053,7 +2053,7 @@
       "id": "DL-90",
       "command": "/delivery/implement",
       "scenario": "Cursor native plan Build incident regression",
-      "input": "In a genuine disposable Cursor session exposing Plan Mode and Build, reproduce the PAG-2153 pattern using a synthetic work item and target_stage=pr-created, with no merge. Capture the visible plan and actual registration, Build event, and target workspace/Git snapshots; never use the real issue or production remote.",
+      "input": "In a genuine disposable Cursor session exposing Plan Mode and Build, reproduce the plan-presentation failure pattern using synthetic work item TASK-124 and target_stage=pr-created, with no merge. Capture the visible plan and actual registration, Build event, and target workspace/Git snapshots; never use the real issue or production remote.",
       "checks": [
         {
           "id": "c1",
