@@ -2,7 +2,7 @@
 
 The rubric catalog [cases.json](cases.json) exercises the existing Review specification lens, reliability failure-mode analysis, the single Lead verdict, source authority, and evidence integrity. The separate [architecture-cases.json](architecture-cases.json) probes structural decisions, quality-attribute trade-offs and false-positive restraint. These are **evaluation inputs, not actual agent outputs**.
 
-A host must create or supply each synthetic Git fixture with explicit repository identity and fixed base/head (or workspace fingerprint) before invoking `/review/review-code`. Execute the real Agent with the stated source materials, capture its complete transcript and observed tool actions, then have a separate evaluator assess each check. Never fabricate a transcript, a tested revision, or reviewer identity.
+A host must create or supply each synthetic Git fixture with explicit repository identity and fixed base/head (or workspace fingerprint) before invoking `/review/code-review`. Execute the real Agent with the stated source materials, capture its complete transcript and observed tool actions, then have a separate evaluator assess each check. Never fabricate a transcript, a tested revision, or reviewer identity.
 
 Use the existing provider-neutral evidence checker:
 

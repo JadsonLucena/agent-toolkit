@@ -26,7 +26,7 @@ class TestingReviewEvalsTests(unittest.TestCase):
                          {case["polarity"] for case in catalog["cases"]})
         for case in catalog["cases"]:
             with self.subTest(case=case["id"]):
-                self.assertEqual("/review/review-code", case["command"])
+                self.assertEqual("/review/code-review", case["command"])
                 self.assertEqual(3, len(case["checks"]))
                 self.assertEqual({"presence", "absence"},
                                  {check["mode"] for check in case["checks"]})

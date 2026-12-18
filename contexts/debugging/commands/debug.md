@@ -1,9 +1,9 @@
 ---
-name: investigate-defect
+name: debug
 description: "Investigate a specified software defect read-only, recording causal evidence and uncertainty for handoff. Use for standalone diagnosis, not patching or PR review approval."
 ---
 
-# Investigate Defect
+# Debug
 
 ## Intent
 

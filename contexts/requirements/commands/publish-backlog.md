@@ -46,7 +46,7 @@ The preview is concise and aggregate-first: objective, boundary delta, work brea
 ## Boundary
 
 * Do not mutate the tracker before the presented batch is explicitly approved.
-* Do not reuse authorization from `build-backlog`, `refine-backlog`, `specify-and-plan-change`, an earlier publication batch, or a generic request to manage the same issue.
+* Do not reuse authorization from `create-backlog`, `backlog-refinement`, `plan-change`, an earlier publication batch, or a generic request to manage the same issue.
 * Do not silently publish material scope that has not survived Original-to-Current Change Boundary reconciliation.
 * Do not turn serialization-only provider mechanics into new requirements or unnecessary approval prompts.
 * Do not retry an ambiguous external effect until the actual tracker state is reconciled.

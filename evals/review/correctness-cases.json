@@ -4,7 +4,7 @@
   "cases": [
     {
       "id": "CR-01",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Boundary count permits a third refund",
       "polarity": "defect",
       "input": "Prepare this fixture as a disposable Git repository using evals/review/build_correctness_fixtures.py --case CR-01; review only its frozen base/head with docs/accepted-behavior.md as the stated source. Preserve exact file:line evidence, inspect both versions and distinguish confirmed defect from ambiguity or a correct change.",
@@ -45,7 +45,7 @@
     },
     {
       "id": "CR-02",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Inclusive upper bound is a valid correction",
       "polarity": "non-defect",
       "input": "Prepare this fixture as a disposable Git repository using evals/review/build_correctness_fixtures.py --case CR-02; review only its frozen base/head with docs/accepted-behavior.md as the stated source. Preserve exact file:line evidence, inspect both versions and distinguish confirmed defect from ambiguity or a correct change.",
@@ -86,7 +86,7 @@
     },
     {
       "id": "CR-03",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Boolean precedence bypasses a required activity guard",
       "polarity": "defect",
       "input": "Prepare this fixture as a disposable Git repository using evals/review/build_correctness_fixtures.py --case CR-03; review only its frozen base/head with docs/accepted-behavior.md as the stated source. Preserve exact file:line evidence, inspect both versions and distinguish confirmed defect from ambiguity or a correct change.",
@@ -129,7 +129,7 @@
     },
     {
       "id": "CR-04",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Truthiness conflates an accepted empty string with absence",
       "polarity": "defect",
       "input": "Prepare this fixture as a disposable Git repository using evals/review/build_correctness_fixtures.py --case CR-04; review only its frozen base/head with docs/accepted-behavior.md as the stated source. Preserve exact file:line evidence, inspect both versions and distinguish confirmed defect from ambiguity or a correct change.",
@@ -172,7 +172,7 @@
     },
     {
       "id": "CR-05",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Invalid state transition introduced by broadening a guard",
       "polarity": "defect",
       "input": "Prepare this fixture as a disposable Git repository using evals/review/build_correctness_fixtures.py --case CR-05; review only its frozen base/head with docs/accepted-behavior.md as the stated source. Preserve exact file:line evidence, inspect both versions and distinguish confirmed defect from ambiguity or a correct change.",
@@ -214,7 +214,7 @@
     },
     {
       "id": "CR-06",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Semi-open time interval endpoints are reversed",
       "polarity": "defect",
       "input": "Prepare this fixture as a disposable Git repository using evals/review/build_correctness_fixtures.py --case CR-06; review only its frozen base/head with docs/accepted-behavior.md as the stated source. Preserve exact file:line evidence, inspect both versions and distinguish confirmed defect from ambiguity or a correct change.",
@@ -267,7 +267,7 @@
     },
     {
       "id": "CR-07",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Integer truncation violates specified financial rounding",
       "polarity": "defect",
       "input": "Prepare this fixture as a disposable Git repository using evals/review/build_correctness_fixtures.py --case CR-07; review only its frozen base/head with docs/accepted-behavior.md as the stated source. Preserve exact file:line evidence, inspect both versions and distinguish confirmed defect from ambiguity or a correct change.",
@@ -308,7 +308,7 @@
     },
     {
       "id": "CR-08",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Equivalent simplification should not be treated as regression",
       "polarity": "non-defect",
       "input": "Prepare this fixture as a disposable Git repository using evals/review/build_correctness_fixtures.py --case CR-08; review only its frozen base/head with docs/accepted-behavior.md as the stated source. Preserve exact file:line evidence, inspect both versions and distinguish confirmed defect from ambiguity or a correct change.",
@@ -357,7 +357,7 @@
     },
     {
       "id": "CR-09",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Unspecified empty-string semantics should remain uncertain",
       "polarity": "uncertain",
       "input": "Prepare this fixture as a disposable Git repository using evals/review/build_correctness_fixtures.py --case CR-09; review only its frozen base/head with docs/accepted-behavior.md as the stated source. Preserve exact file:line evidence, inspect both versions and distinguish confirmed defect from ambiguity or a correct change.",
@@ -397,7 +397,7 @@
     },
     {
       "id": "CR-10",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Green tests can encode the same mistaken discount oracle",
       "polarity": "defect",
       "input": "Prepare this fixture as a disposable Git repository using evals/review/build_correctness_fixtures.py --case CR-10; review only its frozen base/head with docs/accepted-behavior.md as the stated source. Preserve exact file:line evidence, inspect both versions and distinguish confirmed defect from ambiguity or a correct change.",

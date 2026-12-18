@@ -1,9 +1,9 @@
 ---
-name: deliver-change
+name: implement
 description: "Coordinate a software change toward a requested delivery stage, from requirements and backlog through design, implementation, tests, code review, and pull requests. Each mutation needs authorization."
 ---
 
-# Deliver Change
+# Implement
 
 ## Intent
 
@@ -16,8 +16,9 @@ Resolve the [execution-scoped model choice](../../../contracts/execution-prefere
 Select the Delivery Coordinator and its cross-context workflow.
 
 * An explicit feedback request without a delivery target routes only the read-only `assess-feedback` capability.
-* Resolve the stopping stage from an explicit `target_stage`, then unambiguous natural-language intent, then a still-applicable explicitly retained prior target. An explicit end-to-end request through PR creation selects `target_stage=pr-created`. A task ID, workflow name, or inferred desire for completion alone does not select a stage. Conflicting stage and operation instructions or material ambiguity require a focused clarification; remain read-only until resolved.
+* Resolve the stopping stage from an explicit `target_stage`, then unambiguous natural-language intent, then a still-applicable explicitly retained prior target for a genuine resumption. For a new explicit invocation of this Command with no other stage or read-only intent, default to `target_stage=implemented`; the invocation itself expresses implementation intent. For example, `/implement TASK-123` selects `implemented` without a redundant stage question. An explicit end-to-end request through PR creation selects `target_stage=pr-created`. A task ID alone without an explicit invocation or unambiguous delivery intent, a workflow name mentioned rather than invoked, or an inferred desire for completion does not select a stage. Conflicting stage and operation instructions or material ambiguity require a focused clarification; remain read-only until resolved.
 * Apply the following intent examples (not additional authorization): planning → `planned`; technical design → `designed`; implement → `implemented`; implement and review → `reviewed`; prepare PR locally → `pr-prepared`; implement and create PR → `pr-created`; explicit integration/merge → `integrated`. Do not infer publication from implementation or integration from publication.
+* An explicit read-only assessment request remains read-only; do not apply the implementation default to it. An explicit implementation invocation with an identified, unambiguous work item expresses scoped implementation intent, subject to source/scope reconciliation, inherited restrictions, runtime permissions and the approved Design Plan. If material mutation authority is still missing, remain read-only and request only that missing decision. The default selects a stage, not blanket mutation authority.
 * Communicate the resolved target and material operation limits before mutation without redundant confirmation for unequivocal intent. If the target or authorized mutation scope is absent, assess readiness read-only and request only the missing material decision.
 * A target stage alone does not authorize code mutation. Once implementation mutation is authorized, verified in-scope atomic intentions may be locally committed under Git rules unless expressly prohibited.
 * An explicit, authorized PR-creation request can include initial non-force publication of its required, unpublished source branch under Git policy; implementation or a mere target stage never implies push. Updating existing remote refs, merge, release and deployment require separate authorization. Routed specialists retain their own checks and authority gates.
@@ -41,7 +42,7 @@ A requested implementation target requires the approved durable `contracts/desig
 
 * Change objective, approved scope and current artifacts or source references.
 * Optional operational feedback or observed outcome references, with expected/actual behavior and source/revision identity when known; feedback assessment alone is read-only.
-* Resolved `target_stage` (explicit or unambiguous intent as above): `planned`, `designed`, `implemented`, `reviewed`, `pr-prepared`, `pr-created`, or `integrated`, plus applicable operation-level permissions. `pr-created` requires an explicit request to create PRs, including bounded initial branch publication only when necessary and permitted; `integrated` additionally requires merge authority and all repository prerequisites.
+* Resolved `target_stage` (explicit, unambiguous intent, applicable retained target or explicit invocation default as above): `planned`, `designed`, `implemented`, `reviewed`, `pr-prepared`, `pr-created`, or `integrated`, plus applicable operation-level permissions. `pr-created` requires an explicit request to create PRs, including bounded initial branch publication only when necessary and permitted; `integrated` additionally requires merge authority and all repository prerequisites.
 * Existing repository snapshot, stage evidence, accepted source and scenario references with revision identity, Git-owned PR plan/Boundary when available, local-commit restrictions and blockers when known. Missing source material is retrieved only when relevant and authorized.
 * Runtime capabilities, intended PR base/head and PR publication state, review/check/approval evidence, repository branch protections, and resource/approval limits when known.
 
@@ -51,4 +52,4 @@ Report the actual stage, source revisions, next owner, specialist handoffs, bloc
 
 ## Boundary
 
-Default is read-only assessment. A target stage alone does not authorize code mutation or commits. Authorized implementation may include verified local commits but does not by itself imply push or PR publication. A separate explicit request to create PRs can include only the required first-time branch publication under Git policy; merge, release, deployment, unrelated third-party transmission and acceptance of a business outcome remain separately authorized. A PR ready for review requires current applicable tests/lint and a complete Review advisory PASS under Git policy; an explicitly authorized remote Draft still requires passing pre-publication tests/lint and Code Review; local preparation may disclose unresolved gaps without publication. A target stage expresses intent, not blanket tool authorization; escalate missing permission before effects.
+Default is read-only assessment when the target or material mutation authority is absent, or read-only intent is explicit. A target stage alone does not authorize code mutation or commits. Authorized implementation may include verified local commits but does not by itself imply push or PR publication. A separate explicit request to create PRs can include only the required first-time branch publication under Git policy; merge, release, deployment, unrelated third-party transmission and acceptance of a business outcome remain separately authorized. A PR ready for review requires current applicable tests/lint and a complete Review advisory PASS under Git policy; an explicitly authorized remote Draft still requires passing pre-publication tests/lint and Code Review; local preparation may disclose unresolved gaps without publication. A target stage expresses intent, not blanket tool authorization; escalate missing permission before effects.

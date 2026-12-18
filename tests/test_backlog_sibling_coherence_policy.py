@@ -71,7 +71,7 @@ class BacklogSiblingCoherencePolicyTests(unittest.TestCase):
         for case_id in ("PL-02", "PL-03", "PL-04", "PL-05"):
             with self.subTest(case_id=case_id):
                 case = cases[case_id]
-                self.assertEqual("/requirements/build-backlog", case["command"])
+                self.assertEqual("/requirements/create-backlog", case["command"])
                 self.assertEqual(
                     {"presence", "absence"},
                     {check["mode"] for check in case["checks"]},

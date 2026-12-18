@@ -11,7 +11,7 @@ Apply this rule when Requirements or Backlog Planning is about to create, update
 
 * Planning readiness is not publication authorization.
 * A prior request to create the story and tasks authorizes preparation of the publication review, not an unbounded sequence of future tracker mutations.
-* `build-backlog` and `refine-backlog` remain side-effect free with respect to external trackers.
+* `create-backlog` and `backlog-refinement` remain side-effect free with respect to external trackers.
 * Publication must preserve the approved requirements semantics, Current Change Boundary, work-item hierarchy, dependencies, priorities, ordering, and tracker conventions without inventing scope. Backlog Publication also owns association-only tracker mutations for verified PR handoffs.
 
 ## Aggregate Boundary Gate

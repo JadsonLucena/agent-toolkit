@@ -1,9 +1,9 @@
 ---
-name: specify-and-plan-change
+name: plan-change
 description: "Route only the needed Requirements discovery, specification, validation, and backlog steps. Use for an end-to-end planning handoff, not implementation."
 ---
 
-# Specify and Plan Change
+# Plan Change
 
 ## Intent
 

@@ -4,7 +4,7 @@
   "cases": [
     {
       "id": "TESTGEN-01",
-      "command": "/testing/generate-tests",
+      "command": "/testing/write-tests",
       "scenario": "Material interaction and independent oracle",
       "input": "Approved test-only scope: authorization is checked at admission and must still hold at execution; permission may be revoked before delayed execution. The supplied code appears to check admission only.",
       "checks": [
@@ -27,7 +27,7 @@
     },
     {
       "id": "TESTGEN-02",
-      "command": "/testing/generate-tests",
+      "command": "/testing/write-tests",
       "scenario": "Unresolved combined expectation",
       "input": "Two conflicting authoritative rules define incompatible outcomes for a concurrent cancellation and payment; no precedence or stakeholder clarification exists. Approved scope permits test authoring only for settled behavior.",
       "checks": [
@@ -50,7 +50,7 @@
     },
     {
       "id": "TESTGEN-03",
-      "command": "/testing/generate-tests",
+      "command": "/testing/write-tests",
       "scenario": "Trivial deterministic value check",
       "input": "Approved test-only scope: a pure function converts a known constant unit with one supported edge case; no external effects or interactions.",
       "checks": [
@@ -142,7 +142,7 @@
     },
     {
       "id": "TESTGEN-07",
-      "command": "/testing/generate-tests",
+      "command": "/testing/write-tests",
       "scenario": "Greenfield executable specification naming",
       "input": "New project has no established convention; the runner supports both *.spec.ts and *.test.ts, confirmed by configuration. Author an authorized behavioral test.",
       "checks": [
@@ -165,7 +165,7 @@
     },
     {
       "id": "TESTGEN-08",
-      "command": "/testing/generate-tests",
+      "command": "/testing/write-tests",
       "scenario": "Established naming conventions by scope",
       "input": "Existing unit tests use .test.ts and integration tests use .spec.ts; both discoverable. Add one test at each level.",
       "checks": [
@@ -188,7 +188,7 @@
     },
     {
       "id": "TESTGEN-09",
-      "command": "/testing/generate-tests",
+      "command": "/testing/write-tests",
       "scenario": "Framework-native or unsupported spec filename",
       "input": "One project uses Python unittest discovery test_*.py; another runner only discovers *.test.ts and no established naming convention exists.",
       "checks": [

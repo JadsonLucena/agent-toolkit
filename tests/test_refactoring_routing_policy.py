@@ -25,12 +25,12 @@ class RefactoringRoutingPolicyTests(unittest.TestCase):
     def test_routing_separates_design_review_and_implementation(self):
         cases = {c["id"]: c for c in json.loads(read("evals/routing/cases.json"))["cases"]}
         expected = {
-            "command-refactor-standalone": "refactor-code",
+            "command-refactor-standalone": "refactor",
             "command-refactor-existing-entry": "implement-slice",
-            "command-refactor-review-only": "review-code",
-            "command-refactor-design-only": "design-solution",
-            "command-refactor-requirements-only": "specify-and-plan-change",
-            "command-refactor-end-to-end": "deliver-change",
+            "command-refactor-review-only": "code-review",
+            "command-refactor-design-only": "design",
+            "command-refactor-requirements-only": "plan-change",
+            "command-refactor-end-to-end": "implement",
         }
         for case_id, target in expected.items():
             with self.subTest(case=case_id):

@@ -36,7 +36,7 @@ python3 /path/to/agent-toolkit/adapters/review/run_review.py \
   -- /path/to/approved-reviewer [reviewer-args]
 ```
 
-The logical `/review/review-code` Command is **canonical Markdown**, not a guaranteed host slash-command binding. Hosts may invoke this optional runner or implement the same mandatory preflight natively. A host that did not actually perform OCR-first preparation must not claim that it did; native review remains valid when the optional helper is absent.
+The logical `/review/code-review` Command is **canonical Markdown**, not a guaranteed host slash-command binding. Hosts may invoke this optional runner or implement the same mandatory preflight natively. A host that did not actually perform OCR-first preparation must not claim that it did; native review remains valid when the optional helper is absent.
 
 ## Deterministic execution matrix
 

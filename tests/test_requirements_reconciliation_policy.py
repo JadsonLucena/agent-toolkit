@@ -39,7 +39,7 @@ class RequirementsReconciliationPolicyTests(unittest.TestCase):
     def test_workflows_route_reconciliation_without_mutating_validation(self):
         definition = doc("contexts/requirements/skills/requirements-definition/SKILL.md")
         validation = doc("contexts/requirements/skills/requirements-validation/SKILL.md")
-        shape = doc("contexts/requirements/commands/specify-and-plan-change.md")
+        shape = doc("contexts/requirements/commands/plan-change.md")
         basis = doc("contracts/test-basis.md")
         self.assertIn("InspectEvidence --> ComparePriorSemantics", definition)
         self.assertIn("Reconcile[\"Requirement Change and Impact when prior semantics exist\"]", validation)

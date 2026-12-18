@@ -1,9 +1,9 @@
 ---
-name: plan-pull-requests
+name: plan-prs
 description: "Plan coherent PR boundaries and dependencies for a larger change. Use before implementation or integration; analysis is read-only."
 ---
 
-# Plan Pull Requests
+# Plan PRs
 
 ## Intent
 

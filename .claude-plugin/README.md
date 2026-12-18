@@ -47,7 +47,7 @@ claude plugin validate . --strict
 claude --plugin-dir .
 ```
 
-The Python check validates manifest structure and exact canonical coverage; it cannot emulate Claude Code's parser or runtime. The Claude CLI validation is the **host's** manifest check. In a fresh Claude session, inspect the installed plugin name, the Skills/Commands/Agents list, and use a **disposable** task to verify invocation. For Claude Code, commands are namespaced under the plugin, for example `/agent-toolkit:review-code`; discovery is not proof that review-read-only or `gate` semantics are enforced.
+The Python check validates manifest structure and exact canonical coverage; it cannot emulate Claude Code's parser or runtime. The Claude CLI validation is the **host's** manifest check. In a fresh Claude session, inspect the installed plugin name, the Skills/Commands/Agents list, and use a **disposable** task to verify invocation. For Claude Code, commands are namespaced under the plugin, for example `/agent-toolkit:code-review`; discovery is not proof that review-read-only or `gate` semantics are enforced.
 
 ## VS Code with GitHub Copilot: verify locally
 

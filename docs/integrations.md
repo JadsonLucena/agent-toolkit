@@ -21,8 +21,14 @@ See [routing evaluations](../evals/routing/README.md) for compatibility assessme
 
 ## Refactoring discovery
 
-The Refactoring Engineer, assess-refactoring, apply-refactoring and refactor-code are registered through the existing manifest mechanisms. The Refactoring Rule is requestable where supported; hosts without automatic Rule discovery must load it through the applicable Skill or explicit knowledge reference. Verify actual host activation and scoped delegation; registration and native composition do not establish independent subagent execution.
+The Refactoring Engineer, assess-refactoring, apply-refactoring and refactor are registered through the existing manifest mechanisms. The Refactoring Rule is requestable where supported; hosts without automatic Rule discovery must load it through the applicable Skill or explicit knowledge reference. Verify actual host activation and scoped delegation; registration and native composition do not establish independent subagent execution.
 
 ## Security discovery
 
-The Security Engineer, assess-security command and three canonical Security Skills are exposed by the existing Cursor and Claude manifests. The Cursor Security Rule is requestable; hosts without rule discovery must load applicable canonical policy through explicit knowledge references or the selected skill. Codex and VS Code may use canonical files directly under their existing integration guidance. Verify actual discovery, selection, permissions and source-bound handoffs in each host; registration is not activation or independent Review execution. No Ops capability is registered.
+The Security Engineer, security-assessment command and three canonical Security Skills are exposed by the existing Cursor and Claude manifests. The Cursor Security Rule is requestable; hosts without rule discovery must load applicable canonical policy through explicit knowledge references or the selected skill. Codex and VS Code may use canonical files directly under their existing integration guidance. Verify actual discovery, selection, permissions and source-bound handoffs in each host; registration is not activation or independent Review execution. No Ops capability is registered.
+
+## Command invocation
+
+Use canonical Command names with the host's namespace or invocation syntax when required. See the [artifact inventory](artifact-inventory.md) for the current Commands. Command discovery does not grant mutation authority.
+
+`/implement TASK-123` defaults to `implemented` for a new explicit invocation without a different stage or read-only intent. An explicit target or unambiguous requested stage takes precedence; a genuine resumption may preserve its retained target. Scope, approved Design Plan and operation-specific authorization still apply; implementation does not imply remote publication. `/debug` is read-only, `/code-review` retains the existing review profiles and gate, and `/semver` recommends a version without releasing it.

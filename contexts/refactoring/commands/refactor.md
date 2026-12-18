@@ -1,9 +1,9 @@
 ---
-name: refactor-code
+name: refactor
 description: "Assess or apply a specified behavior-preserving refactoring; read-only for assessment, scoped execution only with approved Design Plan. Not feature changes or PR review."
 ---
 
-# Refactor Code
+# Refactor
 
 ## Intent
 

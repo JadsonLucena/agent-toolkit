@@ -18,7 +18,7 @@ authority.
 
 ## How to evaluate
 
-1. In an isolated disposable fixture, have the normal `/design/design-solution`
+1. In an isolated disposable fixture, have the normal `/design/design`
    capability produce or receive a pinned `contracts/design-evidence.md`-compatible
    proposal. Preserve the accepted requirements, relevant existing architecture,
    exact source identity, alternatives and stated assumptions.

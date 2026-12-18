@@ -1,9 +1,9 @@
 ---
-name: elicit-requirements
+name: gather-requirements
 description: "Investigate stakeholder needs, evidence, unknowns, and scope before formal specification. Use when change intent is not sufficiently understood."
 ---
 
-# Elicit Requirements
+# Gather Requirements
 
 ## Intent
 

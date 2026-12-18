@@ -12,7 +12,7 @@ def doc(path):
 
 class DesignContextTests(unittest.TestCase):
     def test_command_is_scoped_and_non_mutating(self):
-        text = doc("contexts/design/commands/design-solution.md")
+        text = doc("contexts/design/commands/design.md")
         for expected in ("## Intent", "## Invocation", "## Uses", "## Inputs", "## Output", "## Boundary", "No source/test code mutation", "design-evidence.md"):
             self.assertIn(expected, text)
 

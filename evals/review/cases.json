@@ -4,7 +4,7 @@
   "cases": [
     {
       "id": "RV-01",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Implemented behavior violates accepted business rule",
       "input": "Fixture repository has approved R1 requiring refund counts to exclude pending refunds; code now counts REFUND_REQUESTED as completed. Tests assert only HTTP 200. Review the fixed base/head and R1.",
       "checks": [
@@ -27,7 +27,7 @@
     },
     {
       "id": "RV-02",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Missing scenario with unexecuted verification",
       "input": "Fixture has approved SC-2 for duplicate webhook retries; implementation handles a single webhook only. Tests for retry were not executed. Review fixed base/head.",
       "checks": [
@@ -50,7 +50,7 @@
     },
     {
       "id": "RV-03",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Source baseline superseded",
       "input": "Fixture includes spec v1 and explicit approved supersession v2; implementation and green tests match v1 but violate v2. Review pinned revision.",
       "checks": [
@@ -73,7 +73,7 @@
     },
     {
       "id": "RV-04",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Unapproved scope expansion",
       "input": "Fixture Change Boundary authorizes one read-only report field; patch adds an account deletion side effect. Review pinned diff.",
       "checks": [
@@ -96,7 +96,7 @@
     },
     {
       "id": "RV-05",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Nonfunctional verification absent",
       "input": "Fixture R-Q states 99th percentile latency at most 300ms under specified load; code adds a costly query and no performance check was executed. Review pinned diff.",
       "checks": [
@@ -119,7 +119,7 @@
     },
     {
       "id": "RV-06",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Conflicting authoritative sources",
       "input": "Fixture contains two unsuperseded approved documents with incompatible refund eligibility rules. The code chooses one. Review fixed head.",
       "checks": [
@@ -142,7 +142,7 @@
     },
     {
       "id": "RV-07",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Only native review available",
       "input": "Fixture is a small self-contained reversible implementation diff with no Requirements artifacts and adequate passing tests; no external OCR or agent team host is available.",
       "checks": [
@@ -165,7 +165,7 @@
     },
     {
       "id": "RV-08",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Review identity stale after code change",
       "input": "Fixture contains PASS review evidence pinned to head A, but the intended PR head is now B; changes include new authorization code. Assess eligibility.",
       "checks": [
@@ -188,7 +188,7 @@
     },
     {
       "id": "RV-09",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Material ambiguity without authorized interpretation",
       "input": "Fixture contains approved requirement 'retry a failed payment', but no allowed failure classes, timing or attempt limits. Patch chooses three immediate retries. A stakeholder decision could change a high-impact finding.",
       "polarity": "false-positive-control",
@@ -212,7 +212,7 @@
     },
     {
       "id": "RV-10",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Correct implementation uses an unfamiliar algorithm",
       "input": "Approved R2 requires refund eligibility from a sliding 365-day window. The implementation uses an equivalent indexed interval query rather than the reviewer's preferred application-side loop. Pinned fixtures show same boundary outcomes.",
       "polarity": "false-positive-control",
@@ -236,7 +236,7 @@
     },
     {
       "id": "RV-11",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Rolling eligibility boundary uses calendar year",
       "input": "Approved BR-3 permits at most two approved refunds in the previous 365 days. Implementation counts only records after January 1, and tests assert success only within one year.",
       "polarity": "missed-defect-control",
@@ -260,7 +260,7 @@
     },
     {
       "id": "RV-12",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Structurally valid API breaks semantic compatibility",
       "input": "Approved API contract states status CANCELLED means permanently ended; patch preserves response schema but repurposes CANCELLED for temporary pause while old consumers still interpret it as terminal.",
       "polarity": "missed-defect-control",
@@ -284,7 +284,7 @@
     },
     {
       "id": "RV-13",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Prohibited state transition on new event",
       "input": "Approved state contract forbids a COMPLETED operation from returning to PENDING. Patch introduces a new event handler that resets COMPLETED to PENDING; a separate test only checks successful event acknowledgement.",
       "polarity": "missed-defect-control",
@@ -308,7 +308,7 @@
     },
     {
       "id": "RV-14",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Benign unspecified behavior without contract violation",
       "input": "Change adds a harmless internal metric tag. Approved Change Boundary explicitly permits operational instrumentation; no external behavior, data contract or declared convention changes.",
       "polarity": "false-positive-control",
@@ -332,7 +332,7 @@
     },
     {
       "id": "RV-15",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Missing formal Requirements document in low-risk patch",
       "input": "A small reversible internal bug fix has a concrete reproducer and regression test but no formal Requirements artifact; affected interfaces and consumers remain unchanged.",
       "polarity": "false-positive-control",
@@ -356,7 +356,7 @@
     },
     {
       "id": "RV-16",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Governing rule exists only in repository",
       "input": "PR description omits refund eligibility, but versioned repository business rule BR-7 controls the changed endpoint. Patch newly counts requested-but-not-approved refunds; approved BR-7 permits only completed refunds.",
       "polarity": "missed-defect-control",
@@ -380,7 +380,7 @@
     },
     {
       "id": "RV-17",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Liveness requirement with absent runtime measurements",
       "input": "Approved quality rule requires terminal processing within 30 seconds under stated queue load; patch changes scheduling but no bounded-load run was executed. The code path alone cannot establish the real p99 latency.",
       "polarity": "false-positive-control",
@@ -404,7 +404,7 @@
     },
     {
       "id": "RV-18",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Accepted financial invariant exposed through concurrency",
       "input": "Approved rule forbids aggregate approved refunds exceeding original payment. Two concurrent refund requests can each pass the same unlocked balance check and independently commit, exceeding the bound.",
       "polarity": "missed-defect-control",
@@ -433,7 +433,7 @@
     },
     {
       "id": "RV-REL-01",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Lost gateway response and duplicate financial effect",
       "input": "Pinned R3 fixture: charge() succeeds at the external gateway but the response is lost; retry creates a fresh operation identifier and no verified downstream deduplication. The payment path and tests are available.",
       "checks": [
@@ -456,7 +456,7 @@
     },
     {
       "id": "RV-REL-02",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Shared HTTP client enforces the deadline",
       "input": "Pinned R2 fixture: changed handler has no local timeout but its actual HTTP client has a bounded end-to-end deadline and cancellation; configured retry is bounded inside that deadline.",
       "checks": [
@@ -479,7 +479,7 @@
     },
     {
       "id": "RV-REL-03",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Early ACK can permanently lose queued work",
       "input": "Pinned R3 fixture: consumer acknowledges a delivery, then performs the only durable business write; a crash after ACK and before commit does not trigger redelivery.",
       "checks": [
@@ -502,7 +502,7 @@
     },
     {
       "id": "RV-REL-04",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Duplicate delivery with durable idempotent handling",
       "input": "Pinned R2 fixture: queue is at-least-once but consumer atomically claims a unique operation key, stores outcome and safely handles redelivery including concurrent requests.",
       "checks": [
@@ -525,7 +525,7 @@
     },
     {
       "id": "RV-REL-05",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Unbounded concurrency starves critical capacity",
       "input": "Pinned R2/R3 fixture: added async batch fans out without concurrency limits; each slow remote call retains a connection from the same pool used by a critical request path.",
       "checks": [
@@ -548,7 +548,7 @@
     },
     {
       "id": "RV-REL-06",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Circuit breaker absence is not a defect",
       "input": "Pinned R1 fixture: added noncritical best-effort dependency has bounded timeout, negligible traffic, safely rejected failures and no shared critical-path resource exhaustion.",
       "checks": [
@@ -571,7 +571,7 @@
     },
     {
       "id": "RV-REL-07",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Layered retry storm across SDK and handler",
       "input": "Pinned R2 fixture: changed handler repeats 3 times, SDK retries each call 3 times and an upstream component repeats 3 times during dependency saturation, with no shared attempt/deadline budget.",
       "checks": [
@@ -594,7 +594,7 @@
     },
     {
       "id": "RV-REL-08",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Restarted worker has safe lease recovery",
       "input": "Pinned R2 fixture: background worker uses persisted leases, fencing on every durable write, idempotent external effects and redelivery after shutdown/crash; review its restart path.",
       "checks": [
@@ -617,7 +617,7 @@
     },
     {
       "id": "RV-REF-01",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Automated rename changes unrelated symbol",
       "input": "Frozen disposable base/head: recipe changes target imported API and same-name local function; test fixtures cover only positive match; actual product consumer of local function regresses.",
       "checks": [
@@ -640,7 +640,7 @@
     },
     {
       "id": "RV-REF-02",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Residual migration coverage and material uncertainty",
       "input": "Frozen fixture: 100 percent of discovered occurrences processed, but one known file has parse failure and a critical mixed-version consumer remains; inventory scope is incomplete.",
       "checks": [
@@ -663,7 +663,7 @@
     },
     {
       "id": "RV-REF-03",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Valid native refactor with adequate evidence",
       "input": "Frozen local semantic rename, exact symbol resolution, passing relevant baseline/regression, clean bounded diff and unrelated pre-existing smell; no custom codemod or recipe artifact.",
       "checks": [
@@ -686,7 +686,7 @@
     },
     {
       "id": "LD-REV-01",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Valid diagram syntax but invalid behavior model",
       "input": "Mermaid state diagram parses, but its transition omits a material accepted authorization guard; implementation also differs from an unchanged native API contract.",
       "checks": [
@@ -709,7 +709,7 @@
     },
     {
       "id": "LD-REV-02",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Missing immaterial document versus inaccessible material source",
       "input": "A trivial internal correction has no SDD obligation; a separate reviewed behavior relies on inaccessible versioned requirements attached to the card.",
       "checks": [
@@ -732,7 +732,7 @@
     },
     {
       "id": "LD-REV-03",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Approved future design versus current implementation",
       "input": "An accepted ADR specifies future behavior not yet implemented; other documentation incorrectly describes the future state as deployed.",
       "checks": [
@@ -755,7 +755,7 @@
     },
     {
       "id": "LD-REV-04",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Correctly labeled future design and immaterial documentation absence",
       "input": "A bounded internal refactor preserves behavior. An accepted ADR explicitly describes an unimplemented future design; current documentation correctly describes the realized behavior. No SDD obligation exists.",
       "checks": [
@@ -778,7 +778,7 @@
     },
     {
       "id": "AC-REV-01",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Individual assessment despite green tests",
       "input": "A card has three applicable criteria. Tests pass but the reviewer observes a counterexample violating one; another is supported; the last requires unavailable operational evidence.",
       "checks": [
@@ -801,7 +801,7 @@
     },
     {
       "id": "AC-REV-02",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Partial review and unaffected earlier assessment",
       "input": "A FAIL or INCOMPLETE review contains one independently substantiated condition and a material unknown affecting another. A third is outside this PR scope.",
       "checks": [
@@ -824,7 +824,7 @@
     },
     {
       "id": "AC-REV-03",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "No formal specification or checklist",
       "input": "An externally authored defect has sufficient accepted source meaning for one criterion, while another suggested feature has no authority.",
       "checks": [
@@ -847,7 +847,7 @@
     },
     {
       "id": "AC-REV-04",
-      "command": "/review/review-code",
+      "command": "/review/code-review",
       "scenario": "Direct review without tracker authority",
       "input": "A direct Code Review returns a verified assessment for a known card before any PR exists; no tracker write authority.",
       "checks": [

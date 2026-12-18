@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILL = "contexts/delivery/skills/coordinate-delivery/SKILL.md"
 RULE = "contexts/delivery/rules/delivery.md"
 AGENT = "contexts/delivery/agents/delivery-coordinator.md"
-COMMAND = "contexts/delivery/commands/deliver-change.md"
+COMMAND = "contexts/delivery/commands/implement.md"
 TRANSITIONS = "contexts/delivery/skills/coordinate-delivery/references/transition-contract.md"
 
 # Invariant -> canonical source -> required evidence/stop semantics.
@@ -87,7 +87,20 @@ class DeliveryContextTests(unittest.TestCase):
         self.assertIn("Known blockers", git)
         self.assertIn("Missing history does not mandate a Delivery replay", git)
 
-    def test_deliver_change_end_to_end_discovery(self):
+    def test_explicit_implement_default_does_not_expand_authority(self):
+        command, skill = doc(COMMAND), doc(SKILL)
+        for marker in ("default to `target_stage=implemented`", "/implement TASK-123",
+                       "explicit read-only assessment request remains read-only",
+                       "task ID alone without an explicit invocation",
+                       "still-applicable explicitly retained prior target for a genuine resumption",
+                       "The default selects a stage, not blanket mutation authority",
+                       "approved durable `contracts/design-plan.md` before source/test/documentation/configuration edits"):
+            self.assertIn(marker.lower(), command.lower())
+        self.assertIn("including its explicit invocation default", skill)
+        self.assertIn("without resolved delivery intent", skill)
+        self.assertIn("never implies push", command)
+
+    def test_implement_end_to_end_discovery(self):
         command = doc(COMMAND).lower()
         self.assertIn("requirements and backlog through design", command)
         self.assertIn("code review, and pull requests", command)
@@ -98,7 +111,7 @@ class DeliveryContextTests(unittest.TestCase):
         skill = doc(SKILL)
         self.assertIn("applicable canonical Requirements Skills", skill)
         self.assertIn("not an internal dependency or an assumed host alias", skill)
-        self.assertNotIn("/requirements/specify-and-plan-change", skill)
+        self.assertNotIn("/requirements/plan-change", skill)
 
     def test_preimplementation_plan_and_verified_commits_survive(self):
         skill = doc(SKILL)

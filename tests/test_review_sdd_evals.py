@@ -16,7 +16,7 @@ class ReviewSddEvalsTests(unittest.TestCase):
         self.assertGreaterEqual(len(ids), 26)
         self.assertEqual(8, sum(id.startswith("RV-REL-") for id in ids))
         self.assertEqual(len(ids), len(set(ids)))
-        self.assertTrue(all(x["command"] == "/review/review-code" for x in cat["cases"]))
+        self.assertTrue(all(x["command"] == "/review/code-review" for x in cat["cases"]))
         self.assertTrue(all(len(x["checks"]) >= 3 for x in cat["cases"]))
 
     def test_positive_and_negative_criteria_have_correct_mode(self):

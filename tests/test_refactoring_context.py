@@ -12,7 +12,7 @@ def read(path):
 
 class RefactoringContextTests(unittest.TestCase):
     def test_canonical_specialist_and_evidence(self):
-        command = read("contexts/refactoring/commands/refactor-code.md")
+        command = read("contexts/refactoring/commands/refactor.md")
         agent = read("contexts/refactoring/agents/refactoring-engineer.md")
         assess = read("contexts/refactoring/skills/assess-refactoring/SKILL.md")
         apply = read("contexts/refactoring/skills/apply-refactoring/SKILL.md")
@@ -53,7 +53,7 @@ class RefactoringContextTests(unittest.TestCase):
             m = json.loads(read(p))
             self.assertIn("./contexts/refactoring/skills", m["skills"])
             self.assertIn("./contexts/refactoring/agents/refactoring-engineer.md", m["agents"])
-            self.assertIn("./contexts/refactoring/commands/refactor-code.md", m["commands"])
+            self.assertIn("./contexts/refactoring/commands/refactor.md", m["commands"])
         cursor = json.loads(read(".cursor-plugin/plugin.json"))
         self.assertIn("./contexts/refactoring/rules/refactoring.md", cursor["rules"])
 
@@ -100,14 +100,14 @@ class RefactoringContextTests(unittest.TestCase):
         self.assertIn("after GREEN", behavior["prompt"])
 
     def test_direct_refactor_preserves_host_presentation_and_approval(self):
-        command = read("contexts/refactoring/commands/refactor-code.md")
+        command = read("contexts/refactoring/commands/refactor.md")
         for marker in ("Host plan presentation and approval", "native human-visible surface",
                        "accessible fallback", "exact version/digest", "stale or unbound approval"):
             self.assertIn(marker, command)
         cases = {c["id"]: c for c in json.loads(read("evals/delivery/cases.json"))["cases"]}
         self.assertEqual("Host-neutral native plan presentation and execution", cases["DL-87"]["scenario"])
         self.assertEqual("Failed native presentation is not capability absence", cases["DL-92"]["scenario"])
-        self.assertEqual("/refactoring/refactor-code", cases["DL-94"]["command"])
+        self.assertEqual("/refactoring/refactor", cases["DL-94"]["command"])
         self.assertIn("native surface", cases["DL-94"]["checks"][0]["criterion"])
         self.assertIn("stale or unbound approval", cases["DL-94"]["checks"][0]["criterion"])
         self.assertIn("after GREEN", cases["DL-101"]["checks"][0]["criterion"])

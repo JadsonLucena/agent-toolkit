@@ -30,7 +30,7 @@ class AcceptanceCriteriaLifecycleTests(unittest.TestCase):
             self.assertIn(phrase, contract)
         self.assertIn("each applicable condition", read("contexts/review/rules/code-review.md"))
         self.assertIn("Do not invoke tracker mutation from Review", read("contexts/review/skills/review-change/SKILL.md"))
-        self.assertIn("review command itself remains read-only", read("contexts/review/commands/review-code.md"))
+        self.assertIn("review command itself remains read-only", read("contexts/review/commands/code-review.md"))
         self.assertIn("Testing does not mark", read("contexts/testing/rules/testing.md"))
         self.assertIn("do not mark technical-conformance checklist", read("contexts/implementation/rules/implementation.md"))
 
@@ -60,7 +60,7 @@ class AcceptanceCriteriaLifecycleTests(unittest.TestCase):
         self.assertIn("reviewed candidate as delivered behavior", pub)
 
     def test_all_review_callers_route_scoped_handoff(self):
-        self.assertIn("For direct invocations", read("contexts/review/commands/review-code.md"))
+        self.assertIn("For direct invocations", read("contexts/review/commands/code-review.md"))
         self.assertIn("On every applicable Review return", read("contexts/delivery/skills/coordinate-delivery/SKILL.md"))
         self.assertIn("immediately after Review returns", read("contexts/git/skills/manage-pull-request/SKILL.md"))
         self.assertIn("does not grant tracker authority", read("contexts/git/skills/manage-pull-request/SKILL.md"))

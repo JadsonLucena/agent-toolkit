@@ -47,7 +47,7 @@ class PrPrepublicationReviewTests(unittest.TestCase):
         self.assertIn("not required for ready", gate)  # signed gate != advisory requirement
 
     def test_git_create_routes_review_and_has_no_draft_bypass(self):
-        command = read("contexts/git/commands/create-pull-request.md")
+        command = read("contexts/git/commands/create-pr.md")
         skill = read("contexts/git/skills/manage-pull-request/SKILL.md")
         workflow = skill.split("```mermaid", 1)[1].split("```", 1)[0]
         self.assertIn("Before any PR-purpose push and before creating either a ready PR or a Draft", command)
@@ -57,7 +57,7 @@ class PrPrepublicationReviewTests(unittest.TestCase):
         self.assertIn('ReviewCheck -->|Yes, current evidence| AcceptanceHandoff', workflow)
         self.assertIn('ReviewCheck -->|FAIL or unresolved INCOMPLETE| AcceptanceHandoff', workflow)
         self.assertNotIn('ReviewCheck -->|FAIL or unresolved INCOMPLETE| ReviewGap', workflow)
-        self.assertNotIn('/review/review-code', workflow)
+        self.assertNotIn('/review/code-review', workflow)
         self.assertIn('Review-owned evaluation', workflow)
         self.assertIn('RequestReview --> AcceptanceHandoff', workflow)
         self.assertIn('AcceptanceHandoff --> ReviewResult', workflow)
@@ -90,7 +90,7 @@ class PrPrepublicationReviewTests(unittest.TestCase):
         self.assertIn("Block PR-purpose push and remote Draft or ready creation", agent)
 
     def test_prepare_accepts_advisory_without_claiming_gate_independence(self):
-        command = read("contexts/git/commands/prepare-pull-request.md")
+        command = read("contexts/git/commands/prepare-pr.md")
         invocation = command.split("## Invocation", 1)[1].split("## Uses", 1)[0]
         inputs = command.split("## Inputs", 1)[1].split("## Output", 1)[0]
         output = command.split("## Output", 1)[1].split("## Boundary", 1)[0]

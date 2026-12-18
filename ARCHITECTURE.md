@@ -409,11 +409,11 @@ The [Requirements Rule](contexts/requirements/rules/requirements.md) owns Change
 
 ## Command Terminology
 
-A Toolkit **Command** is an explicit invocation artifact, not necessarily a mutating operation in Command–Query Separation (CQS), nor an implementation of the GoF Command pattern. A read-only invocation such as `/git/determine-semantic-version` is still a Toolkit Command.
+A Toolkit **Command** is an explicit invocation artifact, not necessarily a mutating operation in Command–Query Separation (CQS), nor an implementation of the GoF Command pattern. A read-only invocation such as `/git/semver` is still a Toolkit Command.
 
 ## Context boundaries
 
-Requirements separates discovery (Elicitor), formal semantics (Specifier), and planning (Backlog Planner) because their evidence and failure modes differ. Elicitation and specification share [Requirements evidence](contracts/requirements.md), not a workflow-specific mega-contract. Example discovery belongs to Requirements; Testing may consume its portable Scenario Set without invoking Requirements internals. Backlog creation and refinement are invocation modes of one planning capability. [Specify and plan change](contexts/requirements/commands/specify-and-plan-change.md) is an optional composite entry point that routes existing capabilities without acquiring a second semantic authority.
+Requirements separates discovery (Elicitor), formal semantics (Specifier), and planning (Backlog Planner) because their evidence and failure modes differ. Elicitation and specification share [Requirements evidence](contracts/requirements.md), not a workflow-specific mega-contract. Example discovery belongs to Requirements; Testing may consume its portable Scenario Set without invoking Requirements internals. Backlog creation and refinement are invocation modes of one planning capability. [Plan change](contexts/requirements/commands/plan-change.md) is an optional composite entry point that routes existing capabilities without acquiring a second semantic authority.
 
 Git owns PR planning, preparation and creation as distinct authorization levels; Implementation is not part of Git. Atomic commit execution, branch/integration/worktree operations, semantic-version analysis, and conflict reconciliation have dedicated Skills coordinated by Git Engineer. Semantic-version analysis has a public, non-mutating command. Git consumes optional planning intent without overriding observed repository state. Git and Testing remain independently usable when Requirements artifacts are absent.
 

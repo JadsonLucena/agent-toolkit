@@ -35,7 +35,7 @@ class SecurityReviewEvalCatalogTests(unittest.TestCase):
 
     def test_no_fake_observations_bundled(self):
         self.assertGreaterEqual(len(self.cases), 12)
-        self.assertTrue(all(c["command"] == "/review/review-code" for c in self.cases.values()))
+        self.assertTrue(all(c["command"] == "/review/code-review" for c in self.cases.values()))
         for case in self.cases.values():
             self.assertEqual(len(set(x["id"] for x in case["checks"])), len(case["checks"]))
             self.assertTrue(all(x["mode"] in ("presence", "absence") for x in case["checks"]))
