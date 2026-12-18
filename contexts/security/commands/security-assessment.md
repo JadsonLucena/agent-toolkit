@@ -11,7 +11,7 @@ Provide a scoped read-only security assessment, threat model or vulnerability in
 
 ## Invocation
 
-Resolve the [execution-scoped model choice](../../../contracts/execution-preference.md) at a new root invocation; a verified child handoff inherits it without re-prompting. This preference does not authorize operations.
+Resolve the [model preference](../../../contracts/execution-preference.md) at a new root invocation, reusing a verified chat-session choice when applicable; a verified child handoff inherits it without re-prompting. This preference does not authorize operations.
 
 Select the Security Engineer and appropriate procedure by intent. Resolve the scope, available evidence and authorized read access; unknowns remain explicit. No mandatory Delivery Coordinator. A request for a Code Review uses the existing Review entry point instead; remediation needs separate authorized Implementation.
 

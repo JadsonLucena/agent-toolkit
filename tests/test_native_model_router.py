@@ -8,7 +8,7 @@ from pathlib import Path
 from adapters.execution.capability_policy import (
     discover_canonical_agents, load_reference_policy, resolve_profile,
 )
-from adapters.execution.model_choice import begin
+from adapters.execution.model_choice import begin, set_session_preference, revoke_session_preference
 from adapters.execution.native_claude import prepare_native_agent_request as _prepare
 
 def prepare_native_agent_request(selection, *, agent_name, allowed_subagents,
@@ -501,6 +501,41 @@ class NativeRouterTests(unittest.TestCase):
         self.assertEqual(prepare_native_agent_request(
             out, agent_name="requirements-specifier",
             allowed_subagents=["requirements-specifier"])["state"], "PREPARED")
+
+
+class SessionNativeRoutingTests(unittest.TestCase):
+    def test_revocation_blocks_recommendation_selection_and_cached_dispatch(self):
+        from adapters.execution.capability_policy import PolicyError
+        context = {"session_ref": "host:chat", "principal_ref": "host:user",
+                   "workspace_ref": str(ROOT), "verified": True, "preference": None}
+        context["preference"] = set_session_preference(
+            context, str(ROOT), mode="automatic", decision_evidence_ref="human:session",
+            user_choice_verified=True)
+        selected = begin("run-A", str(ROOT), session_context=context)["choice"]
+        def recommend(ctx):
+            return resolve_profile(selected, context="requirements", policy=POLICY,
+                                   catalog=CATALOG, session_context=ctx,
+                                   task={"kind": "requirements_refinement", "risk": "high",
+                                         "evidence_refs": ["approved:task-1"]},
+                                   source_evidence_verified=True)
+        profile = recommend(context)
+        routing = resolve(selected=selected, recommended=profile, session_context=context)
+        self.assertEqual(routing["state"], "SELECTED")
+        dispatch = dict(agent_name="requirements-specifier",
+                        allowed_subagents=["requirements-specifier"],
+                        current_snapshot=snapshot(), now=1003, max_age_seconds=60,
+                        snapshot_provenance_verified=True)
+        self.assertIn("model", _prepare(routing, session_context=context, **dispatch))
+        revoked = {**context, "preference": revoke_session_preference(
+            context, str(ROOT), decision_evidence_ref="human:revoke", user_choice_verified=True)}
+        with self.assertRaises(PolicyError):
+            recommend(revoked)
+        with self.assertRaises(RoutingError):
+            resolve(selected=selected, recommended=profile, session_context=revoked)
+        with self.assertRaises(RoutingError):
+            _prepare(routing, session_context=revoked, **dispatch)
+        with self.assertRaises(RoutingError):
+            _prepare(routing, **dispatch)
 
 
 if __name__ == "__main__":

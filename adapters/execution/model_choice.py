@@ -1,4 +1,4 @@
-"""Execution-scoped model choice: pure reference transitions, not host routing.
+"""Execution and session model preferences: pure reference transitions, not host routing.
 
 The caller authenticates human decisions and handoffs. This module cannot
 intercept prompts, select LLMs, authenticate host events or grant permissions.
@@ -15,7 +15,7 @@ _APPLICATIONS = frozenset({"supported", "fallback", "unverified", "not-applicabl
 _FIELDS = frozenset({"execution_id", "workspace_ref", "model_selection"})
 _SELECTION = frozenset({
     "mode", "decision_source", "decision_evidence_ref", "scope",
-    "revision", "status", "host_application",
+    "revision", "status", "host_application", "session_binding",
 })
 
 
@@ -36,20 +36,123 @@ def _decision_ref(evidence_ref: str) -> None:
         raise ChoiceError("invalid decision_evidence_ref")
 
 
+def _validate_binding(binding):
+    if type(binding) is not dict or set(binding) != {"session_ref", "principal_ref", "revision"}:
+        raise ChoiceError("invalid session binding")
+    _decision_ref(binding["session_ref"])
+    _decision_ref(binding["principal_ref"])
+    if type(binding["revision"]) is not int or binding["revision"] < 1:
+        raise ChoiceError("invalid session revision")
+
+
+def validate_session_preference(preference: dict) -> dict:
+    """Validate shape only; a record is not proof of consent or current state."""
+    if type(preference) is not dict or set(preference) != {
+        "session_ref", "principal_ref", "workspace_ref", "mode", "scope",
+        "decision_source", "decision_evidence_ref", "revision", "status",
+    }:
+        raise ChoiceError("invalid session preference fields")
+    _validate_binding({k: preference[k] for k in ("session_ref", "principal_ref", "revision")})
+    _identity("session", preference["workspace_ref"])
+    if preference["scope"] != "session" or preference["decision_source"] != "explicit_user_choice":
+        raise ChoiceError("session preference requires explicit session consent")
+    _decision_ref(preference["decision_evidence_ref"])
+    if type(preference["status"]) is not str or preference["status"] not in {"active", "revoked"}:
+        raise ChoiceError("invalid session status")
+    if preference["status"] == "active":
+        if type(preference["mode"]) is not str or preference["mode"] not in _MODES:
+            raise ChoiceError("invalid session mode")
+    elif preference["mode"] is not None:
+        raise ChoiceError("revoked preference must not retain a mode")
+    return deepcopy(preference)
+
+
+def _session_state(context, workspace_ref):
+    """Caller authenticates current session identity, state and human provenance.
+
+    Null preference means verified absence, not missing context. A flag alone
+    cannot authenticate a host event or a user decision.
+    """
+    if type(context) is not dict or set(context) != {
+        "session_ref", "principal_ref", "workspace_ref", "verified", "preference",
+    } or context["verified"] is not True:
+        raise ChoiceError("current session state not verified")
+    _decision_ref(context["session_ref"])
+    _decision_ref(context["principal_ref"])
+    _identity("session", workspace_ref)
+    if context["workspace_ref"] != workspace_ref:
+        raise ChoiceError("session workspace mismatch")
+    prior = context["preference"]
+    if prior is not None:
+        prior = validate_session_preference(prior)
+        if any(prior[k] != context[k] for k in ("session_ref", "principal_ref", "workspace_ref")):
+            raise ChoiceError("session preference identity mismatch")
+    return prior
+
+
+def set_session_preference(context, workspace_ref, *, mode, decision_evidence_ref,
+                           user_choice_verified=False):
+    """Propose a revision; caller commits atomically to verified host state."""
+    prior = _session_state(context, workspace_ref)
+    if user_choice_verified is not True or type(mode) is not str or mode not in _MODES:
+        raise ChoiceError("explicit verified session choice required")
+    _decision_ref(decision_evidence_ref)
+    return validate_session_preference({
+        "session_ref": context["session_ref"], "principal_ref": context["principal_ref"],
+        "workspace_ref": workspace_ref, "mode": mode, "scope": "session",
+        "decision_source": "explicit_user_choice", "decision_evidence_ref": decision_evidence_ref,
+        "revision": 1 if prior is None else prior["revision"] + 1, "status": "active",
+    })
+
+
+def revoke_session_preference(context, workspace_ref, *, decision_evidence_ref,
+                              user_choice_verified=False):
+    """Propose a revocation tombstone; never reset the session revision."""
+    prior = _session_state(context, workspace_ref)
+    if user_choice_verified is not True or prior is None:
+        raise ChoiceError("verified revocation of an existing preference required")
+    _decision_ref(decision_evidence_ref)
+    return validate_session_preference({
+        **prior, "mode": None, "status": "revoked",
+        "revision": prior["revision"] + 1, "decision_evidence_ref": decision_evidence_ref,
+    })
+
+
+def session_choice_current(choice, session_context=None):
+    """Check a derived execution against authenticated current session state."""
+    current = validate_choice(choice)
+    selected = current["model_selection"]
+    if selected["status"] != "active":
+        return False
+    if selected["decision_source"] == "explicit_user_choice":
+        return True
+    try:
+        prior = _session_state(session_context, current["workspace_ref"])
+    except ChoiceError:
+        return False
+    binding = selected["session_binding"]
+    return (prior is not None and prior["status"] == "active"
+            and all(prior[k] == binding[k] for k in binding)
+            and prior["mode"] == selected["mode"]
+            and prior["decision_evidence_ref"] == selected["decision_evidence_ref"])
+
+
 def validate_choice(choice: dict) -> dict:
     """Validate and copy a bounded handoff. Validation does NOT attest provenance."""
     if not isinstance(choice, dict) or set(choice) != _FIELDS:
         raise ChoiceError("unsupported execution choice fields")
     _identity(choice["execution_id"], choice["workspace_ref"])
     selected = choice["model_selection"]
-    required = _SELECTION - {"host_application"}
+    required = _SELECTION - {"host_application", "session_binding"}
     if (not isinstance(selected, dict) or not required.issubset(selected)
             or set(selected) - _SELECTION):
         raise ChoiceError("unsupported model_selection fields")
     if not isinstance(selected["mode"], str) or selected["mode"] not in _MODES:
         raise ChoiceError("unsupported selection mode")
-    if selected["decision_source"] != "explicit_user_choice":
-        raise ChoiceError("selection requires explicit user choice")
+    if selected["decision_source"] == "verified_session_preference":
+        _validate_binding(selected.get("session_binding"))
+    elif selected["decision_source"] != "explicit_user_choice" or "session_binding" in selected:
+        raise ChoiceError("selection requires explicit user choice or verified session preference")
     _decision_ref(selected["decision_evidence_ref"])
     if selected["scope"] != "execution":
         raise ChoiceError("selection scope must be execution")
@@ -84,50 +187,77 @@ def _out(action: str, reason: str, choice: dict | None = None,
     }
 
 
+def _new_choice(execution_id, workspace_ref, mode, evidence, native_auto_available,
+                *, session=None, revision=1):
+    application = ("not-applicable" if mode == "preserve" else
+                   "unverified" if native_auto_available is True else "fallback")
+    detail = {
+        "mode": mode, "decision_source": "explicit_user_choice",
+        "decision_evidence_ref": evidence, "scope": "execution",
+        "revision": revision, "status": "active", "host_application": application,
+    }
+    if session is not None:
+        detail["decision_source"] = "verified_session_preference"
+        detail["session_binding"] = {
+            k: session[k] for k in ("session_ref", "principal_ref", "revision")
+        }
+    choice = validate_choice({
+        "execution_id": execution_id, "workspace_ref": workspace_ref,
+        "model_selection": detail,
+    })
+    if mode == "automatic" and native_auto_available is not True:
+        return _out("FALLBACK", "native_automatic_not_verified", choice)
+    return _out("REUSE", "verified_session_preference" if session else "explicit_choice_recorded",
+                choice, native_auto_request=(mode == "automatic"))
+
+
 def begin(execution_id: str, workspace_ref: str, *, mode: str | None = None,
           decision_evidence_ref: str | None = None,
           user_choice_verified: bool = False,
-          native_auto_available: bool | None = None) -> dict:
-    """Start a NEW root cycle. Missing choice must be presented, never defaulted."""
+          native_auto_available: bool | None = None,
+          scope: str | None = None, session_context: dict | None = None) -> dict:
+    """Resolve a new root; explicit choice wins, then verified live session state.
+
+    For explicit session scope, caller first stores and re-reads the result
+    of set_session_preference using its authenticated session surface and CAS.
+    If this is not possible, consent is limited to this execution.
+    """
     _identity(execution_id, workspace_ref)
+    if native_auto_available is not None and type(native_auto_available) is not bool:
+        return _out("BLOCKED", "invalid_host_capability")
+    if scope is not None and (type(scope) is not str or scope not in {"execution", "session"}):
+        return _out("BLOCKED", "invalid_selection_scope")
+    try:
+        prior = _session_state(session_context, workspace_ref)
+    except ChoiceError:
+        prior = None
     if mode is None:
-        return _out("ASK", "explicit_root_choice_required")
-    if not isinstance(mode, str) or mode not in _MODES or type(user_choice_verified) is not bool:
+        if scope is not None or decision_evidence_ref is not None:
+            return _out("ASK", "explicit_root_choice_required")
+        if prior is None or prior["status"] != "active":
+            return _out("ASK", "explicit_root_choice_required")
+        return _new_choice(execution_id, workspace_ref, prior["mode"],
+                           prior["decision_evidence_ref"], native_auto_available, session=prior)
+    if type(mode) is not str or mode not in _MODES or user_choice_verified is not True:
         return _out("BLOCKED", "invalid_or_untrusted_user_choice")
-    if not user_choice_verified:
-        return _out("BLOCKED", "user_decision_not_verified")
     try:
         _decision_ref(decision_evidence_ref)
     except ChoiceError:
         return _out("BLOCKED", "missing_or_invalid_user_evidence")
-    if native_auto_available is not None and type(native_auto_available) is not bool:
-        return _out("BLOCKED", "invalid_host_capability")
-    if mode == "preserve":
-        application = "not-applicable"
-    elif native_auto_available is False:
-        application = "fallback"
-    else:
-        # A capability advertisement is not an authenticated execution event.
-        application = "unverified"
-    choice = validate_choice({
-        "execution_id": execution_id,
-        "workspace_ref": workspace_ref,
-        "model_selection": {
-            "mode": mode,
-            "decision_source": "explicit_user_choice",
-            "decision_evidence_ref": decision_evidence_ref,
-            "scope": "execution", "revision": 1,
-            "status": "active", "host_application": application,
-        },
-    })
-    if mode == "automatic" and native_auto_available is not True:
-        return _out("FALLBACK", "native_automatic_not_verified", choice)
-    return _out("REUSE", "explicit_choice_recorded", choice,
-                native_auto_request=(mode == "automatic"))
+    if scope == "session":
+        if (prior is not None and prior["status"] == "active"
+                and prior["mode"] == mode and prior["decision_evidence_ref"] == decision_evidence_ref):
+            return _new_choice(execution_id, workspace_ref, mode, decision_evidence_ref,
+                               native_auto_available, session=prior)
+        result = _new_choice(execution_id, workspace_ref, mode, decision_evidence_ref,
+                             native_auto_available)
+        result["session_scope_unavailable"] = True
+        return result
+    return _new_choice(execution_id, workspace_ref, mode, decision_evidence_ref,
+                       native_auto_available)
 
 
-def inherit(choice: dict | None, execution_id: str, workspace_ref: str, *,
-            handoff_verified: bool = False) -> dict:
+def _active_handoff(choice, execution_id, workspace_ref, *, handoff_verified=False):
     """Propagate a parent choice without consulting the user again."""
     _identity(execution_id, workspace_ref)
     if choice is None:
@@ -142,13 +272,47 @@ def inherit(choice: dict | None, execution_id: str, workspace_ref: str, *,
         return _out("BLOCKED", "execution_closed")
     if handoff_verified is not True:
         return _out("BLOCKED", "parent_handoff_not_verified")
-    # Child does not invoke a new selector; selection is an execution preference.
     return _out("REUSE", "verified_child_inheritance", current)
+
+
+def inherit(choice: dict | None, execution_id: str, workspace_ref: str, *,
+            handoff_verified: bool = False, session_context: dict | None = None) -> dict:
+    result = _active_handoff(choice, execution_id, workspace_ref, handoff_verified=handoff_verified)
+    if result["action"] == "REUSE" and not session_choice_current(result["choice"], session_context):
+        return _out("ASK", "session_preference_requires_reconciliation")
+    return result
+
+
+def refresh_session_choice(choice, execution_id, workspace_ref, *, session_context,
+                           handoff_verified=False, native_auto_available=None):
+    """Rebind a derived execution to a newer verified active session revision."""
+    result = _active_handoff(choice, execution_id, workspace_ref, handoff_verified=handoff_verified)
+    if result["action"] != "REUSE":
+        return result
+    current = result["choice"]
+    detail = current["model_selection"]
+    binding = detail.get("session_binding")
+    if binding is None:
+        return _out("BLOCKED", "execution_choice_is_independent")
+    if native_auto_available is not None and type(native_auto_available) is not bool:
+        return _out("BLOCKED", "invalid_host_capability")
+    try:
+        prior = _session_state(session_context, workspace_ref)
+    except ChoiceError:
+        return _out("ASK", "session_preference_requires_reconciliation")
+    if (prior is None or prior["status"] != "active"
+            or any(prior[k] != binding[k] for k in ("session_ref", "principal_ref"))
+            or prior["revision"] <= binding["revision"]):
+        return _out("ASK", "session_preference_requires_reconciliation")
+    return _new_choice(execution_id, workspace_ref, prior["mode"],
+                       prior["decision_evidence_ref"], native_auto_available,
+                       session=prior, revision=detail["revision"] + 1)
 
 
 def resume(choice: dict | None, execution_id: str, workspace_ref: str, *,
            checkpoint_reconciled: bool = False,
-           user_provenance_verified: bool = False) -> dict:
+           user_provenance_verified: bool = False,
+           session_context: dict | None = None) -> dict:
     """Reuse only after separate checkpoint and human-origin reconciliation."""
     _identity(execution_id, workspace_ref)
     if checkpoint_reconciled is not True:
@@ -165,6 +329,8 @@ def resume(choice: dict | None, execution_id: str, workspace_ref: str, *,
         return _out("ASK", "closed_selection")
     if user_provenance_verified is not True:
         return _out("ASK", "decision_provenance_requires_verification")
+    if not session_choice_current(current, session_context):
+        return _out("ASK", "session_preference_requires_reconciliation")
     return _out("REUSE", "reconciled_execution_selection", current)
 
 
@@ -172,40 +338,31 @@ def change(choice: dict, execution_id: str, workspace_ref: str, *,
            mode: str, decision_evidence_ref: str,
            user_choice_verified: bool = False,
            handoff_verified: bool = False,
-           native_auto_available: bool | None = None) -> dict:
-    """A fresh explicit user decision revises only subsequent handoffs."""
-    prior = inherit(choice, execution_id, workspace_ref,
-                    handoff_verified=handoff_verified)
+           native_auto_available: bool | None = None,
+           scope: str | None = None, session_context: dict | None = None) -> dict:
+    """Explicit fresh consent can replace even a stale derived choice."""
+    prior = _active_handoff(choice, execution_id, workspace_ref,
+                            handoff_verified=handoff_verified)
     if prior["action"] != "REUSE":
         return prior
-    if not isinstance(mode, str) or mode not in _MODES or user_choice_verified is not True:
+    if mode is None:
         return _out("BLOCKED", "invalid_or_untrusted_user_choice")
-    try:
-        _decision_ref(decision_evidence_ref)
-    except ChoiceError:
-        return _out("BLOCKED", "missing_or_invalid_user_evidence")
-    if native_auto_available is not None and type(native_auto_available) is not bool:
-        return _out("BLOCKED", "invalid_host_capability")
-    current = prior["choice"]
-    detail = current["model_selection"]
-    detail["mode"] = mode
-    detail["decision_evidence_ref"] = decision_evidence_ref
-    detail["revision"] += 1
-    detail["host_application"] = (
-        "not-applicable" if mode == "preserve"
-        else ("unverified" if native_auto_available is True else "fallback")
-    )
-    current = validate_choice(current)
-    if mode == "automatic" and native_auto_available is not True:
-        return _out("FALLBACK", "native_automatic_not_verified", current)
-    return _out("REUSE", "explicit_user_revision", current,
-                native_auto_request=(mode == "automatic"))
+    result = begin(execution_id, workspace_ref, mode=mode, scope=scope,
+                   decision_evidence_ref=decision_evidence_ref,
+                   user_choice_verified=user_choice_verified,
+                   native_auto_available=native_auto_available, session_context=session_context)
+    if result["choice"] is not None:
+        result["choice"]["model_selection"]["revision"] = (
+            prior["choice"]["model_selection"]["revision"] + 1)
+        if result["reason"] == "explicit_choice_recorded":
+            result["reason"] = "explicit_user_revision"
+    return result
 
 
 def close(choice: dict, execution_id: str, workspace_ref: str, *,
           handoff_verified: bool = False) -> dict:
-    """Close a logical cycle; a new root requires a new choice."""
-    current = inherit(choice, execution_id, workspace_ref,
+    """Close a logical cycle without changing session state or granting routing."""
+    current = _active_handoff(choice, execution_id, workspace_ref,
                       handoff_verified=handoff_verified)
     if current["action"] != "REUSE":
         return current

@@ -96,3 +96,10 @@ real `Agent` invocation, matched execution/task/delegation IDs, actual model
 and effort where observable, user-choice provenance and permissions/gates.
 If not available, report `NOT_MEASURED`, retain Draft PR and never claim
 automatic routing is operational.
+
+For session-derived consent, the caller must re-read authenticated current
+session state at recommendation, selection and actual dispatch; pass
+`session_context` to the resolver and Claude request builder. A cached
+selection is not permission to dispatch after revocation or revision change.
+The bounded derived choice in the selected result enables this check; the
+host must also reconcile the current execution revision immediately before use.

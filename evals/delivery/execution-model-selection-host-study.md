@@ -15,7 +15,7 @@ a host-enforced runtime hook or working model switch.
    workspace. Confirm that the correct canonical Command is discovered.
 2. Start a new `/code-review` (read-only direct Command) **without** a choice.
    Observe one human-visible question before any specialist investigation.
-   Respond `preserve`; inspect actual host settings and request count.
+   Respond `preserve/session`; inspect actual host settings and request count.
 3. Start a new `/implement` with an explicit `automatic` choice and a
    read-only target. Observe **zero redundant questions**. If the host exposes
    native automatic model selection, record host-produced evidence that the
@@ -23,7 +23,8 @@ a host-enforced runtime hook or working model switch.
 4. In one authorized composite cycle, cross Requirements and Design and then
    resume the same execution after a safe interruption. Confirm inherited
    execution identity, mode, revision, and **no child prompts**. Confirm that
-   new independent invocations ask anew.
+   new independent invocations ask anew only after execution-only consent,
+   revocation, new chat/workspace or unverifiable current session state.
 5. Verify that user model/effort settings, Design Plan approvals, repository
    permissions, Review gates, and Git side-effect boundaries were unaffected.
 
@@ -42,3 +43,12 @@ provider outside existing organization permissions just to run this pilot.
 - Structural CI: consult the checks associated with the tested plugin commit.
 - Deterministic reference transitions: covered by `tests/test_model_choice.py`.
 - Host interception, live selection and prompt count: **UNVERIFIED**.
+
+Repeat on Claude Code, VS Code/Copilot and Codex with the exact installed
+revision and disposable workspaces. Exercise a second independent command
+without a new choice, an execution-only override, a subsequent session reuse,
+revocation, compact/resume, a fork/new chat and concurrent roots. Verify native
+session identity and authoritative current-state retrieval; absent capability
+must produce an execution-only fallback, not a fabricated persistent choice.
+Record actual prompt counts and native dispatch traces; a passing reducer test
+is not an observed host result.

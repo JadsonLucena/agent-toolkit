@@ -56,3 +56,8 @@ is a deterministic reference implementation. Its Claude Code builder emits
 documented `Agent` call parameters but does not invoke the host. The
 isolated real-host pilot remains NOT_MEASURED until source-authenticated
 native Agent requests and execution observations exist.
+
+Session-scope cases exercise independent roots, explicit overrides, isolation,
+revocation and current provenance; use the host pilot in
+[Delivery host study](../delivery/execution-model-selection-host-study.md).
+Structural checks are not evidence of persistence or actual prompt counts.

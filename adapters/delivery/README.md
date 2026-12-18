@@ -34,7 +34,7 @@ A checkpoint may include `execution_preference` using the bounded
 It must bind to the same execution ID and normalized repository workspace.
 A checkpoint without this field requires a model-choice consultation
 before specialist execution. Checkpoint data alone does **not**
-authenticate the user's choice: resume reports `model_selection_reuse` as
+authenticate the user's choice or current session state: resume reports `model_selection_reuse` as
 `requires-verified-provenance` or `ask-before-specialist-execution`.
 The host must reconcile the decision evidence and existing source, Git, plan,
 authority and external-effect gates before continuing. This does not change
@@ -179,3 +179,9 @@ remain host responsibilities. Local ancestry checks do not prove them.
 ### Verified no-change outcomes
 
 The optional commit-backed PlanGate recognizes completed predecessors through verified commit/carry-forward events. It does not currently record a whole-intention no-op as a completed predecessor. Report a verified standalone no-change outcome through the canonical Design Plan execution-evidence policy without inventing a commit or guard event. For remaining dependent work or PR coverage, reconcile actual prerequisites and obtain a revised approved plan where needed before using this guard again. A no-op in REFACTOR does not erase legitimate RED/GREEN or other authorized net changes. Never treat adapter limitations as permission to bypass the guard.
+
+Session preferences are not stored by Delivery checkpoints. A derived execution
+handoff retains only its session binding; authenticate the current host session,
+principal, workspace, active revision and evidence independently on resume.
+Checkpoint status alone never authorizes reuse. Reconcile the execution and
+external effects first; a session preference cannot replace that reconciliation.

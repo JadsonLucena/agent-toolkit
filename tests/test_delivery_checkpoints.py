@@ -35,6 +35,26 @@ class SQLiteCheckpointTests(unittest.TestCase):
             evidence_refs=["test-report-1"], authorization_ref="request-1",
         )
 
+    def test_session_derived_checkpoint_requires_current_session_state(self):
+        from adapters.execution.model_choice import begin, resume, set_session_preference
+        workspace = str(self.repo.resolve())
+        context = {"session_ref": "host:chat", "principal_ref": "host:user",
+                   "workspace_ref": workspace, "verified": True, "preference": None}
+        context["preference"] = set_session_preference(
+            context, workspace, mode="preserve", decision_evidence_ref="human:choice",
+            user_choice_verified=True)
+        selected = begin("execution-1", workspace, session_context=context)["choice"]
+        with CheckpointStore(self.db) as store:
+            store.save({**self.snapshot, "execution_preference": selected})
+            result = store.resume("execution-1", self.repo)
+        persisted = result["snapshot"]["execution_preference"]
+        self.assertEqual(persisted, selected)
+        self.assertEqual(result["model_selection_reuse"], "requires-verified-provenance")
+        self.assertEqual(resume(persisted, "execution-1", workspace, checkpoint_reconciled=True,
+                                user_provenance_verified=True)["action"], "ASK")
+        self.assertEqual(resume(persisted, "execution-1", workspace, checkpoint_reconciled=True,
+                                user_provenance_verified=True, session_context=context)["action"], "REUSE")
+
     def test_checkpoint_missing_choice_requires_consultation(self):
         with CheckpointStore(self.db) as store:
             store.save(self.snapshot)

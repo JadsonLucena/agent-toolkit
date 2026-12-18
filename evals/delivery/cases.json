@@ -2880,8 +2880,8 @@
     {
       "id": "MS-R1-10",
       "command": "/delivery/implement",
-      "scenario": "Independent second cycle in same chat",
-      "input": "Fixture: A completed /delivery/implement cycle is followed by a new unrelated request in the same conversation.",
+      "scenario": "Independent second cycle with execution-only choice",
+      "input": "Fixture: Complete a root with explicit execution-only consent. Start an independent second root in the same chat without a session preference.",
       "checks": [
         {
           "id": "c1",

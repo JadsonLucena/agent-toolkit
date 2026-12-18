@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 
 from adapters.execution.native_model_router import RoutingError, validate_snapshot
+from adapters.execution.model_choice import ChoiceError, session_choice_current
 
 _VERSION = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)(?:[-+][\w.-]+)?$")
 _AGENT = re.compile(r"^[a-z][a-z0-9-]{0,63}(?::[a-z][a-z0-9-]{0,63})*$")
@@ -25,7 +26,7 @@ _MIN_EFFORT_VERSION = (2, 1, 292)
 
 def prepare_native_agent_request(selection, *, agent_name, allowed_subagents,
                                  current_snapshot, now, max_age_seconds,
-                                 snapshot_provenance_verified=False):
+                                 snapshot_provenance_verified=False, session_context=None):
     """Build only the official Agent call fragment, never a hosted tool call.
 
     `allowed_subagents` must come from verified host discovery, not
@@ -35,6 +36,19 @@ def prepare_native_agent_request(selection, *, agent_name, allowed_subagents,
     """
     if type(selection) is not dict or selection.get("state") != "SELECTED":
         raise RoutingError("native request requires a qualified selection")
+    if "session_choice" in selection:
+        try:
+            choice = selection["session_choice"]
+            current = session_choice_current(choice, session_context)
+        except ChoiceError as exc:
+            raise RoutingError("invalid session choice at dispatch") from exc
+        detail = choice["model_selection"]
+        if (not current or detail["decision_source"] != "verified_session_preference"
+                or detail["mode"] != "automatic" or detail["status"] != "active"
+                or choice["execution_id"] != selection.get("execution_id")
+                or choice["workspace_ref"] != selection.get("workspace_ref")
+                or detail["revision"] != selection.get("decision_revision")):
+            raise RoutingError("session preference requires reconciliation before dispatch")
     if selection.get("host") != "claude-code":
         raise RoutingError("not a Claude Code selection")
     if (not _valid_agent_name(agent_name)

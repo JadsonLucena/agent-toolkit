@@ -116,7 +116,7 @@ history is unavailable, reconstruct only the evidence necessary for the current
 authorized operation, and block any material unknown. No mandatory persistent
 session or new global contract is implied.
 
-## Execution-Scoped Model Preference
+## Execution and Session Model Preference
 
 An optional [native-only host resolution contract](adapters/execution/native-model-resolution.md):
 trusted, fresh host capability snapshots are filtered against independent
@@ -136,9 +136,9 @@ model; actual host application requires independent runtime evidence. Review's e
 activation and independence requirements remain separately authoritative.
 
 
-Every independent root Command execution requires one explicit choice between **automatic host-native model selection or documented task-specific native delegation controls (when separately authorized and verifiable)** and **preserving existing model/effort settings**, before substantive specialist work. The same selection is inherited through verified child Commands, Agents, Skills and resumed work; descendants do not ask again. Missing or untrusted selection cannot be inferred as a default. Direct Commands need no Delivery Coordinator.
+Every independent root Command execution resolves an explicit user choice or a verified active chat-session preference before substantive specialist work. Otherwise ask once for **automatic** or **preserve**, for this execution or the entire chat session. Each root retains a distinct execution identity; verified descendants and resumed work inherit its active selection without re-prompting. Reconcile session-derived consent against current authenticated state before reuse; missing or untrusted selection is not a default. Direct Commands need no Delivery Coordinator.
 
-The single canonical handoff, identity and fallback semantics are defined in [Execution-Scoped Model Selection Preference](contracts/execution-preference.md). This is mutable execution metadata, not part of the approved Design Plan digest or operation authority. Hosts control actual prompting and routing; unsupported hosts preserve settings and disclose the limitation. Provider-specific model and effort metadata must not be added to canonical frontmatter.
+The single canonical handoff, identity and fallback semantics are defined in [Execution and Session Model Selection Preference](contracts/execution-preference.md). This is mutable execution metadata, not part of the approved Design Plan digest or operation authority. Hosts control actual prompting and routing; unsupported hosts preserve settings and disclose the limitation. Provider-specific model and effort metadata must not be added to canonical frontmatter.
 
 ## Minimal Living Documentation
 
