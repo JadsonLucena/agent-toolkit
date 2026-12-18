@@ -432,17 +432,17 @@ class ToolkitLintTests(unittest.TestCase):
         self.change(
             "contexts/git/commands/create-pr.md",
             "## Invocation",
-            "## Invocation\n\nInvoke \x60/review/review-code\x60 for the gate.",
+            "## Invocation\n\nInvoke \x60/review/nonexistent-command\x60 for the gate.",
         )
-        self.assert_error("unknown Command reference /review/review-code")
+        self.assert_error("unknown Command reference /review/nonexistent-command")
 
     def test_stale_flat_command_reference_is_rejected(self):
         self.change(
             "contexts/git/skills/manage-pull-request/SKILL.md",
             "## Workflow",
-            "## Workflow\n\nInvoke \x60/review-code\x60 to satisfy the gate.",
+            "## Workflow\n\nInvoke \x60/nonexistent-command\x60 to satisfy the gate.",
         )
-        self.assert_error("unknown Command reference /review-code")
+        self.assert_error("unknown Command reference /nonexistent-command")
 
     def test_current_flat_command_dependency_is_rejected(self):
         self.change(
@@ -457,20 +457,19 @@ class ToolkitLintTests(unittest.TestCase):
             "contexts/git/skills/manage-pull-request/SKILL.md",
             "## Workflow",
             "## Workflow\n\nReference \x60/review/code-review.md\x60 and "
-            "\x60/review/review-code.md\x60 as illustrative paths; "
+            "\x60/review/nonexistent-command.md\x60 as illustrative paths; "
             "\x60https://example.org/review/code-review\x60 is a URL; "
             "\x60/review/status\x60 is an API route; "
             "\x60generate-tests\x60 is a Skill identifier.",
         )
-        # The existing migration table includes removed names deliberately.
         self.assertEqual([], lint_toolkit(self.root))
 
     def test_catalog_command_reference_must_resolve(self):
         path = self.root / "evals/delivery/cases.json"
         catalog = json.loads(path.read_text(encoding="utf-8"))
-        catalog["cases"][0]["command"] = "/delivery/deliver-change"
+        catalog["cases"][0]["command"] = "/delivery/nonexistent-command"
         path.write_text(json.dumps(catalog), encoding="utf-8")
-        self.assert_error("unknown Command reference /delivery/deliver-change")
+        self.assert_error("unknown Command reference /delivery/nonexistent-command")
 
     def test_independent_verdict_label_is_rejected_for_advisory_pr(self):
         self.change(

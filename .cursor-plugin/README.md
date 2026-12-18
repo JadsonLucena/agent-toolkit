@@ -6,9 +6,9 @@ The plugin references the **original canonical sources** under `contexts/` and `
 
 ## Metadata semantics
 
-`name` on Skills and Agents is a **stable invocation identifier**; it is not a display-title rewrite. Changing a Skill directory or Agent filename requires a migration of canonical references, manifests, and callers. Generic Requirements Skill identifiers were clarified as `requirements-definition` and `requirements-validation`; all canonical references and tests were updated together. Other public identifiers remain unchanged.
+`name` on Skills, Agents and Commands is an **invocation identifier**, not a display title. Keep canonical references, manifests and tests consistent with the current identifiers. Do not retain obsolete aliases or duplicate canonical artifacts.
 
-`description` is a **discovery and routing hint**: identify the supported operation, when it applies, and important scope/authorization limits. It must not promise runtime enforcement, isolation, or completed verification. Rules use their canonical filename as identity, a contextual description, and `alwaysApply: false`; Commands now also expose portable `name` and `description` frontmatter for discovery, while their `## Intent`, `## Invocation`, and `## Boundary` sections remain the source of invocation semantics and authorization.
+`description` is a **discovery and routing hint**: identify the supported operation, when it applies, and important scope/authorization limits. It must not promise runtime enforcement, isolation, or completed verification. Rules use their canonical filename as identity, a contextual description, and `alwaysApply: false`; Commands expose portable `name` and `description` frontmatter for discovery, while their `## Intent`, `## Invocation`, and `## Boundary` sections remain the source of invocation semantics and authorization.
 
 Structural checks guard names, description shape, and canonical coverage; they do not establish routing relevance, Rule activation, Command dispatch, or Agent isolation. The portable routing evaluation catalog and host-evidence protocol are documented in [`evals/routing/README.md`](../evals/routing/README.md).
 

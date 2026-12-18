@@ -41,7 +41,7 @@ Agent Toolkit is not a standalone executable agent or a universal CLI. Its porta
 
 ## Command names
 
-Commands use familiar developer vocabulary and identify user intent rather than internal orchestration. Prefer short, recognizable names without sacrificing scope or authorization clarity. Command names are independent of Agent and Skill identifiers. See [command migration](docs/integrations.md#command-name-migration) for previous names.
+Commands use familiar developer vocabulary and identify user intent rather than internal orchestration. Prefer short, recognizable names without sacrificing scope or authorization clarity. Command names are independent of Agent and Skill identifiers. See the [artifact inventory](docs/artifact-inventory.md) for the current Commands.
 
 ## Learn more
 

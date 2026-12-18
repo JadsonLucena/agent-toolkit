@@ -100,7 +100,7 @@ class DeliveryContextTests(unittest.TestCase):
         self.assertIn("without resolved delivery intent", skill)
         self.assertIn("never implies push", command)
 
-    def test_deliver_change_end_to_end_discovery(self):
+    def test_implement_end_to_end_discovery(self):
         command = doc(COMMAND).lower()
         self.assertIn("requirements and backlog through design", command)
         self.assertIn("code review, and pull requests", command)

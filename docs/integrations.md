@@ -27,27 +27,8 @@ The Refactoring Engineer, assess-refactoring, apply-refactoring and refactor are
 
 The Security Engineer, security-assessment command and three canonical Security Skills are exposed by the existing Cursor and Claude manifests. The Cursor Security Rule is requestable; hosts without rule discovery must load applicable canonical policy through explicit knowledge references or the selected skill. Codex and VS Code may use canonical files directly under their existing integration guidance. Verify actual discovery, selection, permissions and source-bound handoffs in each host; registration is not activation or independent Review execution. No Ops capability is registered.
 
-## Command name migration
+## Command invocation
 
-Use the new logical Command names below, with the host's namespace or invocation syntax when required. These are replacements, not additional registered aliases. Existing Agent, Skill, Rule and Contract identifiers and authorization boundaries remain unchanged. Update saved prompts and host configurations before using the renamed entry points.
-
-| Previous Command | Current Command |
-| --- | --- |
-| `/deliver-change` | `/implement` |
-| `/investigate-defect` | `/debug` |
-| `/review-code` | `/code-review` |
-| `/refactor-code` | `/refactor` |
-| `/generate-tests` | `/write-tests` |
-| `/design-solution` | `/design` |
-| `/assess-security` | `/security-assessment` |
-| `/specify-and-plan-change` | `/plan-change` |
-| `/elicit-requirements` | `/gather-requirements` |
-| `/specify-requirements` | `/define-requirements` |
-| `/build-backlog` | `/create-backlog` |
-| `/refine-backlog` | `/backlog-refinement` |
-| `/create-pull-request` | `/create-pr` |
-| `/prepare-pull-request` | `/prepare-pr` |
-| `/plan-pull-requests` | `/plan-prs` |
-| `/determine-semantic-version` | `/semver` |
+Use canonical Command names with the host's namespace or invocation syntax when required. See the [artifact inventory](artifact-inventory.md) for the current Commands. Command discovery does not grant mutation authority.
 
 `/implement TASK-123` defaults to `implemented` for a new explicit invocation without a different stage or read-only intent. An explicit target or unambiguous requested stage takes precedence; a genuine resumption may preserve its retained target. Scope, approved Design Plan and operation-specific authorization still apply; implementation does not imply remote publication. `/debug` is read-only, `/code-review` retains the existing review profiles and gate, and `/semver` recommends a version without releasing it.

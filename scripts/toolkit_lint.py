@@ -379,7 +379,7 @@ def lint_toolkit(root: Path) -> list[str]:
 
         # Restrict invocation validation to current canonical guidance, including
         # its supporting references, and the two public entry documents. The
-        # migration table and historical eval documentation are not live calls.
+        # Evaluation documentation and adapter-specific examples are not live calls.
         explicit_commands: set[str] = set()
         if rel.startswith(("contexts/", "contracts/")) or rel in ("README.md", "ARCHITECTURE.md"):
             explicit_commands = set(COMMAND_PREFIX.findall(content)) | set(COMMAND_SUFFIX.findall(content))
