@@ -11,7 +11,7 @@ Plan one or more coherent pull-request boundaries for a larger change before imp
 
 ## Invocation
 
-Resolve the [model preference](../../../contracts/execution-preference.md) at a new root invocation, reusing a verified chat-session choice when applicable; a verified child handoff inherits the same choice without re-prompting. This preference does not authorize operations.
+Resolve the [model preference](../../../contracts/execution-preference.md) at a new root invocation, reusing a verified chat-session choice when applicable; a verified child handoff inherits the same choice without re-prompting while valid. This preference does not authorize operations.
 
 Use when a feature, defect, migration, refactor, use-case slice, Product Slice, work item, or other change may require more than one review unit.
 

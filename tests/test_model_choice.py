@@ -313,13 +313,36 @@ class SessionChoiceTests(unittest.TestCase):
     def test_explicit_change_can_replace_revoked_derived_choice_and_close(self):
         ctx = self.context(self.set())
         current = self.root(ctx)["choice"]
+        revoked = self.context(revoke_session_preference(
+            ctx, self.workspace, decision_evidence_ref="human:revoke",
+            user_choice_verified=True))
+        self.assertEqual(inherit(current, "run-1", self.workspace, handoff_verified=True,
+                                 session_context=revoked)["action"], "ASK")
         changed = change(current, "run-1", self.workspace, mode="preserve",
                          decision_evidence_ref="human:override", user_choice_verified=True,
-                         handoff_verified=True)
+                         handoff_verified=True, session_context=revoked)
         self.assertEqual(changed["choice"]["model_selection"]["revision"], 2)
         self.assertNotIn("session_binding", changed["choice"]["model_selection"])
         self.assertEqual(close(current, "run-1", self.workspace, handoff_verified=True)["action"], "CLOSED")
-        self.assertEqual(self.root(ctx, "run-2")["action"], "REUSE")
+        self.assertEqual(inherit(changed["choice"], "run-1", self.workspace,
+                                 handoff_verified=True, session_context=revoked)["action"], "REUSE")
+        self.assertEqual(self.root(revoked, "run-2")["action"], "ASK")
+
+    def test_pending_failed_revocation_makes_cached_state_unverified(self):
+        ctx = self.context(self.set())
+        derived = self.root(ctx)["choice"]
+        # Host reports failed/conflicting revocation; old state is not current.
+        # The reducer does not simulate persistence or host CAS.
+        pending = {**ctx, "verified": False}
+        self.assertEqual(self.root(pending, "run-2")["action"], "ASK")
+        self.assertEqual(inherit(derived, "run-1", self.workspace, handoff_verified=True,
+                                 session_context=pending)["action"], "ASK")
+        self.assertEqual(resume(derived, "run-1", self.workspace, checkpoint_reconciled=True,
+                                user_provenance_verified=True, session_context=pending)["action"], "ASK")
+        self.assertFalse(session_choice_current(derived, pending))
+        with self.assertRaises(ChoiceError):
+            revoke_session_preference(pending, self.workspace, decision_evidence_ref="human:retry",
+                                      user_choice_verified=True)
 
 
 if __name__ == "__main__":

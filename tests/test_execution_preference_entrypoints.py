@@ -18,7 +18,7 @@ class ExecutionPreferenceEntrypointTests(unittest.TestCase):
                 source = path.read_text(encoding="utf-8")
                 section = source.split("## Invocation\n", 1)[1].split("\n## ", 1)[0]
                 self.assertEqual(section.count("contracts/execution-preference.md"), 1)
-                self.assertIn("without re-prompting", section)
+                self.assertIn("without re-prompting while valid", section)
                 self.assertIn("does not authorize operations", section)
                 target = (path.parent / "../../../contracts/execution-preference.md").resolve()
                 self.assertTrue(target.is_file())

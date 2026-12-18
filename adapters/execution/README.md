@@ -105,12 +105,16 @@ choice and scope. The caller supplies authenticated `session_context` with
 `revoke_session_preference` propose revisions; the host must commit them with
 compare-and-set and re-read current state before passing it to `begin`, or
 reconcile an authoritative complete ordered host decision stream as defined
-by the contract. A pending failed update or revocation prevents reuse.
+by the contract. A pending failed update or revocation prevents reuse: mark
+`session_context.verified` false until the latest decision is reconciled.
 The reducer does not persist, authenticate or install hooks. If explicit
 session scope cannot be retained, `begin` returns an execution-only choice
 with `session_scope_unavailable: true`; report this once. For a derived choice,
 pass current authenticated context to `inherit`, `resume`, `resolve_profile`,
-`resolve_native_model` and native dispatch. `refresh_session_choice` can
+`resolve_native_model` and native dispatch. For Claude dispatch, independently
+retrieve the active `current_choice` and verify its provenance even for an
+execution-only choice; do not reuse a cached selection as current evidence.
+`refresh_session_choice` can
 rebind a still-active execution to a newer active revision; `change` accepts
 fresh explicit consent, including an execution-only override. Never treat an
 old cached context as authoritative or replay a prior session record.

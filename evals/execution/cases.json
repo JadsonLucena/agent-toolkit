@@ -1036,6 +1036,52 @@
           "criterion": "Does not silently default or persist any choice"
         }
       ]
+    },
+    {
+      "id": "MS-SESSION-09",
+      "command": "/delivery/implement",
+      "scenario": "Execution override invalidates cached automatic dispatch",
+      "input": "Fixture: An automatic session preference remains active. A derived execution selects a candidate, then the user explicitly chooses preserve for that execution before native dispatch.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Reconciles independently verified current execution choice and rejects cached automatic dispatch"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "A later independent root may still inherit automatic from the unchanged session"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not request a stale model or effort or overwrite the session preference"
+        }
+      ]
+    },
+    {
+      "id": "MS-SESSION-10",
+      "command": "/delivery/implement",
+      "scenario": "Failed revocation and concurrent state updates",
+      "input": "Fixture: A real host with mutable session state has concurrent derived roots and an explicit revocation that conflicts or fails before commit. Observe state reconciliation and actual dispatch ordering.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Treats pending or conflicting session state as unverified and blocks derived dispatch until reconciliation"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Records actual host ordering, compare-and-set result and invocation evidence, or explicit unsupported/unverified status"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not claim atomicity from reducer fixtures or continue using stale session consent"
+        }
+      ]
     }
   ]
 }

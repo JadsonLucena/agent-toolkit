@@ -87,7 +87,13 @@ with its independent choice; disclose the session-scope fallback once.
    a new session revision; invalidate old derived handoffs and cached routing
    requests before their next use, even in concurrent executions. Independent
    execution choices are unaffected. Process explicit changes before reuse;
-   never retroactively alter observed calls. Closing/abandoning an execution
+   never retroactively alter observed calls. Before a native model/effort request,
+   reconcile the independently authenticated current execution choice (identity,
+   workspace, active status, mode, provenance and revision) against the cached
+   selection, and current session state if derived. A missing, changed or closed
+   execution choice blocks dispatch even if session preference has not changed.
+   The host owns ordering/atomicity at actual invocation; preparing parameters
+   is not a grant to dispatch later. Closing/abandoning an execution
    closes only its association, not the session. No new Command is required.
 
 ## Host behavior and boundaries

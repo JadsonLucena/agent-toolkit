@@ -11,7 +11,7 @@ Inspect an implemented change and prepare a truthful, reviewable pull request ti
 
 ## Invocation
 
-Resolve the [model preference](../../../contracts/execution-preference.md) at a new root invocation, reusing a verified chat-session choice when applicable; a verified child handoff inherits the same choice without re-prompting. This preference does not authorize operations.
+Resolve the [model preference](../../../contracts/execution-preference.md) at a new root invocation, reusing a verified chat-session choice when applicable; a verified child handoff inherits the same choice without re-prompting while valid. This preference does not authorize operations.
 
 Use when a branch or diff is intended for review and needs to be reconciled with its objective, repository conventions, PR template, tests/evidence, and reviewability constraints.
 

@@ -52,3 +52,13 @@ session identity and authoritative current-state retrieval; absent capability
 must produce an execution-only fallback, not a fabricated persistent choice.
 Record actual prompt counts and native dispatch traces; a passing reducer test
 is not an observed host result.
+
+Exercise a cached automatic selection followed by an execution-only preserve
+choice, an execution revision change, or execution closure before dispatch.
+No stale override may be requested, even with an unchanged active session.
+Where mutable session state is supported, coordinate concurrent roots against
+the same revision, exercise a conflicting/failed revocation write, and confirm
+no derived request is dispatched until authoritative reconciliation. Capture
+actual ordering, state revisions and native dispatch events; mark unsupported
+or unobservable paths accordingly. Do not equate reducer tests with host CAS
+or atomic dispatch evidence.

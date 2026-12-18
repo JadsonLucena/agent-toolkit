@@ -11,7 +11,7 @@ Prepare a concise pre-publication review for a ready backlog or scoped work-item
 
 ## Invocation
 
-Resolve the [model preference](../../../contracts/execution-preference.md) at a new root invocation, reusing a verified chat-session choice when applicable; a verified child handoff inherits the same choice without re-prompting. This preference does not authorize operations.
+Resolve the [model preference](../../../contracts/execution-preference.md) at a new root invocation, reusing a verified chat-session choice when applicable; a verified child handoff inherits the same choice without re-prompting while valid. This preference does not authorize operations.
 
 Invocation authorizes preparation of the publication preview. It does **not** grant standing permission to mutate the tracker.
 

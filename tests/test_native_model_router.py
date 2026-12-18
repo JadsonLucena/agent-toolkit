@@ -8,7 +8,9 @@ from pathlib import Path
 from adapters.execution.capability_policy import (
     discover_canonical_agents, load_reference_policy, resolve_profile,
 )
-from adapters.execution.model_choice import begin, set_session_preference, revoke_session_preference
+from adapters.execution.model_choice import (
+    begin, change, close, set_session_preference, revoke_session_preference,
+)
 from adapters.execution.native_claude import prepare_native_agent_request as _prepare
 
 def prepare_native_agent_request(selection, *, agent_name, allowed_subagents,
@@ -19,6 +21,7 @@ def prepare_native_agent_request(selection, *, agent_name, allowed_subagents,
         current_snapshot=current_snapshot or snapshot(), now=now,
         max_age_seconds=max_age_seconds,
         snapshot_provenance_verified=snapshot_provenance_verified,
+        current_choice=choice(), choice_provenance_verified=True,
     )
 
 from adapters.execution.native_model_router import (
@@ -525,7 +528,11 @@ class SessionNativeRoutingTests(unittest.TestCase):
                         allowed_subagents=["requirements-specifier"],
                         current_snapshot=snapshot(), now=1003, max_age_seconds=60,
                         snapshot_provenance_verified=True)
-        self.assertIn("model", _prepare(routing, session_context=context, **dispatch))
+        prepared = _prepare(routing, session_context=context, current_choice=selected,
+                            choice_provenance_verified=True, **dispatch)
+        self.assertEqual(prepared["state"], "PREPARED")
+        self.assertEqual(prepared["arguments"]["model"], routing["delegate_alias"])
+        self.assertEqual(prepared["arguments"]["effort"], routing["reasoning_effort"])
         revoked = {**context, "preference": revoke_session_preference(
             context, str(ROOT), decision_evidence_ref="human:revoke", user_choice_verified=True)}
         with self.assertRaises(PolicyError):
@@ -533,9 +540,51 @@ class SessionNativeRoutingTests(unittest.TestCase):
         with self.assertRaises(RoutingError):
             resolve(selected=selected, recommended=profile, session_context=revoked)
         with self.assertRaises(RoutingError):
-            _prepare(routing, session_context=revoked, **dispatch)
+            _prepare(routing, session_context=revoked, current_choice=selected,
+                     choice_provenance_verified=True, **dispatch)
         with self.assertRaises(RoutingError):
-            _prepare(routing, **dispatch)
+            _prepare(routing, current_choice=selected, choice_provenance_verified=True, **dispatch)
+
+        # The session is still active, but a local override changes the execution.
+        override = change(selected, "run-A", str(ROOT), mode="preserve",
+                          decision_evidence_ref="human:override", user_choice_verified=True,
+                          handoff_verified=True)["choice"]
+        self.assertEqual(context["preference"]["mode"], "automatic")
+        self.assertEqual(override["model_selection"]["revision"], 2)
+        with self.assertRaises(RoutingError):
+            _prepare(routing, session_context=context, current_choice=override,
+                     choice_provenance_verified=True, **dispatch)
+        # A new root still inherits the unchanged automatic session preference.
+        next_choice = begin("run-B", str(ROOT), session_context=context)["choice"]
+        self.assertEqual(next_choice["model_selection"]["mode"], "automatic")
+        # Missing or stripped decision binding must never allow a cached dispatch.
+        missing = copy.deepcopy(routing)
+        del missing["execution_choice"]
+        with self.assertRaises(RoutingError):
+            _prepare(missing, session_context=context, current_choice=selected,
+                     choice_provenance_verified=True, **dispatch)
+        with self.assertRaises(RoutingError):
+            _prepare(routing, session_context=context, current_choice=selected, **dispatch)
+
+    def test_execution_only_dispatch_requires_current_active_matching_revision(self):
+        selected = choice()
+        routing = resolve(selected=selected)
+        dispatch = dict(agent_name="requirements-specifier",
+                        allowed_subagents=["requirements-specifier"],
+                        current_snapshot=snapshot(), now=1003, max_age_seconds=60,
+                        snapshot_provenance_verified=True, choice_provenance_verified=True)
+        self.assertEqual(_prepare(routing, current_choice=selected, **dispatch)["state"],
+                         "PREPARED")
+        revised = change(selected, "run-A", str(ROOT), mode="automatic",
+                         decision_evidence_ref="human:change", user_choice_verified=True,
+                         handoff_verified=True)["choice"]
+        closed = close(selected, "run-A", str(ROOT), handoff_verified=True)["choice"]
+        for current in (None, revised, closed, choice("preserve"), choice(execution_id="run-B")):
+            with self.subTest(current=current):
+                with self.assertRaises(RoutingError):
+                    _prepare(routing, current_choice=current, **dispatch)
+        self.assertEqual(_prepare(resolve(selected=revised), current_choice=revised,
+                                  **dispatch)["state"], "PREPARED")
 
 
 if __name__ == "__main__":

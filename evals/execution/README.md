@@ -1,8 +1,8 @@
 # Execution capability recommendation evaluations
 
 [Capability Profiles](../../adapters/execution/README.md) calculate a
-**recommendation**, not a selected model. The 17 cases in [cases.json](cases.json)
-are portable behavior rubrics. A real host must invoke an already-authorized
+**recommendation**, not a selected model. The [cases.json](cases.json)
+catalog contains portable behavior rubrics. A real host must invoke an already-authorized
 Command, inherit the execution choice and (only in automatic mode) consult the
 reference policy for the current task. No additional choice prompt is allowed.
 

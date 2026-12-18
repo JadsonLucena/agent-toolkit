@@ -68,8 +68,8 @@ def _result(state, reason, choice, recommendation=None, snapshot=None, **extra):
         "model_id": None, "delegate_alias": None,
         "reasoning_effort": None,
     }
-    if "session_binding" in selected:
-        data["session_choice"] = deepcopy(choice)
+    if state == "SELECTED":
+        data["execution_choice"] = deepcopy(choice)
     data.update(extra)
     return data
 
