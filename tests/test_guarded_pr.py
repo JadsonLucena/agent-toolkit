@@ -115,11 +115,29 @@ class GuardedPRTests(unittest.TestCase):
         return gate.guard(self.repo, "main", "feature", self.evidence, self.signature, self.check_policy)
 
     def test_repository_check_manifest_matches_ci_commands(self):
+        import shlex
+
         checks = gate.read_checks(gate.load_json(ROOT / ".github" / "toolkit-pr-checks.json"))
         workflow = (ROOT / ".github" / "workflows" / "toolkit-validation.yml").read_text()
-        self.assertEqual({"lint", "tests"}, set(checks))
-        for argv in checks.values():
-            self.assertIn(" ".join(argv), workflow)
+        # This workflow intentionally uses one plain shell command per run step.
+        # Fail closed if the workflow evolves; this is not a general YAML parser.
+        expected = []
+        named_steps = 0
+        for line in workflow.splitlines():
+            stripped = line.strip()
+            if stripped.startswith("- name:"):
+                named_steps += 1
+            if stripped.startswith("- run:"):
+                stripped = stripped[2:]
+            if not stripped.startswith("run:"):
+                continue
+            command = stripped.removeprefix("run:").strip()
+            self.assertTrue(command and command[0] not in "|>\"'" and not command.endswith("\\"),
+                            "unsupported CI run syntax: reconcile full check manifest")
+            expected.append(tuple(shlex.split(command)))
+        self.assertEqual(named_steps, len(expected), "unsupported CI step grammar: reconcile manifest")
+        self.assertTrue({"lint", "tests"} <= set(checks))
+        self.assertEqual(expected, [tuple(argv) for argv in checks.values()])
 
     def test_signed_review_with_trusted_checks_passes(self):
         result = self.preflight()
@@ -289,6 +307,21 @@ class GuardedPRTests(unittest.TestCase):
 
     def test_failed_tests_block(self):
         self.write_policy(fail="tests")
+        with self.assertRaisesRegex(gate.GateError, "failed"):
+            self.preflight()
+
+    def test_applicable_protected_build_and_type_checks_execute(self):
+        checks = {name: [sys.executable, "-c", "pass"]
+                  for name in ("lint", "tests", "build", "typecheck")}
+        self.write_policy(checks=checks)
+        result = self.preflight()
+        self.assertEqual(set(checks), set(result["checks_passed"]))
+
+    def test_failed_applicable_protected_build_blocks(self):
+        checks = {name: [sys.executable, "-c", "pass"]
+                  for name in ("lint", "tests")}
+        checks["build"] = [sys.executable, "-c", "raise SystemExit(1)"]
+        self.write_policy(checks=checks)
         with self.assertRaisesRegex(gate.GateError, "failed"):
             self.preflight()
 

@@ -20,6 +20,8 @@ alwaysApply: false
 * Add comments only for non-obvious business rules, formulas, magic values, or complex reasoning.
 * Focus on behavior and risk coverage, not coverage percentage alone.
 
+* For incremental verification, select affected tests by changed behavior, relevant dependencies and contract consumers under the scope policy in `contexts/git/rules/git.md`. Prefer reliable project-native selection; when test discovery or impact is uncertain, broaden the test scope. Preserve repository-required full suites and distinguish selected tests from the full pre-publication suite in observed evidence.
+
 ## Executable Specification File Naming
 
 For new test files, discover the applicable project/module/test-level naming conventions, actual runner discovery configuration and CI commands. Preserve established conventions (`.test`, `.spec`, mixed scoped conventions, or framework-native names). When neither naming convention governs and both `.spec` and `.test` forms are supported by actual discovery, prefer `.spec` for the new file (e.g. `subscription.spec.ts`). If the preferred form is unsupported or its support cannot be established, use the supported project/framework-native convention; report any unverified discovery. Do not rename existing tests or alter discovery/configuration solely to impose this preference. Verify collection and execution of the new test with the applicable runner/CI command where available; report missing evidence rather than treating a filename as proof. Preserve behavior-oriented names, independent expected outcomes and scenario identity under the existing rules.

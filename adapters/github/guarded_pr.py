@@ -132,6 +132,11 @@ def paths(items: Any, field: str) -> set[str]:
 
 
 def read_checks(document: dict[str, Any]) -> dict[str, list[str]]:
+    """Read the trusted full-pipeline commands, including any applicable build.
+
+    Lint and tests are the adapter minimum; the protected policy supplies all
+    additional project obligations. Command names cannot prove semantic scope.
+    """
     checks = document.get("checks")
     if not isinstance(checks, dict) or not REQUIRED_CHECKS <= checks.keys():
         raise GateError("trusted project checks must provide lint and tests")

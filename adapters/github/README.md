@@ -40,9 +40,13 @@ Example protected trust policy (outside the checked-out repository):
 }
 ```
 
-Add established coverage and other mandated checks to `checks`. The optional
-committed `.github/toolkit-pr-checks.json` is **not an authority**: when it
-exists, this wrapper additionally rejects differences from the protected
+The deployment-protected `checks` list must represent the full applicable
+project pipeline, not affected-only commands. Add build, type checking,
+established coverage and other mandated checks when applicable; do not invent
+a build for a buildless project. The adapter runs every protected command and
+cannot infer omitted project obligations or their semantic scope from names.
+The optional committed `.github/toolkit-pr-checks.json` is **not an authority**:
+when it exists, this wrapper additionally rejects differences from the protected
 check list. The protected policy, not a user-supplied manifest, selects the
 actual commands run.
 

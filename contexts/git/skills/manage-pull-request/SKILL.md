@@ -55,7 +55,7 @@ Maintain, when relevant:
 * final diff and commit evidence when implemented;
 * review-relevant size and complexity signals;
 * applicable PR template and contribution instructions;
-* per-check quality-gate inventory, effective hooks/CI, code identity, observed evidence and missing explicit executions (tests, lint, coverage when established);
+* per-check quality-gate inventory, effective hooks/CI, code identity, semantic scope, material inputs, observed evidence and missing explicit executions (full applicable tests, lint, build, type checks, coverage when established, and other mandated checks for publication);
 * Code Review verdict and profile (`advisory` or `gate`), target identity, coverage, required execution/investigation evidence, and known gaps;
 * title and description;
 * readiness: `ready`, `draft`, or `blocked`;

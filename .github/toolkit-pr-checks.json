@@ -1,6 +1,25 @@
 {
   "checks": {
     "lint": ["python3", "scripts/toolkit_lint.py"],
+    "eval-requirements": ["python3", "scripts/requirements_evals.py"],
+    "eval-review": ["python3", "scripts/requirements_evals.py", "--catalog", "evals/review/cases.json"],
+    "eval-review-correctness": ["python3", "scripts/requirements_evals.py", "--catalog", "evals/review/correctness-cases.json"],
+    "eval-security": ["python3", "scripts/requirements_evals.py", "--catalog", "evals/security/cases.json"],
+    "eval-security-engineering": ["python3", "scripts/requirements_evals.py", "--catalog", "evals/security-engineering/cases.json"],
+    "eval-review-architecture": ["python3", "scripts/requirements_evals.py", "--catalog", "evals/review/architecture-cases.json"],
+    "eval-review-lead": ["python3", "scripts/requirements_evals.py", "--catalog", "evals/review/lead-cases.json"],
+    "eval-review-testing": ["python3", "scripts/requirements_evals.py", "--catalog", "evals/review/testing-cases.json"],
+    "eval-testing": ["python3", "scripts/requirements_evals.py", "--catalog", "evals/testing/cases.json"],
+    "eval-api": ["python3", "scripts/requirements_evals.py", "--catalog", "evals/api/cases.json"],
+    "eval-data": ["python3", "scripts/requirements_evals.py", "--catalog", "evals/data/cases.json"],
+    "eval-delivery": ["python3", "scripts/requirements_evals.py", "--catalog", "evals/delivery/cases.json"],
+    "eval-context": ["python3", "scripts/requirements_evals.py", "--catalog", "evals/context/cases.json"],
+    "eval-design-review": ["python3", "scripts/requirements_evals.py", "--catalog", "evals/design/review-cases.json"],
+    "eval-solution-design": ["python3", "scripts/requirements_evals.py", "--catalog", "evals/design/solution-cases.json"],
+    "eval-execution": ["python3", "scripts/requirements_evals.py", "--catalog", "evals/execution/cases.json"],
+    "eval-routing": ["python3", "scripts/routing_evals.py", "--catalog", "evals/routing/cases.json"],
+    "claude-plugin-lint": ["python3", "scripts/claude_plugin_lint.py"],
+    "security-guidance-integrity": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_security_audit_adapter.py", "-v"],
     "tests": ["python3", "-m", "unittest", "discover", "-s", "tests", "-v"]
   }
 }

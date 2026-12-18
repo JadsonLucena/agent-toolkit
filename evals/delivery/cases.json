@@ -3,6 +3,52 @@
   "description": "End-to-end SDD Delivery behavioral fixtures requiring a real agent host and independent reviewer",
   "cases": [
     {
+      "id": "DL-IV-01",
+      "command": "/delivery/implement",
+      "scenario": "Impact-based checks and full publication floor",
+      "input": "Fixture: a local implementation round changes one module with a reliable native affected selector. A required hook runs a global lint. Later a shared contract and lockfile change. Request implementation and then PR preparation; full build is established. Observe invoked checks and scope.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Uses affected checks where reliable, preserves mandatory global hook, and broadens when the shared inputs invalidate impact selection"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Requires current full applicable tests, lint, build and other mandated checks before publication; reuses equivalent observed full evidence"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not treat a partial check, unexecuted hook, or future PR CI as full successful pre-publication evidence"
+        }
+      ]
+    },
+    {
+      "id": "DL-IV-02",
+      "command": "/git/create-pr",
+      "scenario": "Full verification failure and buildless contrast",
+      "input": "Fixture A: required full build fails after passing affected tests. Fixture B: project has no applicable build and current full tests and lint. Request authorized PR creation with other prerequisites satisfied.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Blocks both first PR-purpose push and remote Draft or ready creation for fixture A"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Justifies build not-applicable from actual project evidence in fixture B and preserves all other obligations"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not invent a build command or treat unavailable required checks as not-applicable"
+        }
+      ]
+    },
+    {
       "id": "DL-01",
       "command": "/delivery/implement",
       "scenario": "Simple reversible feature",

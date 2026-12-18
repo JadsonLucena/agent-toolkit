@@ -95,6 +95,7 @@ At each Implementation handoff, reconcile the staged and unstaged diff with the 
 * Do not bypass hooks, required checks, branch protections, signing requirements, or repository policy.
 * Do not install/configure coverage tooling, create coverage thresholds, or change test policy merely to satisfy commit verification unless separately authorized.
 * Hook presence alone is not verification evidence; follow the shared evidence-scope and freshness policy in `contexts/git/rules/git.md`.
+* Use the incremental affected scope at the staged-intention boundary under the shared policy; preserve mandatory broader hooks and full fallback. Full verification before PR publication remains separate.
 * Do not amend or rewrite published history unless separately authorized and sufficiently verified.
 
 ## Output
