@@ -841,6 +841,44 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([], host.resumed)
         self.assertEqual([], result["unresolved_questions"])
 
+    def test_additional_source_inspection_does_not_expand_verdict_inventory(self):
+        # Dependency exists on both sides of the final comparison; reverted.py
+        # was added in the previous round and removed in the current one.
+        git(self.repo, "checkout", "--detach", self.base)
+        (self.repo / "dependency.py").write_text("value = 1\n")
+        git(self.repo, "add", "dependency.py")
+        git(self.repo, "commit", "-qm", "dependency fixture")
+        self.base = git(self.repo, "rev-parse", "HEAD")
+        (self.repo / "payments.py").write_text("amount=2\n")
+        (self.repo / "reverted.py").write_text("temporary=1\n")
+        git(self.repo, "add", ".")
+        git(self.repo, "commit", "-qm", "previous round")
+        prior = git(self.repo, "rev-parse", "HEAD")
+        git(self.repo, "rm", "reverted.py")
+        git(self.repo, "commit", "-qm", "revert path")
+        self.head = git(self.repo, "rev-parse", "HEAD")
+        self.ctx = prepare_context(self.repo, base=self.base, head=self.head, allow_ocr=False)
+        delta = git(self.repo, "diff", "--name-only", prior, self.head).splitlines()
+        # Supply the same delta shape as a frozen continuity plan, without
+        # asserting evidence reuse in this inspection-scope unit test.
+        self.ctx["continuity_plan"] = {"investigation_target": {"delta_files": delta}}
+        plan = self.plan()
+        self.assertEqual(["reverted.py"], plan["additional_investigation_files"])
+        before = list(plan["changed_files"])
+        team.validate_inspection_paths(["reverted.py", "dependency.py"], plan, additional=True)
+        team.validate_inspection_paths(["payments.py", "reverted.py", "dependency.py"], plan)
+        self.assertEqual(before, plan["changed_files"])
+        with self.assertRaisesRegex(team.TeamPlanningError, "overlaps verdict inventory"):
+            team.validate_inspection_paths(["payments.py"], plan, additional=True)
+        with self.assertRaisesRegex(team.TeamPlanningError, "not pinned"):
+            team.validate_inspection_paths(["missing.py"], plan, additional=True)
+        with self.assertRaises(team.TeamPlanningError):
+            team.validate_inspection_paths(["../outside.py"], plan, additional=True)
+        with self.assertRaises(team.TeamPlanningError):
+            team.validate_inspection_paths([{"path": "dependency.py"}], plan, additional=True)
+        with self.assertRaises(team.TeamPlanningError):
+            team._paths(["reverted.py"], set(plan["changed_files"]))
+
     async def test_finalized_evidence_lists_unreviewed_files(self):
         plan = self.plan()
         result = await team.execute(plan, self.host())

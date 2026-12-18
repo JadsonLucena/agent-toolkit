@@ -13,6 +13,7 @@ Require `review_id`, `repository`, `target`, `verified_head_sha`,
 `role`, `task_id` (real isolated runtime identity), `reviewed_files`,
 `candidate_findings`, `uncertainties` and `relay_requests`.
 All specialists must confirm the same frozen target and head.
+When validated Review Continuity narrows the investigation, the Lead supplies the full verdict inventory and current required investigation scope separately. Report only actual source inspection of verdict-inventory paths in `reviewed_files`; report inspected delta/dependency paths outside that inventory separately in `additional_inspected_files` and attach current revision source observations. The verifier may identify these paths in `inspected_files`. Prior coverage is reconciled by the Lead, never by a specialist claiming it as fresh inspection. Expand for affected dependencies, risk and new counterevidence.
 
 Each candidate finding requires `finding_id`, `location` (file:line),
 `claim`, `trigger`, `evidence`, `consequence`, `severity`

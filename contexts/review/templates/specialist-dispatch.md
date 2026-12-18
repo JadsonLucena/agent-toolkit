@@ -6,15 +6,18 @@ own task APIs; this template never requires a particular IDE, model or provider.
 ## Frozen identity
 
 * `review_id`, `repository`, `target` (base/head SHA or workspace fingerprint)
-* `risk_profile`, `role`, `changed_files`, `output_language`
+* `risk_profile`, `role`, `changed_files` (full verdict inventory), `output_language`
+* `review_required_files` (current required verdict paths), `additional_investigation_files` (delta paths outside the verdict inventory), and the frozen continuity plan when applicable
 * `read_only=true`, relevant acceptance criteria when available
 
 ## First-pass assignment
 
 The Lead supplies verified scope and applicable requirements, **not the Lead's
 candidate findings or hypotheses**. Inspect actual source and affected consumers
-independently, and confirm the same head SHA and target identity. Return file
-coverage and self-contained findings; no approval or final verdict.
+independently, and confirm the same head SHA and target identity. Return actual
+verdict-path inspection in `reviewed_files`, additional inspected delta/dependency paths in
+`additional_inspected_files`, and revision-qualified material observations when
+needed; no reused coverage, approval or final verdict.
 
 For each issue include `finding_id`, `location` (file:line), `claim`,
 `trigger`, `evidence`, `consequence`, `severity` and `confidence`.

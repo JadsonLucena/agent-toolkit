@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from git_scope import GitScopeError, MAX_OUTPUT_BYTES, git as git_bytes, git_inventory
+from continuity import ContinuityError, plan as continuity_plan, reconcile, basis, path_set
 
 # Stable semantic concerns, with one specialist per distinct investigation.
 from execution_evidence import (
@@ -155,6 +156,10 @@ def freeze(
         "repository": str(repo.resolve()), "target": dict(fresh["target"]),
         "scope": dict(scope), "mode": context["mode"],
         "changed_files": list(fresh["changed_files"]), "risk_profile": risk_profile,
+        "review_required_files": list(context.get("review_required_files", fresh["changed_files"])),
+        "continuity_plan": context.get("continuity_plan"),
+        "additional_investigation_files": sorted(set((context.get("continuity_plan") or {})
+            .get("investigation_target", {}).get("delta_files", [])) - set(fresh["changed_files"])),
         "risk_rationale": risk_rationale, "capability_evidence": capability_evidence,
         "review_profile": context.get("review_profile", "advisory"),
         "selected_roles": [CONCERN_ROLES[c] for c in selected],
@@ -198,6 +203,34 @@ def _check_target(reply: dict[str, Any], plan: dict[str, Any]) -> None:
         raise TeamPlanningError("agent returned a stale or different target")
     if "review_status" in reply or "verdict" in reply:
         raise TeamPlanningError("specialists cannot declare PASS/FAIL")
+
+
+def investigation_paths(plan: dict[str, Any]) -> set[str]:
+    """The current investigation also includes reverted paths outside final coverage."""
+    return set(plan["changed_files"]) | set(plan.get("additional_investigation_files", []))
+
+
+def validate_inspection_paths(paths: Any, plan: dict[str, Any], *, additional: bool = False) -> None:
+    """Validate additional local sources without adding them to verdict coverage."""
+    if not isinstance(paths, list) or any(not isinstance(p, str) for p in paths):
+        raise TeamPlanningError("inspected sources must be a list of paths")
+    try:
+        selected = path_set(paths, "inspected sources")
+    except ContinuityError as exc:
+        raise TeamPlanningError(str(exc)) from exc
+    inventory = set(plan["changed_files"])
+    if additional and selected & inventory:
+        raise TeamPlanningError("additional inspection overlaps verdict inventory")
+    # Reverted/deleted delta paths are already tied to the frozen comparison.
+    # Other inspected dependencies must exist as pinned source blobs.
+    for path in sorted(selected - investigation_paths(plan)):
+        try:
+            kind = git_bytes(["cat-file", "-t", f"{plan['target']['head_sha']}:{path}"],
+                             cwd=Path(plan["repository"]), timeout=30).strip()
+        except (GitScopeError, OSError, ValueError) as exc:
+            raise TeamPlanningError("additional inspected source is not pinned to the current target") from exc
+        if kind != b"blob":
+            raise TeamPlanningError("additional inspected source is not a file")
 
 
 def _paths(paths: Any, inventory: set[str]) -> list[str]:
@@ -259,6 +292,9 @@ def _assignment(plan: dict[str, Any], role: str, *, purpose: str, findings: Any 
         "target": dict(plan["target"]), "risk_profile": plan["risk_profile"],
         "output_language": plan.get("output_language"),
         "changed_files": list(plan["changed_files"]),
+        "review_required_files": list(plan.get("review_required_files", plan["changed_files"])),
+        "continuity_plan": plan.get("continuity_plan"),
+        "additional_investigation_files": list(plan.get("additional_investigation_files", [])),
         "read_only": True, "findings_to_falsify": findings,
         "instructions": (
             "Inspect source independently. First pass must not include lead hypotheses. "
@@ -492,12 +528,13 @@ def _validate_first_pass(replies: list[dict[str, Any]], plan: dict[str, Any]) ->
         if role not in roles or role in grouped or not isinstance(task_id, str) or not task_id or task_id in seen_ids:
             raise TeamPlanningError("nonisolated, duplicate or unexpected specialist Task ID")
         _paths(reply.get("reviewed_files"), inventory)
+        validate_inspection_paths(reply.get("additional_inspected_files", []), plan, additional=True)
         for field in ("candidate_findings", "uncertainties", "relay_requests"):
             if not isinstance(reply.get(field), list):
                 raise TeamPlanningError(f"specialist omitted {field} array")
         for finding in reply["candidate_findings"]:
             _validate_finding(
-                finding, inventory,
+                finding, investigation_paths(plan),
                 repo=Path(plan["repository"]), head=plan["target"]["head_sha"],
             )
         for item in reply["uncertainties"]:
@@ -712,7 +749,7 @@ async def _verify_candidate_batch(plan: dict, host: TaskRuntime, candidates: lis
             or not isinstance(verifier.get("verified_findings"), list)
             or verifier.get("verified_head_sha") != plan["target"]["head_sha"]):
         raise TeamPlanningError("verifier was not independently isolated or source-based")
-    _paths(verifier["inspected_files"], set(plan["changed_files"]))
+    validate_inspection_paths(verifier["inspected_files"], plan)
     verified = verifier["verified_findings"]
     if len(verified) != len(ids):
         raise TeamPlanningError("verifier did not inspect every distinct candidate")
@@ -812,6 +849,8 @@ async def execute(
         "candidate_verification_pending": [],
         "n_justification": {**plan["n_justification"], "omitted_roles": plan["omitted_roles"]},
         "specialist_coverage": sorted({p for reply in grouped.values() for p in reply["reviewed_files"]}),
+        "specialist_additional_inspection": sorted({p for reply in grouped.values()
+            for p in reply.get("additional_inspected_files", [])}),
         "raw_findings": [f for reply in grouped.values() for f in reply["candidate_findings"]],
         "specialist_uncertainties": [u for reply in grouped.values() for u in reply["uncertainties"]],
         # Preserve each specialist's supplied priority order and all accepted
@@ -907,7 +946,7 @@ async def reconcile_candidates(plan: dict[str, Any], result: dict[str, Any],
     candidates = deepcopy(result["raw_findings"])
     seen = _distinct_candidate_ids(candidates)
     for candidate in additions:
-        _validate_finding(candidate, set(plan["changed_files"]), repo=repo,
+        _validate_finding(candidate, investigation_paths(plan), repo=repo,
                           head=plan["target"]["head_sha"])
         if candidate["finding_id"] in seen:
             raise TeamPlanningError("late or revised candidate requires a distinct identity")
@@ -1010,6 +1049,8 @@ def finalize(
     plan: dict[str, Any] | None = None,
     investigations: list[dict[str, Any]] | None = None,
     review_rationale: str | None = None,
+    continuity: dict[str, Any] | None = None,
+    reuse_basis: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Fail-closed independent lead decision after all files are reconciled."""
     try:
@@ -1034,8 +1075,7 @@ def finalize(
         reasons.append("reviewed Git target/fingerprint changed")
     if result.get("target") != context["target"] or result.get("changed_files") != context["changed_files"] or result.get("repository") != context["repository"]:
         reasons.append("specialist result does not match frozen repository/target/inventory")
-    if covered != required:
-        reasons.append("lead did not reconcile complete Git file inventory")
+    # Complete coverage is reconciled below after the Lead's current observations.
     if context["target"].get("workspace_multiple_versions"):
         reasons.append("distinct staged/worktree versions cannot establish complete coverage")
     if result.get("pending_relay_requests"):
@@ -1079,6 +1119,47 @@ def finalize(
               "verification_reconciliation": verification_reconciliation or {}}
     if normalized_findings is not None:
         result["findings"] = deepcopy(normalized_findings)
+    inspected = set(covered)
+    source_basis = context.get("source_basis_sha256")
+    frozen = context.get("continuity_plan")
+    try:
+        candidate = {**result, "reviewed_files": sorted(inspected),
+                     "blocking_findings": list(verified_blockers), "unresolved_questions": observed_questions}
+        if source_basis is not None:
+            candidate["source_basis_sha256"] = source_basis
+            candidate["repository"] = context["evidence_repository"]
+        if reuse_basis is not None:
+            candidate["reuse_basis"] = deepcopy(reuse_basis)
+        if frozen is not None:
+            prior = context.get("prior_evidence")
+            actual_plan = continuity_plan(repo, target=context["target"], actual=required,
+                repository=context["evidence_repository"], profile=context["review_profile"],
+                source_sha256=source_basis, prior=prior, prior_sha256=frozen["prior_evidence_ref"])
+            if actual_plan != frozen or not isinstance(continuity, dict):
+                raise ContinuityError("missing or stale frozen continuity reconciliation")
+            proposed = inspected | path_set(continuity.get("reused_files"), "reused_files")
+            candidate.update(continuity=deepcopy(continuity),
+                review_status="FAIL" if verified_blockers else "INCOMPLETE" if reasons or proposed != required else "PASS",
+                coverage_status="complete" if proposed == required else "partial",
+                unreviewed_files=sorted(required - proposed))
+            covered = reconcile(repo, candidate, required, prior, frozen, source_basis)
+        elif continuity is not None:
+            raise ContinuityError("cross-round continuity is not verified; full current review required")
+        elif reuse_basis is not None:
+            if source_basis is None:
+                raise ContinuityError("reuse basis requires trusted source authority")
+            candidate.update(review_status="FAIL" if verified_blockers else "INCOMPLETE" if reasons or covered != required else "PASS",
+                coverage_status="complete" if covered == required else "partial",
+                unreviewed_files=sorted(required - covered))
+            basis(candidate, required, repo)
+        for field in ("repository", "source_basis_sha256", "reuse_basis", "continuity"):
+            if field in candidate:
+                result[field] = candidate[field]
+    except (ContinuityError, KeyError, TypeError) as exc:
+        covered = inspected
+        reasons.append(str(exc))
+    if covered != required:
+        reasons.append("lead did not reconcile complete Git file inventory")
     try:
         if plan is None:
             raise ExecutionEvidenceError("missing original frozen team plan")
@@ -1109,7 +1190,7 @@ def finalize(
     return {
         **result, "review_status": verdict,
         "coverage_status": "complete" if covered == required else "partial",
-        "reviewed_files": sorted(covered),
+        "reviewed_files": sorted(inspected),
         "unreviewed_files": sorted(required - covered),
         "blocking_findings": list(verified_blockers),
         "unresolved_questions": observed_questions + [
