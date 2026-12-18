@@ -103,8 +103,8 @@ session state at recommendation, selection and actual dispatch; pass
 selection is not permission to dispatch after revocation or revision change.
 A `SELECTED` result carries its bounded `execution_choice`. Before preparing
 Claude Agent parameters, supply `current_choice` from independent, authenticated
-current execution state and `choice_provenance_verified=True` (caller assertion,
-not authentication). Never use the cached selection itself as current evidence.
+current execution state and `choice_provenance_verified=True` (both arguments
+are required; the Boolean is a caller assertion, not authentication). Never use the cached selection itself as current evidence.
 The builder checks matching identity, active automatic mode, provenance and
 revision, even for execution-only choices. Session-derived choices also need
 current `session_context`. The host must reconcile at actual invocation and

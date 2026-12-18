@@ -13,7 +13,7 @@ from adapters.execution.model_choice import (
 )
 from adapters.execution.native_claude import prepare_native_agent_request as _prepare
 
-def prepare_native_agent_request(selection, *, agent_name, allowed_subagents,
+def prepare_fixture_request(selection, *, agent_name, allowed_subagents,
                                  current_snapshot=None, now=1003,
                                  max_age_seconds=60, snapshot_provenance_verified=True):
     return _prepare(
@@ -126,7 +126,7 @@ def observation(alias="opus", effort="high"):
 
 
 class NativeRouterTests(unittest.TestCase):
-    def test_round3_rubric_catalog_is_present_without_changing_round2(self):
+    def test_current_execution_rubric_catalog_covers_recommendation_routing_and_session(self):
         import json
         data = json.loads((ROOT / "evals/execution/cases.json").read_text())
         ids = {case["id"] for case in data["cases"]}
@@ -134,6 +134,12 @@ class NativeRouterTests(unittest.TestCase):
                          {f"MS-R3-{i:02d}" for i in range(1, 21)})
         self.assertEqual({x for x in ids if x.startswith("MS-R2-")},
                          {f"MS-R2-{i:02d}" for i in range(1, 18)})
+        self.assertEqual({x for x in ids if x.startswith("MS-SESSION-")},
+                         {f"MS-SESSION-{i:02d}" for i in range(1, 11)})
+        self.assertEqual(len(data["cases"]), len(ids))
+        for case in data["cases"]:
+            self.assertEqual([check["mode"] for check in case["checks"]],
+                             ["presence", "presence", "absence"])
 
     def test_preserve_always_skips_inventory_and_routing(self):
         state = resolve_native_model(
@@ -273,7 +279,7 @@ class NativeRouterTests(unittest.TestCase):
             resolve(selected=changed)
 
     def test_builder_uses_documented_claude_native_agent_arguments(self):
-        args = prepare_native_agent_request(resolve(),
+        args = prepare_fixture_request(resolve(),
                                            agent_name="requirements-specifier",
                                            allowed_subagents=["requirements-specifier"])
         self.assertEqual(args["state"], "PREPARED")
@@ -289,7 +295,7 @@ class NativeRouterTests(unittest.TestCase):
         for qualified in ("agent-toolkit:requirements-specifier",
                           "agent-toolkit:review:security"):
             with self.subTest(agent=qualified):
-                request = prepare_native_agent_request(
+                request = prepare_fixture_request(
                     selected, agent_name=qualified, allowed_subagents=[qualified])
                 self.assertEqual(request["state"], "PREPARED")
                 self.assertEqual(request["arguments"]["subagent_type"], qualified)
@@ -297,10 +303,10 @@ class NativeRouterTests(unittest.TestCase):
                     "agent-toolkit:review/security", "agent-toolkit:" + "x" * 257):
             with self.subTest(bad=bad):
                 with self.assertRaises(RoutingError):
-                    prepare_native_agent_request(selected, agent_name=bad,
+                    prepare_fixture_request(selected, agent_name=bad,
                                                  allowed_subagents=[bad])
         with self.assertRaises(RoutingError):
-            prepare_native_agent_request(
+            prepare_fixture_request(
                 selected, agent_name="agent-toolkit:requirements-specifier",
                 allowed_subagents=["requirements-specifier"])
 
@@ -310,7 +316,7 @@ class NativeRouterTests(unittest.TestCase):
         fresh = snapshot()
         fresh["models"][-1]["features"] = ["vision"]
         with self.assertRaises(RoutingError):
-            prepare_native_agent_request(
+            prepare_fixture_request(
                 selection, agent_name="agent-toolkit:requirements-specifier",
                 allowed_subagents=["agent-toolkit:requirements-specifier"],
                 current_snapshot=fresh)
@@ -319,23 +325,23 @@ class NativeRouterTests(unittest.TestCase):
         changed_provenance = snapshot()
         changed_provenance["models"][-1]["capability_source_ref"] = "host:changed"
         with self.assertRaises(RoutingError):
-            prepare_native_agent_request(
+            prepare_fixture_request(
                 selection, agent_name="requirements-specifier",
                 allowed_subagents=["requirements-specifier"],
                 current_snapshot=changed_provenance)
         malformed = copy.deepcopy(selection)
         malformed.pop("required_features")
         with self.assertRaises(RoutingError):
-            prepare_native_agent_request(
+            prepare_fixture_request(
                 malformed, agent_name="requirements-specifier",
                 allowed_subagents=["requirements-specifier"])
         invalid = copy.deepcopy(selection)
         invalid["required_features"] = [[]]
         with self.assertRaises(RoutingError):
-            prepare_native_agent_request(
+            prepare_fixture_request(
                 invalid, agent_name="requirements-specifier",
                 allowed_subagents=["requirements-specifier"])
-        valid = prepare_native_agent_request(
+        valid = prepare_fixture_request(
             selection, agent_name="agent-toolkit:requirements-specifier",
             allowed_subagents=["agent-toolkit:requirements-specifier"])
         self.assertEqual(valid["state"], "PREPARED")
@@ -351,24 +357,24 @@ class NativeRouterTests(unittest.TestCase):
         other_workspace = snapshot()
         other_workspace["workspace_ref"] = "/elsewhere"
         with self.assertRaises(RoutingError):
-            prepare_native_agent_request(
+            prepare_fixture_request(
                 selected, agent_name=agent, allowed_subagents=allowed,
                 current_snapshot=other_workspace)
 
         missing_binding = copy.deepcopy(selected)
         missing_binding.pop("workspace_ref")
         with self.assertRaises(RoutingError):
-            prepare_native_agent_request(
+            prepare_fixture_request(
                 missing_binding, agent_name=agent, allowed_subagents=allowed)
 
         changed_binding = copy.deepcopy(selected)
         changed_binding["workspace_ref"] = "/elsewhere"
         with self.assertRaises(RoutingError):
-            prepare_native_agent_request(
+            prepare_fixture_request(
                 changed_binding, agent_name=agent, allowed_subagents=allowed)
 
         self.assertEqual(
-            prepare_native_agent_request(
+            prepare_fixture_request(
                 selected, agent_name=agent, allowed_subagents=allowed)["state"],
             "PREPARED")
 
@@ -377,17 +383,17 @@ class NativeRouterTests(unittest.TestCase):
         old = snapshot()
         old["models"][-1]["available"] = False
         with self.assertRaises(RoutingError):
-            prepare_native_agent_request(
+            prepare_fixture_request(
                 chosen, agent_name="requirements-specifier",
                 allowed_subagents=["requirements-specifier"],
                 current_snapshot=old)
         with self.assertRaises(RoutingError):
-            prepare_native_agent_request(
+            prepare_fixture_request(
                 chosen, agent_name="requirements-specifier",
                 allowed_subagents=["requirements-specifier"],
                 current_snapshot=snapshot(captured_at=800))
         with self.assertRaises(RoutingError):
-            prepare_native_agent_request(
+            prepare_fixture_request(
                 chosen, agent_name="requirements-specifier",
                 allowed_subagents=["requirements-specifier"],
                 snapshot_provenance_verified=False)
@@ -397,14 +403,14 @@ class NativeRouterTests(unittest.TestCase):
         changed = snapshot()
         changed["models"][-1]["capability_tier"] = "economy"
         with self.assertRaises(RoutingError):
-            prepare_native_agent_request(
+            prepare_fixture_request(
                 selected, agent_name="requirements-specifier",
                 allowed_subagents=["requirements-specifier"],
                 current_snapshot=changed)
         changed = snapshot()
         changed["models"][-1]["tier_source_ref"] = "eval:changed"
         with self.assertRaises(RoutingError):
-            prepare_native_agent_request(
+            prepare_fixture_request(
                 selected, agent_name="requirements-specifier",
                 allowed_subagents=["requirements-specifier"],
                 current_snapshot=changed)
@@ -412,13 +418,13 @@ class NativeRouterTests(unittest.TestCase):
     def test_claude_version_and_available_subagent_are_required(self):
         selection = resolve(observed=snapshot(version="2.1.291"))
         with self.assertRaises(RoutingError):
-            prepare_native_agent_request(selection, agent_name="requirements-specifier",
+            prepare_fixture_request(selection, agent_name="requirements-specifier",
                                          allowed_subagents=["requirements-specifier"])
         with self.assertRaises(RoutingError):
-            prepare_native_agent_request(resolve(), agent_name="requirements-specifier",
+            prepare_fixture_request(resolve(), agent_name="requirements-specifier",
                                          allowed_subagents=[])
         with self.assertRaises(RoutingError):
-            prepare_native_agent_request(resolve(), agent_name="requirements-specifier",
+            prepare_fixture_request(resolve(), agent_name="requirements-specifier",
                                          allowed_subagents=["git-engineer"])
 
     def test_request_is_not_observed_and_requires_actual_tool_event(self):
@@ -501,7 +507,7 @@ class NativeRouterTests(unittest.TestCase):
         self.assertEqual(out["state"], "SELECTED")
         self.assertEqual(out["application_status"], "not_attempted")
         self.assertNotIn("delegation_ref", out)
-        self.assertEqual(prepare_native_agent_request(
+        self.assertEqual(prepare_fixture_request(
             out, agent_name="requirements-specifier",
             allowed_subagents=["requirements-specifier"])["state"], "PREPARED")
 
@@ -564,7 +570,8 @@ class SessionNativeRoutingTests(unittest.TestCase):
             _prepare(missing, session_context=context, current_choice=selected,
                      choice_provenance_verified=True, **dispatch)
         with self.assertRaises(RoutingError):
-            _prepare(routing, session_context=context, current_choice=selected, **dispatch)
+            _prepare(routing, session_context=context, current_choice=selected,
+                     choice_provenance_verified=False, **dispatch)
 
     def test_execution_only_dispatch_requires_current_active_matching_revision(self):
         selected = choice()
@@ -575,6 +582,12 @@ class SessionNativeRoutingTests(unittest.TestCase):
                         snapshot_provenance_verified=True, choice_provenance_verified=True)
         self.assertEqual(_prepare(routing, current_choice=selected, **dispatch)["state"],
                          "PREPARED")
+        # Required arguments cannot be silently omitted by a caller.
+        with self.assertRaises(TypeError):
+            _prepare(routing, **dispatch)
+        without_proof = {k: v for k, v in dispatch.items() if k != "choice_provenance_verified"}
+        with self.assertRaises(TypeError):
+            _prepare(routing, current_choice=selected, **without_proof)
         revised = change(selected, "run-A", str(ROOT), mode="automatic",
                          decision_evidence_ref="human:change", user_choice_verified=True,
                          handoff_verified=True)["choice"]

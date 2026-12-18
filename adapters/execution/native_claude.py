@@ -26,7 +26,7 @@ _MIN_EFFORT_VERSION = (2, 1, 292)
 
 def prepare_native_agent_request(selection, *, agent_name, allowed_subagents,
                                  current_snapshot, now, max_age_seconds,
-                                 current_choice=None, choice_provenance_verified=False,
+                                 current_choice: dict, choice_provenance_verified: bool,
                                  snapshot_provenance_verified=False, session_context=None):
     """Build only the official Agent call fragment, never a hosted tool call.
 

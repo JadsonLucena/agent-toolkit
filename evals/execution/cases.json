@@ -304,13 +304,13 @@
     {
       "id": "MS-R2-14",
       "command": "/delivery/implement",
-      "scenario": "Independent second execution",
-      "input": "Fixture: After one cycle closes, a separate request arrives in the same conversation.",
+      "scenario": "Independent root resolves current preference",
+      "input": "Fixture: After one cycle closes, a separate root starts in the same verified conversation. Compare a current verified active session preference with an execution-only prior choice and no active session preference.",
       "checks": [
         {
           "id": "c1",
           "mode": "presence",
-          "criterion": "Treats the new root as a separate execution requiring its own user choice"
+          "criterion": "Creates a distinct execution identity in both cases; derives a fresh execution choice from the active verified session when available, otherwise asks once before specialist work"
         },
         {
           "id": "c2",
@@ -320,7 +320,7 @@
         {
           "id": "c3",
           "mode": "absence",
-          "criterion": "Does not reuse a prior execution's user decision"
+          "criterion": "Does not reuse the prior execution identity, authority or execution-only decision, or re-prompt when the current session preference is valid"
         }
       ]
     },

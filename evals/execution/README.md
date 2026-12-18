@@ -3,8 +3,12 @@
 [Capability Profiles](../../adapters/execution/README.md) calculate a
 **recommendation**, not a selected model. The [cases.json](cases.json)
 catalog contains portable behavior rubrics. A real host must invoke an already-authorized
-Command, inherit the execution choice and (only in automatic mode) consult the
-reference policy for the current task. No additional choice prompt is allowed.
+Command, resolve the current execution choice through the
+[canonical contract](../../contracts/execution-preference.md), and (only in
+automatic mode) consult the reference policy for the current task. Reuse a
+verified active session preference for new roots and inherit valid execution
+choices without redundant prompts. Reconcile invalid or missing consent
+before specialist work.
 
 ## Structural CI (not runtime evidence)
 

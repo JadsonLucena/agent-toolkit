@@ -56,7 +56,9 @@ root = "/path/to/agent-toolkit"
 catalog = discover_canonical_agents(root)
 policy = load_reference_policy(root, catalog=catalog)
 
-# choice is an existing **verified active** execution handoff, not a new prompt.
+# choice is the verified current execution handoff, not a new prompt.
+# session_context is independently reconciled current host state for a
+# session-derived choice, or None for an independent execution-only choice.
 recommendation = resolve_profile(
     choice, context="requirements",
     task={
@@ -65,15 +67,18 @@ recommendation = resolve_profile(
     },
     policy=policy, agent="requirements-specifier",
     catalog=catalog, source_evidence_verified=True,
+    session_context=session_context,
 )
 # Output is a recommendation, never a model/effort override.
 ```
 
-A composite Command (or a directly invoked specialist) reuses the same
-`execution_id`, choice and revision across stages, but may **recalculate**
-the recommended profile when the task changes. No Delivery Coordinator,
-new prompt, new permission or change to the immutable Design Plan is needed.
-The resolver does not change the execution-choice schema or checkpoint persistence.
+A composite Command (or a directly invoked specialist) reuses its verified
+current execution choice across stages while valid, and may **recalculate**
+the recommended profile when the task changes. Reconcile changed or revoked
+consent through the canonical contract before continuing. No Delivery
+Coordinator, additional prompt for valid consent, new permission or change
+to the immutable Design Plan is needed. The resolver does not change the
+execution-choice schema or checkpoint persistence.
 
 ## Limits, verification and evolution
 
