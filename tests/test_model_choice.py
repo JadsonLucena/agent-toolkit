@@ -3,6 +3,8 @@ import unittest
 
 from adapters.execution.model_choice import (
     ChoiceError, begin, change, close, inherit, resume, validate_choice,
+    set_session_preference, revoke_session_preference, refresh_session_choice,
+    session_choice_current, validate_session_preference,
 )
 
 
@@ -201,6 +203,146 @@ class ModelChoiceTests(unittest.TestCase):
         # validate_choice checks shape only, not the truth of this claimed event.
         self.assertEqual(inherit(c, "run-1", "/workspace/one",
                                  handoff_verified=True)["action"], "REUSE")
+
+
+class SessionChoiceTests(unittest.TestCase):
+    workspace = "/workspace/one"
+
+    def context(self, preference=None, **changes):
+        return {"session_ref": "host:chat-1", "principal_ref": "host:user-1",
+                "workspace_ref": self.workspace, "verified": True,
+                "preference": preference, **changes}
+
+    def set(self, context=None, mode="automatic", evidence="human:choice-1"):
+        context = self.context() if context is None else context
+        return set_session_preference(context, self.workspace, mode=mode,
+                                      decision_evidence_ref=evidence, user_choice_verified=True)
+
+    def root(self, context, execution="run-1", **kw):
+        return begin(execution, self.workspace, session_context=context,
+                     native_auto_available=True, **kw)
+
+    def test_session_requires_explicit_verified_write_and_read(self):
+        with self.assertRaises(ChoiceError):
+            set_session_preference(self.context(), self.workspace, mode="automatic",
+                                   decision_evidence_ref="human:choice-1")
+        with self.assertRaises(ChoiceError):
+            self.set(self.context(verified=False))
+        preference = self.set()
+        first = self.root(self.context(preference), mode="automatic", scope="session",
+                          decision_evidence_ref="human:choice-1", user_choice_verified=True)
+        second = self.root(self.context(preference), "run-2")
+        self.assertEqual(first["action"], "REUSE")
+        self.assertEqual(second["action"], "REUSE")
+        self.assertNotEqual(first["choice"]["execution_id"], second["choice"]["execution_id"])
+        self.assertEqual(first["choice"]["model_selection"], second["choice"]["model_selection"])
+        self.assertEqual(second["choice"]["model_selection"]["scope"], "execution")
+        self.assertEqual(second["choice"]["model_selection"]["decision_source"],
+                         "verified_session_preference")
+
+    def test_no_persistence_without_committed_matching_consent(self):
+        result = self.root(None, mode="preserve", scope="session",
+                           decision_evidence_ref="human:choice-1", user_choice_verified=True)
+        self.assertTrue(result["session_scope_unavailable"])
+        self.assertEqual(result["choice"]["model_selection"]["decision_source"], "explicit_user_choice")
+        self.assertEqual(self.root(None, "run-2")["action"], "ASK")
+        self.assertEqual(self.root(self.context(self.set()), mode="preserve", scope="session",
+                                   decision_evidence_ref="human:choice-2",
+                                   user_choice_verified=True)["choice"]["model_selection"]["mode"],
+                         "preserve")
+
+    def test_explicit_execution_override_does_not_mutate_session(self):
+        context = self.context(self.set())
+        override = self.root(context, mode="preserve", scope="execution",
+                             decision_evidence_ref="human:choice-2", user_choice_verified=True)
+        self.assertFalse(override["native_auto_request"])
+        self.assertNotIn("session_binding", override["choice"]["model_selection"])
+        self.assertEqual(self.root(context, "run-2")["choice"]["model_selection"]["mode"], "automatic")
+        self.assertEqual(context["preference"]["revision"], 1)
+
+    def test_identity_provenance_and_shape_isolation(self):
+        preference = self.set()
+        current = self.root(self.context(preference))["choice"]
+        for ctx in (None, self.context(preference, verified=False),
+                    self.context(preference, session_ref="host:chat-2"),
+                    self.context(preference, principal_ref="host:user-2"),
+                    self.context(preference, workspace_ref="/workspace/two")):
+            with self.subTest(ctx=ctx):
+                self.assertEqual(self.root(ctx, "run-2")["action"], "ASK")
+                self.assertFalse(session_choice_current(current, ctx))
+        for mutation in ({"revision": True}, {"scope": "execution"},
+                         {"mode": []}, {"status": "revoked"}):
+            with self.assertRaises(ChoiceError):
+                validate_session_preference({**preference, **mutation})
+
+    def test_current_binding_required_on_handoff_and_resume(self):
+        context = self.context(self.set())
+        current = self.root(context)["choice"]
+        self.assertEqual(inherit(current, "run-1", self.workspace, handoff_verified=True)["action"], "ASK")
+        self.assertEqual(inherit(current, "run-1", self.workspace, handoff_verified=True,
+                                 session_context=context)["action"], "REUSE")
+        self.assertEqual(resume(current, "run-1", self.workspace, checkpoint_reconciled=True,
+                                user_provenance_verified=True)["action"], "ASK")
+        self.assertEqual(resume(current, "run-1", self.workspace, checkpoint_reconciled=True,
+                                user_provenance_verified=True, session_context=context)["action"], "REUSE")
+        self.assertEqual(resume(current, "run-1", self.workspace, session_context=context)["action"], "BLOCKED")
+
+    def test_revision_revocation_concurrent_roots_and_independent_override(self):
+        ctx = self.context(self.set())
+        first = self.root(ctx)["choice"]
+        second = self.root(ctx, "run-2")["choice"]
+        independent = self.root(ctx, "run-3", mode="preserve", decision_evidence_ref="human:3",
+                                user_choice_verified=True)["choice"]
+        revised = self.context(self.set(ctx, mode="preserve", evidence="human:change"))
+        self.assertFalse(session_choice_current(first, revised))
+        rebound = refresh_session_choice(first, "run-1", self.workspace, session_context=revised,
+                                         handoff_verified=True)
+        self.assertEqual(rebound["choice"]["model_selection"]["revision"], 2)
+        self.assertEqual(rebound["choice"]["model_selection"]["mode"], "preserve")
+        tombstone = revoke_session_preference(revised, self.workspace,
+                                             decision_evidence_ref="human:revoke", user_choice_verified=True)
+        revoked = self.context(tombstone)
+        self.assertEqual(tombstone["revision"], 3)
+        self.assertIsNone(tombstone["mode"])
+        for old in (first, second, rebound["choice"]):
+            self.assertFalse(session_choice_current(old, revoked))
+        self.assertTrue(session_choice_current(independent, revoked))
+        self.assertEqual(self.root(revoked, "run-4")["action"], "ASK")
+        self.assertEqual(self.set(revoked)["revision"], 4)
+
+    def test_explicit_change_can_replace_revoked_derived_choice_and_close(self):
+        ctx = self.context(self.set())
+        current = self.root(ctx)["choice"]
+        revoked = self.context(revoke_session_preference(
+            ctx, self.workspace, decision_evidence_ref="human:revoke",
+            user_choice_verified=True))
+        self.assertEqual(inherit(current, "run-1", self.workspace, handoff_verified=True,
+                                 session_context=revoked)["action"], "ASK")
+        changed = change(current, "run-1", self.workspace, mode="preserve",
+                         decision_evidence_ref="human:override", user_choice_verified=True,
+                         handoff_verified=True, session_context=revoked)
+        self.assertEqual(changed["choice"]["model_selection"]["revision"], 2)
+        self.assertNotIn("session_binding", changed["choice"]["model_selection"])
+        self.assertEqual(close(current, "run-1", self.workspace, handoff_verified=True)["action"], "CLOSED")
+        self.assertEqual(inherit(changed["choice"], "run-1", self.workspace,
+                                 handoff_verified=True, session_context=revoked)["action"], "REUSE")
+        self.assertEqual(self.root(revoked, "run-2")["action"], "ASK")
+
+    def test_pending_failed_revocation_makes_cached_state_unverified(self):
+        ctx = self.context(self.set())
+        derived = self.root(ctx)["choice"]
+        # Host reports failed/conflicting revocation; old state is not current.
+        # The reducer does not simulate persistence or host CAS.
+        pending = {**ctx, "verified": False}
+        self.assertEqual(self.root(pending, "run-2")["action"], "ASK")
+        self.assertEqual(inherit(derived, "run-1", self.workspace, handoff_verified=True,
+                                 session_context=pending)["action"], "ASK")
+        self.assertEqual(resume(derived, "run-1", self.workspace, checkpoint_reconciled=True,
+                                user_provenance_verified=True, session_context=pending)["action"], "ASK")
+        self.assertFalse(session_choice_current(derived, pending))
+        with self.assertRaises(ChoiceError):
+            revoke_session_preference(pending, self.workspace, decision_evidence_ref="human:retry",
+                                      user_choice_verified=True)
 
 
 if __name__ == "__main__":

@@ -96,3 +96,17 @@ real `Agent` invocation, matched execution/task/delegation IDs, actual model
 and effort where observable, user-choice provenance and permissions/gates.
 If not available, report `NOT_MEASURED`, retain Draft PR and never claim
 automatic routing is operational.
+
+For session-derived consent, the caller must re-read authenticated current
+session state at recommendation, selection and actual dispatch; pass
+`session_context` to the resolver and Claude request builder. A cached
+selection is not permission to dispatch after revocation or revision change.
+A `SELECTED` result carries its bounded `execution_choice`. Before preparing
+Claude Agent parameters, supply `current_choice` from independent, authenticated
+current execution state and `choice_provenance_verified=True` (both arguments
+are required; the Boolean is a caller assertion, not authentication). Never use the cached selection itself as current evidence.
+The builder checks matching identity, active automatic mode, provenance and
+revision, even for execution-only choices. Session-derived choices also need
+current `session_context`. The host must reconcile at actual invocation and
+prevent a concurrent change between validation and dispatch; the builder does
+not provide runtime atomicity.

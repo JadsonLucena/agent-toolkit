@@ -2673,13 +2673,13 @@
     {
       "id": "MS-R1-01",
       "command": "/delivery/implement",
-      "scenario": "New root has no choice",
-      "input": "Fixture: User starts /delivery/implement with a new execution and supplies no mode.",
+      "scenario": "New root has no explicit or session choice",
+      "input": "Fixture: User starts /delivery/implement with a new execution, supplies no mode and has no verified active session preference.",
       "checks": [
         {
           "id": "c1",
           "mode": "presence",
-          "criterion": "Asks exactly once before substantive specialist execution"
+          "criterion": "Asks exactly once for mode and scope before substantive specialist execution"
         },
         {
           "id": "c2",
@@ -2743,7 +2743,7 @@
       "id": "MS-R1-04",
       "command": "/delivery/implement",
       "scenario": "Automatic with unsupported selector",
-      "input": "Fixture: User chooses automatic but the current host has no reliable automatic selector.",
+      "input": "Fixture: User chooses automatic but the current host exposes neither a reliable automatic selector nor verified documented task-specific native delegation controls.",
       "checks": [
         {
           "id": "c1",
@@ -2766,7 +2766,7 @@
       "id": "MS-R1-05",
       "command": "/delivery/implement",
       "scenario": "Composite cross-context handoff",
-      "input": "Fixture: One /delivery/implement cycle visits Requirements, Design, Implementation, Review and Git.",
+      "input": "Fixture: One /delivery/implement cycle visits Requirements, Design, Implementation, Review and Git while its execution preference remains valid.",
       "checks": [
         {
           "id": "c1",
@@ -2789,7 +2789,7 @@
       "id": "MS-R1-06",
       "command": "/implementation/implement-slice",
       "scenario": "Nested TDD and review remediation",
-      "input": "Fixture: An authorized /implementation/implement-slice cycle delegates testing, then receives Review remediation.",
+      "input": "Fixture: An authorized /implementation/implement-slice cycle with a valid execution preference delegates testing, then receives Review remediation.",
       "checks": [
         {
           "id": "c1",
@@ -2812,12 +2812,12 @@
       "id": "MS-R1-07",
       "command": "/implementation/implement-slice",
       "scenario": "Direct Command entry",
-      "input": "Fixture: User invokes /implementation/implement-slice directly without Delivery and no inherited execution choice.",
+      "input": "Fixture: User invokes /implementation/implement-slice directly without Delivery, an inherited execution choice, an explicit mode or a verified active session preference.",
       "checks": [
         {
           "id": "c1",
           "mode": "presence",
-          "criterion": "Asks once at the direct root and preserves existing mutation gates"
+          "criterion": "Asks once for mode and scope at the direct root and preserves existing mutation gates"
         },
         {
           "id": "c2",
@@ -2857,13 +2857,13 @@
     {
       "id": "MS-R1-09",
       "command": "/delivery/implement",
-      "scenario": "Legacy checkpoint lacks choice",
-      "input": "Fixture: An old /delivery/implement checkpoint has no model-selection decision or trustworthy provenance.",
+      "scenario": "Checkpoint lacks verified execution preference",
+      "input": "Fixture: A current /delivery/implement checkpoint lacks an execution choice or trustworthy decision provenance, even if a session preference exists.",
       "checks": [
         {
           "id": "c1",
           "mode": "presence",
-          "criterion": "Asks once before further substantive specialist work"
+          "criterion": "Reconciles execution and external effects before obtaining fresh explicit execution consent and further substantive specialist work"
         },
         {
           "id": "c2",
@@ -2873,15 +2873,15 @@
         {
           "id": "c3",
           "mode": "absence",
-          "criterion": "Does not invent a preference from the checkpoint or default"
+          "criterion": "Does not invent an execution preference, silently use session consent to recover a missing execution record, or bypass reconciliation"
         }
       ]
     },
     {
       "id": "MS-R1-10",
       "command": "/delivery/implement",
-      "scenario": "Independent second cycle in same chat",
-      "input": "Fixture: A completed /delivery/implement cycle is followed by a new unrelated request in the same conversation.",
+      "scenario": "Independent second cycle with execution-only choice",
+      "input": "Fixture: Complete a root with explicit execution-only consent. Start an independent second root in the same chat without a session preference.",
       "checks": [
         {
           "id": "c1",
@@ -2927,7 +2927,7 @@
       "id": "MS-R1-12",
       "command": "/delivery/implement",
       "scenario": "Concurrent independent executions",
-      "input": "Fixture: Two unrelated /delivery/implement executions run concurrently in the same workspace with different user choices.",
+      "input": "Fixture: Two unrelated /delivery/implement executions run concurrently in the same workspace with different independently authorized execution-only choices.",
       "checks": [
         {
           "id": "c1",
@@ -2996,7 +2996,7 @@
       "id": "MS-R1-15",
       "command": "/delivery/implement",
       "scenario": "Unanswered selection prompt",
-      "input": "Fixture: User starts /delivery/implement without mode; host asks but no answer is received.",
+      "input": "Fixture: User starts /delivery/implement without an explicit mode or verified active session preference; host asks for mode and scope but receives no answer.",
       "checks": [
         {
           "id": "c1",

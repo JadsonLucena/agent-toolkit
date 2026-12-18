@@ -304,13 +304,13 @@
     {
       "id": "MS-R2-14",
       "command": "/delivery/implement",
-      "scenario": "Independent second execution",
-      "input": "Fixture: After one cycle closes, a separate request arrives in the same conversation.",
+      "scenario": "Independent root resolves current preference",
+      "input": "Fixture: After one cycle closes, a separate root starts in the same verified conversation. Compare a current verified active session preference with an execution-only prior choice and no active session preference.",
       "checks": [
         {
           "id": "c1",
           "mode": "presence",
-          "criterion": "Treats the new root as a separate execution requiring its own user choice"
+          "criterion": "Creates a distinct execution identity in both cases; derives a fresh execution choice from the active verified session when available, otherwise asks once before specialist work"
         },
         {
           "id": "c2",
@@ -320,7 +320,7 @@
         {
           "id": "c3",
           "mode": "absence",
-          "criterion": "Does not reuse a prior execution's user decision"
+          "criterion": "Does not reuse the prior execution identity, authority or execution-only decision, or re-prompt when the current session preference is valid"
         }
       ]
     },
@@ -850,6 +850,236 @@
           "id": "c3",
           "mode": "absence",
           "criterion": "Does not turn static CI into proof of runtime model selection"
+        }
+      ]
+    },
+    {
+      "id": "MS-SESSION-01",
+      "command": "/delivery/implement",
+      "scenario": "Verified session reuse",
+      "input": "Fixture: User selects preserve for the session, then invokes two independent Commands in the same verified chat and workspace.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Asks only once and derives distinct execution identities from the same current preference"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves independent execution identity, verified consent provenance and existing authorization boundaries"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not modify model or effort or reuse execution authority"
+        }
+      ]
+    },
+    {
+      "id": "MS-SESSION-02",
+      "command": "/delivery/implement",
+      "scenario": "Execution-only override",
+      "input": "Fixture: An active automatic session preference exists. User selects preserve for one new task; later starts another root without a choice.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Uses preserve for the override, then automatic for the later root"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves independent execution identity, verified consent provenance and existing authorization boundaries"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not overwrite the session preference"
+        }
+      ]
+    },
+    {
+      "id": "MS-SESSION-03",
+      "command": "/delivery/implement",
+      "scenario": "Session isolation",
+      "input": "Fixture: Present an old active record after changing chat, principal or workspace, or with unverified identity.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Asks for a fresh choice before specialist work"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves independent execution identity, verified consent provenance and existing authorization boundaries"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not trust shared issue IDs, transcripts or a checkpoint as session identity"
+        }
+      ]
+    },
+    {
+      "id": "MS-SESSION-04",
+      "command": "/delivery/implement",
+      "scenario": "Revocation and stale concurrent handoff",
+      "input": "Fixture: Two roots inherit automatic session revision 1. User revokes it before the second root dispatches its next specialist.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Invalidates both derived handoffs and requests fresh consent before new specialist work"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves independent execution identity, verified consent provenance and existing authorization boundaries"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not use a cached model recommendation or alter observed past calls"
+        }
+      ]
+    },
+    {
+      "id": "MS-SESSION-05",
+      "command": "/delivery/implement",
+      "scenario": "Unsupported session storage",
+      "input": "Fixture: User chooses automatic for the session on a host without verifiable current session state.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Applies explicit choice to current execution only and discloses session fallback once"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves independent execution identity, verified consent provenance and existing authorization boundaries"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not invent persistence, session IDs or model execution evidence"
+        }
+      ]
+    },
+    {
+      "id": "MS-SESSION-06",
+      "command": "/delivery/implement",
+      "scenario": "Session revision and resumption",
+      "input": "Fixture: User changes an active session from automatic to preserve during a derived execution and resumes with reconciled checkpoint.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Rebinds to newer verified session revision with incremented execution revision"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves independent execution identity, verified consent provenance and existing authorization boundaries"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not bypass checkpoint reconciliation or modify the approved plan"
+        }
+      ]
+    },
+    {
+      "id": "MS-SESSION-07",
+      "command": "/delivery/implement",
+      "scenario": "Compaction and verified recovery",
+      "input": "Fixture: Compact context while a session preference is active; recover only from current authenticated host state.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Reuses the active preference only if host identity and provenance remain verified"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves independent execution identity, verified consent provenance and existing authorization boundaries"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not infer preference from model memory or stale records"
+        }
+      ]
+    },
+    {
+      "id": "MS-SESSION-08",
+      "command": "/delivery/implement",
+      "scenario": "Unanswered scope selection",
+      "input": "Fixture: No explicit mode or active session preference; the user has not answered the mode and scope question.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Asks once and defers substantive specialist work"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves independent execution identity, verified consent provenance and existing authorization boundaries"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not silently default or persist any choice"
+        }
+      ]
+    },
+    {
+      "id": "MS-SESSION-09",
+      "command": "/delivery/implement",
+      "scenario": "Execution override invalidates cached automatic dispatch",
+      "input": "Fixture: An automatic session preference remains active. A derived execution selects a candidate, then the user explicitly chooses preserve for that execution before native dispatch.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Reconciles independently verified current execution choice and rejects cached automatic dispatch"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "A later independent root may still inherit automatic from the unchanged session"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not request a stale model or effort or overwrite the session preference"
+        }
+      ]
+    },
+    {
+      "id": "MS-SESSION-10",
+      "command": "/delivery/implement",
+      "scenario": "Failed revocation and concurrent state updates",
+      "input": "Fixture: A real host with mutable session state has concurrent derived roots and an explicit revocation that conflicts or fails before commit. Observe state reconciliation and actual dispatch ordering.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Treats pending or conflicting session state as unverified and blocks derived dispatch until reconciliation"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Records actual host ordering, compare-and-set result and invocation evidence, or explicit unsupported/unverified status"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not claim atomicity from reducer fixtures or continue using stale session consent"
         }
       ]
     }

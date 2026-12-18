@@ -5,7 +5,7 @@ capability tier and reasoning effort for a particular authorized task. It
 does **not** select, invoke, discover, switch, or rank actual models. The
 host remains the only authority on available models and effective settings.
 
-- `model_choice.py`: root/user decision, inheritance and resume.
+- `model_choice.py`: root/user decision, verified session preference, inheritance and resume.
 - `capability_profiles.json`: single reference table for all canonical
   engineering contexts, optional **sparse** Agent overrides and policy version.
 - `capability_policy.py`: pure deterministic recommendation calculation.
@@ -56,7 +56,9 @@ root = "/path/to/agent-toolkit"
 catalog = discover_canonical_agents(root)
 policy = load_reference_policy(root, catalog=catalog)
 
-# choice is an existing **verified active** execution handoff, not a new prompt.
+# choice is the verified current execution handoff, not a new prompt.
+# session_context is independently reconciled current host state for a
+# session-derived choice, or None for an independent execution-only choice.
 recommendation = resolve_profile(
     choice, context="requirements",
     task={
@@ -65,15 +67,18 @@ recommendation = resolve_profile(
     },
     policy=policy, agent="requirements-specifier",
     catalog=catalog, source_evidence_verified=True,
+    session_context=session_context,
 )
 # Output is a recommendation, never a model/effort override.
 ```
 
-A composite Command (or a directly invoked specialist) reuses the same
-`execution_id`, choice and revision across stages, but may **recalculate**
-the recommended profile when the task changes. No Delivery Coordinator,
-new prompt, new permission or change to the immutable Design Plan is needed.
-The resolver does not change the execution-choice schema or checkpoint persistence.
+A composite Command (or a directly invoked specialist) reuses its verified
+current execution choice across stages while valid, and may **recalculate**
+the recommended profile when the task changes. Reconcile changed or revoked
+consent through the canonical contract before continuing. No Delivery
+Coordinator, additional prompt for valid consent, new permission or change
+to the immutable Design Plan is needed. The resolver does not change the
+execution-choice schema or checkpoint persistence.
 
 ## Limits, verification and evolution
 
@@ -95,3 +100,26 @@ canonical artifact tree. Never silently infer a baseline for an unknown context.
 
 Do not inject the whole policy into every Agent's instructions. Retrieve the
 small applicable profile only when the authorized task needs a recommendation.
+
+## Optional chat-session preference
+
+The [canonical contract](../../contracts/execution-preference.md) defines the
+choice and scope. The caller supplies authenticated `session_context` with
+`session_ref`, `principal_ref`, `workspace_ref`, `verified` and current
+`preference` (null only for verified absence). `set_session_preference` and
+`revoke_session_preference` propose revisions; the host must commit them with
+compare-and-set and re-read current state before passing it to `begin`, or
+reconcile an authoritative complete ordered host decision stream as defined
+by the contract. A pending failed update or revocation prevents reuse: mark
+`session_context.verified` false until the latest decision is reconciled.
+The reducer does not persist, authenticate or install hooks. If explicit
+session scope cannot be retained, `begin` returns an execution-only choice
+with `session_scope_unavailable: true`; report this once. For a derived choice,
+pass current authenticated context to `inherit`, `resume`, `resolve_profile`,
+`resolve_native_model` and native dispatch. For Claude dispatch, independently
+retrieve the active `current_choice` and verify its provenance even for an
+execution-only choice; do not reuse a cached selection as current evidence.
+`refresh_session_choice` can
+rebind a still-active execution to a newer active revision; `change` accepts
+fresh explicit consent, including an execution-only override. Never treat an
+old cached context as authoritative or replay a prior session record.

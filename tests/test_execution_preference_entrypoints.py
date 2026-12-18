@@ -18,7 +18,8 @@ class ExecutionPreferenceEntrypointTests(unittest.TestCase):
                 source = path.read_text(encoding="utf-8")
                 section = source.split("## Invocation\n", 1)[1].split("\n## ", 1)[0]
                 self.assertEqual(section.count("contracts/execution-preference.md"), 1)
-                self.assertIn("without re-prompting", section)
+                self.assertIn("verified chat-session choice", section)
+                self.assertIn("without re-prompting while valid", section)
                 self.assertIn("does not authorize operations", section)
                 target = (path.parent / "../../../contracts/execution-preference.md").resolve()
                 self.assertTrue(target.is_file())
@@ -28,7 +29,10 @@ class ExecutionPreferenceEntrypointTests(unittest.TestCase):
         inventory = (ROOT / "docs/artifact-inventory.md").read_text(encoding="utf-8")
         architecture = (ROOT / "ARCHITECTURE.md").read_text(encoding="utf-8")
         self.assertIn("contracts/execution-preference.md", inventory)
-        self.assertIn("Execution-Scoped Model Preference", architecture)
+        self.assertIn("Execution and Session Model Preference", architecture)
+        self.assertIn("Execution and Session Model Selection Preference", architecture)
+        self.assertIn("verified active session preference", contract)
+        self.assertIn("entire chat session", contract)
         self.assertIn("preserve", contract)
         self.assertIn("automatic", contract)
         plugin = (ROOT / ".cursor-plugin/plugin.json").read_text(encoding="utf-8")
@@ -52,7 +56,7 @@ class ExecutionPreferenceEntrypointTests(unittest.TestCase):
         self.assertIn("digest", contract)
         self.assertNotIn("execution_preference", contract)
 
-    def test_evaluation_cases_cover_all_sixteen_pilot_scenarios(self):
+    def test_current_delivery_preference_rubrics_cover_root_and_recovery_scenarios(self):
         import json
         data = json.loads((ROOT / "evals/delivery/cases.json").read_text(encoding="utf-8"))
         ids = [item["id"] for item in data["cases"]]

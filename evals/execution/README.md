@@ -1,10 +1,14 @@
 # Execution capability recommendation evaluations
 
 [Capability Profiles](../../adapters/execution/README.md) calculate a
-**recommendation**, not a selected model. The 17 cases in [cases.json](cases.json)
-are portable behavior rubrics. A real host must invoke an already-authorized
-Command, inherit the execution choice and (only in automatic mode) consult the
-reference policy for the current task. No additional choice prompt is allowed.
+**recommendation**, not a selected model. The [cases.json](cases.json)
+catalog contains portable behavior rubrics. A real host must invoke an already-authorized
+Command, resolve the current execution choice through the
+[canonical contract](../../contracts/execution-preference.md), and (only in
+automatic mode) consult the reference policy for the current task. Reuse a
+verified active session preference for new roots and inherit valid execution
+choices without redundant prompts. Reconcile invalid or missing consent
+before specialist work.
 
 ## Structural CI (not runtime evidence)
 
@@ -56,3 +60,8 @@ is a deterministic reference implementation. Its Claude Code builder emits
 documented `Agent` call parameters but does not invoke the host. The
 isolated real-host pilot remains NOT_MEASURED until source-authenticated
 native Agent requests and execution observations exist.
+
+Session-scope cases exercise independent roots, explicit overrides, isolation,
+revocation and current provenance; use the host pilot in
+[Delivery host study](../delivery/execution-model-selection-host-study.md).
+Structural checks are not evidence of persistence or actual prompt counts.

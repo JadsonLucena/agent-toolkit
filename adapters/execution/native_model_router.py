@@ -10,7 +10,7 @@ from __future__ import annotations
 import re
 from copy import deepcopy
 
-from adapters.execution.model_choice import ChoiceError, validate_choice
+from adapters.execution.model_choice import ChoiceError, session_choice_current, validate_choice
 
 _TIERS = ("economy", "balanced", "advanced")
 _EFFORTS = ("low", "medium", "high")
@@ -68,6 +68,8 @@ def _result(state, reason, choice, recommendation=None, snapshot=None, **extra):
         "model_id": None, "delegate_alias": None,
         "reasoning_effort": None,
     }
+    if state == "SELECTED":
+        data["execution_choice"] = deepcopy(choice)
     data.update(extra)
     return data
 
@@ -143,7 +145,7 @@ def resolve_native_model(choice, recommendation, snapshot=None, *,
                          task_ref, host, workspace_ref, current_provider,
                          required_features=(), now, max_age_seconds,
                          consent_provenance_verified=False,
-                         snapshot_provenance_verified=False):
+                         snapshot_provenance_verified=False, session_context=None):
     """Select only if ALL verified boundaries agree; no host tool is called.
 
     Caller must authenticate source of choice and snapshot, not merely set flags.
@@ -168,6 +170,8 @@ def resolve_native_model(choice, recommendation, snapshot=None, *,
             or any(type(f) is not str or not _ALIAS.fullmatch(f)
                    for f in required_features)):
         raise RoutingError("invalid requested features")
+    if not session_choice_current(selected, session_context):
+        raise RoutingError("session preference requires reconciliation")
     if selected["model_selection"]["mode"] == "preserve":
         return _result("NO_OVERRIDE", "explicit_preserve", selected)
     if consent_provenance_verified is not True:

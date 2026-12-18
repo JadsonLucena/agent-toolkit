@@ -10,7 +10,7 @@ import re
 from copy import deepcopy
 from pathlib import Path
 
-from adapters.execution.model_choice import ChoiceError, validate_choice
+from adapters.execution.model_choice import ChoiceError, session_choice_current, validate_choice
 
 CONTEXTS = frozenset({
     "requirements", "design", "review", "implementation", "testing",
@@ -189,7 +189,8 @@ def _below(one: dict, other: dict) -> bool:
 def resolve_profile(choice: dict, *, context: str, policy: dict,
                     task: dict | None = None, agent: str | None = None,
                     catalog: dict[str, str] | None = None,
-                    source_evidence_verified: bool = False) -> dict:
+                    source_evidence_verified: bool = False,
+                    session_context: dict | None = None) -> dict:
     """Return a task recommendation, never actual host model/effort selection.
 
     source_evidence_verified is a caller assertion, not host authentication.
@@ -201,6 +202,8 @@ def resolve_profile(choice: dict, *, context: str, policy: dict,
         raise PolicyError("invalid execution choice") from exc
     if selected["model_selection"]["status"] != "active":
         raise PolicyError("execution choice is not active")
+    if not session_choice_current(selected, session_context):
+        raise PolicyError("session preference requires reconciliation")
     if type(context) is not str or context not in CONTEXTS:
         raise PolicyError("unknown canonical context")
     validated = validate_policy(policy, catalog=catalog)

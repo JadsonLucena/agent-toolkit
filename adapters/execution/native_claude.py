@@ -9,6 +9,7 @@ from __future__ import annotations
 import re
 
 from adapters.execution.native_model_router import RoutingError, validate_snapshot
+from adapters.execution.model_choice import ChoiceError, session_choice_current, validate_choice
 
 _VERSION = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)(?:[-+][\w.-]+)?$")
 _AGENT = re.compile(r"^[a-z][a-z0-9-]{0,63}(?::[a-z][a-z0-9-]{0,63})*$")
@@ -25,16 +26,41 @@ _MIN_EFFORT_VERSION = (2, 1, 292)
 
 def prepare_native_agent_request(selection, *, agent_name, allowed_subagents,
                                  current_snapshot, now, max_age_seconds,
-                                 snapshot_provenance_verified=False):
+                                 current_choice: dict, choice_provenance_verified: bool,
+                                 snapshot_provenance_verified=False, session_context=None):
     """Build only the official Agent call fragment, never a hosted tool call.
 
     `allowed_subagents` must come from verified host discovery, not
     self-reported Agent definitions or the Toolkit repository alone.
-    The authorized caller supplies actual prompt/description and invokes
-    the host-native Agent tool. No extra model-choice question occurs.
+    The caller supplies the independently authenticated latest execution choice,
+    current session state if derived, and actual prompt/description. The caller
+    must reconcile again at actual invocation; this builder cannot enforce host
+    atomicity or authenticate its inputs. No extra model-choice question occurs.
     """
     if type(selection) is not dict or selection.get("state") != "SELECTED":
         raise RoutingError("native request requires a qualified selection")
+    # Retrieve current choice independently of the cached selection.
+    if choice_provenance_verified is not True:
+        raise RoutingError("verified current execution choice required before dispatch")
+    try:
+        current = validate_choice(current_choice)
+        original = validate_choice(selection.get("execution_choice"))
+    except ChoiceError as exc:
+        raise RoutingError("invalid execution choice at dispatch") from exc
+    detail = current["model_selection"]
+    original_detail = original["model_selection"]
+    # Host application metadata is observational, not the user's decision.
+    decision_fields = set(detail) - {"host_application"}
+    if (detail["mode"] != "automatic" or detail["status"] != "active"
+            or current["execution_id"] != selection.get("execution_id")
+            or current["workspace_ref"] != selection.get("workspace_ref")
+            or detail["revision"] != selection.get("decision_revision")
+            or original["execution_id"] != current["execution_id"]
+            or original["workspace_ref"] != current["workspace_ref"]
+            or decision_fields != set(original_detail) - {"host_application"}
+            or any(detail[k] != original_detail[k] for k in decision_fields)
+            or not session_choice_current(current, session_context)):
+        raise RoutingError("execution choice requires reconciliation before dispatch")
     if selection.get("host") != "claude-code":
         raise RoutingError("not a Claude Code selection")
     if (not _valid_agent_name(agent_name)
