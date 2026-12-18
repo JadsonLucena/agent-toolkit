@@ -337,7 +337,9 @@ def reconcile(repo: Path, record: dict[str, Any], actual: set[str], prior: dict[
             require(bool(refs) and refs <= current_refs, "finding resolution lacks current source evidence")
             if material and kind == "finding" and isinstance(item, dict):
                 location = item.get("location")
-                anchor = location.rsplit(":", 1)[0] if text(location) and ":" in location else item.get("path")
+                anchor = item.get("file")
+                if not text(anchor):
+                    anchor = location.rsplit(":", 1)[0] if text(location) and ":" in location else item.get("path")
                 require(text(anchor) and anchor in refs,
                         "material finding resolution must revisit its original source anchor")
             require(not (key in current_items and current_items[key][1]),

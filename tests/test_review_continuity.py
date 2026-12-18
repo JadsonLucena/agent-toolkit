@@ -203,6 +203,19 @@ class ReviewContinuityTests(unittest.TestCase):
         with self.assertRaisesRegex(ContinuityError, "current source evidence"):
             self.check(rec, frozen)
 
+    def test_canonical_finding_file_and_line_allow_resolution_only_at_original_source(self):
+        blocker = self.failing_prior()
+        blocker.pop("location")
+        blocker.update(file="b.py", line=1)
+        rec, frozen = self.current()
+        disposition = {"disposition": "verified-resolved", "rationale": "fixed at original source",
+                       "source_refs": ["c.py"]}
+        rec["continuity"]["finding_reconciliation"] = {"finding:F1": disposition}
+        with self.assertRaisesRegex(ContinuityError, "original source anchor"):
+            self.check(rec, frozen)
+        disposition["source_refs"] = ["b.py"]
+        self.assertEqual(set(rec["changed_files"]), self.check(rec, frozen))
+
     def test_reverted_file_is_still_in_current_investigation(self):
         h4 = self.commit({"b.py": "b=0"})
         rec, frozen = self.current(head=h4)
