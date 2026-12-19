@@ -78,8 +78,10 @@ If the number of genuine concerns exceeds the profile's specialist cap,
 require a Lead-supplied evidence-based **rank and rationale per concern**.
 The list order alone is not a risk ranking; omit the lower-priority lenses
 with their rank/reason recorded in `n_justification`. Do not fabricate
-distinct concerns or automatic severity scores. The Lead still reviews the
-complete changed-file set and affected dependents.
+distinct concerns or automatic severity scores. The Lead still establishes
+complete coverage of the full changed-file set and affected dependents under
+Review Continuity in `contexts/review/rules/code-review.md`; specialists receive
+both the full verdict identity and current required investigation scope.
 
 Record each omission and why it was not relevant. R3 with a runtime that has
 no isolated verifier may use the lead's documented native falsification pass,

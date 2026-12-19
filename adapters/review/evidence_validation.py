@@ -8,11 +8,14 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import os
+import stat
 from pathlib import Path
 from typing import Any
 
 from git_scope import GitScopeError, git_inventory
 from execution_evidence import ExecutionEvidenceError, validate_execution, validate_finding_integrity
+from continuity import ContinuityError, plan as continuity_plan, reconcile, basis, digest
 
 MAX_EVIDENCE_BYTES = 4 * 1024 * 1024
 
@@ -23,14 +26,19 @@ class EvidenceError(Exception):
 
 def read_json(path: Path) -> dict[str, Any]:
     try:
-        if path.stat().st_size > MAX_EVIDENCE_BYTES:
-            raise EvidenceError("review evidence/context exceeds size limit")
-        with path.open("rb") as stream:
+        # Open one bounded regular-file snapshot. POSIX flags prevent blocking
+        # on a substituted FIFO or following an untrusted final symlink.
+        flags = os.O_RDONLY | getattr(os, "O_NONBLOCK", 0) | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_BINARY", 0)
+        fd = os.open(path, flags)
+        with os.fdopen(fd, "rb") as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_EVIDENCE_BYTES:
+                raise EvidenceError("review evidence/context is not a bounded regular file")
             payload = stream.read(MAX_EVIDENCE_BYTES + 1)
         if len(payload) > MAX_EVIDENCE_BYTES:
             raise EvidenceError("review evidence/context exceeds size limit")
         value = json.loads(payload.decode("utf-8"))
-    except (OSError, UnicodeError, ValueError) as exc:
+    except (OSError, UnicodeError, ValueError, RecursionError) as exc:
         raise EvidenceError("cannot read review evidence/context JSON") from exc
     if not isinstance(value, dict):
         raise EvidenceError("review evidence/context must be a JSON object")
@@ -110,6 +118,33 @@ def validate_evidence(
     unreviewed = review_paths(evidence.get("unreviewed_files"), "review.unreviewed_files")
     if not reviewed <= expected or not unreviewed <= expected:
         raise EvidenceError("reviewer declared out-of-scope files")
+    covered = reviewed
+    source_basis = context.get("source_basis_sha256")
+    frozen = context.get("continuity_plan")
+    prior = context.get("prior_evidence")
+    if source_basis is not None:
+        evidence = dict(evidence)
+        for field, value in (("repository", context["evidence_repository"]),
+                             ("source_basis_sha256", source_basis)):
+            if field in evidence and evidence[field] != value:
+                raise EvidenceError(f"review evidence mismatches frozen {field}")
+            evidence[field] = value
+    elif any(field in evidence for field in ("reuse_basis", "source_basis_sha256", "continuity")):
+        raise EvidenceError("cross-round continuity is not verified; full current review required")
+    try:
+        if frozen is not None:
+            actual_plan = continuity_plan(repo, target=context["target"], actual=expected,
+                repository=context["evidence_repository"], profile=context["review_profile"],
+                source_sha256=source_basis, prior=prior, prior_sha256=frozen["prior_evidence_ref"])
+            if actual_plan != frozen:
+                raise ContinuityError("frozen continuity plan no longer matches Git")
+            covered = reconcile(repo, evidence, expected, prior, frozen, source_basis)
+        elif "continuity" in evidence:
+            raise ContinuityError("cross-round continuity is not verified; full current review required")
+        elif "reuse_basis" in evidence:
+            basis(evidence, expected, repo)
+    except (ContinuityError, KeyError, TypeError) as exc:
+        raise EvidenceError(str(exc)) from exc
     profile = context.get("review_profile", "advisory")
     if profile not in ("advisory", "gate"):
         raise EvidenceError("unknown review profile")
@@ -166,7 +201,7 @@ def validate_evidence(
     if verdict == "PASS":
         if context["target"].get("workspace_multiple_versions"):
             raise EvidenceError("PASS cannot establish coverage of distinct staged/worktree versions")
-        if (evidence.get("coverage_status") != "complete" or reviewed != expected
+        if (evidence.get("coverage_status") != "complete" or covered != expected
                 or unreviewed or blockers or material_questions):
             raise EvidenceError("reviewer claimed PASS without complete native review evidence/coverage")
     if verdict == "INCOMPLETE" and blockers:
@@ -210,6 +245,7 @@ def validate_evidence(
         "review_profile": profile,
         "review_label": f"{verdict} (advisory)" if profile == "advisory" else verdict,
         "review_evidence": evidence, "native_full_scope": sorted(expected),
+        "review_evidence_sha256": digest(evidence),
         "pre_pr_review_independence_verified": False,
         "note": "A separate protected PR gate verifies signed reviewer identity and independence.",
     }

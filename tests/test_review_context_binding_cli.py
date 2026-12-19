@@ -97,6 +97,66 @@ class CrossProcessReviewBindingTests(unittest.TestCase):
         self.assertEqual("PASS", outcome["review_status"])
         self.assertEqual(trusted_receipt, outcome["review_evidence"]["context_sha256"])
 
+    def test_reference_runner_rejects_unverified_continuity_even_with_full_path_claim(self):
+        context, receipt = self.prepare()
+        self.assertFalse(context["continuity_supported"])
+        self.evidence(context)
+        evidence = json.loads(self.evidence_file.read_text())
+        evidence["continuity"] = {
+            "prior_evidence_refs": ["untrusted-record"],
+            "reused_files": context["changed_files"],
+        }
+        self.evidence_file.write_text(json.dumps(evidence), encoding="utf-8")
+        result = self.validate(receipt)
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("full current review required", result.stdout + result.stderr)
+
+    def test_trusted_prior_receipt_enables_cumulative_review_across_processes(self):
+        source = "a" * 64
+        def prepare(head, *extra):
+            result = self.call("--no-ocr", "--no-security-audit", "--from", self.base, "--to", head,
+                *NATIVE_FLAGS, "--risk-profile", "R3", "--concern", "security", "--prepare-only",
+                "--out", str(self.context_file), "--source-basis-sha256", source, *extra)
+            self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+            return json.loads(self.context_file.read_text()), json.loads(result.stdout)["context_sha256"]
+        context, receipt = prepare(self.head)
+        self.evidence(context)
+        prior = json.loads(self.evidence_file.read_text())
+        prior["reuse_basis"] = {"service.py": {"dependencies": ["service.py"], "rationale": "source inspected"}}
+        self.evidence_file.write_text(json.dumps(prior))
+        first = self.validate(receipt)
+        self.assertEqual(0, first.returncode, first.stdout + first.stderr)
+        first = json.loads(first.stdout)
+        prior_file = self.home / "prior.json"
+        prior_file.write_text(json.dumps(first["review_evidence"]))
+        (self.repo / "extra.py").write_text("extra = 1\n")
+        git(self.repo, "add", "extra.py")
+        git(self.repo, "commit", "-qm", "next round")
+        head = git(self.repo, "rev-parse", "HEAD")
+        args = ("--prior-evidence", str(prior_file), "--expected-prior-sha256", first["review_evidence_sha256"])
+        context, receipt = prepare(head, *args)
+        self.assertTrue(context["continuity_supported"])
+        self.assertEqual(["extra.py"], context["review_required_files"])
+        self.evidence(context)
+        current = json.loads(self.evidence_file.read_text())
+        frozen = context["continuity_plan"]
+        current["reviewed_files"] = ["extra.py"]
+        current["reuse_basis"] = {"service.py": {"dependencies": ["service.py", "extra.py"],
+                                                 "rationale": "source and new interaction inspected"}}
+        current["continuity"] = {"prior_evidence_refs": [first["review_evidence_sha256"]],
+            "investigation_target": frozen["investigation_target"], "reused_files": ["service.py"],
+            "reused_obligations": {"service.py": {"rationale": "new source interaction checked",
+                                                   "source_refs": ["extra.py"]}},
+            "invalidated_evidence": {}, "finding_reconciliation": {}}
+        self.evidence_file.write_text(json.dumps(current))
+        result = self.validate(receipt)
+        self.assertEqual(0, result.returncode, result.stdout + result.stderr)
+        self.assertEqual("PASS", json.loads(result.stdout)["review_status"])
+        prior_file.write_text(json.dumps({**first["review_evidence"], "review_id": "tampered"}))
+        fallback, _ = prepare(head, *args)
+        self.assertFalse(fallback["continuity_supported"])
+        self.assertEqual(["extra.py", "service.py"], fallback["review_required_files"])
+
     def test_contradictory_pass_and_omitted_candidate_are_rejected(self):
         context, receipt = self.prepare()
         self.evidence(context)

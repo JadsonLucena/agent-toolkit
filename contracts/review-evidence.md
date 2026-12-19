@@ -76,10 +76,10 @@ Lead-confirmed blocker requires FAIL. No private reasoning transcript is require
 
 Record the original changed-file inventory separately from selection and execution:
 
-* `changed_files` — all known changed paths and statuses;
-* `reviewed_files` — files independently examined, with relevant inspected cross-file dependencies;
+* `changed_files` — all known changed paths and statuses for the full verdict target;
+* `reviewed_files` — files actually examined in the current execution, with relevant inspected cross-file dependencies; never label reused coverage as newly inspected;
 * `excluded_files` — excluded paths with explicit reason and whether any critical unreviewed surface remains;
-* `unreviewed_files` — selected or otherwise required files that were not examined, with reason;
+* `unreviewed_files` — selected or otherwise required files without current inspection or validated reused coverage, with reason;
 * `coverage_status` — `complete`, `partial`, or `unknown`.
 * `documentation_assessment` — additive, portable record with `status`
   (`checked`, `not-applicable`, `blocked`), inspected documentation/code
@@ -90,6 +90,20 @@ Record the original changed-file inventory separately from selection and executi
   Git-gate override and does not retroactively invalidate legacy evidence.
 
 A completed tool run does not imply complete coverage. Partial or unknown required coverage cannot support a clean pre-PR gate. Excluded files must not be silently subtracted from the denominator.
+
+### Continuity evidence for cumulative review
+
+The final `target`, `changed_files` and `review_status` always refer to the complete requested change, never merely the correction delta. A full current review needs no reuse record. When prior evidence contributes coverage, include a `continuity` record (portable semantic representation):
+
+* `investigation_target` identifies the actual current delta endpoints or stable snapshots, together with the relevant inspected dependencies and invalidated or previously uncovered scope. It does not replace the verdict target.
+* `prior_evidence_refs` identify the retrievable attributable original records, original repository/target, review profile, source versions and trusted provenance/attestation where required. A reference or digest without retrieval and verification is insufficient.
+* `reused_files` and `reused_obligations` identify the actual retained coverage/conclusions, their prior evidence references, exact source and dependency/assumption identities, current applicability evidence and Lead reconciliation rationale. Unchanged file content alone is insufficient; no reuse credit for a self-declared union of paths. A partially supported file remains an investigation obligation until all material concerns are covered.
+* `invalidated_evidence` identifies affected or uncertain prior conclusions and the current reinspection/disposition or unresolved gap. Preserve original records; do not rewrite their target or present unexecuted prior checks as current checks.
+* `finding_reconciliation` preserves stable prior finding/unknown identities and the evidence-backed current disposition (open, verified resolved, refuted or superseded with rationale). Open confirmed blockers remain FAIL; material unknowns without blockers remain INCOMPLETE. Retain applicable acceptance, documentation and material investigation evidence and their invalidations.
+
+For PASS, the Lead reconciles actual full Git inventory, current inspection, verified reused coverage, cross-round interactions, cumulative risk, current team/verifier obligations and every material finding or unknown. The host consuming cumulative coverage must validate the original records, trust path, exact targets, actual current inspected scope and reconciliation; a digest, signature, list of IDs or path union alone is not sufficient. Gate reuse additionally requires protected, independently attested compatible evidence and final independent attestation for the exact final target. Completion of the current delta investigation cannot replace the single cumulative verdict. If continuity cannot be verified, require full current investigation or report incomplete coverage under normal verdict precedence.
+
+The reference implementation uses a single immediate prior record per round (a chain may span many rounds), `source_basis_sha256` for the trusted current authority/policy/environment inputs, and `reuse_basis` keyed by supported covered path with `dependencies` (actual pinned repository paths including the path itself) and `rationale` describing inspected source/assumptions. Only record a complete dependency basis when established, including actual source refs from supported material investigations; otherwise omit that path and reinspect it later. Carry the prior dependency basis for every reused path into the new record, without narrowing it. Include all current local applicability source paths and newly inspected related material dependency paths in that basis; if their identity cannot be established, do not reuse the path. Unqualified local investigation references inherit the current reviewed head; explicitly qualified references (`revision`, or an explicit SHA qualifier) must match that head and repository to count as current inspection. Historical or external references remain evidence for their own revision only, never current coverage or resolution. `continuity.prior_evidence_refs` contains the canonical SHA-256 of the validated record, `investigation_target` contains exact `from_sha`, `to_sha` and `delta_files`, `reused_files` is disjoint from actual `reviewed_files`, `reused_obligations` maps reused paths to current applicability rationale and actual current inspected `source_refs`, `invalidated_evidence` maps invalidated prior paths to dispositions, and `finding_reconciliation` maps stable finding/question IDs (or exact prior payload digests) to `disposition`, `rationale`, and actual current `source_refs` for resolution. Supersession includes a current successor identity. Keep the original record and independent receipt outside the reviewed repository via the existing trusted evidence handoff. A digest calculated from an untrusted file at recovery is not a trusted receipt. The deterministic adapter does not infer dependency completeness, source truth or reviewer independence; the Lead and protected host retain those obligations. Committed linear ranges only in the reference implementation; unsupported workspace/rebase/merge history uses a full investigation.
 
 ## Optional Specification Conformance Evidence
 
@@ -171,7 +185,8 @@ A runtime that enforces Git's pre-PR gate may serialize the neutral review seman
 * `target: {base_sha, head_sha}` — full resolved Git commit identities for the reviewed PR diff;
 * `review_profile: gate`, `review_status: PASS`, `coverage_status: complete`, `reviewer` — explicitly gate-scoped, separately executed reviewer/session identity;
 * `reviewer_independent: true` — explicit runtime-attested independence from the implementation session;
-* `changed_files` and `reviewed_files` — arrays of paths or `{path, ...}` objects; the adapter independently compares them with the exact Git diff;
+* `changed_files` and `reviewed_files` — arrays of paths or `{path, ...}` objects with the meanings in Coverage; the adapter independently compares the full verdict inventory with the exact Git diff;
+* for cumulative coverage, signed `continuity`, `reuse_basis` and `source_basis_sha256` have the semantics in Continuity evidence for cumulative review; the protected adapter verifies original prior records and independently reconciles actual current inspection with eligible reused coverage. Additional delta/dependency source inspections are current investigations, not extra changed-file coverage;
 * `unreviewed_files`, `blocking_findings`, and `unresolved_questions` — empty arrays for a clean pre-creation gate;
 * `limitations` — if present, must be resolved according to applicable policy, not silently ignored;
 * the mandatory execution and investigation fields above, included in the signed bytes. A signature authenticates the record, not the truth of its risk classification or inspection; the trusted reviewer must corroborate them.
@@ -184,7 +199,7 @@ Git's pull-request owner may treat review evidence as satisfying the **pre-publi
 
 1. `review_profile=advisory` was explicitly frozen before the review (not missing, legacy, or retrospectively promoted to `gate`), and the review was performed with `review_status=PASS`;
 2. its target matches the final intended PR head and base/change scope;
-3. the coverage status is `complete`, required paths were examined, and material exclusions are justified;
+3. the coverage status is `complete`, required paths were examined or covered by validated continuity evidence, and material exclusions are justified;
 4. blockers and **material** high-impact uncertainty are resolved; explicitly nonmaterial questions may remain visible with `material: false`;
 5. no subsequent change invalidated the review;
 6. the mandatory Review Execution Evidence and Material Investigation Evidence are present, current and consistent with the frozen target, risk, team policy and actual runtime observations. Neither a PR description nor a bare PASS qualifies. Legacy records lacking these facts require fresh review for publication.
@@ -196,6 +211,8 @@ Git's pull-request owner may treat review evidence as satisfying a **gate claim*
 3. the attestation is the one that path defines. SSHSIG is the GitHub adapter's attestation, not this contract's.
 
 A signed gate attestation is not required for ready. When no external enforcement path is configured, gate evidence is `not-applicable`.
+
+A cumulative record that contains `continuity` is eligible only when the trusted host validates the provenance and reconciliation described above. The reference Python runner can consume a retrieved previous record and a separately retained validation receipt; the protected GitHub gate additionally verifies original signed prior PASS records from its protected registry, with exact targets and current source-basis identity. Missing or incompatible provenance requires full current investigation; the gate does not reuse partial or advisory records. These checks are not a second verdict and do not authenticate source observations by themselves.
 
 Project tests and lint are **separate** required pre-PR checks when applicable; a review result cannot substitute for their observed results. Missing, failed, blocked, or stale required checks cannot be called passed. Repository policy may demand additional controls. The review result is not itself authorization to create a PR; that permission belongs to the explicit Git command.
 

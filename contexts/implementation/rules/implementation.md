@@ -52,7 +52,7 @@ Consume the shared Design Plan's recovered or established acceptance/completion 
 ## Verification and Feedback
 
 * Use supported tests and `contracts/test-basis.md`/`contracts/test-evidence.md` when supplied; scenarios remain semantic, not necessarily identical to test identifiers. Respect canonical `contexts/testing/rules/testing.md` as a quality reference without taking ownership of Testing's separate workflow.
-* Execute applicable project verification after each completed intention: fast targeted checks first, then required integrated checks. Record exact commands, result, tested revision and why applicable checks were not run.
+* Execute applicable project verification after each completed intention: fast targeted checks first, then required integrated checks. Apply the incremental scope in `contexts/git/rules/git.md` to tests, lint, build and other checks across the current unreconciled change and affected dependencies. Broaden when impact is uncertain or repository policy requires it; do not repeat the full pipeline by default. Record exact commands, actual scope, result, tested revision and why applicable checks were not run. Reuse only current equivalent evidence. Full pre-publication verification remains a separate Git obligation.
 * A failing check is evidence to diagnose, not permission to rewrite expected business behavior. Repetition requires new evidence or a changed hypothesis. Stop when an attempt is unproductive, unsafe or out of authorized scope.
 * A passing local check does not imply Code Review, deployment, acceptance, or measured outcomes. Review remains read-only and separately owned.
 

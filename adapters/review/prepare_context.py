@@ -15,6 +15,22 @@ from pathlib import Path
 from typing import Any
 
 from git_scope import git_inventory, GitScopeError
+from continuity import ContinuityError, plan as continuity_plan, sha256
+from evidence_validation import EvidenceError, read_json
+
+
+def add_continuity_arguments(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("--prior-evidence", type=Path, help="retrievable prior validated Review record")
+    parser.add_argument("--expected-prior-sha256", help="prior validation receipt from trusted host state")
+    parser.add_argument("--source-basis-sha256", help="trusted current authority/policy/environment basis digest")
+    parser.add_argument("--evidence-repository", help="verified portable repository identity; defaults to local root")
+
+
+def continuity_arguments(args: argparse.Namespace) -> dict[str, Any]:
+    return {"prior_evidence_path": args.prior_evidence,
+            "expected_prior_sha256": args.expected_prior_sha256,
+            "source_basis_sha256": args.source_basis_sha256,
+            "evidence_repository": args.evidence_repository}
 
 
 def ocr_adapter(**kwargs: Any) -> dict[str, Any]:
@@ -41,6 +57,10 @@ def prepare_context(
     security_audit_root: Path | None = None,
     security_concerns: list[str] | None = None,
     security_topics: list[str] | None = None,
+    prior_evidence_path: Path | None = None,
+    expected_prior_sha256: str | None = None,
+    source_basis_sha256: str | None = None,
+    evidence_repository: str | None = None,
 ) -> dict[str, Any]:
     """Freeze Git scope independently of optional helpers and platform APIs."""
     if review_profile not in ("advisory", "gate"):
@@ -60,6 +80,22 @@ def prepare_context(
         repo=repo, timeout=timeout, from_ref=base, to_ref=head,
         commit_ref=commit, base_branch=base_branch,
     )
+    repository_identity = evidence_repository or str(repo)
+    if source_basis_sha256 is not None and not sha256(source_basis_sha256):
+        raise ValueError("invalid source-basis SHA-256")
+    prior, continuity = None, None
+    if prior_evidence_path is not None or expected_prior_sha256 is not None:
+        try:
+            if prior_evidence_path is None or not expected_prior_sha256:
+                raise ContinuityError("prior record and trusted receipt must both be available")
+            prior = read_json(prior_evidence_path)
+            continuity = continuity_plan(repo, target=inventory["target"],
+                actual=set(inventory["changed_files"]), repository=repository_identity,
+                profile=review_profile, source_sha256=source_basis_sha256,
+                prior=prior, prior_sha256=expected_prior_sha256)
+        except (ContinuityError, EvidenceError, OSError, ValueError) as exc:
+            inventory["warnings"].append(f"Review continuity unavailable; full current review required: {exc}")
+            prior, continuity = None, None
     if allow_ocr:
         helper = ocr_adapter(
             repo=repo, from_ref=base or base_branch,
@@ -116,7 +152,12 @@ def prepare_context(
                   "commit_ref": commit, "base_branch": base_branch},
         "target": inventory["target"], "mode": inventory["mode"],
         "changed_files": inventory["changed_files"],
-        "review_required_files": inventory["changed_files"],
+        "review_required_files": continuity["required_files"] if continuity else inventory["changed_files"],
+        "continuity_supported": continuity is not None,
+        "continuity_plan": continuity,
+        "prior_evidence": prior,
+        "source_basis_sha256": source_basis_sha256,
+        "evidence_repository": repository_identity,
         "helper_excluded_requires_native_review": excluded,
         "warnings": inventory.get("warnings", []),
         "output_language": output_language,
@@ -146,6 +187,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--timeout", type=int, default=30)
     ap.add_argument("--output-language")
     ap.add_argument("--review-profile", choices=("advisory", "gate"), default="advisory")
+    add_continuity_arguments(ap)
     args = ap.parse_args(argv)
     try:
         payload = prepare_context(
@@ -156,6 +198,7 @@ def main(argv: list[str] | None = None) -> int:
             allow_security_audit=not args.no_security_audit,
             security_audit_root=args.security_audit_root,
             security_topics=args.security_topic,
+            **continuity_arguments(args),
         )
     except (GitScopeError, ValueError, OSError) as exc:
         print(json.dumps({"kind": "review-context", "status": "blocked",

@@ -25,6 +25,7 @@ from typing import Any, Callable
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "review"))
 from execution_evidence import ExecutionEvidenceError, validate_execution
 from git_scope import GitScopeError, reject_unsafe_index
+from continuity import ContinuityError, digest, plan as continuity_plan, reconcile, basis, sha256
 
 REQUIRED_CHECKS = {"lint", "tests"}
 MAX_EVIDENCE_BYTES = 2_000_000
@@ -132,6 +133,11 @@ def paths(items: Any, field: str) -> set[str]:
 
 
 def read_checks(document: dict[str, Any]) -> dict[str, list[str]]:
+    """Read the trusted full-pipeline commands, including any applicable build.
+
+    Lint and tests are the adapter minimum; the protected policy supplies all
+    additional project obligations. Command names cannot prove semantic scope.
+    """
     checks = document.get("checks")
     if not isinstance(checks, dict) or not REQUIRED_CHECKS <= checks.keys():
         raise GateError("trusted project checks must provide lint and tests")
@@ -215,6 +221,8 @@ def verify_signature(
 def verify_evidence(
     evidence: dict[str, Any], *, base: str, head: str, actual: set[str],
     repository: str, reviewers: list[str], repo: Path,
+    source_basis_sha256: str | None = None,
+    prior_loader: Callable[[str], dict[str, Any]] | None = None,
 ) -> str:
     target = evidence.get("target")
     if not isinstance(target, dict):
@@ -240,7 +248,24 @@ def verify_evidence(
         raise GateError("reviewer is also a change author")
     recorded = paths(evidence.get("changed_files"), "changed_files")
     reviewed = paths(evidence.get("reviewed_files"), "reviewed_files")
-    if recorded != actual or not actual <= reviewed:
+    covered = reviewed
+    try:
+        if "continuity" in evidence:
+            continuity = evidence["continuity"]
+            refs = continuity.get("prior_evidence_refs") if isinstance(continuity, dict) else None
+            if prior_loader is None or not isinstance(refs, list) or len(refs) != 1 or not sha256(refs[0]):
+                raise ContinuityError("cross-round continuity is not verified; full current review required")
+            prior = prior_loader(refs[0])
+            frozen = continuity_plan(repo, target=target, actual=actual, repository=repository,
+                profile="gate", source_sha256=source_basis_sha256, prior=prior, prior_sha256=refs[0])
+            covered = reconcile(repo, evidence, actual, prior, frozen, source_basis_sha256)
+        elif "reuse_basis" in evidence:
+            if not sha256(source_basis_sha256) or evidence.get("source_basis_sha256") != source_basis_sha256:
+                raise ContinuityError("reuse basis is not bound to protected source authority")
+            basis(evidence, actual, repo)
+    except (ContinuityError, KeyError, TypeError) as exc:
+        raise GateError(str(exc)) from exc
+    if recorded != actual or not actual <= covered:
         raise GateError("review inventory or reviewed-file coverage does not match actual PR diff")
     for field in ("unreviewed_files", "blocking_findings"):
         if evidence.get(field) != []:
@@ -356,6 +381,48 @@ def run_checks(state: dict[str, Any], timeout: int) -> list[str]:
     return completed
 
 
+def protected_prior_loader(policy: dict[str, Any], repo: Path) -> Callable[[str], dict[str, Any]]:
+    """Resolve original signed prior records from protected host state, not the patch."""
+    registry = policy.get("continuity_records", {})
+    source_basis = policy.get("source_basis_sha256")
+    active: set[str] = set()
+    def load(ref: str) -> dict[str, Any]:
+        if not sha256(ref) or not isinstance(registry, dict) or ref not in registry:
+            raise GateError("cross-round continuity is not verified; full current review required")
+        if ref in active or len(active) >= 16:
+            raise GateError("cyclic or excessive Review evidence chain; full current review required")
+        entry = registry[ref]
+        if (not isinstance(entry, dict) or not all(isinstance(entry.get(k), str)
+                and Path(entry[k]).is_absolute() for k in ("evidence", "signature"))):
+            raise GateError("invalid protected prior record reference")
+        active.add(ref)
+        try:
+            payload = read_bytes(external_path(Path(entry["evidence"]), repo, "prior evidence"))
+            signature = read_bytes(external_path(Path(entry["signature"]), repo, "prior signature"))
+            record = parse_json(payload)
+            if digest(record) != ref:
+                raise GateError("protected prior evidence receipt mismatch")
+            reviewer = record.get("reviewer")
+            if not isinstance(reviewer, str) or reviewer not in policy["reviewers"]:
+                raise GateError("prior reviewer is not approved by trusted policy")
+            verify_signature(payload, signature, reviewer, policy["allowed_signers_file"], repo)
+            target = record.get("target")
+            if not isinstance(target, dict):
+                raise GateError("prior review target missing")
+            base, head = target.get("base_sha"), target.get("head_sha")
+            if not all(isinstance(x, str) and re.fullmatch(r"[0-9a-f]{40}", x) for x in (base, head)):
+                raise GateError("prior review requires exact commit identities")
+            verify_evidence(record, base=base, head=head, actual=changed_paths(repo, base, head),
+                repository=policy["github_repository"], reviewers=policy["reviewers"], repo=repo,
+                source_basis_sha256=source_basis, prior_loader=load)
+            return record
+        except ContinuityError as exc:
+            raise GateError(str(exc)) from exc
+        finally:
+            active.remove(ref)
+    return load
+
+
 def _prepare_guard(
     repo: Path, base_ref: str, head_ref: str, evidence_path: Path,
     signature_path: Path, trust_policy_path: Path,
@@ -369,10 +436,14 @@ def _prepare_guard(
     evidence_bytes = read_bytes(evidence_path)
     signature_bytes = read_bytes(signature_path)
     evidence = parse_json(evidence_bytes)
-    reviewer = verify_evidence(
-        evidence, base=base, head=head, actual=actual,
-        repository=policy["github_repository"], reviewers=policy["reviewers"], repo=repo,
-    )
+    def verify_record() -> str:
+        return verify_evidence(
+            evidence, base=base, head=head, actual=actual,
+            repository=policy["github_repository"], reviewers=policy["reviewers"], repo=repo,
+            source_basis_sha256=policy.get("source_basis_sha256"),
+            prior_loader=protected_prior_loader(policy, repo),
+        )
+    reviewer = verify_record()
     verify_signature(evidence_bytes, signature_bytes, reviewer, policy["allowed_signers_file"], repo)
     completed = run_checks(state, timeout)
     def revalidate() -> None:
@@ -384,6 +455,7 @@ def _prepare_guard(
         # Unchanged bytes do not prove current signer authorization: OpenSSH
         # valid-before may expire during checks or trusted host callbacks.
         verify_signature(evidence_bytes, signature_bytes, reviewer, policy["allowed_signers_file"], repo)
+        verify_record()  # Revalidate the protected prior chain, including signer expiry.
 
     revalidate()
     receipt = {

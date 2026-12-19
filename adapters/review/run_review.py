@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from bounded_process import OutputLimitError, capture
-from prepare_context import prepare_context
+from prepare_context import prepare_context, add_continuity_arguments, continuity_arguments
 from git_scope import GitScopeError, git_inventory
 from team_orchestration import TeamPlanningError, freeze, CONCERN_CHOICES
 from evidence_validation import (
@@ -89,6 +89,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--output-language", help="human report language, e.g. pt-BR")
     ap.add_argument("--review-profile", choices=("advisory", "gate"), default="advisory",
                     help="advisory (default) cannot satisfy the protected pre-PR gate")
+    add_continuity_arguments(ap)
     phase = ap.add_mutually_exclusive_group()
     phase.add_argument("--prepare-only", action="store_true",
                        help="prepare frozen scope for host-native agent reviewer")
@@ -114,6 +115,8 @@ def main(argv: list[str] | None = None) -> int:
         ap.error("--validate-evidence requires --context without --out/reviewer command")
     if args.validate_evidence and not args.expected_context_sha256:
         ap.error("--validate-evidence requires --expected-context-sha256 from trusted preparation")
+    if args.validate_evidence and any(continuity_arguments(args).values()):
+        ap.error("continuity inputs are frozen during preparation, not validation")
     if args.expected_context_sha256 and not args.validate_evidence:
         ap.error("--expected-context-sha256 is only valid with --validate-evidence")
     if not args.prepare_only and not args.validate_evidence and not command:
@@ -147,6 +150,7 @@ def main(argv: list[str] | None = None) -> int:
                 security_audit_root=args.security_audit_root,
                 security_concerns=args.concern,
                 security_topics=args.security_topic,
+                **continuity_arguments(args),
             )
             context["preparation_adapter"] = "python-reference"
             context["review_risk_profile"] = args.risk_profile

@@ -122,7 +122,9 @@ class DeliveryContextTests(unittest.TestCase):
 
     def test_review_publication_and_draft_gates_survive(self):
         skill = doc(SKILL)
-        for marker in ("authorized tests/lint", "review-change/SKILL.md",
+        for marker in ("collect missing authorized checks", "including applicable build",
+                       "contexts/git/rules/git.md", "affected scope for intermediate rounds",
+                       "full applicable pipeline for PR readiness/publication", "review-change/SKILL.md",
                        "contracts/review-evidence.md", "exact final head/base and full diff",
                        "stop before any PR-purpose push", "before remote PR creation (including Draft)",
                        "pr-prepared", "pr-created", "post-PR checks"):
