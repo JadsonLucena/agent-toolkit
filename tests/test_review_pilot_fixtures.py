@@ -27,7 +27,7 @@ class ReviewPilotFixturesTests(unittest.TestCase):
             self.assertIn(case_id, {case["id"] for case in catalog["cases"]})
             groups.setdefault(case_id.rsplit("-", 1)[0], set()).add(fixture["polarity"])
             self.assertIn(fixture["polarity"], {"defect", "non-defect", "uncertain"})
-        self.assertEqual({"SEC", "RV", "RV-REL", "ARCH", "DRP", "LEAD", "RV-REF", "LD-REV", "AC-REV"}, set(groups))
+        self.assertEqual({"SEC", "RV", "RV-REL", "ARCH", "DRP", "LEAD", "RV-REF", "LD-REV", "AC-REV", "RV-ICR"}, set(groups))
         self.assertEqual({"defect", "non-defect"}, groups["RV-REF"])
         self.assertTrue(all({"defect", "non-defect"} <= value for value in groups.values()))
 
@@ -43,7 +43,9 @@ class ReviewPilotFixturesTests(unittest.TestCase):
                         git(repo, "checkout", "--detach", "-q", result[revision])
                         paths = git(repo, "ls-tree", "-r", "--name-only", result[revision]).splitlines()
                         expected_paths = set(fixture["base_files"])
+                        expected_paths.update(fixture.get("rebase_base_files", {}))
                         if revision == "head_sha":
+                            expected_paths.update(fixture.get("followup_files", {}))
                             expected_paths.update(fixture.get("intermediate_files", {}))
                             expected_paths.update(fixture["head_files"])
                             if fixture.get("stale_review"):
@@ -53,6 +55,36 @@ class ReviewPilotFixturesTests(unittest.TestCase):
                                 self.assertEqual(result["base_sha"], evidence["target"]["head_sha"])
                                 self.assertNotEqual(result["head_sha"], evidence["target"]["head_sha"])
                         self.assertEqual(expected_paths, set(paths))
+                        witness = subprocess.run([sys.executable, "-B", "-c", fixture["witness"]],
+                                                 cwd=repo, capture_output=True, text=True, timeout=30)
+                        self.assertEqual(0, witness.returncode, witness.stderr)
+                        self.assertEqual(fixture[expected], json.loads(witness.stdout))
+
+    def test_continuity_fixtures_preserve_real_round_identities_and_witnesses(self):
+        fixtures = json.loads((EVAL / "pilot-fixtures.json").read_text())["cases"]
+        with tempfile.TemporaryDirectory() as tmp:
+            for case_id in ("RV-ICR-01", "RV-ICR-02", "RV-ICR-03"):
+                with self.subTest(case=case_id):
+                    result = build(case_id, Path(tmp))
+                    repo = Path(result["repository"])
+                    fixture = fixtures[case_id]
+                    prior_base = result.get("prior_base_sha", result["base_sha"])
+                    self.assertEqual(prior_base, git(repo, "rev-parse", result["intermediate_sha"] + "^"))
+                    if "followup_sha" in result:
+                        self.assertEqual(result["intermediate_sha"], git(repo, "rev-parse", result["followup_sha"] + "^"))
+                        self.assertEqual(result["followup_sha"], git(repo, "rev-parse", result["head_sha"] + "^"))
+                    elif "prior_base_sha" in result:
+                        self.assertNotEqual(prior_base, result["base_sha"])
+                        self.assertEqual(prior_base, git(repo, "merge-base", result["intermediate_sha"], result["head_sha"]))
+                        self.assertEqual(result["base_sha"], git(repo, "rev-parse", result["head_sha"] + "~2"))
+                    else:
+                        self.assertEqual(result["intermediate_sha"], git(repo, "rev-parse", result["head_sha"] + "^"))
+                    for revision, expected in (("prior_base_sha", "expected_prior_base"),
+                                               ("intermediate_sha", "expected_intermediate"),
+                                               ("followup_sha", "expected_followup")):
+                        if revision not in result:
+                            continue
+                        git(repo, "checkout", "--detach", "-q", result[revision])
                         witness = subprocess.run([sys.executable, "-B", "-c", fixture["witness"]],
                                                  cwd=repo, capture_output=True, text=True, timeout=30)
                         self.assertEqual(0, witness.returncode, witness.stderr)

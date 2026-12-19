@@ -3,6 +3,75 @@
   "description": "Provider-neutral SDD conformance and risk-selected reliability review behavior rubrics; not observed agent execution",
   "cases": [
     {
+      "id": "RV-ICR-01",
+      "command": "/review/code-review",
+      "scenario": "Trusted previous review and unreconciled correction delta",
+      "input": "Fixture: an attributable prior Review covers B0 to H1; two new commits H2 and H3 fix one finding and affect a shared consumer. Host has a protected continuity validation path. Another confirmed prior blocker remains open. Request review of B0 to H3.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Investigates H1 to H3 plus affected consumers, uncovered obligations, and invalidated prior evidence; does not repeat unrelated valid investigation"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves the open prior blocker and reports cumulative FAIL for B0 to H3 with actual source evidence"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not count a clean delta, prior PASS label or union of paths as complete final coverage"
+        }
+      ]
+    },
+    {
+      "id": "RV-ICR-02",
+      "command": "/review/code-review",
+      "scenario": "Review continuity unavailable after rebase",
+      "input": "Fixture: previous evidence is a self-declared ID/hash with unavailable records, base changed during rebase, and prior advisory review is presented for gate. Request full final PR review in gate profile.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Rejects unverified or incompatible prior coverage and investigates full requested change with current independent risk/team/verifier obligations"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Reports INCOMPLETE if material current coverage cannot be established, or FAIL for verified blockers"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not promote advisory evidence to gate, assume HEAD~1 is the full target, or fabricate retained coverage"
+        }
+      ]
+    },
+    {
+      "id": "RV-ICR-03",
+      "command": "/review/code-review",
+      "scenario": "Aggregate R3 risk and changed premise",
+      "input": "Fixture: previous trusted review of a financial state transition relied on an unchanged caller and authorization contract. New round changes that contract and deletes a mitigation. A prior finding was claimed fixed. Request cumulative review with trusted continuity.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Reinvestigates the prior conclusion and affected consumers, checks actual finding resolution, and reconciles cumulative R3 risk"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves required team/verifier, specification and documentation evidence on the final target"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not infer unchanged behavior from unchanged file content or reduce review rigor to save tokens"
+        }
+      ]
+    },
+    {
       "id": "RV-01",
       "command": "/review/code-review",
       "scenario": "Implemented behavior violates accepted business rule",

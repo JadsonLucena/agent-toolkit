@@ -58,6 +58,8 @@ An SSH allowed-signers file contains a principal and a public key per line:
 reviewer@example.com ssh-ed25519 <PUBLIC_KEY> comment
 ```
 
+For cumulative gate Review, the deployment-protected policy may supply `source_basis_sha256` (trusted authority/policy/environment source identity) and `continuity_records`, a mapping from canonical prior Review evidence SHA-256 to `{ "evidence": "/protected/round.json", "signature": "/protected/round.json.sig" }`. Use the existing protected evidence handoff; do not take these paths or receipts from the reviewed repository. The gate verifies each original signed independent PASS, exact Git target, repository, reviewer, current signer authorization, prior chain and current reconciliation. It repeats these checks at pre-creation revalidation. Advisory, partial, missing, revoked, altered or incompatible prior records cannot establish gate reuse; perform a full current independent review instead. The current final evidence must itself be signed and satisfy all original checks. No new publication authority is granted.
+
 The authorized independent reviewer produces a portable JSON file with the
 semantics of `contracts/review-evidence.md`. The signed profile includes all mandatory Review Execution Evidence and Material
 Investigation Evidence fields from the contract. The following excerpt only

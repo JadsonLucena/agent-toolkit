@@ -26,6 +26,8 @@ This is the sole verdict-producing workflow under `contexts/review/rules/code-re
 
 When technical decisions or diagnoses are supplied, reconcile their accepted authority, source revision, scope and applicability to the frozen target. Inspect independently before relying on them; route unresolved technical decisions to Design and business semantics to Requirements. Do not invoke a design or debugging workflow merely to fill a missing review source.
 
+Apply Review Continuity in `contexts/review/rules/code-review.md` before selecting investigation or dispatch. Preserve the full verdict target and attributable prior evidence; at CoverageAndEvidence reconcile every final required path and material obligation, open findings and invalidated conclusions under the Review Evidence Contract. Delta inspection alone never establishes a cumulative PASS. Unsupported continuity falls back to full investigation of the requested change.
+
 ## Working State
 
 For planned work, retain exact approved plan version/digest, affected intention/decision/verification references and execution-record provenance. Select only material sections alongside source evidence; reconcile actual changed-file inventory with the approved boundary. Do not treat the plan as a new business authority or a PASS, or claim pre-edit approval for independent retrospective work.
@@ -44,7 +46,11 @@ flowchart TD
     OCRFirst -->|absent/incompatible/failed| NeutralGit
     OCRRules --> Scope[Full original Git scope]
     NeutralGit --> Scope
-    Scope --> Risk
+    Scope --> Continuity{"Review Continuity: trusted prior record and exact delta?"}
+    Continuity -->|verified| Affected["Freeze delta, dependencies, invalidations and prior findings"]
+    Continuity -->|unavailable or explicit full| Full["Full current change investigation"]
+    Affected --> Risk
+    Full --> Risk
     Risk --> Mode{"Apply coordinate-review-team: frozen risk, concerns and observed capabilities"}
     Mode -->|team required and available| TeamCoordination
     Mode -->|native permitted by policy| NativeReview

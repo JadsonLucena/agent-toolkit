@@ -185,6 +185,58 @@ class GuardedPRTests(unittest.TestCase):
         with self.assertRaisesRegex(gate.GateError, "gate"):
             self.preflight()
 
+    def test_signed_continuity_without_protected_chain_is_rejected(self):
+        self.write_evidence(continuity={
+            "prior_evidence_refs": ["untrusted-record"],
+            "reused_files": self.review_paths,
+        })
+        with self.assertRaisesRegex(gate.GateError, "full current review required"):
+            self.preflight()
+
+    def test_signed_prior_pass_supports_cumulative_gate_and_rejects_tampering(self):
+        source = "a" * 64
+        prior = self.write_evidence(source_basis_sha256=source,
+            reuse_basis={"app.py": {"dependencies": ["app.py"], "rationale": "source inspected"}})
+        previous_head = self.head
+        prior_path, signature = self.root / "prior.json", self.root / "prior.json.sig"
+        shutil.copyfile(self.evidence, prior_path)
+        shutil.copyfile(self.signature, signature)
+        ref = gate.digest(prior)
+        self.write_policy(source_basis_sha256=source,
+            continuity_records={ref: {"evidence": str(prior_path), "signature": str(signature)}})
+        (self.repo / "test_app.py").write_text("assert 2 == 2  # corrected test\n")
+        git(self.repo, "add", "test_app.py")
+        git(self.repo, "commit", "-qm", "next round")
+        git(self.repo, "push", "-q", "origin", "feature")
+        self.head = git(self.repo, "rev-parse", "HEAD")
+        investigations = [{**item, "source_refs": [{"path": "test_app.py", "location": "line 1"}]}
+                          for item in prior["investigations"]]
+        self.write_evidence(review_id="signed-fixture-next", source_basis_sha256=source,
+            reviewed_files=["test_app.py"], investigations=investigations,
+            reuse_basis={"app.py": {"dependencies": ["app.py", "test_app.py"],
+                                    "rationale": "source and new test inspected"}},
+            continuity={"prior_evidence_refs": [ref],
+                        "investigation_target": {"from_sha": previous_head, "to_sha": self.head,
+                                                 "delta_files": ["test_app.py"]},
+                        "reused_files": ["app.py"], "reused_obligations": {"app.py": {
+                            "rationale": "affected test and unchanged application contract reconciled",
+                            "source_refs": ["test_app.py"]}},
+                        "invalidated_evidence": {}, "finding_reconciliation": {}})
+        outcome = self.preflight()
+        self.assertEqual(self.head, outcome["head_sha"])
+        self.assertTrue(outcome["signed_review_verified"])
+        original_signature = signature.read_bytes()
+        signature.write_bytes(b"invalid signature")
+        with self.assertRaisesRegex(gate.GateError, "signature"):
+            self.preflight()
+        signature.write_bytes(original_signature)
+        prior_path.write_text(json.dumps({**prior, "review_id": "tampered"}))
+        with self.assertRaisesRegex(gate.GateError, "receipt mismatch"):
+            self.preflight()
+        prior_path.write_bytes(self.evidence.read_bytes())  # different signed record must not replace the prior
+        with self.assertRaises(gate.GateError):
+            self.preflight()
+
     def test_legacy_missing_profile_never_satisfies_pre_pr_gate(self):
         self.write_evidence(review_profile=None)
         with self.assertRaisesRegex(gate.GateError, "gate"):

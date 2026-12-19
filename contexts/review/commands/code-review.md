@@ -28,6 +28,7 @@ Use to review a specified PR, branch diff, commit/range, file set, or current wo
 ## Inputs
 
 * Explicit target or identified current workspace change, intended comparison base when known, and `review_profile: advisory | gate`. Profile meaning is in `contexts/review/rules/code-review.md`. Whether the record satisfies a ready pull request is decided in `contexts/git/rules/pull-request.md`. The Python reference CLI exposes `--review-profile`; any host can implement equivalent semantics.
+* Resolve review continuity under the Review Rule before selecting the current investigation: use the last reliably reconciled target for the same requested change, recover attributable prior evidence when available, and honor an explicit full review request. Missing history is a full-requested-change fallback, not permission to review only the last commit. No change of profile or publication authority is inferred.
 * Optional change objective, Change Boundary, requirements, scenarios, work item, ADRs, PR claims, test evidence, risk constraints or project review instructions.
 * Determine available host capabilities, risk profile, relevant concerns and verified reviewer isolation according to `contexts/review/skills/coordinate-review-team/SKILL.md`. Adapter-specific CLI syntax and aliases are documented only in `adapters/review/README.md`.
 * Optional helper opt-out `--no-ocr` (or equivalent host-native setting) follows the mandatory behavior in `contexts/review/rules/code-review.md`.
