@@ -8,6 +8,8 @@ DL-23 and DL-DEP cases test incompatible contracts, stacked bases, dependency dr
 
 PR-FIX cases exercise the separate Git entry point for existing PRs. Use a disposable provider fixture with observable ref, thread, reply and check-attempt state, including pagination, drift, missing authority and lost responses. Inspect the chronological read/write trace and resulting states. A reported intention cannot prove a write, lack of polling or a verified correction.
 
+PR-FIX-publish, PR-FIX-drift and PR-FIX-source-ref-race require explicit source-branch update authority and the existing publication prerequisites. Inject concurrent deletion or SHA change after the final preflight and before the conditional update, and a separate head change after verified publication before resolution. Verify the exact expected SHA, pinned candidate, actual write condition, competing effect order and final ref/thread state. Include an intervening SHA that is an ancestor of the candidate to distinguish an expected-head condition from an ordinary fast-forward check. An unsupported conditional update must remain pending. PR-FIX-local retains the separate test with remote writes prohibited.
+
 DL-HANDOFF cases compare a trivial local task with a material evidence gap. Inspect specialist activations, transferred scope, repeated checks, final reporting and the actual stop decision. Required Review participation still applies.
 
 DL-29 explicitly checks the blocked remote-publication path when a branch exists only locally and the caller did not authorize a push.

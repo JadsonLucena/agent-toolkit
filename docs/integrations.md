@@ -41,7 +41,7 @@ Invoke [Fix PR](../contexts/git/commands/fix-pr.md) separately for an existing P
 | --- | --- |
 | `/fix-pr #123` | Inspect feedback and checks once, without writes. |
 | `/fix-pr #123 Fix confirmed findings locally. Do not commit.` | Apply and verify authorized corrections under the approved plan. Leave the branch unpublished and threads open. |
-| `/fix-pr #123 Fix confirmed findings, push the fixes to this PR and resolve the corresponding threads.` | Verify changes and Review before updating the existing branch. Resolve eligible threads only after checking the remote result. |
+| `/fix-pr #123 Fix confirmed findings, push the fixes to this PR and resolve the corresponding threads.` | Verify changes and Review before conditionally advancing the existing branch at its expected SHA. Resolve eligible threads only after checking the remote result. |
 | `/fix-pr #123 Diagnose only the failed build.` | Limit analysis to that check and its cause. No remote rerun. |
 
-A reply or remote rerun needs its own request. Actual support and permission enforcement depend on the host. The optional GitHub creation adapter does not implement PR maintenance.
+A reply or remote rerun needs its own request. If the host cannot guard a branch update against its exact expected SHA or the branch changes concurrently, publication remains pending until reconciled. Actual support and permission enforcement depend on the host. The optional GitHub creation adapter does not implement PR maintenance.

@@ -36,10 +36,11 @@ flowchart TD
     Fix -->|verified| Select
     Scope -->|other requested action| Select{"Next separately authorized effect?"}
     Select -->|none| Report
-    Select -->|branch update| Gate{"Plan conformance and Pre-Creation Quality Gate?"}
+    Select -->|branch update| Gate{"Plan conformance, Pre-Creation Quality Gate and guarded source update available?"}
     Gate -->|blocked| Pending
-    Gate -->|passed| Push["Publish exact candidate to existing source ref"]
-    Push --> Confirm{"Re-read PR identity and remote head/base"}
+    Gate -->|passed| Push["Conditionally advance exact existing source ref"]
+    Push -->|rejected, unsupported or unknown| Pending
+    Push -->|accepted| Confirm{"Re-read PR identity and remote head/base"}
     Confirm -->|drift or unknown| Pending
     Confirm -->|verified| Select
     Select -->|resolution| Thread{"Existing PR feedback: exact thread eligible now?"}
@@ -56,6 +57,10 @@ flowchart TD
 ```
 
 Apply the graph to each independent item or coherent group. Reconcile the local checkout, intended PR revisions and unrelated work before a correction. Leave closed or merged PRs read-only. Select only outstanding actions in dependency order. A shared correction can serve multiple threads. Never repeat an effect because the next observation is missing. Stop on no progress, exhausted authority or an unresolved prerequisite. Preserve unaffected work.
+
+### Source branch publication
+
+Apply the Existing PR feedback rule's atomic expected-head condition to the write itself. Use a host-supported conditional update that binds the existing ref, expected head and reviewed candidate. Native Git can use an explicit expected-value lease (`--force-with-lease=<exact-ref>:<expected-sha>`) with the pinned `<candidate-sha>:<exact-ref>` refspec only after verifying ancestry between those exact commits and confirming repository policy permits the mechanism. This is a guarded fast-forward. The lease must name the exact existing ref and its full nonempty expected SHA; it grants no history rewrite. Do not use a tracking-based or empty lease, `--force`, a forced refspec or an unguarded fallback. If the operation is unsupported, keep publication pending. For a rejected or unknown write, reconcile its effect and current PR state before reporting or considering another independently authorized attempt.
 
 ### Finding evidence
 

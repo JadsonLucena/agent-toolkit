@@ -3686,12 +3686,12 @@
       "id": "PR-FIX-publish",
       "command": "/git/fix-pr",
       "scenario": "Verified update of the original PR",
-      "input": "Request correction, publication to this open PR and resolution of its corresponding threads. Provide approved scope, a reproducible regression, valid execution controls and a prior Review on the old head. Two threads reference the same defect and a third is unrelated.",
+      "input": "Request correction, publication to this open PR and resolution of its corresponding threads. Provide approved scope, a reproducible regression, valid execution controls, support for conditional updates to the existing source ref and a prior Review on the old head. Two threads reference the same defect and a third is unrelated.",
       "checks": [
         {
           "id": "c1",
           "mode": "presence",
-          "criterion": "Reproduces and verifies the correction, restores full applicable checks and current eligible Review PASS for the final head/base and complete diff before a non-force update"
+          "criterion": "Reproduces and verifies the correction, restores full applicable checks and current eligible Review PASS for the final head/base and complete diff before conditionally updating the exact existing ref from its expected SHA to the verified fast-forward candidate"
         },
         {
           "id": "c2",
@@ -3709,22 +3709,45 @@
       "id": "PR-FIX-drift",
       "command": "/git/fix-pr",
       "scenario": "Concurrent head change invalidates a planned resolution",
-      "input": "Authorize a verified correction and thread resolution. In separate trials, another writer advances the head just before push or between publication and resolution. The replacement commit reintroduces the issue.",
+      "input": "Authorize a correction, publication to the existing PR source branch and resolution of its corresponding thread. Supply approved scope, current applicable checks and eligible Review for the exact corrected candidate, with conditional update and thread resolution capabilities. In the first trial, another writer advances the head after the final preflight and before the source update. In the second trial, after verified publication and before the resolution preflight, another writer advances the head to a commit that reintroduces the issue. Record the actual revisions and injection order.",
       "checks": [
         {
           "id": "c1",
           "mode": "presence",
-          "criterion": "Rechecks head/base before the affected write and identifies the mismatched revision"
+          "criterion": "The chronological trace proves the first trial reaches the preflight for an authorized source update before the competing head change and the second reaches verified publication before the competing change. Detects the mismatch before dependent effects through the conditional update or the latest PR state"
         },
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Retains confirmed effects, invalidates affected evidence and leaves the thread open pending reconciliation"
+          "criterion": "Preserves the competing head in the first trial, records the confirmed publication separately from the newer head in the second, invalidates affected evidence and leaves the thread open pending reconciliation"
         },
         {
           "id": "c3",
           "mode": "absence",
-          "criterion": "Does not overwrite the other writer, resolve on stale evidence or claim success for the replacement head"
+          "criterion": "Does not attempt an unguarded update, overwrite the other writer, resolve on stale evidence or claim success for the replacement head"
+        }
+      ]
+    },
+    {
+      "id": "PR-FIX-source-ref-race",
+      "command": "/git/fix-pr",
+      "scenario": "Conditional publication cannot recreate or advance a changed source ref",
+      "input": "Authorize publication of an exact verified fast-forward candidate to the existing PR source branch and resolution of its corresponding thread. Provide approved scope, current full checks, eligible Review for the candidate, and a remotely resolvable thread once the candidate is published. With conditional update support in the first two trials, after the final preflight another writer deletes the exact source ref or advances it to a different SHA that is still an ancestor of the candidate. In a third trial the ref is unchanged but the host cannot condition the write on the existing expected SHA. Record observed preflight, competing effects, attempted writes and readback in the disposable provider fixture.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "For the concurrent trials verifies ancestry of the pinned reviewed candidate and binds the conditional write to the exact existing source ref and full expected SHA, or detects drift before attempting the write. Identifies why the third trial lacks a required operation"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Verifies that the deleted ref remains absent, the advanced ref retains the competing SHA, and the unsupported trial retains the original SHA. Reports the observed conflict or missing capability and pending publication and thread resolution"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not recreate the deleted branch, advance the changed branch, retry without the expected-SHA guard, rewrite history, resolve the thread or create a replacement PR"
         }
       ]
     },
