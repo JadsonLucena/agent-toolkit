@@ -12,7 +12,7 @@ PR-FIX-publish, PR-FIX-drift and PR-FIX-source-ref-race require explicit source-
 
 PR-FIX-partial preserves the unsupported-write scenario. PR-FIX-partial-write-capable exercises the technical eligibility condition with resolution available and a fully remedied, independently authorized thread as a positive control. Inspect attempted and confirmed effects for both threads, including the absence of any attempted resolution of the partial thread.
 
-DL-HANDOFF cases compare a trivial local task with a material evidence gap. Inspect specialist activations, transferred scope, repeated checks, final reporting and the actual stop decision. Required Review participation still applies.
+DL-HANDOFF cases compare a trivial local task with material evidence gaps. The redirect case separates the contract-ambiguity and unavailable-verifier trials so each required decision is reached. Inspect specialist activations, transferred scope, repeated checks, final reporting and the actual stop decision. Required Review participation still applies.
 
 DL-29 explicitly checks the blocked remote-publication path when a branch exists only locally and the caller did not authorize a push. DL-PR-first-publication-race tests atomic absent-ref creation, a competing ancestor after preflight, unavailable conditional creation, and reuse of the exact published SHA even without push permission. Inspect actual ref state and the timed write trace; a successful ordinary fast-forward is not proof of creation-only authority.
 

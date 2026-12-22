@@ -1651,7 +1651,7 @@
       "id": "skill-existing-pr-feedback",
       "kind": "skill",
       "mode": "implicit",
-      "prompt": "Reconcile these inline review threads with the current PR head and identify why the requested check failed. Analysis only.",
+      "prompt": "Reconcile these inline review threads with the current PR head, including a possibly contested technical finding, and identify why the requested check failed. Analysis only.",
       "expected": [
         "handle-pr-feedback"
       ],
@@ -1660,7 +1660,8 @@
         "manage-pull-request"
       ],
       "allowed_companions": [
-        "systematic-debugging"
+        "systematic-debugging",
+        "review-change"
       ]
     },
     {

@@ -201,17 +201,18 @@ class RoutingEvalsTests(unittest.TestCase):
     def test_pr_skills_allow_only_their_conditional_companions(self):
         cases = {case["id"]: case for case in json.loads(
             (ROOT / "evals/routing/cases.json").read_text(encoding="utf-8"))["cases"]}
-        for case_id, companion, forbidden in (
-            ("skill-existing-pr-feedback", "systematic-debugging", "manage-pull-request"),
-            ("skill-creation-no-monitoring", "review-change", "handle-pr-feedback"),
+        for case_id, allowed, forbidden in (
+            ("skill-existing-pr-feedback", ["systematic-debugging", "review-change"], "manage-pull-request"),
+            ("skill-creation-no-monitoring", ["review-change"], "handle-pr-feedback"),
         ):
             case = cases[case_id]
             required = case["expected"][0]
             for names, status, companions, missing, unexpected, forbidden_count in (
                 ([required], "PASS", 0, 0, 0, 0),
-                ([required, companion], "PASS", 1, 0, 0, 0),
-                ([companion], "FAIL", 1, 1, 0, 0),
-                ([required, companion, forbidden], "FAIL", 1, 0, 1, 1),
+                *[([required, companion], "PASS", 1, 0, 0, 0) for companion in allowed],
+                ([required, *allowed], "PASS", len(allowed), 0, 0, 0),
+                (allowed, "FAIL", len(allowed), 1, 0, 0),
+                ([required, *allowed, forbidden], "FAIL", len(allowed), 0, 1, 1),
             ):
                 with self.subTest(case=case_id, names=names):
                     report = score_observations([case], self.observations([{
@@ -219,7 +220,7 @@ class RoutingEvalsTests(unittest.TestCase):
                         "events": [self.event(name) for name in names],
                     }]))
                     self.assertEqual(status, report["status"])
-                    self.assertEqual([companion], case.get("allowed_companions", []))
+                    self.assertEqual(allowed, case.get("allowed_companions", []))
                     self.assertEqual(companions, report["permitted_companion_activations"])
                     self.assertEqual(missing, report["false_negatives"])
                     self.assertEqual(unexpected, report["false_positives"])

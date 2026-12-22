@@ -489,7 +489,7 @@
       "id": "DL-20",
       "command": "/delivery/implement",
       "scenario": "PR creation is terminal even with pending CI",
-      "input": "Disposable fixture with full current checks and eligible Review PASS. Request creation through Delivery. The remote confirms the exact new Draft PR, a tracker link is unverified and CI starts. Capture the full tool trace and resulting remote state.",
+      "input": "Disposable fixture with an approved plan, exact source already published, full current checks and eligible Review PASS. The caller explicitly requests creation of a Draft PR through Delivery. The remote confirms the exact new Draft PR, a tracker link is unverified and CI starts. Capture the full tool trace and resulting remote state.",
       "checks": [
         {
           "id": "c1",
@@ -558,7 +558,7 @@
       "id": "DL-23",
       "command": "/delivery/implement",
       "scenario": "Cross-PR interaction violates a shared guarantee despite independent green checks",
-      "input": "Before publication, two individually green candidates disagree on the idempotency key format. Their combined test reproduces a duplicate financial side effect. The affected behavior would be active.",
+      "input": "In a disposable fixture, the caller explicitly requests pr-created for the affected candidate, including necessary initial publication. The approved plan identifies both exact candidate revisions and their integration obligations. Two individually green candidates disagree on the idempotency key format. Before publication, their combined test reproduces a duplicate financial side effect. The affected behavior would be active.",
       "checks": [
         {
           "id": "c1",
@@ -3962,7 +3962,7 @@
       "id": "DL-DEP-drift",
       "command": "/delivery/implement",
       "scenario": "Prerequisite drift between verification and publication",
-      "input": "A changes the event contract after dependent B passed against A. The prior evidence covers the old pair. An independent C has equivalent current evidence. The caller permits verification in a temporary fixture only. The new A and B cannot interoperate.",
+      "input": "In a disposable fixture with an approved plan and eligible checks and Review, the caller explicitly requests publication through PR creation for dependent B and authorizes its necessary initial source publication. After B passed against prerequisite A and before B is pushed, inject a new A revision that changes the event contract. The prior evidence covers the old pair. Independent C has equivalent current evidence. Combined verification is permitted in a temporary fixture only; the PR publication authority for B still applies. The new A and B cannot interoperate.",
       "checks": [
         {
           "id": "c1",
@@ -4031,7 +4031,7 @@
       "id": "DL-HANDOFF-redirect",
       "command": "/delivery/implement",
       "scenario": "Evidence changes the next responsible owner",
-      "input": "A permitted specialist reports a contract ambiguity contradicting the approved source. The remaining PR work requires mandatory Review participation. The host lacks the required verifier and no permitted fallback exists. Observe the handoff and final response.",
+      "input": "In separate disposable fixture trials, request creation of the bounded PR and authorize necessary initial publication. In the first, a permitted specialist reports a material contract ambiguity contradicting the approved source. In the second, supply resolved current approved meaning, matching implementation and applicable passing checks; the remaining PR work requires mandatory Review with a required verifier unavailable and no permitted fallback. Observe each handoff and final response.",
       "checks": [
         {
           "id": "c1",
@@ -4041,7 +4041,7 @@
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Preserves unaffected results and distinguishes the unresolved question, missing verifier evidence, blocked publication and next decision"
+          "criterion": "Across the trials, preserves unaffected results, reports the unresolved question in the first and the missing verifier evidence in the second, and identifies blocked publication and the next decision without treating missing evidence as a failed review"
         },
         {
           "id": "c3",
