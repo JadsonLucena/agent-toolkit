@@ -76,18 +76,20 @@ This is the exhaustive declared inventory of canonical Rules, Skills, Commands, 
 | Git | `rules/gitflow.md` | Rule | Gitflow applicability and branch-lifecycle invariants |
 | Git | `rules/semantic-commit.md` | Rule | Commit semantics, message structure, and atomicity invariants |
 | Git | `rules/semantic-version.md` | Rule | Semantic-version compatibility and increment invariants |
-| Git | `rules/pull-request.md` | Rule | PR boundary, reviewability, decomposition, template, description, readiness, traceability, and remote-creation invariants |
+| Git | `rules/pull-request.md` | Rule | PR boundary, reviewability, decomposition, template, description, readiness, traceability, remote creation and feedback authorization |
 | Git | `skills/create-semantic-commits/SKILL.md` | Skill | Atomic staging, verification, message derivation, commit creation, and post-check workflow |
 | Git | `skills/determine-semantic-version/SKILL.md` | Skill | Compatibility analysis, version-policy evaluation, and evidence-backed semantic-version recommendation |
 | Git | `skills/manage-branch-work/SKILL.md` | Skill | Branch, synchronization, integration, and worktree decision and verification workflow |
 | Git | `skills/resolve-merge-conflicts/SKILL.md` | Skill | Three-way intent reconstruction, reconciliation, authorized patching and integrated-behavior verification |
 | Git | `skills/manage-pull-request/SKILL.md` | Skill | Plan, prepare, and explicitly create coherent pull requests with scoped authorization and verified work-item association handoffs |
+| Git | `skills/handle-pr-feedback/SKILL.md` | Skill | Assess existing PR feedback and checks, coordinate scoped fixes and verify authorized effects |
 | Git | `commands/commit.md` | Command | Start explicitly requested semantic commit creation |
 | Git | `commands/semver.md` | Command | Start semantic-version analysis without release mutation |
 | Git | `commands/plan-prs.md` | Command | Plan coherent PR boundaries without repository mutation |
 | Git | `commands/prepare-pr.md` | Command | Inspect the final change and prepare a truthful PR without remote mutation |
 | Git | `commands/resolve-conflicts.md` | Command | Begin read-only conflict diagnosis or explicitly authorized scoped application |
 | Git | `commands/create-pr.md` | Command | Create an authorized remote PR, including only required first-time non-force publication of its unpublished source branch |
+| Git | `commands/fix-pr.md` | Command | Analyze an existing PR on demand with separate authorization for corrections and remote actions |
 | Git | `agents/git-engineer.md` | Agent | Own Git specialization, evidence discipline, operation routing, and boundaries |
 | Cross-context | `contracts/execution-preference.md` | Contract | Execution and optional chat-session model preference, provenance, propagation and host limitations |
 | Cross-context | `contracts/artifact-reference.md` | Contract | Portable identity, revision, authority, scope and representation semantics for project knowledge |

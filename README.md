@@ -26,8 +26,8 @@ It brings vendor-neutral, reusable software engineering guidance to existing age
 | [Refactoring](contexts/refactoring/) | Assess or apply justified structural improvements; reuse specialized transformation knowledge across contexts. |
 | [Testing](contexts/testing/) | Design and maintain behavior-focused tests. |
 | [Review](contexts/review/) | Independently investigate changes, when supported, and report evidence-backed findings. |
-| [Delivery](contexts/delivery/) | Coordinate applicable capabilities and preserve evidence across stages. |
-| [Git](contexts/git/) | Manage atomic commits, branches, conflicts, and pull requests. |
+| [Delivery](contexts/delivery/) | Coordinate an authorized increment up to verified PR creation. |
+| [Git](contexts/git/) | Manage commits, branches, conflicts, pull requests and [PR feedback on demand](contexts/git/commands/fix-pr.md). |
 
 ## Getting started
 

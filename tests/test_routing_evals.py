@@ -84,6 +84,7 @@ class RoutingEvalsTests(unittest.TestCase):
             "command-design-natural-only": "design",
             "command-review-natural-advisory": "code-review",
             "command-pr-natural-only": "create-pr",
+            "command-fix-pr-natural": "fix-pr",
         }
         for identifier, command in expectations.items():
             with self.subTest(case=identifier):
@@ -97,6 +98,7 @@ class RoutingEvalsTests(unittest.TestCase):
             "command-design-natural-only",
             "command-review-natural-advisory",
             "command-pr-natural-only",
+            "command-fix-pr-natural",
         ):
             self.assertIn("implement", cases[identifier]["forbidden"])
 

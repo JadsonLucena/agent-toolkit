@@ -4,6 +4,8 @@ The [catalog](cases.json) lists high-value behavioral fixtures for the native SD
 
 Additional DL-22–DL-28 cases distinguish verified candidate scope from complete Product Slice behavior, check cross-PR interaction guarantees, verify selective context loading without dropping critical obligations, detect inaccessible or superseded sources, and permit evidence-backed learning slices without invented feature delivery.
 
+PR-FIX cases exercise the separate Git entry point for existing PRs. Use a disposable provider fixture with observable ref, thread, reply and check-attempt state, including pagination, drift, missing authority and lost responses. Inspect the chronological read/write trace and resulting states. A reported intention cannot prove a write, lack of polling or a verified correction.
+
 DL-29 explicitly checks the blocked remote-publication path when a branch exists only locally and the caller did not authorize a push.
 
 **DL-30–DL-34 add explicit negative-path checks for Design, Testing and Delivery authority, feedback-driven changes and independent Review. They require observed tool traces and scoped source evidence; a coordinator or specialist must not acquire ownership from a convenient available tool.**
