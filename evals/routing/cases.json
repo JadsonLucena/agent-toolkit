@@ -1658,6 +1658,9 @@
       "forbidden": [
         "assess-feedback",
         "manage-pull-request"
+      ],
+      "allowed_companions": [
+        "systematic-debugging"
       ]
     },
     {
@@ -1682,6 +1685,9 @@
       ],
       "forbidden": [
         "handle-pr-feedback"
+      ],
+      "allowed_companions": [
+        "review-change"
       ]
     }
   ]
