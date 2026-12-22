@@ -187,6 +187,18 @@ class DeliveryContextTests(unittest.TestCase):
         self.assertIn("checkpoint persisted", agent)
         self.assertIn("does **not** define a new context-packet contract", skill)
 
+    def test_optional_delegation_preserves_mandatory_review_and_scope(self):
+        policy = doc(RULE)
+        self.assertIn("optional delegation", policy)
+        self.assertIn("mandatory Review", policy)
+        for phrase in ("completion criteria", "authoritative sources", "restrictions",
+                       "new evidence", "remaining gap"):
+            self.assertIn(phrase, doc(SKILL).split("## Slice-Scoped Context Handoffs")[1])
+        for owner in (AGENT, "contexts/git/agents/git-engineer.md"):
+            report = doc(owner).split("## Reporting", 1)[1].split("\n## ", 1)[0]
+            for phrase in ("requested", "observed", "unavailable", "decision"):
+                self.assertIn(phrase, report)
+
     def test_transition_contract_has_complete_conditional_outcomes(self):
         transition_doc = doc(TRANSITIONS)
         self.assertIn("(references/transition-contract.md)", doc(SKILL))

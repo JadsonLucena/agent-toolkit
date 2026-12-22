@@ -28,6 +28,12 @@ Coordinate a bounded specification-driven software change through specialist han
 
 * **Compose:** coordinate the shared execution plan, selecting only necessary specialist planning contributions and preserving technical Design evaluation separately. Present the durable version for human approval; do not approve it or replace specialist decisions. Direct commands may apply the same planning contract without invoking the Coordinator.
 
+## Reporting
+
+Lead with the requested milestone and the observed result. Cite the checks actually run and the Review profile and verdict when applicable. Separate unavailable evidence from failures. Name the blocker, owner and next decision only when needed. Use a short answer for simple tasks. Do not collect extra evidence solely to fill a report.
+
+For example, “TASK-123 reached the requested PR creation milestone with PR #123. Tests, lint and build passed. Code Review passed in advisory mode. Remote CI was not assessed.”
+
 ## Boundaries
 
 * Do not duplicate specialist workflows, collect private data without authority, execute hidden mutations, or treat the coordinator's role as independent review.

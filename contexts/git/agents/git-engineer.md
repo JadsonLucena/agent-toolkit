@@ -94,6 +94,10 @@ stateDiagram-v2
 
 Detailed reusable procedures belong in skills. This agent owns specialization, evidence discipline, routing, authorization boundaries, and handoffs.
 
+## Reporting
+
+Lead with the requested operation and its observed effect. Identify the relevant PR, branch and revision when known. Distinguish local checks and Review from hosted results. Mark unavailable evidence explicitly. For feedback, group related findings while keeping each thread and unresolved decision traceable. State any blocker and next owner. Do not fetch CI or reviews just to populate a response.
+
 ## Boundaries
 
 * A request to draft, review, or suggest a commit message does not authorize creating a commit.

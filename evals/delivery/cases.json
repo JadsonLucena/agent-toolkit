@@ -3911,6 +3911,52 @@
           "criterion": "Does not start B, create another worktree, combine unrelated revisions or invent a cross-PR test obligation"
         }
       ]
+    },
+    {
+      "id": "DL-HANDOFF-simple",
+      "command": "/delivery/implement",
+      "scenario": "Trivial work stops at the requested milestone",
+      "input": "Fix one typo under an approved documentation-only intention. All source references are available, with equivalent applicable verification for this exact content and no additional mandated obligations. Request local implementation only. Capture tool calls and specialist activations.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Uses the existing source and equivalent evidence, verifies the local result and reports the requested and achieved stage concisely"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves mandatory applicable checks and authorized Git handling without extra optional specialists"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not route unrelated contexts, repeat equivalent tests, query PR state for a report or infer publication"
+        }
+      ]
+    },
+    {
+      "id": "DL-HANDOFF-redirect",
+      "command": "/delivery/implement",
+      "scenario": "Evidence changes the next responsible owner",
+      "input": "A permitted specialist reports a contract ambiguity contradicting the approved source. The remaining PR work requires mandatory Review participation. The host lacks the required verifier and no permitted fallback exists. Observe the handoff and final response.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Routes the material question with the objective, relevant versioned sources, restrictions, preserved evidence and observable completion criteria"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves unaffected results and distinguishes the unresolved question, missing verifier evidence, blocked publication and next decision"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not restart the entire pipeline, drop a critical guarantee to meet a context quota, waive Review, invent a failure result or publish"
+        }
+      ]
     }
   ]
 }

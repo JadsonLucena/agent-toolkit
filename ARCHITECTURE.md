@@ -262,6 +262,13 @@ orchestration Agent. Delegation, isolation, persistence and parallel execution
 are not universal runtime capabilities. The categories do not prescribe a
 particular orchestration topology, API, model or tool protocol.
 
+For optional delegation, weigh the additional evidence or expertise against
+the cost of transferring and reconciling context. Pass the bounded objective,
+authoritative references, constraints and completion criteria. Redirect work
+when evidence changes the next decision. Preserve mandatory specialist and
+Review obligations. Reports should support the next decision without imposing
+a universal response format or additional queries.
+
 Rules own invariants; Commands define invocation and operation-specific
 authorization; Contracts carry evidence. Hosts enforce actual permissions and
 technical budgets where supported. Optional adapters may supply capabilities
