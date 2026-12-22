@@ -19,6 +19,7 @@
     "./contexts/design/commands/design.md",
     "./contexts/git/commands/commit.md",
     "./contexts/git/commands/create-pr.md",
+    "./contexts/git/commands/fix-pr.md",
     "./contexts/git/commands/semver.md",
     "./contexts/git/commands/plan-prs.md",
     "./contexts/git/commands/prepare-pr.md",

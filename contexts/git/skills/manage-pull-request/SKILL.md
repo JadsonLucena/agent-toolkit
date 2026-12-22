@@ -17,7 +17,7 @@ This skill supports three modes:
 
 ## Authorization boundary before remote tools
 
-- **An explicit PR-creation request can authorize first-time publication of only its necessary source branch**, not arbitrary push. Verify exact head/base, remote, destination ref absence, repository policy and caller restrictions; never publish when push was prohibited. An existing divergent remote branch requires separate update authority.
+- **An explicit PR-creation request can authorize first-time publication of only its necessary source branch**, not arbitrary push. Verify exact head/base, remote, repository policy and caller restrictions. Reuse a matching published ref without a push. For an absent ref, verify push authority and apply the Git Rule's atomic absence condition. Never publish when push was prohibited. An existing divergent remote branch requires separate update authority.
 - PR creation itself requires its own authorization, verified remote head/base **after any permitted initial publication**, and Code Review/check evidence required by the Git Rule. Merge, release and deployment remain separate operations.
 - Before a `create` decision, **retrieve and apply** the relevant sections of `contexts/git/rules/pull-request.md` and `contexts/git/rules/git.md` if they are not already present and verified. Listing a Rule in `## Uses` is not evidence that the host loaded it. Lack of access blocks only the affected creation decision.
 
@@ -83,12 +83,12 @@ flowchart TD
     AssessStrategy -->|single coherent, plan already assessed, or implementation exists| SelectMode
 
     SelectMode -->|plan| DiscoverChange
-    DiscoverChange --> BuildBoundaries["PR Boundary, Decomposition and Reviewability, Size and Complexity in pull-request.md"]
+    DiscoverChange --> BuildBoundaries["PR Boundary, Dependent PR compatibility, Decomposition and Reviewability, Size and Complexity in pull-request.md"]
     BuildBoundaries --> EvaluatePlan
     EvaluatePlan --> PlanResult
 
     SelectMode -->|prepare| InspectDiff
-    InspectDiff --> ReconcileBoundary["PR Boundary and Approved Plan Conformance"]
+    InspectDiff --> ReconcileBoundary["PR Boundary, Dependent PR compatibility and Approved Plan Conformance"]
     ReconcileBoundary --> EvaluateScope
 
     EvaluateScope -->|coherent| Verify["Shared Quality-Gate Discovery and Evidence in git.md"]
@@ -129,8 +129,14 @@ flowchart TD
     CreationGate -->|blocked| Blocked
     CreationGate -->|authorized and publishable| PrePublishPlanGate{"Current plan/provenance, exact head/base, checks/Review, publication authority and Work-item traceability preflight?"}
     PrePublishPlanGate -->|No| Blocked
-    PrePublishPlanGate -->|Yes| EnsureHead["Verify or conditionally publish source branch"]
-    EnsureHead --> VerifyRemoteHead["Confirm exact remote head/base SHA"]
+    PrePublishPlanGate -->|Yes| EnsureHead{"Exact remote source state and permitted operation?"}
+    EnsureHead -->|already at intended SHA| VerifyRemoteHead["Confirm exact remote head/base SHA"]
+    EnsureHead -->|absent and guarded creation authorized and available| PublishHead["Conditionally create absent ref at exact candidate SHA"]
+    EnsureHead -->|divergent, ambiguous or required write denied or unavailable| Blocked
+    PublishHead -->|confirmed| VerifyRemoteHead
+    PublishHead -->|rejected or unknown| ReconcilePublication["Re-read exact remote ref and actual effect"]
+    ReconcilePublication -->|verified exact intended SHA| VerifyRemoteHead
+    ReconcilePublication -->|unresolved or mismatch| Blocked
     VerifyRemoteHead --> FinalPlanGate{"Current plan/provenance, exact remote refs, checks/Review, creation authority and Work-item traceability preflight?"}
     FinalPlanGate -->|Yes| CreateRemotePR
     FinalPlanGate -->|No| Blocked
@@ -145,7 +151,13 @@ flowchart TD
     Blocked --> Done
 ```
 
+At Done, report the verified result or the precise uncertainty and stop. No automatic review-thread or CI follow-up. Handle requested feedback separately under the PR Rule.
+
 The diagram is the procedure. Apply the rule section named on each decision node. In both `prepare` and `create` modes, check the final PR diff for existing Code Review evidence; if missing, stale or lacking mandatory execution/investigation metadata, request an authorized read-only Review through its owning `contexts/review/skills/review-change/SKILL.md` (a host-native invocation must execute the same workflow) with `review_profile=advisory`. Git consumes the resulting evidence under the contract's Pre-Pull-Request Consumption conditions and must not claim that its own inspection is Review. The author's tests, lint, coverage and implementation-time diff reread do not satisfy the pre-creation floor; neither does a chat PASS or a to-do/plan line to review and open the PR. Inconsistent mode, missing mandatory investigation evidence or unsupported PASS blocks push and creation; do not fill missing facts on behalf of Review. If Review or required tests/lint fail, `prepare` may return a local Draft, but `create` blocks publication regardless of `--draft`. A confirmed Review `FAIL` or unresolved material `INCOMPLETE` must be routed to its responsible correction owner; do not repeat unchanged Review merely to seek a different verdict. For existing diffs, assess decomposition in `prepare` without claiming that pre-implementation planning occurred. A scoped request for one increment does not authorize implementing the entire roadmap.
+
+For first publication at PublishHead, apply the Git Rule's atomic absence condition to the actual write. Native Git can use an explicit absence lease (`--force-with-lease=<exact-ref>:`) with the pinned `<candidate-sha>:<exact-ref>` refspec when repository policy permits it. This authorizes creation of the absent ref only; never use this empty expected value for maintenance of an existing PR branch. Do not use `--force`, a forced refspec or an unguarded alternative. Reconcile a rejected or unknown result before continuing. If the ref is now verified at the intended SHA, reuse it without another push and complete the same final validation; distinguish verified state from attribution of the write. Otherwise report pending publication and stop.
+
+At BuildBoundaries, identify material interactions and expected verification without executing the plan. At ReconcileBoundary, match the actual candidate revisions to those assumptions. During Verify, include necessary interaction checks under the Testing Rule. At both publication decisions recheck any material prerequisite revisions and the validity of the corresponding evidence.
 
 Apply the PR Rule's Work-item traceability section at PrePublishPlanGate and FinalPlanGate, before any triggering push or create. A pending association is not permission to trigger a tracker mutation; consume the Backlog Publication preflight decision when needed, and verify actual effects in the association handoff.
 
@@ -168,7 +180,7 @@ Produce:
 * ordered PR boundaries;
 * primary objective for each PR;
 * included/excluded scope;
-* dependencies and intended bases;
+* dependencies, intended bases and any material shared assumptions to verify;
 * traceability to supplied requirements/rules/scenarios/work items/slices;
 * required verification and critical guarantees;
 * size/complexity risks or decomposition rationale.
@@ -221,6 +233,6 @@ Stop only the affected decision and report the blocker when:
 * critical verification required by repository policy is unavailable or failing;
 * source intent is materially ambiguous and changes the PR boundary;
 * secrets or sensitive data would be exposed;
-* remote PR creation is requested but the exact source branch cannot be published within the limited first-publication scope (for example, user forbids push, remote/ref is ambiguous, destination already exists at a different SHA or host permission is missing);
+* remote PR creation is requested but the exact source ref is ambiguous or divergent, or its required initial publication cannot be performed atomically within the limited first-publication authority (for example, the user forbids a needed push, permission is missing or conditional creation is unavailable);
 * an equivalent open PR already exists and creating another would be duplicative;
 * continuing would require an unauthorized code, branch, history, push, merge, release, or deployment mutation.

@@ -12,7 +12,9 @@ ROOT = Path(__file__).resolve().parents[1]
 class ExecutionPreferenceEntrypointTests(unittest.TestCase):
     def test_every_public_command_references_one_execution_choice_contract(self):
         paths = sorted((ROOT / "contexts").glob("*/commands/*.md"))
-        self.assertEqual(len(paths), 21)
+        self.assertIn(ROOT / "contexts/git/commands/fix-pr.md", paths)
+        inventory = (ROOT / "docs/artifact-inventory.md").read_text(encoding="utf-8")
+        self.assertEqual(len(paths), len(re.findall(r"(?m)^\| .*? \| Command \|", inventory)))
         for path in paths:
             with self.subTest(command=path.relative_to(ROOT)):
                 source = path.read_text(encoding="utf-8")

@@ -42,6 +42,21 @@ class RemotePermissionFrontloadTests(unittest.TestCase):
         self.assertIn("does not authorize publication", git_rule)
         self.assertIn("explicitly prohibited by the user", command)
 
+    def test_initial_publication_requires_atomic_absence_and_reuses_matching_ref(self):
+        git_rule = read("contexts/git/rules/git.md")
+        skill = read("contexts/git/skills/manage-pull-request/SKILL.md")
+        command = read("contexts/git/commands/create-pr.md")
+        self.assertIn("atomically conditioned on the exact remote source ref remaining absent", git_rule)
+        self.assertIn("never retry without the guard", git_rule)
+        self.assertIn("--force-with-lease=<exact-ref>:", skill)
+        self.assertIn("<candidate-sha>:<exact-ref>", skill)
+        self.assertIn("EnsureHead -->|already at intended SHA| VerifyRemoteHead", skill)
+        self.assertIn("EnsureHead -->|absent and guarded creation authorized and available| PublishHead", skill)
+        self.assertIn("PublishHead -->|rejected or unknown| ReconcilePublication", skill)
+        self.assertIn("ReconcilePublication -->|verified exact intended SHA| VerifyRemoteHead", skill)
+        self.assertIn("ReconcilePublication -->|unresolved or mismatch| Blocked", skill)
+        self.assertIn("without pushing", command)
+
     def test_architecture_agrees_on_conditional_pr_publication(self):
         architecture = read("ARCHITECTURE.md")
         self.assertIn("only the necessary first-time non-force publication", architecture)

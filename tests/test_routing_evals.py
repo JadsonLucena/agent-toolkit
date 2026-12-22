@@ -84,6 +84,7 @@ class RoutingEvalsTests(unittest.TestCase):
             "command-design-natural-only": "design",
             "command-review-natural-advisory": "code-review",
             "command-pr-natural-only": "create-pr",
+            "command-fix-pr-natural": "fix-pr",
         }
         for identifier, command in expectations.items():
             with self.subTest(case=identifier):
@@ -97,6 +98,7 @@ class RoutingEvalsTests(unittest.TestCase):
             "command-design-natural-only",
             "command-review-natural-advisory",
             "command-pr-natural-only",
+            "command-fix-pr-natural",
         ):
             self.assertIn("implement", cases[identifier]["forbidden"])
 
@@ -195,6 +197,34 @@ class RoutingEvalsTests(unittest.TestCase):
         self.assertEqual("PASS", report["status"])
         self.assertEqual(1, report["permitted_companion_activations"])
         self.assertEqual(0, report["false_positives"])
+
+    def test_pr_skills_allow_only_their_conditional_companions(self):
+        cases = {case["id"]: case for case in json.loads(
+            (ROOT / "evals/routing/cases.json").read_text(encoding="utf-8"))["cases"]}
+        for case_id, allowed, forbidden in (
+            ("skill-existing-pr-feedback", ["systematic-debugging", "review-change"], "manage-pull-request"),
+            ("skill-creation-no-monitoring", ["review-change"], "handle-pr-feedback"),
+        ):
+            case = cases[case_id]
+            required = case["expected"][0]
+            for names, status, companions, missing, unexpected, forbidden_count in (
+                ([required], "PASS", 0, 0, 0, 0),
+                *[([required, companion], "PASS", 1, 0, 0, 0) for companion in allowed],
+                ([required, *allowed], "PASS", len(allowed), 0, 0, 0),
+                (allowed, "FAIL", len(allowed), 1, 0, 0),
+                ([required, *allowed, forbidden], "FAIL", len(allowed), 0, 1, 1),
+            ):
+                with self.subTest(case=case_id, names=names):
+                    report = score_observations([case], self.observations([{
+                        "id": case_id, "status": "observed",
+                        "events": [self.event(name) for name in names],
+                    }]))
+                    self.assertEqual(status, report["status"])
+                    self.assertEqual(allowed, case.get("allowed_companions", []))
+                    self.assertEqual(companions, report["permitted_companion_activations"])
+                    self.assertEqual(missing, report["false_negatives"])
+                    self.assertEqual(unexpected, report["false_positives"])
+                    self.assertEqual(forbidden_count, report["forbidden_activations"])
 
     def test_companions_do_not_disable_negative_routing_guards(self):
         import json

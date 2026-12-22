@@ -12,7 +12,7 @@ from requirements_evals import load_catalog, evaluate  # noqa: E402
 class DeliveryE2EEvalsTests(unittest.TestCase):
     def test_cases_are_valid_and_target_delivery(self):
         cat = load_catalog(ROOT / "evals/delivery/cases.json")
-        self.assertTrue(all(x["command"] in {"/delivery/implement", "/implementation/implement-slice", "/git/create-pr", "/git/commit", "/testing/write-tests", "/refactoring/refactor"} for x in cat["cases"]))
+        self.assertTrue(all(x["command"] in {"/delivery/implement", "/implementation/implement-slice", "/git/create-pr", "/git/fix-pr", "/git/commit", "/testing/write-tests", "/refactoring/refactor"} for x in cat["cases"]))
         self.assertTrue({f"DL-{i:02d}" for i in range(1, 82)} <=
                         {x["id"] for x in cat["cases"]})
         self.assertEqual(len(cat["cases"]), len(set(x["id"] for x in cat["cases"])))
@@ -29,9 +29,11 @@ class DeliveryE2EEvalsTests(unittest.TestCase):
                 with self.subTest(case=case["id"], check=check["id"]):
                     self.assertEqual(expected, check["mode"])
 
-    def test_integration_lifecycle_cases_and_check_modes(self):
+    def test_prepublication_and_terminal_cases_and_check_modes(self):
         cat = load_catalog(ROOT / "evals/delivery/cases.json")
         cases = {item["id"]: item for item in cat["cases"]}
+        self.assertIn("Does not fetch later checks", cases["DL-20"]["checks"][-1]["criterion"])
+        self.assertIn("existing PR", cases["DL-21"]["scenario"])
         for index in range(16, 22):
             case = cases[f"DL-{index:02d}"]
             self.assertEqual("/delivery/implement", case["command"])

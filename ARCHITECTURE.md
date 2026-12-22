@@ -262,6 +262,13 @@ orchestration Agent. Delegation, isolation, persistence and parallel execution
 are not universal runtime capabilities. The categories do not prescribe a
 particular orchestration topology, API, model or tool protocol.
 
+For optional delegation, weigh the additional evidence or expertise against
+the cost of transferring and reconciling context. Pass the bounded objective,
+authoritative references, constraints and completion criteria. Redirect work
+when evidence changes the next decision. Preserve mandatory specialist and
+Review obligations. Reports should support the next decision without imposing
+a universal response format or additional queries.
+
 Rules own invariants; Commands define invocation and operation-specific
 authorization; Contracts carry evidence. Hosts enforce actual permissions and
 technical budgets where supported. Optional adapters may supply capabilities
@@ -415,7 +422,11 @@ A Toolkit **Command** is an explicit invocation artifact, not necessarily a muta
 
 Requirements separates discovery (Elicitor), formal semantics (Specifier), and planning (Backlog Planner) because their evidence and failure modes differ. Elicitation and specification share [Requirements evidence](contracts/requirements.md), not a workflow-specific mega-contract. Example discovery belongs to Requirements; Testing may consume its portable Scenario Set without invoking Requirements internals. Backlog creation and refinement are invocation modes of one planning capability. [Plan change](contexts/requirements/commands/plan-change.md) is an optional composite entry point that routes existing capabilities without acquiring a second semantic authority.
 
+[Delivery](contexts/delivery/commands/implement.md) stops at the requested milestone, at latest `pr-created`. Git confirms the remote identity, head/base and state of a new or equivalent PR. Delivery reconciles the applicable handoff and stops. Later CI, reviews, approvals, integration and outcome observation are outside this execution. Evidence of creation alone cannot close a Product Slice.
+
 Git owns PR planning, preparation and creation as distinct authorization levels; Implementation is not part of Git. Atomic commit execution, branch/integration/worktree operations, semantic-version analysis, and conflict reconciliation have dedicated Skills coordinated by Git Engineer. Semantic-version analysis has a public, non-mutating command. Git consumes optional planning intent without overriding observed repository state. Git and Testing remain independently usable when Requirements artifacts are absent.
+
+[Fix PR](contexts/git/commands/fix-pr.md) is a separate, on-demand Git entry point for an existing PR. The Git Engineer coordinates [hosted feedback](contexts/git/skills/handle-pr-feedback/SKILL.md) and owns remote effects. Review corroborates technical claims, Debugging investigates failures, Implementation owns authorized corrections and Testing verifies behavior. These bounded handoffs reuse existing evidence and authorization rules. Operational learning stays with Delivery. No creation path starts a watcher.
 
 Review is a distinct read-only context. Its Lead coordinates risk-proportionate specialist investigation and falsification with native, relayed or direct collaboration as supported and permitted by policy. Requirements, Testing and Git retain their own authority. The separate review, checks and publication obligations apply at direct and composed entry points. See [Review boundaries](#review-boundaries).
 

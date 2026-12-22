@@ -1,6 +1,6 @@
 ---
 name: assess-feedback
-description: "Assess observed agent execution, delivery feedback, or product outcomes; separate evidence from hypotheses and route learning to owners. Use read-only, without applying fixes."
+description: "Assess agent or workflow observations and product outcomes outside hosted PR triage. Separate evidence from hypotheses and route learning to owners. Use read-only, without applying fixes."
 ---
 
 # Assess Feedback

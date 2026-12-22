@@ -31,4 +31,17 @@ The Security Engineer, security-assessment command and three canonical Security 
 
 Use canonical Command names with the host's namespace or invocation syntax when required. See the [artifact inventory](artifact-inventory.md) for the current Commands. Command discovery does not grant mutation authority.
 
-`/implement TASK-123` defaults to `implemented` for a new explicit invocation without a different stage or read-only intent. An explicit target or unambiguous requested stage takes precedence; a genuine resumption may preserve its retained target. Scope, approved Design Plan and operation-specific authorization still apply; implementation does not imply remote publication. `/debug` is read-only, `/code-review` retains the existing review profiles and gate, and `/semver` recommends a version without releasing it.
+`/implement TASK-123` defaults to `implemented` for a new explicit invocation without a different stage or read-only intent. An explicit target or unambiguous requested stage takes precedence; a genuine resumption may preserve its retained target. Scope, approved Design Plan and operation-specific authorization still apply; implementation does not imply remote publication. An explicit request through PR creation ends at `pr-created` after remote confirmation and applicable handoffs. No CI or review monitoring follows. `/debug` is read-only, `/code-review` retains the existing review profiles and gate, and `/semver` recommends a version without releasing it.
+
+### Existing PR feedback
+
+Invoke [Fix PR](../contexts/git/commands/fix-pr.md) separately for an existing PR. Use the host's supported command syntax and an unambiguous repository.
+
+| Request | Scope |
+| --- | --- |
+| `/fix-pr #123` | Inspect feedback and checks once, without writes. |
+| `/fix-pr #123 Fix confirmed findings locally. Do not commit.` | Apply and verify authorized corrections under the approved plan. Keep corrections uncommitted and local; leave the published branch and thread states unchanged. |
+| `/fix-pr #123 Fix confirmed findings, push the fixes to this PR and resolve the corresponding threads.` | Verify changes and Review before conditionally advancing the existing branch at its expected SHA. Resolve eligible threads only after checking the remote result. |
+| `/fix-pr #123 Diagnose only the failed build.` | Limit analysis to that check and its cause. No remote rerun. |
+
+A reply or remote rerun needs its own request. If the host cannot guard a branch update against its exact expected SHA or the branch changes concurrently, publication remains pending until reconciled. Actual support and permission enforcement depend on the host. The optional GitHub creation adapter does not implement PR maintenance.

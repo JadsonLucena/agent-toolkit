@@ -10,7 +10,9 @@
       "expected": [
         "implement"
       ],
-      "forbidden": [],
+      "forbidden": [
+        "fix-pr"
+      ],
       "allowed_companions": [
         "plan-change",
         "design",
@@ -28,7 +30,8 @@
         "implement"
       ],
       "forbidden": [
-        "create-pr"
+        "create-pr",
+        "fix-pr"
       ]
     },
     {
@@ -65,7 +68,8 @@
       ],
       "forbidden": [
         "implement",
-        "create-pr"
+        "create-pr",
+        "fix-pr"
       ]
     },
     {
@@ -77,7 +81,8 @@
         "create-pr"
       ],
       "forbidden": [
-        "implement"
+        "implement",
+        "fix-pr"
       ]
     },
     {
@@ -1607,6 +1612,83 @@
       "forbidden": [],
       "allowed_companions": [
         "design"
+      ]
+    },
+    {
+      "id": "command-fix-pr-natural",
+      "kind": "command",
+      "mode": "explicit",
+      "prompt": "Analyze the comments, unresolved threads and failed build on existing PR #123. Report the evidence and do not change anything.",
+      "expected": [
+        "fix-pr"
+      ],
+      "forbidden": [
+        "implement",
+        "create-pr",
+        "commit"
+      ]
+    },
+    {
+      "id": "command-fix-pr-requested-effects",
+      "kind": "command",
+      "mode": "explicit",
+      "prompt": "Use /fix-pr #123 to correct confirmed findings under the approved plan, update this PR and resolve only the corresponding threads.",
+      "expected": [
+        "fix-pr"
+      ],
+      "forbidden": [
+        "create-pr",
+        "implement"
+      ],
+      "allowed_companions": [
+        "implement-slice",
+        "code-review",
+        "debug",
+        "commit"
+      ]
+    },
+    {
+      "id": "skill-existing-pr-feedback",
+      "kind": "skill",
+      "mode": "implicit",
+      "prompt": "Reconcile these inline review threads with the current PR head, including a possibly contested technical finding, and identify why the requested check failed. Analysis only.",
+      "expected": [
+        "handle-pr-feedback"
+      ],
+      "forbidden": [
+        "assess-feedback",
+        "manage-pull-request"
+      ],
+      "allowed_companions": [
+        "systematic-debugging",
+        "review-change"
+      ]
+    },
+    {
+      "id": "skill-workflow-learning",
+      "kind": "skill",
+      "mode": "implicit",
+      "prompt": "Examine observations of our team workflow and tool performance for possible process improvements. Make no changes.",
+      "expected": [
+        "assess-feedback"
+      ],
+      "forbidden": [
+        "handle-pr-feedback"
+      ]
+    },
+    {
+      "id": "skill-creation-no-monitoring",
+      "kind": "skill",
+      "mode": "implicit",
+      "prompt": "Prepare and open the approved PR after applicable checks and Review, then stop.",
+      "expected": [
+        "manage-pull-request"
+      ],
+      "forbidden": [
+        "handle-pr-feedback"
+      ],
+      "allowed_companions": [
+        "review-change"
       ]
     }
   ]

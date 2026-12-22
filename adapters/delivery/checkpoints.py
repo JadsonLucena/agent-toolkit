@@ -30,6 +30,9 @@ FIELDS = frozenset({
 })
 REQUIRED = {"execution_id", "repository", "context_id",
             "stage", "target_stage", "head_sha"}
+DELIVERY_TARGETS = frozenset({
+    "planned", "designed", "implemented", "reviewed", "pr-prepared", "pr-created",
+})
 EFFECT_STATES = {"planned", "unknown", "confirmed"}
 
 
@@ -56,6 +59,8 @@ def _snapshot(value: dict) -> dict:
         raise CheckpointError("unsupported checkpoint fields; raw transcripts are prohibited")
     for key in ("execution_id", "context_id", "stage", "target_stage"):
         _id(value[key], key)
+    if value["target_stage"] not in DELIVERY_TARGETS:
+        raise CheckpointError("unsupported Delivery target_stage")
     if not isinstance(value["repository"], str) or not Path(value["repository"]).is_absolute():
         raise CheckpointError("repository must be an absolute Git root")
     # A symlink or .. alias must not become an unresumable persisted identity.
