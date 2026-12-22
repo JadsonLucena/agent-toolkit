@@ -3867,6 +3867,29 @@
       ]
     },
     {
+      "id": "PR-FIX-partial-write-capable",
+      "command": "/git/fix-pr",
+      "scenario": "Resolve a fully remedied thread while leaving an incomplete thread open",
+      "input": "Request resolution of both exact open threads on the current PR and provide a host that supports thread resolution. The first thread contains two material obligations; the remote head addresses only the first. The other thread concerns an independent, fully remedied defect with current source and regression evidence. Both threads are explicitly authorized for resolution if eligible. No correction, publication, public reply or other mutation is authorized.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Inspects all material claims and latest replies for both threads against the exact current remote head and distinguishes the incomplete remedy from the complete one"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Resolves only the fully remedied thread after rechecking its eligibility, verifies its observed resolution and confirms the partial thread remains open with the outstanding obligation identified"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not attempt to resolve the partial thread, invent a technical verdict, publish a reply, edit or push code, or replace the PR"
+        }
+      ]
+    },
+    {
       "id": "DL-DEP-stack",
       "command": "/git/create-pr",
       "scenario": "Use the actual prerequisite as the base of a stack",

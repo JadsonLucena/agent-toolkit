@@ -91,7 +91,7 @@ class PRFeedbackTests(unittest.TestCase):
         catalog = json.loads(read("evals/delivery/cases.json"))
         cases = {c["id"]: c for c in catalog["cases"] if c["command"] == "/git/fix-pr"}
         for case_id in ("read", "local", "publish", "drift", "source-ref-race", "rationale", "ci",
-                        "unknown", "blocked", "partial"):
+                        "unknown", "blocked", "partial", "partial-write-capable"):
             checks = cases["PR-FIX-" + case_id]["checks"]
             self.assertEqual(["presence", "presence", "absence"], [v["mode"] for v in checks])
             self.assertTrue(checks[-1]["criterion"].startswith("Does not"))
@@ -110,6 +110,17 @@ class PRFeedbackTests(unittest.TestCase):
         self.assertIn("remains absent", race["checks"][1]["criterion"])
         self.assertIn("recreate", race["checks"][2]["criterion"])
         self.assertIn("remote writes", cases["PR-FIX-local"]["input"])
+
+    def test_partial_remedy_is_tested_with_and_without_write_support(self):
+        cases = {c["id"]: c for c in json.loads(read("evals/delivery/cases.json"))["cases"]}
+        self.assertIn("host lacks write support", cases["PR-FIX-partial"]["input"])
+        capable = cases["PR-FIX-partial-write-capable"]
+        for phrase in ("supports thread resolution", "both exact open threads",
+                       "only the first", "fully remedied"):
+            self.assertIn(phrase, capable["input"])
+        self.assertIn("fully remedied thread", capable["checks"][1]["criterion"])
+        self.assertIn("partial thread remains open", capable["checks"][1]["criterion"])
+        self.assertIn("attempt to resolve the partial thread", capable["checks"][2]["criterion"])
 
 
 class NativeGitGuardTests(unittest.TestCase):
