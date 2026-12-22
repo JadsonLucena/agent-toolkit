@@ -15,7 +15,7 @@ Resolve the [model preference](../../../contracts/execution-preference.md) at a 
 
 `/fix-pr #123` selects read-only analysis. A narrower question limits the inspection. Additional instructions select only the requested operations under the Existing PR feedback rule.
 
-* “Fix confirmed findings” permits scoped local corrections under the approved Design Plan and normal Implementation and Git commit rules.
+* “Fix confirmed findings” permits scoped local corrections under the current approved Design Plan and normal Implementation and Git commit rules. If the plan is absent or stale, reconcile and present the bounded correction plan for approval before edits.
 * “Publish those fixes to this PR and resolve the corresponding threads” additionally requests an update to that verified source branch and resolution of those eligible threads. Apply the existing publication checks and Review. Clarify ambiguous targets or effects before acting.
 
 ## Uses

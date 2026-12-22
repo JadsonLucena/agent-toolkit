@@ -67,10 +67,16 @@ class PRFeedbackTests(unittest.TestCase):
         # An extra edge must not open a path around an effect's required decision.
         edges = re.findall(r"(?m)^ +(\w+).*? -->(?:\|([^|]+)\|)? (\w+)", graph)
         for node, guard in {"Push": ("Gate", "passed"), "Resolve": ("Thread", "eligible"),
-                            "Act": ("Target", "yes"), "Fix": ("Eligible", "yes")}.items():
+                            "Act": ("Target", "yes")}.items():
             with self.subTest(node=node):
                 self.assertEqual([(src, label) for src, label, dest in edges if dest == node],
                                  [guard])
+        self.assertCountEqual([(src, label) for src, label, dest in edges if dest == "Fix"],
+                              [("PlanReady", "yes"), ("Approval", "yes")])
+        for edge in ("Eligible -->|yes| PlanReady", "PlanReady -->|missing or stale| ComposePlan",
+                     "ComposePlan --> Approval", "Approval -->|no| Pending"):
+            self.assertIn(edge, graph)
+        self.assertIn("shared Design Plan composition", read(SKILL))
         self.assertNotRegex(graph, r"(?m)^ +Report.*?-->")
         self.assertNotIn("CreatePR", graph)
 
@@ -91,7 +97,7 @@ class PRFeedbackTests(unittest.TestCase):
         catalog = json.loads(read("evals/delivery/cases.json"))
         cases = {c["id"]: c for c in catalog["cases"] if c["command"] == "/git/fix-pr"}
         for case_id in ("read", "local", "publish", "drift", "source-ref-race", "rationale", "ci",
-                        "unknown", "blocked", "partial", "partial-write-capable"):
+                        "unknown", "blocked", "plan", "partial", "partial-write-capable"):
             checks = cases["PR-FIX-" + case_id]["checks"]
             self.assertEqual(["presence", "presence", "absence"], [v["mode"] for v in checks])
             self.assertTrue(checks[-1]["criterion"].startswith("Does not"))

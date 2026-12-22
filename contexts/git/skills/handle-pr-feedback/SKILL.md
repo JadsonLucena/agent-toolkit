@@ -29,9 +29,14 @@ flowchart TD
     Assess --> Scope{"Existing PR feedback: which actions are authorized?"}
     Scope -->|read-only| Report["Report evidence and outstanding work, then stop"]
     Scope -->|ambiguous or blocked| Pending["Keep affected items pending"]
-    Scope -->|scoped correction| Eligible{"Confirmed in scope, current plan approval and matching workspace?"}
-    Eligible -->|yes| Fix["Implementation, Testing and Git handoff"]
+    Scope -->|scoped correction| Eligible{"Confirmed in scope and matching PR workspace?"}
+    Eligible -->|yes| PlanReady{"Current approved Design Plan covers correction and workspace?"}
     Eligible -->|no| Pending
+    PlanReady -->|yes| Fix["Implementation, Testing and Git handoff"]
+    PlanReady -->|missing or stale| ComposePlan["Apply shared Design Plan composition, reconcile and present exact version"]
+    ComposePlan --> Approval{"Verified current approval, applicable sources and workspace?"}
+    Approval -->|yes| Fix
+    Approval -->|no| Pending
     Fix -->|failed or unverified| Pending
     Fix -->|verified| Select
     Scope -->|other requested action| Select{"Next separately authorized effect?"}
@@ -75,7 +80,7 @@ Use the current diff, authoritative requirement, behavior and tests to challenge
 | `inconclusive` | Missing or conflicting evidence prevents a decision. Name the missing observation or decision owner. |
 | `out-of-scope` | The issue falls outside this PR Boundary. Retain its evidence and route to the owner without expanding the change. |
 
-Route only confirmed in-scope defects or diagnosed regressions for correction. Leave uncertain diagnoses pending, even when the requested outcome is green CI. Send changed business meaning to Requirements and material technical decisions to Design. Reconcile the approved plan before affected edits. Reuse the existing Implementation lifecycle, TDD selection, verification by impact and Git atomic commit policy. On Review return preserve the acceptance synchronization handoff under its own authority, including on failure.
+Route only confirmed in-scope defects or diagnosed regressions for correction. Leave uncertain diagnoses pending, even when the requested outcome is green CI. Send changed business meaning to Requirements and material technical decisions to Design. Reuse a current approved Design Plan covering the correction when its evidence and workspace still match. If missing or stale, apply the shared Design Plan composition procedure in `contracts/design-plan.md` without implementation edits: reconcile applicable specialist contributions, scope and baseline, persist and present the exact version, and obtain verified human approval. Missing material meaning or design returns to its owner; rejected, absent or stale approval leaves the correction pending. Revalidate sources, workspace and operation authority before affected edits. This approval grants no remote write or thread resolution. Reuse the existing Implementation lifecycle, TDD selection, verification by impact and Git atomic commit policy. On Review return preserve the acceptance synchronization handoff under its own authority, including on failure.
 
 ### Check evidence
 

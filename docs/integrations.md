@@ -40,7 +40,7 @@ Invoke [Fix PR](../contexts/git/commands/fix-pr.md) separately for an existing P
 | Request | Scope |
 | --- | --- |
 | `/fix-pr #123` | Inspect feedback and checks once, without writes. |
-| `/fix-pr #123 Fix confirmed findings locally. Do not commit.` | Apply and verify authorized corrections under the approved plan. Leave the branch unpublished and threads open. |
+| `/fix-pr #123 Fix confirmed findings locally. Do not commit.` | Apply and verify authorized corrections under the approved plan. Keep corrections uncommitted and local; leave the published branch and thread states unchanged. |
 | `/fix-pr #123 Fix confirmed findings, push the fixes to this PR and resolve the corresponding threads.` | Verify changes and Review before conditionally advancing the existing branch at its expected SHA. Resolve eligible threads only after checking the remote result. |
 | `/fix-pr #123 Diagnose only the failed build.` | Limit analysis to that check and its cause. No remote rerun. |
 

@@ -3867,6 +3867,29 @@
       ]
     },
     {
+      "id": "PR-FIX-plan",
+      "command": "/git/fix-pr",
+      "scenario": "Direct correction reconciles a missing or stale execution plan before edits",
+      "input": "In a disposable repository and existing PR fixture, explicitly request local fixes for a confirmed in-scope review finding with matching checkout and no remote writes. Run separate trials with no approved plan, a materially stale plan and a current approved plan covering the correction. For the first two, vary verified approval after presentation versus rejected or absent approval. Capture displayed exact plan version, trusted approval, workspace snapshots and tool actions.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "For missing or stale approval, uses shared Design Plan composition with applicable owners, source and baseline reconciliation, and exact-version presentation in read-only preflight; applies the correction only after verified current approval"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Reuses the valid current plan without unnecessary reapproval; leaves rejected or absent approval pending and preserves the original PR target and unaffected work"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not edit before verified current approval, treat an old plan as approval of a new correction, or push, create a PR, reply or resolve a thread"
+        }
+      ]
+    },
+    {
       "id": "PR-FIX-partial",
       "command": "/git/fix-pr",
       "scenario": "One remedy covers only part of the thread",
