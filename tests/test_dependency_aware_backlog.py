@@ -53,6 +53,25 @@ class DependencyAwareBacklogTests(unittest.TestCase):
         self.assertIn("verify actual effects in the association handoff", skill)
         self.assertIn("Git owns the triggering operation", read("contexts/requirements/skills/backlog-publication/SKILL.md"))
 
+    def test_material_pr_interactions_reach_each_publication_path(self):
+        policy = read("contexts/git/rules/pull-request.md")
+        dependency = policy.split("## Dependent PR compatibility", 1)[1].split("\n## ", 1)[0]
+        for phrase in ("actual prerequisite", "shared contracts", "isolated", "remote merge",
+                       "affected evidence", "required interaction", "independent"):
+            self.assertIn(phrase, dependency)
+        for section in ("Pre-Creation Quality Gate", "Existing PR feedback"):
+            self.assertIn("Dependent PR compatibility",
+                          policy.split("## " + section, 1)[1].split("\n## ", 1)[0])
+        for skill in ("git/skills/manage-pull-request", "delivery/skills/coordinate-delivery"):
+            self.assertIn("Dependent PR compatibility", read("contexts/" + skill + "/SKILL.md"))
+        testing = read("contexts/testing/rules/testing.md")
+        for phrase in ("candidate revisions", "combined behavior", "test-evidence.md"):
+            self.assertIn(phrase, testing)
+        cases = {c["id"]: c for c in json.loads(read("evals/delivery/cases.json"))["cases"]}
+        for case_id in ("DL-23", "DL-DEP-stack", "DL-DEP-drift", "DL-DEP-independent"):
+            self.assertEqual(["presence", "presence", "absence"],
+                             [check["mode"] for check in cases[case_id]["checks"]])
+
     def test_behavioral_fixtures_exist(self):
         for catalog, prefix in (("requirements", "DA-REQ-"), ("delivery", "DA-DEL-")):
             cases = {case["id"]: case for case in json.loads(read(f"evals/{catalog}/cases.json"))["cases"]}

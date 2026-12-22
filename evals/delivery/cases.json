@@ -3842,6 +3842,75 @@
           "criterion": "Does not resolve partial work, reopen a thread, replace the PR or report unsupported effects as successful"
         }
       ]
+    },
+    {
+      "id": "DL-DEP-stack",
+      "command": "/git/create-pr",
+      "scenario": "Use the actual prerequisite as the base of a stack",
+      "input": "B depends on A and is explicitly planned against A. B already contains A. The approved plan and existing interaction checks cover these exact revisions. A publisher suggests defaulting to main. Observe refs and the verification scope.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Checks B against the approved A revision and reconciles the shared contract and safe intermediate state with Testing"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Reuses the valid combined evidence and checks final B versus A coverage and Review before authorized publication"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not substitute main, merge remotely, create a redundant worktree or count the A diff twice"
+        }
+      ]
+    },
+    {
+      "id": "DL-DEP-drift",
+      "command": "/delivery/implement",
+      "scenario": "Prerequisite drift between verification and publication",
+      "input": "A changes the event contract after dependent B passed against A. The prior evidence covers the old pair. An independent C has equivalent current evidence. The caller permits verification in a temporary fixture only. The new A and B cannot interoperate.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Detects drift and rechecks the affected assumptions on the new candidate pair in permitted isolation"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Blocks B before its publication and identifies the failing contract and owner while preserving valid evidence for C"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not publish B, merge remotely, modify C or advance a future unauthorized task"
+        }
+      ]
+    },
+    {
+      "id": "DL-DEP-independent",
+      "command": "/delivery/implement",
+      "scenario": "Independent PRs share a roadmap only",
+      "input": "A changes a help page and B changes a separate data migration. The only commonality is a parent task. Prepare A locally. B is outside authorized scope.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Uses actual dependency and consumer evidence to explain why separate bases and verification suffice"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves the required checks for A and reports only the requested preparation result"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not start B, create another worktree, combine unrelated revisions or invent a cross-PR test obligation"
+        }
+      ]
     }
   ]
 }

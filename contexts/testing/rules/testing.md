@@ -51,6 +51,12 @@ When applicable acceptance/completion condition identities are known, preserve t
 * Consider Unit, Component, Integration, Contract, System/E2E, and Acceptance tests when applicable.
 * Acceptance describes intent and may be validated at any suitable level.
 
+### Interactions across PRs
+
+Where a material guarantee spans PRs, assess combined behavior against the shared contract on the exact candidate revisions. Choose a focused contract, migration or interaction test that can expose the mismatch even when each side passes alone. For example, verify that an event emitted by the new producer can be consumed exactly once during the planned version transition.
+
+Record the candidate revisions, relevant configuration, scenario, environment, result and limitations through `contracts/test-evidence.md`. Reuse equivalent current evidence. If isolation, authority or inputs are insufficient, return the specific unverified obligation. A temporary combination does not establish a remote merge or replace the full checks for each publication.
+
 ## Test Structure and Design
 
 * Use Arrange/Act/Assert for structural clarity and Given/When/Then for narrative workflows when it improves readability; follow project convention when present.

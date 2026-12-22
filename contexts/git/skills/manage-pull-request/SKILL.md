@@ -83,12 +83,12 @@ flowchart TD
     AssessStrategy -->|single coherent, plan already assessed, or implementation exists| SelectMode
 
     SelectMode -->|plan| DiscoverChange
-    DiscoverChange --> BuildBoundaries["PR Boundary, Decomposition and Reviewability, Size and Complexity in pull-request.md"]
+    DiscoverChange --> BuildBoundaries["PR Boundary, Dependent PR compatibility, Decomposition and Reviewability, Size and Complexity in pull-request.md"]
     BuildBoundaries --> EvaluatePlan
     EvaluatePlan --> PlanResult
 
     SelectMode -->|prepare| InspectDiff
-    InspectDiff --> ReconcileBoundary["PR Boundary and Approved Plan Conformance"]
+    InspectDiff --> ReconcileBoundary["PR Boundary, Dependent PR compatibility and Approved Plan Conformance"]
     ReconcileBoundary --> EvaluateScope
 
     EvaluateScope -->|coherent| Verify["Shared Quality-Gate Discovery and Evidence in git.md"]
@@ -149,6 +149,8 @@ At Done, report the verified result or the precise uncertainty and stop. No auto
 
 The diagram is the procedure. Apply the rule section named on each decision node. In both `prepare` and `create` modes, check the final PR diff for existing Code Review evidence; if missing, stale or lacking mandatory execution/investigation metadata, request an authorized read-only Review through its owning `contexts/review/skills/review-change/SKILL.md` (a host-native invocation must execute the same workflow) with `review_profile=advisory`. Git consumes the resulting evidence under the contract's Pre-Pull-Request Consumption conditions and must not claim that its own inspection is Review. The author's tests, lint, coverage and implementation-time diff reread do not satisfy the pre-creation floor; neither does a chat PASS or a to-do/plan line to review and open the PR. Inconsistent mode, missing mandatory investigation evidence or unsupported PASS blocks push and creation; do not fill missing facts on behalf of Review. If Review or required tests/lint fail, `prepare` may return a local Draft, but `create` blocks publication regardless of `--draft`. A confirmed Review `FAIL` or unresolved material `INCOMPLETE` must be routed to its responsible correction owner; do not repeat unchanged Review merely to seek a different verdict. For existing diffs, assess decomposition in `prepare` without claiming that pre-implementation planning occurred. A scoped request for one increment does not authorize implementing the entire roadmap.
 
+At BuildBoundaries, identify material interactions and expected verification without executing the plan. At ReconcileBoundary, match the actual candidate revisions to those assumptions. During Verify, include necessary interaction checks under the Testing Rule. At both publication decisions recheck any material prerequisite revisions and the validity of the corresponding evidence.
+
 Apply the PR Rule's Work-item traceability section at PrePublishPlanGate and FinalPlanGate, before any triggering push or create. A pending association is not permission to trigger a tracker mutation; consume the Backlog Publication preflight decision when needed, and verify actual effects in the association handoff.
 
 When this workflow requests or consumes applicable Review evidence, reconcile the acceptance synchronization handoff under the Backlog Publication Rule immediately after Review returns, including a blocked prepare/create result. Route it to the existing Backlog Publication owner or report the pending effect; avoid duplicate synchronization when the caller already reconciled it. This applies to direct PR preparation/creation without Delivery, and does not grant tracker authority, require a remote PR identity, or change the existing technical quality gate. At AcceptanceHandoff, reconcile only applicable current individual assessments; if Review was unavailable, record the missing evidence and pending or non-applicable synchronization without inventing results. Every handoff outcome returns to ReviewResult; it is not a tracker-success decision. ReviewResult evaluates the existing exact-target evidence, not the publication result: a known FAIL or unresolved INCOMPLETE remains blocked for creation and is not retried merely to seek PASS.
@@ -170,7 +172,7 @@ Produce:
 * ordered PR boundaries;
 * primary objective for each PR;
 * included/excluded scope;
-* dependencies and intended bases;
+* dependencies, intended bases and any material shared assumptions to verify;
 * traceability to supplied requirements/rules/scenarios/work items/slices;
 * required verification and critical guarantees;
 * size/complexity risks or decomposition rationale.
