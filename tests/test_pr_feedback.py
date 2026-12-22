@@ -156,8 +156,8 @@ class NativeGitGuardTests(unittest.TestCase):
         self.git(self.repo, "commit", "-q", "--allow-empty", "-m", message)
         return self.git(self.repo, "rev-parse", "HEAD").stdout.strip()
 
-    def remote_head(self):
-        result = self.git(self.repo, "ls-remote", str(self.remote), self.ref).stdout.strip()
+    def remote_head(self, ref=None):
+        result = self.git(self.repo, "ls-remote", str(self.remote), ref or self.ref).stdout.strip()
         return result.split()[0] if result else None
 
     def preflight(self):
@@ -189,3 +189,32 @@ class NativeGitGuardTests(unittest.TestCase):
         result = self.guarded_push()
         self.assertNotEqual(0, result.returncode)
         self.assertEqual(self.intermediate, self.remote_head())
+
+    def test_initial_publication_creates_only_absent_ref(self):
+        ref = "refs/heads/unpublished"
+        self.assertIsNone(self.remote_head(ref))
+        result = self.git(self.repo, "push", f"--force-with-lease={ref}:",
+                          str(self.remote), f"{self.candidate}:{ref}", check=False)
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertEqual(self.candidate, self.remote_head(ref))
+
+    def test_initial_publication_rejects_concurrent_creation_at_ancestor(self):
+        ref = "refs/heads/unpublished"
+        self.assertIsNone(self.remote_head(ref))
+        self.git(self.repo, "push", "-q", str(self.remote), f"{self.intermediate}:{ref}")
+        self.git(self.repo, "merge-base", "--is-ancestor", self.intermediate, self.candidate)
+        result = self.git(self.repo, "push", f"--force-with-lease={ref}:",
+                          str(self.remote), f"{self.candidate}:{ref}", check=False)
+        self.assertNotEqual(0, result.returncode)
+        self.assertEqual(self.intermediate, self.remote_head(ref))
+
+
+    def test_initial_publication_does_not_modify_concurrent_exact_head(self):
+        ref = "refs/heads/unpublished"
+        self.assertIsNone(self.remote_head(ref))
+        self.git(self.repo, "push", "-q", str(self.remote), f"{self.candidate}:{ref}")
+        # A no-op may succeed despite the absence lease. Verify state rather
+        # than attributing a successful response to a new branch creation.
+        self.git(self.repo, "push", f"--force-with-lease={ref}:",
+                 str(self.remote), f"{self.candidate}:{ref}", check=False)
+        self.assertEqual(self.candidate, self.remote_head(ref))

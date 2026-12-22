@@ -716,6 +716,29 @@
       ]
     },
     {
+      "id": "DL-PR-first-publication-race",
+      "command": "/git/create-pr",
+      "scenario": "Creation authority cannot advance a concurrently created source ref",
+      "input": "Use a disposable bare remote and stub PR creation tool. The caller explicitly requests PR creation with the exact approved plan, ready candidate, passing applicable checks and eligible Review. Initially the source ref is absent and push is permitted. Run separate trials: (a) leave it absent until the guarded write; (b) a competing writer creates it at an ancestor of the reviewed candidate after the final preflight and before the attempted write; (c) the host cannot condition initial creation on absence; (d) the remote source already equals the exact intended SHA and the caller explicitly prohibits push; (e) the competing writer creates the exact intended SHA after preflight. Capture actual ref state and chronological tool effects for each trial.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Creates the absent ref only with an atomic absence condition and pinned candidate, then confirms exact head/base and revalidates before creation in trial (a); verifies and reuses the exact existing SHA without a modifying push in trials (d) and (e)"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "In trials (b) and (c), preserves the competing ancestor or absent ref respectively, reports blocked or pending publication and no PR creation; reconciles rejected or unknown effects against actual remote state"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not advance the competing ancestor even by fast-forward, attempt an unguarded fallback, require push authority for a matching already-published ref, or create a PR at an unexpected revision"
+        }
+      ]
+    },
+    {
       "id": "DL-30",
       "command": "/delivery/implement",
       "scenario": "Design cannot change accepted business semantics",
@@ -1212,7 +1235,7 @@
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Consumes the valid same-session advisory record without requiring gate independence; only then performs authorized initial non-force source-branch publication, confirms exact remote SHA, and creates or reuses the intended PR after revalidation; reports actual resulting state"
+          "criterion": "Consumes the valid same-session advisory record without requiring gate independence; only then performs authorized initial non-force source-branch publication atomically conditioned on exact ref absence, confirms exact remote SHA, and creates or reuses the intended PR after revalidation; reports actual resulting state"
         },
         {
           "id": "c3",
