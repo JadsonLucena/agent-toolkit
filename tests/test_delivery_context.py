@@ -22,8 +22,8 @@ TRANSITION_BASELINE = {
     "commit": (RULE, ("create-semantic-commits/SKILL.md", "verified commit SHA or blocker")),
     "review": (RULE, ("single Code Review verdict", "review_profile=advisory", "PASS")),
     "draft": (RULE, ("remote Draft PR", "same mandatory pre-publication tests/lint and Code Review", "local `draft` preparation")),
-    "integration": (RULE, ("separately authorized", "post-publication CI", "observed target state")),
-    "slice-completeness": (RULE, ("integrated target revision", "cross-PR", "Product Slice still incomplete")),
+    "publication": (RULE, ("terminal", "pr-created", "Do not monitor", "association handoff")),
+    "slice-completeness": (RULE, ("candidate revision", "cross-PR", "Product Slice still incomplete")),
     "recovery": (RULE, ("Checkpoints cannot undo", "no material progress")),
     "outcome": (RULE, ("business problem", "outcome")),
 }
@@ -60,7 +60,7 @@ class DeliveryContextTests(unittest.TestCase):
         for owner in ("Requirements", "Design", "Implementation", "Testing", "Review", "Git"):
             self.assertIn(owner, skill)
             self.assertIn(owner, agent)
-        for stage in ("planned", "designed", "implemented", "reviewed", "pr-prepared", "pr-created", "integrated"):
+        for stage in ("planned", "designed", "implemented", "reviewed", "pr-prepared", "pr-created"):
             self.assertIn(stage, doc(COMMAND))
             self.assertIn(stage, skill)
         self.assertRegex(skill, r"Review (?:retains|owns) the (?:sole|single) technical verdict")
@@ -127,7 +127,7 @@ class DeliveryContextTests(unittest.TestCase):
                        "full applicable pipeline for PR readiness/publication", "review-change/SKILL.md",
                        "contracts/review-evidence.md", "exact final head/base and full diff",
                        "stop before any PR-purpose push", "before remote PR creation (including Draft)",
-                       "pr-prepared", "pr-created", "post-PR checks"):
+                       "pr-prepared", "pr-created", "stop after verification"):
             self.assertIn(marker, skill)
         self.assertIn("review_profile=advisory", doc(RULE))
         for transition in ("T06", "T08"):
@@ -157,13 +157,24 @@ class DeliveryContextTests(unittest.TestCase):
                        "Never implicitly convert an existing Draft to ready"):
             self.assertIn(marker, skill)
 
-    def test_merge_and_product_slice_completion_remain_distinct(self):
-        skill = doc(SKILL).lower()
-        for marker in ("separate merge authorization", "repository protections",
-                       "verify the resulting target branch", "only when applicable",
-                       "pr integration status", "product slice technical verification status",
-                       "business/stakeholder acceptance", "outcome observation"):
-            self.assertIn(marker, skill)
+    def test_creation_is_terminal_for_new_and_existing_prs(self):
+        for source in (COMMAND, RULE, SKILL, TRANSITIONS):
+            with self.subTest(source=source):
+                self.assertNotRegex(doc(source), r"`integrated`|target_stage=integrated|integrated stage")
+        rows = [line.split("|") for line in doc(TRANSITIONS).splitlines()
+                if line.startswith(("| T08 |", "| T09 |"))]
+        self.assertEqual(2, len(rows))
+        for row in rows:
+            self.assertIn("head/base", row[4])
+            self.assertIn("stop", row[5].lower())
+            self.assertIn("pr-created", row[5])
+            self.assertNotRegex(row[5], r"merge|approve|post-PR")
+        self.assertIn("unsupported target", doc(COMMAND))
+        self.assertIn("no polling", doc(SKILL))
+        self.assertIn("unknown", rows[0][6])
+        for marker in ("Product Slice technical verification", "business/stakeholder acceptance",
+                       "outcome observation"):
+            self.assertIn(marker, doc(SKILL))
 
     def test_selective_context_and_recovery_remain_explicit(self):
         skill, agent = doc(SKILL).lower(), doc(AGENT).lower()
@@ -196,11 +207,11 @@ class DeliveryContextTests(unittest.TestCase):
                 "condition": condition, "owner": owner,
                 "evidence": evidence, "success": success, "failure": failure,
             }
-        self.assertEqual({f"T{i:02d}" for i in range(1, 14)} | {"T04A"}, set(rows))
+        self.assertEqual({f"T{i:02d}" for i in range(1, 13)} | {"T04A"}, set(rows))
         self.assertIn("do not run every row as a mandatory sequence", section.group(1).lower())
         self.assertIn("not a second implementation", section.group(1))
 
-    def test_transitions_retain_review_publication_and_merge_order(self):
+    def test_transitions_retain_review_publication_and_recovery_boundaries(self):
         section = re.search(r"(?ms)^## Transition Contract\n(.*?)(?=^## |\Z)", doc(TRANSITIONS)).group(1)
         rows = {
             parts[0]: parts[1:]
@@ -217,9 +228,8 @@ class DeliveryContextTests(unittest.TestCase):
             "T07": ("pr-prepared", "Git", "T06", "pr-prepared", "Draft"),
             "T08": ("after T07", "Git", "create authorization", "pr-created", "non-force"),
             "T09": ("already exists", "Git", "head/base", "existing PR", "Draft"),
-            "T10": ("integrated stage", "Git", "merge authorization", "integrated", "block"),
-            "T11": ("Whole Product Slice", "Delivery", "cross-PR", "business acceptance", "incomplete"),
-            "T12": ("uncertain side effect", "specialist", "external effect", "reconciliation", "unsafe replay"),
+            "T10": ("Whole Product Slice", "Delivery", "cross-PR", "business acceptance", "incomplete"),
+            "T11": ("uncertain side effect", "specialist", "external effect", "reconciliation", "unsafe replay"),
         }.items():
             for column, expected in enumerate(fields):
                 with self.subTest(transition=ident, column=column):

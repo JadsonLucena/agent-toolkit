@@ -17,7 +17,10 @@ The adapter does not install SQLite or create the parent directory.
 - Construct a source-linked pack with
   adapters.context.native.prepare_context(repo, sources, critical).
 - Build bounded checkpoint metadata using snapshot_from_pack(pack,
-  execution_id, context_id, stage, target_stage, ...).
+  execution_id, context_id, stage, target_stage, ...). Only a supported
+  [Delivery target](../../contexts/delivery/commands/implement.md#inputs)
+  can be saved or restored. The latest target is `pr-created`. The observed
+  stage remains descriptive metadata, never a request to continue.
 - Save with an expected generation (new execution uses zero). Generation
   mismatches fail rather than overwriting concurrent or newer state.
 - Before attempting an external effect, record_effect(..., status="planned")

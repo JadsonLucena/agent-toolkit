@@ -1,4 +1,5 @@
 """Durable SQLite metadata checkpoints: never execution authorization."""
+import re
 import subprocess
 import tempfile
 import unittest
@@ -34,6 +35,27 @@ class SQLiteCheckpointTests(unittest.TestCase):
             pack, "execution-1", "change-1", "implemented", "reviewed",
             evidence_refs=["test-report-1"], authorization_ref="request-1",
         )
+
+    def test_only_supported_command_targets_survive_checkpoint_roundtrip(self):
+        root = Path(__file__).resolve().parents[1]
+        command = (root / "contexts/delivery/commands/implement.md").read_text(encoding="utf-8")
+        inputs = command.split("## Inputs", 1)[1].split("## Output", 1)[0]
+        stages = next(row for row in inputs.splitlines() if row.startswith("* Resolved "))
+        targets = re.findall(r"`([a-z-]+)`", stages.split(":", 1)[1].split(".", 1)[0])
+        self.assertEqual(["planned", "designed", "implemented", "reviewed",
+                          "pr-prepared", "pr-created"], targets)
+        with CheckpointStore(self.db) as store:
+            for generation, target in enumerate(targets):
+                snapshot = {**self.snapshot, "target_stage": target}
+                store.save(snapshot, expected_generation=generation)
+                restored = store.resume("execution-1", self.repo)
+                self.assertEqual("inspect-only", restored["status"])
+                self.assertEqual(target, restored["snapshot"]["target_stage"])
+            for invalid in ("integrated", "pr-approved", "merge", "deployed"):
+                with self.subTest(target=invalid), self.assertRaisesRegex(CheckpointError, "target_stage"):
+                    store.save({**self.snapshot, "target_stage": invalid},
+                               expected_generation=len(targets))
+            self.assertEqual(len(targets), store.load("execution-1")[1])
 
     def test_session_derived_checkpoint_requires_current_session_state(self):
         from adapters.execution.model_choice import begin, resume, set_session_preference
