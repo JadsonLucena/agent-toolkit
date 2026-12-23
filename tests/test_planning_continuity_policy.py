@@ -221,6 +221,15 @@ class PlanningContinuityPolicyTests(unittest.TestCase):
         self.assertIn("independent results", planning)
         self.assertIn("do not claim the entire backlog is ready", planning)
 
+    def test_publication_uses_state_model_and_policy_not_duplicate_steps(self):
+        publication = read(REQ + "skills/backlog-publication/SKILL.md")
+        workflow = publication.split("## Workflow", 1)[1].split("## Output", 1)[0]
+        self.assertNotIn("\n1. Inspect", workflow)
+        for phrase in ("Aggregate Boundary Gate", "Change Publication Preview",
+                       "Mutation Authorization Scope", "Effect Integrity",
+                       "Complete after reconciliation does not mean"):
+            self.assertIn(phrase, workflow)
+
     def test_evals_cover_regressions_not_results(self):
         cases = {c["id"]: c for c in json.loads(read("evals/requirements/cases.json"))["cases"]}
         for case_id in ("PC-CONT-01", "PC-CONT-02", "PB-CONT-01", "PC-HORIZON-01",

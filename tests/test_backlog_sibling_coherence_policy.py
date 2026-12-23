@@ -49,7 +49,7 @@ class BacklogSiblingCoherencePolicyTests(unittest.TestCase):
             diagram.index("AnalyzeDependencies --> PrioritizeAndOrder"),
             diagram.index("PrioritizeAndOrder --> EvaluateReadiness"),
         )
-        self.assertIn("verification work presented as peer delivery work", skill)
+        self.assertIn("Sibling Coherence and Coordination at CheckSiblingCoherence", skill)
 
     def test_contract_can_preserve_work_role_and_relationships(self):
         contract = read("contracts/work-item.md")
