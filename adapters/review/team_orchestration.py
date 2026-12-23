@@ -1040,11 +1040,11 @@ async def _process_candidate_verification(
 def finalize(
     result: dict[str, Any], context: dict[str, Any], repo: Path,
     *, lead_reviewed_files: list[str], lead_independent: bool,
+    normalized_findings: list[dict[str, Any]],
     verified_blockers: list[Any], unresolved_material: list[Any],
     native_second_pass_evidence: list[str] | None = None,
     native_candidate_verifications: list[dict[str, Any]] | None = None,
     finding_dispositions: dict[str, str] | None = None,
-    normalized_findings: list[dict[str, Any]] | None = None,
     verification_reconciliation: dict[str, str] | None = None,
     plan: dict[str, Any] | None = None,
     investigations: list[dict[str, Any]] | None = None,
@@ -1117,8 +1117,14 @@ def finalize(
     result = {**result, "investigations": investigations, "review_rationale": review_rationale,
               "finding_dispositions": finding_dispositions or {},
               "verification_reconciliation": verification_reconciliation or {}}
-    if normalized_findings is not None:
-        result["findings"] = deepcopy(normalized_findings)
+    result["findings"] = deepcopy(normalized_findings)
+    # A missing or inconsistent inventory is not a verdict. Reject it before
+    # continuity or execution reconciliation, without inventing Lead findings.
+    try:
+        validate_finding_integrity({**result, "blocking_findings": verified_blockers},
+                                   verdict="FAIL" if verified_blockers else "INCOMPLETE")
+    except ExecutionEvidenceError as exc:
+        raise TeamPlanningError(str(exc)) from exc
     inspected = set(covered)
     source_basis = context.get("source_basis_sha256")
     frozen = context.get("continuity_plan")
@@ -1169,21 +1175,7 @@ def finalize(
         validate_execution({**result, "blocking_findings": list(verified_blockers)}, plan)
     except ExecutionEvidenceError as exc:
         reasons.append(str(exc))
-    unconfirmed_blocker = bool(verified_blockers) and any(
-        not isinstance(blocker, dict) or blocker.get("lead_confirmed") is not True
-        for blocker in verified_blockers
-    )
-    if unconfirmed_blocker:
-        reasons.append("blocking finding lacks lead-confirmed source inspection")
-    # A normalized record and its supplied blocker summary must agree. Do not
-    # invent a Lead decision or silently repair an inconsistent final record.
-    if "findings" in result and not unconfirmed_blocker:
-        try:
-            validate_finding_integrity({**result, "blocking_findings": list(verified_blockers)},
-                                       verdict="FAIL" if verified_blockers else "INCOMPLETE")
-        except ExecutionEvidenceError as exc:
-            raise TeamPlanningError(str(exc)) from exc
-    if verified_blockers and not unconfirmed_blocker:
+    if verified_blockers:
         verdict = "FAIL"  # verified, lead-confirmed blockers dominate uncertainty
     else:
         verdict = "INCOMPLETE" if reasons else "PASS"

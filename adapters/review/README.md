@@ -169,7 +169,7 @@ the lead's authorship.
 
 ## Reviewer contract
 
-The host reviewer receives a single `review-context` JSON object on stdin with `target`, `changed_files`, `review_required_files`, and `optional_helpers.ocr`. It writes an object conforming to `contracts/review-evidence.md` on stdout, including `review_status`, `target`, `changed_files`, `reviewed_files` and `unreviewed_files`.
+The host reviewer receives a single `review-context` JSON object on stdin with `target`, `changed_files`, `review_required_files`, and `optional_helpers.ocr`. It writes an object conforming to `contracts/review-evidence.md` on stdout, including `review_status`, `target`, `changed_files`, `reviewed_files` and `unreviewed_files`, with explicit `findings` and `blocking_findings` arrays (empty when none). Both final inventories use `id`; raw/verifier candidates use `finding_id`. Team `finalize` requires the Lead to supply `normalized_findings` and `verified_blockers` explicitly; inconsistent or missing inventories are rejected, never inferred.
 
 For a full first review, supply `--source-basis-sha256` from the trusted host's actual authoritative source/policy/environment identities, and optionally `--evidence-repository` for the verified portable repository identity. The Lead may record `reuse_basis` for supported inspected paths as specified by the Review Evidence Contract. Store the returned `review_evidence` and its `review_evidence_sha256` receipt in the existing trusted host evidence handoff/checkpoint (separate from the reviewed repository and untrusted reviewer output). The latter is a canonical content commitment, not authentication by itself.
 

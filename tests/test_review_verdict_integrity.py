@@ -64,3 +64,58 @@ class ReviewVerdictIntegrityTests(unittest.TestCase):
                             blocking_justification="Fixture: not material to this target")
         self.record["findings"] = [self.finding]
         validate_finding_integrity(self.record)
+
+
+    def test_all_verdicts_require_explicit_normalized_and_blocker_arrays(self):
+        for verdict in ("PASS", "INCOMPLETE", "FAIL"):
+            with self.subTest(verdict=verdict):
+                findings = [self.finding] if verdict == "FAIL" else []
+                record = {"review_status": verdict, "findings": findings,
+                          "blocking_findings": deepcopy(findings)}
+                validate_finding_integrity(record)
+                for field in ("findings", "blocking_findings"):
+                    invalid = deepcopy(record)
+                    del invalid[field]
+                    with self.subTest(missing=field), self.assertRaises(ExecutionEvidenceError):
+                        validate_finding_integrity(invalid)
+
+    def test_normalized_and_summary_identity_is_id_not_raw_candidate_id(self):
+        record = {"review_status": "FAIL", "findings": [deepcopy(self.finding)],
+                  "blocking_findings": [deepcopy(self.finding)]}
+        for field in ("findings", "blocking_findings"):
+            invalid = deepcopy(record)
+            invalid[field][0]["finding_id"] = invalid[field][0].pop("id")
+            with self.subTest(field=field), self.assertRaises(ExecutionEvidenceError):
+                validate_finding_integrity(invalid)
+
+    def test_blocker_summary_must_match_normalized_finding(self):
+        record = {"review_status": "FAIL", "findings": [deepcopy(self.finding)],
+                  "blocking_findings": [deepcopy(self.finding)]}
+        record["blocking_findings"][0]["disposition"] = "defer"
+        with self.assertRaisesRegex(ExecutionEvidenceError, "contradicts"):
+            validate_finding_integrity(record)
+
+    def test_missing_candidate_disposition_cannot_pass(self):
+        self.finding["blocks_review"] = False
+        del self.record["finding_dispositions"]
+        with self.assertRaisesRegex(ExecutionEvidenceError, "disposition"):
+            validate_finding_integrity(self.record)
+
+
+    def test_unverified_normalized_blocker_cannot_hide_status_in_summary(self):
+        record = {"review_status": "FAIL", "findings": [deepcopy(self.finding)],
+                  "blocking_findings": [{"id": "F1", "lead_confirmed": True}]}
+        record["findings"][0]["verification_status"] = "unverified"
+        with self.assertRaises(ExecutionEvidenceError):
+            validate_finding_integrity(record)
+
+    def test_dual_normalized_identity_is_not_a_second_format(self):
+        self.finding.update(blocks_review=False, finding_id="F1")
+        with self.assertRaisesRegex(ExecutionEvidenceError, "use id"):
+            validate_finding_integrity(self.record)
+
+    def test_invalid_candidate_disposition_cannot_pass(self):
+        self.finding["blocks_review"] = False
+        self.record["finding_dispositions"]["C1"] = "unknown"
+        with self.assertRaisesRegex(ExecutionEvidenceError, "disposition"):
+            validate_finding_integrity(self.record)

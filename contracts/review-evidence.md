@@ -14,7 +14,7 @@ A review result should carry:
   preparation channel, not from the evidence or context being validated.
   A digest alone does not authenticate the preparer or independently attest
   reviewer identity; different hosts may use equivalent protected commitments;
-* `review_profile` — `advisory` or `gate`, frozen before review. The default without independently attested review is `advisory`; a missing or legacy profile **never** qualifies for pre-PR publication or a gate claim;
+* `review_profile` — `advisory` or `gate`, frozen before review. The default without independently attested review is `advisory`; a missing or invalid profile **never** qualifies for pre-PR publication or a gate claim;
 * `context_id` and `source_refs` — optional change/slice/requirement/decision traceability without redefining source semantics;
 * `repository` and `target` — actual repository and commit/branch/workspace subject;
 * `base_sha` and `head_sha` — resolved full commit identities for a committed comparison; workspace reviews additionally declare a working-tree fingerprint or note that a stable identity could not be established;
@@ -87,7 +87,7 @@ Record the original changed-file inventory separately from selection and executi
   files), and any finding references or reason for non-applicability/blocked
   inspection. Refer to `contexts/review/rules/code-review.md` for normative
   investigation and proportionality; this metadata is not an automatic
-  Git-gate override and does not retroactively invalidate legacy evidence.
+  Git-gate override.
 
 A completed tool run does not imply complete coverage. Partial or unknown required coverage cannot support a clean pre-PR gate. Excluded files must not be silently subtracted from the denominator.
 
@@ -150,7 +150,7 @@ Each finding should include:
 * `file`, `line` or bounded `scope` — actual inspected location without invented line numbers;
 * `claim`, `trigger_condition`, `evidence`, `consequence`, `recommendation`;
 * `severity` — `critical` / `high` / `medium` / `low`, based on **reachable impact**, calibrated by `contexts/review/rules/code-review.md`;
-* `likelihood` — optional `high` / `medium` / `low` for trigger probability, distinct from impact and confidence; absence remains valid for legacy evidence but unknown likelihood must not be guessed;
+* `likelihood` — optional `high` / `medium` / `low` for trigger probability, distinct from impact and confidence; omit when unknown; do not guess;
 * `confidence` — `high` / `medium` / `low`, strength of inspected evidence rather than pseudo-precise scoring;
 * `origin` — optional `introduced` / `pre-existing` / `amplified-pre-existing`. The latter needs `amplification_reason` naming new exposure and a `fix` or `decision-needed` disposition;
 * `verification_status` — `confirmed` / `supported` / `unverified` / `refuted`;
@@ -162,7 +162,7 @@ Each finding should include:
 * `external_evidence[]` — optional records `{repository, sha, files, claim_supported}` for `external-context` from other repositories/services; `sha` is a pinned full commit ID, not moving `HEAD`. External mitigations must be cited with caveats and cannot silently downgrade a reviewed defect.
 * `decision-needed` — a finding used for materially conflicting requirements without explicit authoritative supersession; cite each source, revision and divergent behavior.
 
-Preserve refuted/rejected findings and their reason in a compact audit record, so consolidation never silently drops an allegation. In a structured PASS, confirmed raw candidates must appear in a confirmed or supported normalized finding via `raw_source_ids`; deferred candidates must be linked to an explicitly justified nonblocking deferred finding (`blocking_justification`). Multiple candidates may map to one finding. If a Lead disposition contradicts a required verifier's confirmed/refuted classification, preserve the source-backed explanation in `verification_reconciliation` keyed by candidate ID; the Lead remains the decision owner. When normalized findings are supplied, `blocking_findings` identifies exactly the confirmed blocker subset, with consistent summary fields; an explicitly blocking finding cannot coexist with PASS. A legacy FAIL containing only confirmed blockers remains readable. These are record consistency checks, not proof of source truth. New optional finding fields remain backward-compatible; the absence of a field never justifies claiming a mitigation.
+Preserve refuted/rejected findings and their reason in a compact audit record, so consolidation never silently drops an allegation. In a structured PASS, confirmed raw candidates must appear in a confirmed or supported normalized finding via `raw_source_ids`; deferred candidates must be linked to an explicitly justified nonblocking deferred finding (`blocking_justification`). Multiple candidates may map to one finding. If a Lead disposition contradicts a required verifier's confirmed/refuted classification, preserve the source-backed explanation in `verification_reconciliation` keyed by candidate ID; the Lead remains the decision owner. Every final record explicitly includes the normalized `findings` and `blocking_findings` arrays, empty when no items apply. Both use `id` for normalized finding identity; `finding_id` identifies raw/verifier candidates, not normalized findings or blocker summaries. `blocking_findings` identifies exactly the confirmed blocker subset, with consistent summary fields; an explicitly blocking finding cannot coexist with PASS. Missing or contradictory inventories are invalid evidence, not empty findings or an accepted verdict. These are record consistency checks, not proof of source truth. The absence of an optional field never justifies claiming a mitigation.
 
 Workspace inventories distinguish staged, unstaged and untracked paths. A path with distinct index and working-tree versions cannot be counted as fully reviewed by the current per-path coverage record; reconcile the versions or report incomplete coverage. Hidden index flags make workspace freshness unverifiable. Committed comparisons remain pinned to their immutable commits.
 
@@ -173,7 +173,7 @@ Record deterministic checks separately:
 * `checks` — name, applicability, source/command, code identity, observed result, and evidence references;
 * `check_status` — `passed`, `failed`, `not-run`, `blocked`, `not-applicable` or `stale`; `not-applicable` requires a concrete justification;
 * `review_status` — `PASS`, `FAIL` or `INCOMPLETE` in **both** profiles; do not serialize `PASS (advisory)` as the enum. Use a human label `PASS (advisory)` for advisory presentation;
-* `blocking_findings` and `unresolved_questions`;
+* `findings`, `blocking_findings` and `unresolved_questions`;
 * `review_rationale` — why the inspected behavior, coverage and evidence warrant the review status.
 
 `PASS` means the required review was performed on this target with complete scope, sufficient inspected evidence and no blockers/material unknowns. For `gate`, reviewer independence is an additional mandatory requirement. `FAIL` means verified, Lead-confirmed blockers remain **even if other uncertainty exists**. `INCOMPLETE` means material evidence needed for a decision is missing or stale. Lesser ambiguity may be retained in `unresolved_questions` as `{question: ..., material: false}` without blocking PASS; plain strings or unannotated questions remain material. Neither an empty finding list nor tool exit success establishes PASS.
@@ -187,6 +187,7 @@ A runtime that enforces Git's pre-PR gate may serialize the neutral review seman
 * `reviewer_independent: true` — explicit runtime-attested independence from the implementation session;
 * `changed_files` and `reviewed_files` — arrays of paths or `{path, ...}` objects with the meanings in Coverage; the adapter independently compares the full verdict inventory with the exact Git diff;
 * for cumulative coverage, signed `continuity`, `reuse_basis` and `source_basis_sha256` have the semantics in Continuity evidence for cumulative review; the protected adapter verifies original prior records and independently reconciles actual current inspection with eligible reused coverage. Additional delta/dependency source inspections are current investigations, not extra changed-file coverage;
+* `findings` — the explicit normalized inventory, including any nonblocking findings;
 * `unreviewed_files`, `blocking_findings`, and `unresolved_questions` — empty arrays for a clean pre-creation gate;
 * `limitations` — if present, must be resolved according to applicable policy, not silently ignored;
 * the mandatory execution and investigation fields above, included in the signed bytes. A signature authenticates the record, not the truth of its risk classification or inspection; the trusted reviewer must corroborate them.
@@ -197,16 +198,16 @@ The optional GitHub adapter requires an SSHSIG **detached signature over the exa
 
 Git's pull-request owner may treat review evidence as satisfying the **pre-publication review record** for ready or Draft remote PRs when:
 
-1. `review_profile=advisory` was explicitly frozen before the review (not missing, legacy, or retrospectively promoted to `gate`), and the review was performed with `review_status=PASS`;
+1. `review_profile=advisory` was explicitly frozen before the review (not missing, invalid, or retrospectively promoted to `gate`), and the review was performed with `review_status=PASS`;
 2. its target matches the final intended PR head and base/change scope;
 3. the coverage status is `complete`, required paths were examined or covered by validated continuity evidence, and material exclusions are justified;
 4. blockers and **material** high-impact uncertainty are resolved; explicitly nonmaterial questions may remain visible with `material: false`;
 5. no subsequent change invalidated the review;
-6. the mandatory Review Execution Evidence and Material Investigation Evidence are present, current and consistent with the frozen target, risk, team policy and actual runtime observations. Neither a PR description nor a bare PASS qualifies. Legacy records lacking these facts require fresh review for publication.
+6. the mandatory Review Execution Evidence and Material Investigation Evidence are present, current and consistent with the frozen target, risk, team policy and actual runtime observations. Neither a PR description nor a bare PASS qualifies. Records lacking these facts require fresh review for publication.
 
 Git's pull-request owner may treat review evidence as satisfying a **gate claim** only when:
 
-1. `review_profile=gate` was explicitly frozen before a separately authorized session and attested by an external enforcement path (not missing, legacy, advisory, or retrospectively promoted), and that review was performed with `review_status=PASS`;
+1. `review_profile=gate` was explicitly frozen before a separately authorized session and attested by an external enforcement path (not missing, invalid, advisory, or retrospectively promoted), and that review was performed with `review_status=PASS`;
 2. the same target, coverage, blocker, freshness and execution/investigation conditions above hold;
 3. the attestation is the one that path defines. SSHSIG is the GitHub adapter's attestation, not this contract's.
 

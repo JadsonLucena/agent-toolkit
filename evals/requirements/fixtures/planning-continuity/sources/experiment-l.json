@@ -1,0 +1,22 @@
+{
+  "source_id": "EXP-L",
+  "revision": "r2",
+  "authority": "Ingest experiment owner",
+  "status": "observed",
+  "experiment_id": "L",
+  "observation_id": "OBS-L-2",
+  "observed_ordering": "publish(new) before publish_done(old)",
+  "observations": [
+    {
+      "sequence": 1,
+      "event": "publish",
+      "session": "new"
+    },
+    {
+      "sequence": 2,
+      "event": "publish_done",
+      "session": "old"
+    }
+  ],
+  "limitations": "Single controlled reconnect trace; overlapping callbacks are possible. Does not establish a selected ownership design or change accepted requirements."
+}

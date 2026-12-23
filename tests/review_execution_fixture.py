@@ -34,6 +34,7 @@ def native_record(plan):
     )}
     proof.update(
         execution_mode="native-solo", team_members=[], raw_findings=[],
+        findings=[], blocking_findings=[],
         coordination={"transport": "none", "real_peer_delivery_observed": False},
         n_justification={**deepcopy(plan["n_justification"]),
                          "omitted_roles": deepcopy(plan["omitted_roles"])},

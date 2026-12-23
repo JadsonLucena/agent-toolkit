@@ -114,7 +114,7 @@ class BacklogPublicationGateTests(unittest.TestCase):
         self.assertIn("each item's material obligations", rule)
         planning = read("contexts/requirements/skills/backlog-planning/SKILL.md")
         diagram = planning.split("stateDiagram-v2", 1)[1].split("```", 1)[0]
-        self.assertIn("InspectSources --> ClassifyWork", diagram)
+        self.assertIn("SourceGate --> ClassifyWork", diagram)
         self.assertIn(
             "At InspectSources, apply the Requirements Rule's Work Items and Knowledge "
             "Recovery guidance to any existing work item before ClassifyWork",

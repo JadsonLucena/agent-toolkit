@@ -27,7 +27,7 @@ This command selects the Backlog Planner and the `build` mode of the backlog-pla
 
 ## Inputs
 
-* Requirement specifications and other explicit work sources.
+* Requirement specifications and other explicit work sources, including an applicable planning projection under the Work Item Contract.
 * Existing tracker hierarchy, item taxonomy, or backlog conventions when available.
 * Intended planning horizon.
 * Optional Change Boundary, use-case/journey context, examples, learning objectives, and critical guarantees when available.
@@ -35,6 +35,8 @@ This command selects the Backlog Planner and the `build` mode of the backlog-pla
 ## Output
 
 Traceable work items with coherent intent, `change_boundary_ref` when applicable, acceptance evidence, supported priorities, dependency conditions, feasible ordering/parallel eligibility, risks, assumptions, blockers, readiness, and closure findings under the Work Item Contract, including applicable operational subtasks and lifecycle closure items.
+
+When continuity is needed, return the planning projection through Backlog Planning under the Work Item Contract.
 
 ## Boundary
 

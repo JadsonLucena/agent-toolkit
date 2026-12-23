@@ -70,10 +70,10 @@ class MaterialObservationTests(unittest.TestCase):
         self.assertEqual(reply["material_observations"], entry["observations"])
         self.assertIsNone(result["review_status"])
 
-    def test_legacy_response_and_invalid_observations(self):
-        legacy = copy.deepcopy(self.reply)
-        del legacy["material_observations"]
-        team._validate_first_pass([legacy], self.plan)
+    def test_optional_observations_and_invalid_observations(self):
+        without_observations = copy.deepcopy(self.reply)
+        del without_observations["material_observations"]
+        team._validate_first_pass([without_observations], self.plan)
         original = self.reply["material_observations"][0]
         for bad in (
             [{**original, "evidence_refs": []}],

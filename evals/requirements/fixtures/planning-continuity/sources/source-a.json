@@ -1,0 +1,14 @@
+{
+  "source_id": "ING-STATS",
+  "revision": "r2",
+  "authority": "Ingest product owner",
+  "status": "accepted",
+  "requirement_id": "R-A",
+  "requirement_text": "A stream whose publication status cannot be established is reported as UNKNOWN, never as ABSENT.",
+  "acceptance_condition": {
+    "id": "AC-A",
+    "text": "Given the worker statistics request times out, report UNKNOWN and do not report ABSENT.",
+    "verification_scope": "integrated behavior"
+  },
+  "scope": "Local publication-status reporting only; no worker ownership change."
+}

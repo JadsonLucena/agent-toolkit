@@ -16,6 +16,13 @@ Apply `contexts/requirements/rules/tailoring.md` when deciding how much decompos
 * Every material work item should have a coherent purpose and enough context for its intended planning horizon.
 * Keep the goal whole; slice delivery rather than inventing artificial mini-goals or technical stories.
 
+## Planning horizons
+
+* Select the requested horizon and detail according to Tailoring, the next decision, uncertainty, risk and consumer; allow items to have different horizons and readiness. An explicit request for fully detailed planning remains valid, but unsupported future decisions and implementation readiness remain unresolved.
+* Preserve an initiative-level view of supported objectives, Change Boundary, material requirements, risks, critical guarantees and significant dependencies. Future items retain the supported outcome, constraints and conditions for later refinement; do not require speculative subtasks or invented acceptance conditions. Account for material unallocated source obligations during Planning Closure.
+* Make the next increments sufficiently detailed for their intended decision and assess implementation readiness separately. If uncertainty may materially change later work, use Learning and Uncertainty; keep first-applicable critical guarantees in each usable increment.
+* When evidence changes, trace impact to affected sources, decisions and work items, preserve stable identities and refine the affected scope; investigate unknown impact. A learning result informs the authorized decision owner and does not itself change approved scope or authorize a design.
+
 ## Source Integrity and Traceability
 
 * Trace work items to the requirements, needs, goals, defects, risks, decisions, learning objectives, Change Boundary, or other evidence that justify them.
@@ -89,7 +96,7 @@ Do not force bugs, spikes, migrations, technical enablers, compliance work, oper
 ## Learning and Uncertainty
 
 * When uncertainty is the dominant risk, prefer explicit learning work such as an experiment, prototype, probe, spike, or thin real slice over building large speculative scope.
-* A learning item must state the uncertainty it reduces and the decision it is intended to inform.
+* A learning item must state the uncertainty it reduces, the decision it is intended to inform, the evidence sought, completion condition and affected requirements or items when known.
 * Do not treat "we do not know yet" as justification for silently selecting an implementation.
 
 ## Critical Guarantees During Slicing
@@ -122,14 +129,14 @@ When planning is derived from an explicit Change Boundary:
 * Preserve relevant acceptance criteria, examples, fit criteria, and critical guarantees from source requirements.
 * Add planning-specific completion conditions only when they do not alter stakeholder intent.
 * Keep material unknowns, assumptions, dependencies, risks, and blockers visible.
-* Do not label an item ready when a material ambiguity prevents reliable implementation or verification.
+* Assess readiness against the stated downstream use: material ambiguity blocks the affected implementation or verification when it prevents reliable execution, but need not block future planning or publication when the conditional scope and uncertainty can be represented truthfully. Preserve the existing publication gates.
 * Missing implementation detail is not automatically a blocker when source semantics are clear and design or implementation can legitimately decide the detail later.
 * Readiness is contextual; do not impose a universal Definition of Ready.
 * Keep work-item readiness distinct from requirements validation, implementation completion, slice acceptance, deployment, release, and demonstrated business outcome.
 
 ## Acceptance checklist planning
 
-* Apply the Requirements Rule's Work Items and Knowledge Recovery guidance to missing or insufficient acceptance/completion conditions, including externally authored items. Material unresolved semantics go to their authority; do not silently expand the Change Boundary. Preserve established, faithfully derived and proposed conditions under the Work Item Contract. Represent accepted conditions as individually identifiable checklist entries, initially without an agent-verified check unless valid prior evidence supports it. Keep proposed conditions distinguishable from accepted obligations.
+* Apply the Requirements Rule's Work Items and Knowledge Recovery guidance to missing or insufficient acceptance/completion conditions, including externally authored items. Material unresolved semantics go to their authority; do not silently expand the Change Boundary. Preserve established, faithfully derived and proposed conditions under the Work Item Contract. Represent accepted conditions as individually identifiable checklist entries, initially without an agent-verified check unless valid prior evidence supports it. Keep proposed conditions distinguishable from accepted obligations. For future work, preserve known accepted conditions without inventing further criteria; unresolved future conditions remain explicit and cannot establish implementation readiness.
 * Reuse equivalent existing checklists and stable item/condition identities; preserve human-authored text and unrelated entries. Record the intended verification scope and material integration, operational or stakeholder prerequisites. A checklist representation is not an assessment, a prerequisite for read-only Review, or a reason to require retroactive full backlog publication. Route the proposed creation/complementation to Backlog Publication when supported and authorized.
 
 ## Operational work and lifecycle closure
@@ -137,7 +144,7 @@ When planning is derived from an explicit Change Boundary:
 * During build/refine, create a distinct planned subtask for every required change-specific external operational obligation of a work item, whether manual or automated (for example, environment configuration, secrets, database execution/backfill, infrastructure, feature management, A/B experiments, observability, access, external integrations or rollout). Reuse and link an equivalent existing item, including an item already dedicated to that obligation; do not recursively decompose the same operation. Use an explicitly linked operational item when the tracker cannot represent the required hierarchy. Do not duplicate routine CI/CD steps with no additional change-specific obligation. Keep the versioned change and its external application separately verifiable, without inventing deployment work for a code-only change.
 * For each temporary intervention, including temporary code-only compatibility mechanisms, plan a separate linked lifecycle closure item at discovery time (disable, remove, revoke, restore, decommission or replace as appropriate). Cover both versioned and external cleanup when necessary; apply this same decomposition to distinct external closure obligations without duplicating them. Distinguish planned closure from contingency rollback. Preserve the intended exit condition and evidence, explicit unknowns and accountable next owner when supported; do not invent dates, metrics or owners. Reuse equivalent existing closure work.
 * Apply the Work Item Contract and Dependencies and Ordering section to the actual affected transition: development, testing, deployment, activation or completion as applicable. Record separate work items where necessary to express these conditions using start/completion semantics. Do not block independent development or initial delivery on a later lifecycle closure unless the accepted scope, safety or acceptance actually requires it. Where tracker hierarchy would force such a false dependency or hide later work, use a visible linked follow-up that remains open after parent closure.
-* Apply this policy to known obligations and late discoveries from Design, Implementation or Review. Refine only affected work; reconcile scope under Change-Boundary Integrity and preserve obligations not yet ready or published as explicit pending work. Planning does not create external cards or authorize operational effects.
+* Apply this policy to known obligations and late discoveries from Design, Implementation or Review; do not invent speculative operational tasks for unresolved future choices. Refine only affected work; reconcile scope under Change-Boundary Integrity and preserve obligations not yet ready or published as explicit pending work. Planning does not create external cards or authorize operational effects.
 
 ## Prioritization
 

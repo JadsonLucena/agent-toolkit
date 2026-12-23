@@ -153,8 +153,8 @@ def validate_evidence(
         raise EvidenceError("review_profile mismatches frozen review context")
     if verdict == "PASS" and profile == "gate" and evidence.get("reviewer_independent") is not True:
         raise EvidenceError("gate PASS requires affirmative reviewer independence")
-    findings = evidence.get("findings", [])
-    blockers = evidence.get("blocking_findings", [])
+    findings = evidence.get("findings")
+    blockers = evidence.get("blocking_findings")
     if not isinstance(findings, list):
         raise EvidenceError("findings must be an array")
     if not isinstance(blockers, list):
@@ -188,7 +188,7 @@ def validate_evidence(
                 or not isinstance(item.get("claim_supported"), str)
                 or not item["claim_supported"].strip()):
             raise EvidenceError("external_evidence needs repository, pinned SHA, files and claim_supported")
-    blockers = evidence.get("blocking_findings", [])
+    blockers = evidence.get("blocking_findings")
     questions = evidence.get("unresolved_questions", [])
     if not isinstance(blockers, list) or not isinstance(questions, list):
         raise EvidenceError("blockers/questions must be arrays")

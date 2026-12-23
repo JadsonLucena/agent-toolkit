@@ -41,6 +41,51 @@ A work item should make the following available when material and known:
 * learning objective when the item intentionally exists to reduce uncertainty;
 * critical guarantees or invariants that the slice must preserve.
 
+## Planning continuity
+
+A planning result may group existing [Requirements](requirements.md) and Work Item handoffs into a portable, consumer-scoped view. This is a projection, not a new authority or mandatory file. Preserve the known `context_id` and available execution identity, objective, Original and Current Change Boundary references, intended horizon, source locations and revisions, governing authority and semantic status, validation/readiness targets, assumptions, risks and unresolved conflicts. Preserve item and requirement identities, associations (including association coverage findings and dispositions under Associated knowledge), dependencies, priority provenance, applicable guarantees, acceptance conditions, evidence and authorization references under their owning contracts. Reference long sources rather than copying them; distinguish absent, unknown, proposed, accepted and superseded knowledge. A planning-ready item is not necessarily implementation-ready.
+
+When continuity across sessions, compaction or agents is needed, the smallest useful view may be serialized in a representation supported by producer and consumer (JSON, YAML, Markdown or an equivalent local format). Durable recovery requires retained, retrievable evidence in an authorized location appropriate for its sensitivity and intended lifetime; an accessible verified working state may otherwise suffice. A reference alone is not proof that its content is accessible, current or authorized. When a formal revision is unavailable, establish source identity and freshness through proportionate current authoritative inspection or direct reconfirmation by its authority; record the basis and time where material. A locally computed digest identifies observed content but does not by itself establish authority or freshness. If reliable identity, freshness or required access cannot be established, the affected claims remain unresolved. No durable store, guaranteed host memory or permission is implied.
+
+Valid reuse or resumption depends on verified identity, scope, source revision or equivalent current-source evidence, semantic status, material dependencies and the relevant approval basis. A material change to a source, boundary, decision or target makes affected claims and dependent items stale or unresolved until reconciled with their owners; retain unaffected claims only when their dependency basis is established. An authorization reference records evidence only for its original bound scope and validity, not a transferable permission. If required current evidence or authorization cannot be established, the affected transition remains blocked. No automatic invalidation or host-enforced validation is implied.
+
+## Progressive planning semantics
+
+For planning across horizons, preserve the supported goal, source/Change Boundary links, known material constraints, critical guarantees, accepted conditions, dependencies, uncertainties and intended outcome for future work under the Backlog Rule's Planning horizons. Record horizon and readiness per item when they differ, including conditions for refinement of future work. The existing readiness state and `readiness_for` are scoped claims, not implementation authority; a conditional future item may be sufficient for its planning purpose while implementation remains unresolved. Unallocated source obligations remain accounted for under Integrity.
+
+For a learning item, preserve the uncertainty, decision to inform, evidence sought, completion condition and affected source/item references when known. A proposed experiment is not observed evidence or an authorized decision. Findings retain identity, traceability and their affected decision basis; unknown impact remains unresolved. Existing local representations may carry these semantics without new fields or item types.
+
+### Illustrative projection
+
+A partial example, not a required schema; the references and revisions are illustrative and must be resolved in an actual execution:
+
+```yaml
+context_id: live-ingest
+change_boundary_ref: {location: requirements.md#boundary, revision: r1}
+horizon: next-experiment
+sources:
+  - {ref: requirements.md#session-identity, revision: r1, status: accepted}
+items:
+  - id: LEARN-1
+    work_kind: learning
+    uncertainty: Whether reconnect events can overlap
+    decision: Select session ownership strategy
+    evidence_sought: Observed event ordering under reconnect scenarios
+    completion_condition: Record observations and limitations
+    affects: [FUTURE-1]
+    readiness_for: experiment-planning
+    status: sufficient
+  - id: FUTURE-1
+    goal: Maintain exclusive worker ownership
+    source_ref: requirements.md#session-identity
+    conditional_on: LEARN-1 findings and authorized design decision
+    readiness_for: future-planning
+    status: sufficient
+    implementation_readiness: unresolved
+```
+
+This scoped view neither records experiment results nor approves a design, authorizes tracker writes, or proves that a source revision exists. Existing knowledge association, dependency, checklist and integrity semantics still apply.
+
 ## Priority and dependency semantics
 
 Record priority when established or reasonably proposed from available evidence: value or rank in the project vocabulary, provenance, and whether it is established or proposed (with rationale for a proposal). Otherwise leave it unspecified. A planned execution position or prerequisite does not establish business priority. Optional project-specific fields may include estimate, owner, iteration, deadline, labels, or implementation notes only when supported by the surrounding process.

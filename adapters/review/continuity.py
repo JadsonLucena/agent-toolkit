@@ -13,6 +13,7 @@ from pathlib import Path
 from typing import Any
 
 from git_scope import GitScopeError, git, git_inventory
+from execution_evidence import ExecutionEvidenceError, validate_finding_integrity
 
 RISKS = ("R0", "R1", "R2", "R3")
 SHA256 = re.compile(r"[0-9a-f]{64}\Z")
@@ -159,26 +160,24 @@ def basis(record: dict[str, Any], actual: set[str], repo: Path) -> dict[str, set
 
 
 def prior_items(record: dict[str, Any]) -> dict[str, tuple[Any, bool, str]]:
-    """Stable IDs when supplied, otherwise exact-payload digests; no dropped blockers."""
-    result = {}
-    for field, kind in (("findings", "finding"), ("blocking_findings", "finding"),
-                        ("unresolved_questions", "question")):
-        items = record.get(field, [])
-        require(isinstance(items, list), f"invalid {field}")
-        for item in items:
-            require(isinstance(item, dict) or (kind == "question" and text(item)), f"invalid {field} item")
-            payload = item if isinstance(item, dict) else {"question": item}
-            identity = payload.get("id") or payload.get("finding_id") or payload.get("question_id")
-            key = kind + ":" + (identity if text(identity) else digest(payload))
-            material = (field == "blocking_findings" or payload.get("blocks_review") is True
-                        or (kind == "question" and payload.get("material") is not False))
-            if key in result:
-                # Normalized finding and blocking subset may describe the same ID.
-                old, old_material, _ = result[key]
-                require(field == "blocking_findings" or old == item, "duplicate prior item identity")
-                material = material or old_material
-                item = old  # retain the original normalized source evidence
-            result[key] = (item, material, kind)
+    """Use normalized finding IDs; questions may use IDs or exact-payload digests."""
+    try:
+        validate_finding_integrity(record)
+    except ExecutionEvidenceError as exc:
+        raise ContinuityError(str(exc)) from exc
+    result = {
+        "finding:" + item["id"]: (item, item.get("blocks_review") is True, "finding")
+        for item in record["findings"]
+    }
+    questions = record.get("unresolved_questions", [])
+    require(isinstance(questions, list), "invalid unresolved_questions")
+    for item in questions:
+        require(isinstance(item, dict) or text(item), "invalid unresolved_questions item")
+        payload = item if isinstance(item, dict) else {"question": item}
+        identity = payload.get("id") or payload.get("finding_id") or payload.get("question_id")
+        key = "question:" + (identity if text(identity) else digest(payload))
+        require(key not in result or result[key][0] == item, "duplicate prior item identity")
+        result[key] = (item, payload.get("material") is not False, "question")
     return result
 
 

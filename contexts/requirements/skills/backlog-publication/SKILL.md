@@ -41,11 +41,13 @@ stateDiagram-v2
 
     RevalidateBatch --> BatchGate
     state BatchGate <<choice>>
-    BatchGate --> PreparePreview: boundary or semantic batch changed
+    BatchGate --> ReconcileBoundary: material boundary changed or confirmation stale
+    BatchGate --> PreparePreview: semantic batch changed only; boundary confirmation current
+    BatchGate --> PreviewOnly: required evidence or authority unavailable
     BatchGate --> AwaitPR: conditional association awaiting verified PR identity
     AwaitPR --> RevalidateBatch: matching PR observed
     AwaitPR --> PreviewOnly: identity unavailable
-    BatchGate --> ApplyBatch: approved batch current and required PR identity verified or not applicable
+    BatchGate --> ApplyBatch: approved batch, aggregate boundary and required evidence current; PR identity verified when required
 
     ApplyBatch --> VerifyEffects
     VerifyEffects --> EffectsGate
@@ -54,7 +56,9 @@ stateDiagram-v2
     EffectsGate --> Complete: effects match approved batch
     EffectsGate --> ReconcileEffects: partial, failed, or ambiguous effects
     ReconcileEffects --> Complete: reconciled without new mutation
-    ReconcileEffects --> PreparePreview: a new or changed mutation batch is required
+    ReconcileEffects --> ReconcileBoundary: material boundary changed or confirmation stale
+    ReconcileEffects --> PreparePreview: new or changed batch only; boundary confirmation current
+    ReconcileEffects --> PreviewOnly: required evidence or authority unavailable
 
     PreviewOnly --> [*]
     Complete --> [*]
@@ -64,15 +68,11 @@ stateDiagram-v2
 
 Follow the State Model.
 
-1. Inspect the ready backlog or scoped artifact/PR association or acceptance-checklist handoff, Original and Current Change Boundary when available, source decisions, existing tracker items, target tracker conventions, and intended mutation operations.
-2. Reconcile the Current Change Boundary against the Original Change Boundary. Use the classifications in `requirements.md`. Treat accumulated scope as material when it changes the change's overall meaning, affected parties/systems, delivery path, cost/risk/coordination footprint, or when the original objective no longer summarizes the planned work accurately.
-3. If material accumulated scope lacks aggregate confirmation, present the boundary delta and stop before mutation. Do not treat earlier item-by-item approvals as standing aggregate approval.
-4. Prepare a concise **Change Publication Preview** using `publication.md`: Objective, Boundary Delta, Work Breakdown, Delivery / Coordination Footprint, External Mutation Summary, and Approval. Prefer a hierarchical whole-change view over a full dump of every item.
-5. Present enough exact item content to make material overwrites, acceptance semantics, comments, status changes, cancellation or deletion understandable. Keep provider-only serialization out of the approval surface unless it changes meaning.
-6. Wait for explicit approval of the presented semantic mutation batch. An earlier request to create or edit tracker items is not sufficient after the preview has materially changed.
-7. Immediately before mutation, revalidate that the Current Change Boundary, backlog, target items, user-visible content, hierarchy and intended operations still match the approved batch. If they changed materially, invalidate the approval and prepare a new preview.
-8. Apply only the approved coherent batch through the available provider integration. Do not add adjacent cleanups or discovered tracker edits.
-9. Verify actual external effects. Report created/updated identifiers, hierarchy, transitions, failures and unknown outcomes. Reconcile ambiguous effects before any retry.
+At InspectPlan, inspect the ready backlog or scoped artifact/PR association or acceptance-checklist handoff, Original and Current Change Boundary when available, source decisions, existing tracker items, target conventions and intended operations.
+
+At ReconcileBoundary and BoundaryGate apply the Publication Rule's Aggregate Boundary Gate and the Requirements Rule's Change Boundary and Scope Drift classifications. Present any required aggregate confirmation before proceeding. At PreparePreview and PresentPreview apply Change Publication Preview, including conditional future work and exact material content where needed. At ApprovalGate and RevalidateBatch apply Mutation Authorization Scope: revalidate the boundary, backlog, actual target state, content, hierarchy, relationships and intended operations immediately before ApplyBatch. At BatchGate and after ReconcileEffects, return material boundary changes or stale aggregate confirmation to ReconcileBoundary before preparing a revised preview; return changes limited to the semantic batch to PreparePreview only when the aggregate boundary decision remains current. Obtain new batch-bound approval for changed material semantics. One explicit decision may cover both the reconciled aggregate boundary and exact presented batch when both are intelligible and explicitly approved; neither decision is implied by the other. If required evidence or authority is unavailable, stop the affected path with its unresolved state rather than applying the batch. Apply only the approved coherent batch using the available provider integration. At VerifyEffects, EffectsGate and ReconcileEffects apply Effect Integrity; report actual external identities, hierarchy, transitions, and unresolved effects; reconcile ambiguous effects before any retry.
+
+At InspectPlan, consume an applicable planning projection under the Work Item Contract's Planning continuity section. Resolve material sources, identities, readiness, boundary and target applicability before preparing the preview; reconcile stale or inaccessible claims with their owners. Revalidate material source and dependency freshness and authorization at RevalidateBatch. The projection does not authorize publication or establish implementation readiness.
 
 For artifact associations, apply the Publication Rule's Artifact association publication section at InspectPlan and PreparePreview to reconcile planned material associations against the proposed batch, then at RevalidateBatch, VerifyEffects and EffectsGate to reconcile authorization and observed association effects. Include material target, representation, content identity, exposure, permissions, disposition and observed outcomes in the same publication handoff. Complete after reconciliation does not mean that all requested associations were published; report any remaining partial, failed or unknown effects. A late design association is a new or amended authorized batch, not a consequence of execution-plan approval.
 
