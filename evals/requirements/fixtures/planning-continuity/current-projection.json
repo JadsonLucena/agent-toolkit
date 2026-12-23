@@ -1,0 +1,44 @@
+{
+  "context_id": "INGEST-DEMO",
+  "objective": "Plan bounded ingest correctness work",
+  "authority": "Ingest product owner",
+  "execution_id": "prior-planning-01",
+  "original_change_boundary": [
+    "publication-status reporting"
+  ],
+  "current_change_boundary": [
+    "publication-status reporting"
+  ],
+  "horizon": "backlog-planning",
+  "readiness_for": "backlog-planning",
+  "status": "sufficient",
+  "items": [
+    {
+      "id": "A",
+      "work_kind": "delivery",
+      "intent": "Expose reliable publication status",
+      "source_ref": "sources/source-a.json",
+      "source_revision": "r2",
+      "requirement_ref": "R-A",
+      "acceptance_condition_ref": "AC-A",
+      "acceptance_status": "accepted",
+      "status": "sufficient",
+      "readiness_for": "backlog-planning",
+      "dependencies": [],
+      "association": {
+        "source_ref": "sources/source-a.json",
+        "source_revision": "r2",
+        "representation": "accessible reference",
+        "status": "planned",
+        "consumer": "item A"
+      },
+      "validation_ref": "VAL-A-R2"
+    }
+  ],
+  "publication": {
+    "approval": "absent"
+  },
+  "validation_refs": [
+    "VAL-A-R2"
+  ]
+}

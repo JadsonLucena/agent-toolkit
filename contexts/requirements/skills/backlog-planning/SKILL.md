@@ -49,20 +49,21 @@ stateDiagram-v2
     EvaluateReadiness --> Readiness
 
     state Readiness <<choice>>
-    Readiness --> Ready: sufficient for planning horizon
+    Readiness --> Ready: sufficient for assessed scope and planning horizon
     Readiness --> RevisePlan: decomposition, slicing, or traceability issue
     Readiness --> NeedRequirementsClarification: semantic ambiguity
     Readiness --> Blocked: required source unavailable
 
     RevisePlan --> ShapeSlices
     NeedRequirementsClarification --> InspectSources: clarified source received
+    NeedRequirementsClarification --> [*]: report pending and independent results
     Ready --> [*]
     Blocked --> [*]
 ```
 
 ## Workflow
 
-Follow the State Model.
+Follow the State Model for each coherent item or batch. When a source or decision blocks only part of the work, return supported independent results, affected items, unresolved questions and dependencies; do not claim the entire backlog is ready or bypass aggregate scope and publication gates. Resume the affected path when clarification is available. Select horizon and readiness under the Backlog Rule's Planning horizons and Acceptance and Readiness sections.
 
 At InspectSources, consume any existing planning projection under the Work Item Contract's Planning continuity section. Reconcile current source identity, scope, freshness, readiness, dependencies and relevant authorization evidence; retrieve material inaccessible knowledge and return unresolved semantics to their authority. Reuse supported stable item and condition identities, not a reconstructed or duplicate backlog. At SourceGate, if the reconciled result already satisfies the stated target, retain it and evaluate only applicable readiness and aggregate obligations; do not rerun classification or slicing. Process only material planning gaps, or stop the affected path if its necessary meaning or evidence is missing.
 
@@ -82,7 +83,7 @@ Produce `contracts/work-item.md`-compatible items with coherent intent, source t
 
 Include closure findings and candidates for learning, trimming, deferment, or removal without silently deciding their disposition. When an Original Change Boundary exists, preserve the Original-to-Current boundary delta needed for a later publication review.
 
-This skill does not mutate external trackers. Route publication through `contexts/requirements/skills/backlog-publication/SKILL.md` only after planning is ready.
+Planning does not mutate an external tracker or upload/link artifacts; route publication to `contexts/requirements/skills/backlog-publication/SKILL.md` when the intended scope is ready for its publication decision.
 
 Return supported priority provenance (established, proposed or unspecified), dependency conditions, feasible order/parallel eligibility, and unresolved constraints under the Work Item Contract. Do not invent priority, estimates, owners, iterations, deadlines, or product decisions.
 
@@ -93,9 +94,9 @@ When continuity is needed, return the consumer-scoped planning projection under 
 Stop only the affected planning decision and surface the issue when:
 
 * decomposition or slicing would require inventing or materially changing source semantics or expanding/narrowing the Change Boundary without authority;
-* a source conflict or unresolved requirement ambiguity changes item scope, acceptance, critical guarantees, or dependency structure;
+* a source conflict or unresolved requirement ambiguity prevents the affected decision for its stated readiness target; preserve supported conditional future work and block implementation where material scope, acceptance, critical guarantees or dependencies remain unresolved;
 * a required slice would be unsafe or invalid without a guarantee that has not been defined;
-* an apparently required task would prematurely encode an unsupported design decision;
+* an apparently required task would prematurely encode an unsupported design decision; keep the supported future outcome conditional instead of inventing the task;
 * sibling overlap, containment, or an invalid intermediate state cannot be resolved without changing source semantics or delivery authority;
 * required planning evidence is unavailable;
 * repeated refinement is not reducing a material traceability, dependency, slicing, or readiness problem.

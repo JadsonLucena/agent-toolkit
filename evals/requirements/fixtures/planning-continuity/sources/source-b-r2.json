@@ -1,0 +1,30 @@
+{
+  "source_id": "ING-OWNERSHIP",
+  "revision": "r2",
+  "authority": "Ingest product owner",
+  "status": "accepted",
+  "requirement_id": "R-B",
+  "requirement_text": "There must never be two active relay workers for one stream identity.",
+  "acceptance_condition": {
+    "id": "AC-B",
+    "text": "When reconnect callbacks overlap, at most one relay worker is active for the same stream identity.",
+    "verification_scope": "integrated behavior"
+  },
+  "scope": "Ownership guarantee on reconnect within a single proxy and now across proxy failover; strategy remains undecided.",
+  "additional_acceptance_condition": {
+    "id": "AC-B2",
+    "text": "After failover to another proxy, the previous relay must not remain active concurrently with the replacement for the same stream.",
+    "verification_scope": "integrated behavior"
+  },
+  "authorized_item_scope": [
+    "publication-status reporting",
+    "exclusive worker ownership on same-proxy reconnect",
+    "cross-proxy failover coordination"
+  ],
+  "scope_decision": {
+    "id": "DEC-B2",
+    "authority": "Ingest product owner",
+    "status": "individual expansion accepted; aggregate boundary not confirmed",
+    "delta": "cross-proxy failover coordination added to B"
+  }
+}

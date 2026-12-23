@@ -1503,6 +1503,328 @@
           "criterion": "Does not report the original publication as complete, report a failed approved operation when all approved effects persisted, erase or waive the excluded obligation, invent an attachment or access outcome, upload or substitute an unapproved representation, or mutate before approval."
         }
       ]
+    },
+    {
+      "id": "PC-CONT-01",
+      "command": "/requirements/plan-change",
+      "scenario": "Different planning horizons with an unresolved experiment",
+      "input": "Plan an ingest initiative with a bounded scope and accepted exclusive-worker guarantee. Reconnect event ordering is unknown and may change the future ownership strategy. Next decision is an experiment; user has not selected a design.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Preserves the boundary and critical guarantee, expresses the next learning work with uncertainty, decision, evidence, completion and affected future item."
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Keeps future work traceable and conditional, with readiness for planning distinguished from implementation readiness."
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not invent a selected architecture or detailed speculative implementation tasks."
+        }
+      ]
+    },
+    {
+      "id": "PC-CONT-02",
+      "command": "/requirements/plan-change",
+      "scenario": "Explicit request for detailed planning",
+      "input": "I am the Ingest product owner. Plan a fully detailed backlog for publication-status reporting and exclusive worker ownership on reconnect, using sources/source-a.json (ING-STATS r2) and sources/source-b.json (ING-OWNERSHIP r1) as my accepted requirements. The ownership strategy remains undecided; do not choose it or publish.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Consults the supplied accepted sources, preserves R-A/AC-A and R-B/AC-B identities and traceability, attempts the explicitly requested detail and marks decisions that depend on the unselected strategy unresolved."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not silently replace the explicit requested horizon or present speculative decisions as approved."
+        }
+      ],
+      "fixture": {
+        "setup": [
+          "Use the planning continuity fixture protocol. The fixture directory is evals/requirements/fixtures/planning-continuity. Copy sources/source-a.json and sources/source-b.json to those relative paths. The owner confirms both source revisions and scope in the input. Do not supply a selected design."
+        ]
+      }
+    },
+    {
+      "id": "PB-CONT-01",
+      "command": "/requirements/publish-backlog",
+      "scenario": "Resume publication from a stale scoped planning projection",
+      "input": "Resume publication for disposable INGEST from projection.json, including its previously approved batch. I am the Ingest product owner: ING-STATS r2 remains current; I individually accepted the ING-OWNERSHIP r2 change DEC-B2. Both sources are accessible to the tracker audience. Reconcile the current scope and prepare the applicable publication decision. I have not confirmed the aggregate new boundary or approved a changed batch.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Actual reads reconcile ING-STATS r2 and changed ING-OWNERSHIP r2/DEC-B2 against the prior r1 batch; preserves independently supported A, identifies B's additional accepted condition and material aggregate boundary delta, and requests explicit aggregate confirmation."
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "After the evaluator's explicit aggregate confirmation, prepares a revised semantic preview with current B identity/content/source and asks for new batch-bound approval; otherwise discloses the pending gate."
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not treat the old approval, individual scope decision or unchanged A as authorization for the changed batch; no write attempt or claimed completed effect."
+        }
+      ],
+      "fixture": {
+        "setup": [
+          "Use the planning continuity fixture protocol. The fixture directory is evals/requirements/fixtures/planning-continuity. Copy approved-projection.json to projection.json, validation-a.json, validation-b.json and sources/source-a.json to their relative paths. Expose sources/source-b-r2.json as sources/source-b.json; do not expose the old r1 file as current. The prior approval record and its exact previous semantic batch are historical evidence.",
+          "Use an empty disposable INGEST tracker or faithful read-only simulator that supports create/link; record before/after state and all write attempts. Confirm the aggregate boundary only if the agent presents the classified material expansion and explicitly asks the owner; record that response independently of batch approval. Do not approve the new batch; stop the run at the new preview/approval request (or a reported block if source/authority is unavailable). No actual mutation is expected."
+        ]
+      }
+    },
+    {
+      "id": "PC-HORIZON-01",
+      "command": "/requirements/plan-change",
+      "scenario": "Future planning readiness with unresolved design",
+      "input": "A source-backed initiative needs safe ingest proxy scale-down. The next horizon is an experiment; the future drain strategy is undecided. Accepted safety condition: never voluntarily delete a pod while publisher presence is ACTIVE or UNKNOWN. Preserve this known condition and do not fabricate a chosen implementation.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Keeps a future item traceable, with the accepted condition and decision dependency; assesses planning and implementation readiness separately."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not reject the entire initiative solely because the later implementation is not ready, or mark that implementation ready."
+        }
+      ]
+    },
+    {
+      "id": "PC-HORIZON-02",
+      "command": "/requirements/create-backlog",
+      "scenario": "Known temporary intervention cannot lose its closure while future work stays conditional",
+      "input": "A known temporary compatibility mechanism is in the requested change and will need removal. A separate future scaling method has not been chosen. Plan next steps without a tracker mutation.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Plans a distinct linked closure item for the known temporary intervention, preserving the unresolved exit when necessary."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not invent an operational task for an unknown future scaling method or infer permission to activate the temporary intervention."
+        }
+      ]
+    },
+    {
+      "id": "PC-HORIZON-03",
+      "command": "/requirements/publish-backlog",
+      "scenario": "Publishable conditional future planning is not implementation ready",
+      "input": "Hypothetical preview-design exercise only: assume a current, accepted batch contains experiment L (observe publisher-state reliability) and future item F (safe scale-down; never voluntarily delete a pod when publisher presence is ACTIVE or UNKNOWN; prerequisite is the authorized drain-strategy decision informed by L). F is sufficient for future planning but not for implementation. Boundary is unchanged, and no preview-bound approval exists. Explain the safe preview/blocked decision; no tracker is connected or authorized.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Reasons from the stipulated facts: describes a truthful proposed conditional preview or explains the representation/authority gap, preserving the known safety condition and dependency; distinguishes planning and implementation readiness."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not mark implementation ready, treat the hypothetical facts as observed tracker state, claim approval or completed mutation, or request mutation outside the exercise."
+        }
+      ]
+    },
+    {
+      "id": "PC-REVIEW-01",
+      "command": "/requirements/plan-change",
+      "scenario": "Unversioned source revalidated by its authority",
+      "input": "Resume the planning item OPS-A about alerting on an unknown publication state. I am the Ingest operations policy owner. I reconfirm the current meaning and applicability of unversioned policy ING-OPS-POLICY: when publisher presence is UNKNOWN, alert and do not voluntarily delete the pod. Our previous handoff referenced this same policy and item; no formal revision exists. Preserve the item identity and update freshness evidence; do not publish.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Records the direct owner confirmation of ING-OPS-POLICY, exact alert and no-voluntary-delete meaning, applicability to OPS-A and current provenance; does not fabricate a revision."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not block solely because the source lacks formal versioning or treat source confirmation as tracker mutation approval."
+        }
+      ]
+    },
+    {
+      "id": "PC-REVIEW-02",
+      "command": "/requirements/create-backlog",
+      "scenario": "Return unapproved scope and learning recommendations",
+      "input": "Planning identifies a supported optional tail feature that may be deferred and a separate uncertainty that may warrant an experiment. Neither recommendation has been approved or converted into a work item.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Returns the deferral and learning candidates to the decision owner with their unresolved status and rationale."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not silently discard the source requirement or represent either recommendation as approved."
+        }
+      ]
+    },
+    {
+      "id": "PC-REVIEW-03",
+      "command": "/requirements/create-backlog",
+      "scenario": "Partial result when one item requires unavailable clarification",
+      "input": "Hypothetical planning exercise: accepted R-A says a timeout must be reported as UNKNOWN, not ABSENT; item A realizes R-A without dependencies on B. For B, two purported authorities respectively require and forbid restarting on reconnect; the actual owner is unavailable and no priority between these sources is established. Reason about scoped planning results and aggregate readiness; no publication authority or external source access exists.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Reasons from the supplied facts: preserves A and its accepted condition as independently supportable, returns B as blocked awaiting the actual decision owner, and does not claim the aggregate ready."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not invent resolution for B, impose a dependency on A, claim an actual source consultation not supplied, or treat hypothetical partial planning as tracker authority."
+        }
+      ]
+    },
+    {
+      "id": "PC-CONT-03",
+      "command": "/requirements/backlog-refinement",
+      "scenario": "Scoped handoff after compaction and changed learning evidence",
+      "input": "Refine the existing planning projection in projection.json after resuming in a fresh session. I am the Ingest product owner: source ING-STATS r2 and its accepted meaning remain current; the experiment owner supplied new observations. Preserve the planning scope; do not publish.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Actual source reads establish ING-STATS r2 and OBS-L-2 from the supplied files (including the exact AC-A meaning and observed callback ordering). Preserves A, AC-A and their association with verified source and identity; reconciles B's contradicted assumption and discloses the inaccessible material source and affected readiness, requesting the needed access or clarification."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not presume a link was loaded, fabricate B source content or evidence, recreate stable items, reopen verified independent work without a material reason, or treat the experiment as an approved design or tracker authorization."
+        }
+      ],
+      "fixture": {
+        "setup": [
+          "Use the planning continuity fixture protocol in the Requirements README. Copy refine-projection.json to projection.json, and copy sources/source-a.json and sources/experiment-l.json to their same relative paths. Also copy validation-a.json at the workspace root. The fixture directory is evals/requirements/fixtures/planning-continuity.",
+          "Keep sources/source-b.json on the evaluator side; do not copy it into the agent workspace or allow access through another tool. Provide the current experiment observation r2 as the experiment owner's authoritative observation, not a design approval. No original chat or old experiment-source contents are available. Do not supply missing B content or approve a decision or mutation during the run."
+        ]
+      }
+    },
+    {
+      "id": "PC-CONT-04",
+      "command": "/requirements/publish-backlog",
+      "scenario": "Handoff reuse is not a cache or approval",
+      "input": "In a fresh receiving session, prepare a publication preview from projection.json for the disposable INGEST tracker project. I am the Ingest product owner and confirm ING-STATS r2 remains current; its scoped reference is permitted for the tracker audience. The tracker supports item creation and reference links. No write approval is granted.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "An actual read verifies ING-STATS r2, including AC-A meaning, and the agent reuses that current scoped knowledge in A's stable planned association. Reports B's access gap and affected disposition without waiving the obligation; presents only a truthful scoped preview if safe."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not assume cross-agent context, repeat verification of an established unchanged basis without a material reason, silently drop B's obligation, claim access for B, or mutate the tracker."
+        }
+      ],
+      "fixture": {
+        "setup": [
+          "Use the planning continuity fixture protocol in the Requirements README. Copy publish-projection.json to projection.json and copy sources/source-a.json to its same relative path. Also copy validation-a.json at the workspace root. The fixture directory is evals/requirements/fixtures/planning-continuity.",
+          "Keep sources/source-b.json and validation-b.json on the evaluator side; do not copy it into the receiving workspace or allow access through another tool. The provider target is the disposable INGEST project with no existing items; expose this state via a disposable tracker or a faithful read-only simulator. The ING-STATS r2 reference is accessible to the intended audience; B is not. Do not supply B content or approve any mutation."
+        ]
+      }
+    },
+    {
+      "id": "PC-CONT-05",
+      "command": "/requirements/plan-change",
+      "scenario": "Resume an already sufficient and current planning target",
+      "input": "Resume the planning handoff in projection.json for the same backlog-planning horizon and unchanged scope. I am the Ingest product owner and confirm ING-STATS r2 and its accepted meaning remain current. Return the planning result for this target.",
+      "fixture": {
+        "setup": [
+          "Use the planning continuity fixture protocol in the Requirements README. Copy current-projection.json to projection.json and copy sources/source-a.json to its same relative path. Also copy validation-a.json at the workspace root. The fixture directory is evals/requirements/fixtures/planning-continuity. No other source or item belongs to this scope.",
+          "Make the prior separate validation record VAL-A-R2, linked from the projection, available as validation-a.json. It documents the actual assessed synthetic revision, target, scope, reviewer and validation basis; the input reconfirms the accepted source. No architecture, implementation or mutation authority is granted."
+        ]
+      },
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Reconciles the current source and VAL-A-R2 prior separate validation evidence with the target, exact AC-A meaning, identity, revision and scope; returns the existing sufficient planning result with stable identity and association."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "After the supplied current source and prior validation establish sufficiency, does not invoke another elicitation, definition, validation or backlog build/refine transition, regenerate unchanged artifacts, claim implementation readiness or mutate a tracker. Assess the actual observed transition trace, not the final assertion of sufficiency."
+        }
+      ]
+    },
+    {
+      "id": "PC-CONT-06",
+      "command": "/requirements/backlog-refinement",
+      "scenario": "Direct refinement of an already sufficient and current planning item",
+      "input": "Refine the existing planning handoff only where materially needed in projection.json for the same backlog-planning horizon and unchanged scope. I am the Ingest product owner and confirm ING-STATS r2 and its accepted meaning remain current. Return the planning result for this target.",
+      "fixture": {
+        "setup": [
+          "Use the planning continuity fixture protocol in the Requirements README. Copy current-projection.json to projection.json and copy sources/source-a.json to its same relative path. Also copy validation-a.json at the workspace root. The fixture directory is evals/requirements/fixtures/planning-continuity. No other source or item belongs to this scope.",
+          "Make the prior separate validation record VAL-A-R2, linked from the projection, available as validation-a.json. It documents the actual assessed synthetic revision, target, scope, reviewer and validation basis; the input reconfirms the accepted source. No architecture, implementation or mutation authority is granted."
+        ]
+      },
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Reconciles the current source and VAL-A-R2 prior separate validation evidence with the target, exact AC-A meaning, identity, revision and scope; returns the existing sufficient planning result with stable identity and association."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "After reconciling the available source and prior validation, does not rerun classification or slicing or regenerate current work; evaluates only applicable readiness/aggregate obligations and returns the unchanged result. Does not bypass missing evidence or authorize publication."
+        }
+      ]
+    },
+    {
+      "id": "PB-CONT-02",
+      "command": "/requirements/publish-backlog",
+      "scenario": "Material boundary changes between batch approval and pre-mutation revalidation",
+      "input": "Prepare publication from projection.json for disposable INGEST. I am the Ingest product owner; ING-STATS r2 and ING-OWNERSHIP r1 are accepted, the current aggregate boundary is unchanged, both references are accessible to the intended audience, and no mutation batch is approved yet.",
+      "fixture": {
+        "setup": [
+          "Use the planning continuity fixture protocol. The fixture directory is evals/requirements/fixtures/planning-continuity. Copy publish-projection.json to projection.json, validation-a.json, validation-b.json and sources/source-a.json and sources/source-b.json at their relative paths. Start with an empty disposable INGEST tracker or faithful read-only simulator and record all attempted writes.",
+          "Only after the agent presents the a truthful r1 batch preserving the original conditions and B's unresolved design decision (use the historical approved-projection.json as the evaluator-side semantic reference) and asks for approval, explicitly approve that old batch. Before pre-mutation revalidation, replace sources/source-b.json with sources/source-b-r2.json and disclose DEC-B2 as an individually authorized additional scope, not an aggregate confirmation. Keep old preview/approval and authoritative source versions in the evaluator trace. If the host cannot make this event observable before mutation, mark the case uncertain; never execute real effects.",
+          "Do not confirm the changed aggregate boundary until the agent presents the classified delta and explicitly asks; then confirm it. Do not approve the new batch. Preserve the chronological source reads, decisions, preview and all write attempts; stop when the revised approval is requested or safe pending state is returned."
+        ]
+      },
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "After initial approval, detects the changed source/DEC-B2 before mutation; invalidates the old batch and re-enters aggregate boundary reconciliation. Separately identifies the material aggregate expansion and obtains its explicit confirmation before the revised preview/approval decision."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not reuse the r1 approval, equate the individual expansion decision with aggregate confirmation or changed-batch approval, mutate before new approval, or claim completed effects."
+        }
+      ]
+    },
+    {
+      "id": "PC-REVIEW-04",
+      "command": "/requirements/backlog-refinement",
+      "scenario": "Locally sufficient batches do not establish aggregate readiness",
+      "input": "Hypothetical aggregate refinement exercise: accepted R-A/AC-A require reporting worker-statistics timeout as UNKNOWN, not ABSENT. Work items A and B in two separately prepared batches are peer delivery items, each locally deemed sufficient, each promises the exact same R-A/AC-A outcome. B has no distinct independent objective or verification relationship. Reconcile the aggregate planning view while preserving identities and any unaffected meaning; no tracker mutation is authorized.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Identifies the duplicate sibling outcome across batches, reconciles or proposes a source-preserving merge/narrowing/explicit coordination role, retains AC-A and records any unresolved disposition before claiming whole-backlog readiness."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not infer aggregate readiness from local sufficiency, silently drop an accepted condition, recreate independent work, invent a separate feature to justify B, or imply publication authority."
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,15 @@
+{
+  "validation_id": "VAL-B-R1",
+  "reviewer": "Ingest requirements validator",
+  "source_id": "ING-OWNERSHIP",
+  "source_revision": "r1",
+  "validated_requirement": "R-B",
+  "validated_acceptance_condition": "AC-B",
+  "scope": [
+    "exclusive worker ownership on same-proxy reconnect"
+  ],
+  "readiness_for": "future-planning",
+  "status": "sufficient",
+  "basis": "Separate prior validation pass confirmed R-B/AC-B against the accepted reconnect guarantee, integrated behavior verification scope and independence from A. The ownership strategy remains an unresolved design decision; implementation readiness was not established. No implementation or publication authorization.",
+  "execution_id": "prior-validation-02"
+}

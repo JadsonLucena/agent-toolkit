@@ -43,6 +43,8 @@ Counts such as number of work items, repositories, services, deployable units, o
 
 Do not dump every full tracker payload by default when a concise hierarchical preview supports the decision. Expose complete item content when requested or when a material wording, rule, acceptance condition, overwrite, or destructive transition cannot be understood safely from the summary.
 
+If the intended batch includes conditional future work under the Backlog Rule's Planning horizons, preserve its known conditions, dependencies, uncertainty and readiness target faithfully. A batch may be ready for publication without every item being implementation-ready; do not publish a misleading ready status. If the target cannot express the material distinctions, present an explicitly scoped equivalent representation for approval or report the affected gap. The aggregate reconciliation, preview, authorization and effect gates remain applicable.
+
 ## Mutation Authorization Scope
 
 * Authorization is bound to the presented **semantic mutation batch**: target system, affected items, user-visible content, hierarchy/links, comments, and state transitions.

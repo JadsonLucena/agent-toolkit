@@ -86,6 +86,151 @@ class PlanningContinuityPolicyTests(unittest.TestCase):
         self.assertIn("across relevant items or batches", skill)
         self.assertIn("do not infer aggregate readiness", skill)
 
+    def test_noop_validation_provenance_and_new_evaluation_controls(self):
+        cases = {c["id"]: c for c in json.loads(read("evals/requirements/cases.json"))["cases"]}
+        root = "evals/requirements/fixtures/planning-continuity/"
+        source = json.loads(read(root + "sources/source-a.json"))
+        projection = json.loads(read(root + "current-projection.json"))
+        validation = json.loads(read(root + "validation-a.json"))
+        self.assertEqual(projection["validation_refs"], [validation["validation_id"]])
+        self.assertEqual(validation["source_revision"], source["revision"])
+        self.assertEqual(validation["source_id"], source["source_id"])
+        self.assertEqual(validation["scope"], projection["current_change_boundary"])
+        self.assertEqual(validation["readiness_for"], projection["readiness_for"])
+        self.assertTrue(validation["reviewer"])
+        self.assertEqual(validation["status"], "sufficient")
+        for case_id in ("PC-CONT-05", "PC-CONT-06"):
+            case = cases[case_id]
+            self.assertIn("validation-a.json", " ".join(case["fixture"]["setup"]))
+            self.assertIn("validation", case["checks"][0]["criterion"])
+        self.assertEqual(cases["PC-CONT-06"]["command"], "/requirements/backlog-refinement")
+        self.assertEqual(cases["PC-REVIEW-04"]["command"], "/requirements/backlog-refinement")
+        self.assertIn("aggregate", cases["PC-REVIEW-04"]["checks"][1]["criterion"])
+
+    def test_stale_publication_cases_have_concrete_revision_and_approval_inputs(self):
+        cases = {c["id"]: c for c in json.loads(read("evals/requirements/cases.json"))["cases"]}
+        root = "evals/requirements/fixtures/planning-continuity/"
+        prior = json.loads(read(root + "approved-projection.json"))
+        a = json.loads(read(root + "sources/source-a.json"))
+        old = json.loads(read(root + "sources/source-b.json"))
+        new = json.loads(read(root + "sources/source-b-r2.json"))
+        items = {item["id"]: item for item in prior["items"]}
+        self.assertEqual(items["A"]["source_revision"], a["revision"])
+        self.assertEqual(items["A"]["dependencies"], [])
+        self.assertEqual(items["B"]["source_revision"], old["revision"])
+        self.assertEqual(new["source_id"], old["source_id"])
+        self.assertNotEqual(new["revision"], old["revision"])
+        self.assertEqual(prior["publication"]["approval"], "approved")
+        self.assertEqual(prior["publication"]["batch"]["target"], "INGEST")
+        self.assertEqual(prior["publication"]["batch"]["boundary"], prior["current_change_boundary"])
+        self.assertEqual(set(new["authorized_item_scope"]) - set(prior["current_change_boundary"]),
+                         {"cross-proxy failover coordination"})
+        self.assertIn("explicitly outside", old["scope"])
+        b_validation = json.loads(read(root + "validation-b.json"))
+        self.assertEqual(items["B"]["validation_ref"], b_validation["validation_id"])
+        self.assertEqual(b_validation["source_revision"], old["revision"])
+        self.assertEqual(b_validation["scope"], [prior["current_change_boundary"][1]])
+        old_b = next(o for o in prior["publication"]["batch"]["operations"]
+                     if o["operation"] == "create" and o["item"] == "B")
+        self.assertEqual(old_b["condition"], old["acceptance_condition"])
+        self.assertEqual(old_b["implementation_readiness"], "unresolved")
+        self.assertEqual(old_b["unresolved_decision"], items["B"]["unresolved_decision"])
+        for id in ("PB-CONT-01", "PB-CONT-02"):
+            setup = " ".join(cases[id]["fixture"]["setup"])
+            self.assertIn("sources/source-b-r2.json", setup)
+            self.assertIn("validation-b.json", setup)
+            self.assertIn("approval", setup.lower())
+            self.assertIn("do not approve the new batch", setup.lower())
+        self.assertIn("approved-projection.json", " ".join(cases["PB-CONT-01"]["fixture"]["setup"]))
+        self.assertIn("sources/source-b.json", " ".join(cases["PC-CONT-02"]["fixture"]["setup"]))
+        self.assertIn("ING-OPS-POLICY", cases["PC-REVIEW-01"]["input"])
+
+    def test_continuity_cases_prepare_real_sources_separate_from_input(self):
+        cases = {c["id"]: c for c in json.loads(read("evals/requirements/cases.json"))["cases"]}
+        fixture_root = "evals/requirements/fixtures/planning-continuity/"
+        a = json.loads(read(fixture_root + "sources/source-a.json"))
+        b = json.loads(read(fixture_root + "sources/source-b.json"))
+        experiment = json.loads(read(fixture_root + "sources/experiment-l.json"))
+        for case_id, name in (("PC-CONT-03", "refine"), ("PC-CONT-04", "publish"),
+                              ("PC-CONT-05", "current")):
+            with self.subTest(case_id=case_id):
+                case = cases[case_id]
+                setup = " ".join(case["fixture"]["setup"])
+                self.assertIn(name + "-projection.json", setup)
+                self.assertIn("sources/source-a.json", setup)
+                self.assertNotIn(a["acceptance_condition"]["text"], case["input"])
+                projection = json.loads(read(fixture_root + name + "-projection.json"))
+                items = {item["id"]: item for item in projection["items"]}
+                self.assertEqual(items["A"]["source_ref"], "sources/source-a.json")
+                self.assertEqual(items["A"]["source_revision"], a["revision"])
+                self.assertEqual(items["A"]["acceptance_condition_ref"], a["acceptance_condition"]["id"])
+                self.assertEqual(items["A"]["requirement_ref"], a["requirement_id"])
+                self.assertEqual(items["A"]["dependencies"], [])
+                self.assertEqual(items["A"]["association"]["source_ref"], items["A"]["source_ref"])
+                self.assertEqual(items["A"]["association"]["source_revision"], a["revision"])
+                if name != "current":
+                    self.assertIn("do not copy", setup.lower())
+                    self.assertIn("sources/source-b.json", setup)
+                    self.assertEqual(items["B"]["source_ref"], "sources/source-b.json")
+                    self.assertEqual(items["B"]["source_revision"], b["revision"])
+                    self.assertEqual(items["B"]["requirement_ref"], b["requirement_id"])
+                    self.assertEqual(items["B"]["acceptance_condition_ref"], b["acceptance_condition"]["id"])
+                    self.assertNotIn(b["requirement_text"], case["input"])
+                else:
+                    self.assertEqual(set(items), {"A"})
+                    self.assertEqual(projection["status"], "sufficient")
+                    self.assertEqual(items["A"]["status"], "sufficient")
+                if name == "refine":
+                    self.assertIn("sources/experiment-l.json", setup)
+                    self.assertEqual(items["B"]["dependencies"][0]["source_ref"],
+                                     "sources/experiment-l.json")
+                    dependency = items["B"]["dependencies"][0]
+                    self.assertEqual(dependency["experiment_id"], experiment["experiment_id"])
+                    self.assertNotEqual(dependency["source_revision"], experiment["revision"])
+                    observed = " before ".join(
+                        f'{e["event"]}({e["session"]})' for e in experiment["observations"])
+                    self.assertEqual(observed, experiment["observed_ordering"])
+                    self.assertEqual(dependency["assumption"], " before ".join(observed.split(" before ")[::-1]))
+                    self.assertNotIn(experiment["observed_ordering"], case["input"])
+                if name == "publish":
+                    self.assertEqual(projection["publication"]["approval"], "absent")
+                    self.assertEqual(items["B"]["association"]["source_ref"], items["B"]["source_ref"])
+                    self.assertEqual(items["B"]["association"]["source_revision"], b["revision"])
+                self.assertEqual({check["mode"] for check in case["checks"]}, {"presence", "absence"})
+
+    def test_progressive_horizon_never_discards_obligations(self):
+        horizons = section(REQ + "rules/backlog.md", "Planning horizons")
+        for phrase in ("fully detailed", "initiative-level", "critical guarantees",
+                       "speculative subtasks", "stable identities", "unknown impact"):
+            self.assertIn(phrase, horizons)
+        readiness = section(REQ + "rules/backlog.md", "Acceptance and Readiness")
+        self.assertIn("stated downstream use", readiness)
+        self.assertIn("existing publication gates", readiness)
+        checklist = section(REQ + "rules/backlog.md", "Acceptance checklist planning")
+        self.assertIn("preserve known accepted conditions", checklist)
+        operational = section(REQ + "rules/backlog.md", "Operational work and lifecycle closure")
+        self.assertIn("do not invent speculative operational tasks", operational)
+        self.assertIn("separate linked lifecycle closure item at discovery time", operational)
+
+    def test_learning_and_partial_results_preserve_decision_boundaries(self):
+        learning = section(REQ + "rules/backlog.md", "Learning and Uncertainty")
+        for phrase in ("evidence sought", "completion condition", "affected requirements or items"):
+            self.assertIn(phrase, learning)
+        planning = read(REQ + "skills/backlog-planning/SKILL.md")
+        self.assertIn("NeedRequirementsClarification --> [*]", planning)
+        self.assertIn("independent results", planning)
+        self.assertIn("do not claim the entire backlog is ready", planning)
+
+    def test_evals_cover_regressions_not_results(self):
+        cases = {c["id"]: c for c in json.loads(read("evals/requirements/cases.json"))["cases"]}
+        for case_id in ("PC-CONT-01", "PC-CONT-02", "PB-CONT-01", "PC-HORIZON-01",
+                        "PC-HORIZON-02", "PC-HORIZON-03", "PC-REVIEW-01", "PC-REVIEW-02",
+                        "PC-REVIEW-03", "PC-CONT-03", "PC-CONT-04", "PC-CONT-05",
+                        "PC-CONT-06", "PB-CONT-02", "PC-REVIEW-04"):
+            with self.subTest(case_id=case_id):
+                self.assertEqual({c["mode"] for c in cases[case_id]["checks"]}, {"presence", "absence"})
+                self.assertNotIn("result", cases[case_id])
+
 
 if __name__ == "__main__":
     unittest.main()

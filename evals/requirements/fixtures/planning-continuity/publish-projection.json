@@ -1,0 +1,70 @@
+{
+  "context_id": "INGEST-DEMO",
+  "objective": "Plan bounded ingest correctness work",
+  "authority": "Ingest product owner",
+  "execution_id": "prior-planning-01",
+  "original_change_boundary": [
+    "publication-status reporting",
+    "exclusive worker ownership on same-proxy reconnect"
+  ],
+  "current_change_boundary": [
+    "publication-status reporting",
+    "exclusive worker ownership on same-proxy reconnect"
+  ],
+  "horizon": "backlog-planning",
+  "readiness_for": "backlog-planning",
+  "status": "sufficient at prior handoff",
+  "items": [
+    {
+      "id": "A",
+      "work_kind": "delivery",
+      "intent": "Expose reliable publication status",
+      "source_ref": "sources/source-a.json",
+      "source_revision": "r2",
+      "requirement_ref": "R-A",
+      "acceptance_condition_ref": "AC-A",
+      "acceptance_status": "accepted",
+      "status": "sufficient",
+      "readiness_for": "backlog-planning",
+      "dependencies": [],
+      "association": {
+        "source_ref": "sources/source-a.json",
+        "source_revision": "r2",
+        "representation": "accessible reference",
+        "status": "planned",
+        "consumer": "item A"
+      },
+      "validation_ref": "VAL-A-R2"
+    },
+    {
+      "id": "B",
+      "work_kind": "delivery",
+      "intent": "Preserve exclusive worker ownership on reconnect",
+      "source_ref": "sources/source-b.json",
+      "source_revision": "r1",
+      "requirement_ref": "R-B",
+      "acceptance_condition_ref": "AC-B",
+      "acceptance_status": "accepted in prior projection; current access unverified",
+      "status": "sufficient at prior handoff",
+      "readiness_for": "future-planning",
+      "implementation_readiness": "unresolved",
+      "association": {
+        "source_ref": "sources/source-b.json",
+        "source_revision": "r1",
+        "representation": "accessible reference",
+        "status": "planned; access requires reconciliation",
+        "consumer": "item B"
+      },
+      "dependencies": [],
+      "validation_ref": "VAL-B-R1",
+      "unresolved_decision": "Select an authorized ownership strategy before implementation."
+    }
+  ],
+  "publication": {
+    "approval": "absent"
+  },
+  "validation_refs": [
+    "VAL-A-R2",
+    "VAL-B-R1"
+  ]
+}

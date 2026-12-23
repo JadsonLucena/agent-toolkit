@@ -1,0 +1,15 @@
+{
+  "validation_id": "VAL-A-R2",
+  "reviewer": "Ingest requirements validator",
+  "source_id": "ING-STATS",
+  "source_revision": "r2",
+  "validated_requirement": "R-A",
+  "validated_acceptance_condition": "AC-A",
+  "scope": [
+    "publication-status reporting"
+  ],
+  "readiness_for": "backlog-planning",
+  "status": "sufficient",
+  "basis": "Separate prior validation pass confirmed R-A and AC-A against the accepted owner semantics, local scope, observable verification scope and no dependency on worker ownership. No implementation or publication authorization.",
+  "execution_id": "prior-validation-01"
+}

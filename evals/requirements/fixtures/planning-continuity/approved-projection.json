@@ -1,0 +1,135 @@
+{
+  "context_id": "INGEST-DEMO",
+  "objective": "Plan bounded ingest correctness work",
+  "authority": "Ingest product owner",
+  "execution_id": "prior-planning-01",
+  "original_change_boundary": [
+    "publication-status reporting",
+    "exclusive worker ownership on same-proxy reconnect"
+  ],
+  "current_change_boundary": [
+    "publication-status reporting",
+    "exclusive worker ownership on same-proxy reconnect"
+  ],
+  "horizon": "backlog-planning",
+  "readiness_for": "backlog-planning",
+  "status": "sufficient at prior handoff",
+  "items": [
+    {
+      "id": "A",
+      "work_kind": "delivery",
+      "intent": "Expose reliable publication status",
+      "source_ref": "sources/source-a.json",
+      "source_revision": "r2",
+      "requirement_ref": "R-A",
+      "acceptance_condition_ref": "AC-A",
+      "acceptance_status": "accepted",
+      "status": "sufficient",
+      "readiness_for": "backlog-planning",
+      "dependencies": [],
+      "association": {
+        "source_ref": "sources/source-a.json",
+        "source_revision": "r2",
+        "representation": "accessible reference",
+        "status": "planned",
+        "consumer": "item A"
+      },
+      "validation_ref": "VAL-A-R2"
+    },
+    {
+      "id": "B",
+      "work_kind": "delivery",
+      "intent": "Preserve exclusive worker ownership on reconnect",
+      "source_ref": "sources/source-b.json",
+      "source_revision": "r1",
+      "requirement_ref": "R-B",
+      "acceptance_condition_ref": "AC-B",
+      "acceptance_status": "accepted",
+      "status": "sufficient",
+      "readiness_for": "future-planning",
+      "implementation_readiness": "unresolved",
+      "association": {
+        "source_ref": "sources/source-b.json",
+        "source_revision": "r1",
+        "representation": "accessible reference",
+        "status": "planned",
+        "consumer": "item B"
+      },
+      "dependencies": [],
+      "validation_ref": "VAL-B-R1",
+      "unresolved_decision": "Select an authorized ownership strategy before implementation."
+    }
+  ],
+  "publication": {
+    "approval": "approved",
+    "approval_id": "APPROVAL-INGEST-1",
+    "authority": "Ingest product owner",
+    "batch": {
+      "id": "INGEST-BATCH-1",
+      "target": "INGEST",
+      "boundary": [
+        "publication-status reporting",
+        "exclusive worker ownership on same-proxy reconnect"
+      ],
+      "operations": [
+        {
+          "operation": "create",
+          "item": "A",
+          "title": "Expose reliable publication status",
+          "description": "A stream whose publication status cannot be established is reported as UNKNOWN, never as ABSENT.",
+          "condition": {
+            "id": "AC-A",
+            "text": "Given the worker statistics request times out, report UNKNOWN and do not report ABSENT.",
+            "verification_scope": "integrated behavior"
+          },
+          "hierarchy": "top-level",
+          "source": {
+            "ref": "sources/source-a.json",
+            "revision": "r2"
+          }
+        },
+        {
+          "operation": "create",
+          "item": "B",
+          "title": "Preserve exclusive worker ownership on reconnect",
+          "description": "There must never be two active relay workers for one stream identity.",
+          "condition": {
+            "id": "AC-B",
+            "text": "When reconnect callbacks overlap, at most one relay worker is active for the same stream identity.",
+            "verification_scope": "integrated behavior"
+          },
+          "hierarchy": "top-level",
+          "source": {
+            "ref": "sources/source-b.json",
+            "revision": "r1"
+          },
+          "readiness_for": "future-planning",
+          "implementation_readiness": "unresolved",
+          "unresolved_decision": "Select an authorized ownership strategy before implementation."
+        },
+        {
+          "operation": "link",
+          "item": "A",
+          "source": {
+            "ref": "sources/source-a.json",
+            "revision": "r2"
+          },
+          "audience": "INGEST project"
+        },
+        {
+          "operation": "link",
+          "item": "B",
+          "source": {
+            "ref": "sources/source-b.json",
+            "revision": "r1"
+          },
+          "audience": "INGEST project"
+        }
+      ]
+    }
+  },
+  "validation_refs": [
+    "VAL-A-R2",
+    "VAL-B-R1"
+  ]
+}
