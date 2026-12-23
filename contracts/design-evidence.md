@@ -12,7 +12,7 @@ When material, preserve:
 * `change_boundary_ref` — the governing Change Boundary when one exists;
 * `source_baseline_ref` — accepted requirement or design baseline used, never invented;
 * `slice_ref` — the intended bounded implementation outcome;
-* `source_refs` — requirements, constraints, scenarios, existing code, ADRs and decisions that justify the design;
+* `source_refs` — requirements, constraints, scenarios, associated work-item artifacts, existing code, ADRs and decisions that justify the design; distinguish actual consultation or supported reuse of applicable current evidence from merely known references, and preserve unresolved material source coverage;
 * `decision_refs` — stable technical decisions and their owners/authorization when known;
 * `design_status` — `sufficient`, `needs-revision`, `needs-clarification`, or `blocked`, scoped to `readiness_for`.
 

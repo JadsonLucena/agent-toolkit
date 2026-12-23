@@ -81,7 +81,7 @@ For the `Quality Requirements` pass, check whether each **material** fit criteri
 
 For material durable requirements knowledge, apply the Requirements Rule's Durable Requirements Knowledge section. Preserve relevant authoritative source revisions, identities and dependencies, distinguish proposed and accepted semantics, and report documentary impact and unresolved conflicts through the existing requirements handoff. No repository or tracker mutation is inferred.
 
-When an existing work item lacks formal artifacts or references, apply the Requirements Rule's External Work Items and Knowledge Recovery section. Use supported knowledge and target only material unresolved meaning within the existing scope and handoff.
+For work-item inputs, apply the Requirements Rule's Work Items and Knowledge Recovery section before judging source sufficiency. Use supported knowledge and target only material unresolved meaning within the existing scope and handoff.
 
 ## Output
 

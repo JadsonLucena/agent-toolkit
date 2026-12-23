@@ -54,7 +54,9 @@ Do not convert an attempted mutation into successful effect evidence.
 
 ## Artifact association and effect semantics
 
-When material, the mutation batch includes artifact link, attachment, replacement or removal intent; target item, artifact reference/revision or content identity (see [Artifact Reference Contract](artifact-reference.md)), intended audience/exposure, operation and permission constraints. Observed effects may include actual attachment/link identifiers, source revision/content identity, destination, observed access or uncertainty, and operation-level results. An item creation success does not establish attachment success. Changed material content, target or exposure changes the semantic batch; an unknown upload/link effect remains unknown until reconciled.
+When material, the mutation batch includes artifact link, attachment, inline content, replacement or removal intent; target item, artifact reference/revision or content identity (see [Artifact Reference Contract](artifact-reference.md)), intended representation, audience/exposure, operation and permission constraints. Preserve the planned material associations and their reconciliation with the proposed and approved semantic batch, including equivalent observed associations and explicit exclusions or pending gaps. A scoped artifact-association-only batch may target existing items without a new backlog or PR.
+
+Preserve each association's actual persisted representation, attachment/link identifiers where available, source revision/content identity, destination, observed access or uncertainty and operation-level outcome separately from item creation. Distinguish full requested publication, a fully applied narrower authorized batch, and partial, failed or unknown effects. An item creation success does not establish attachment success. Changed material content, target, exposure or association operation changes the semantic batch; an unknown upload/link effect remains unknown until reconciled.
 
 ## Work-item ordering, relationships and PR associations
 

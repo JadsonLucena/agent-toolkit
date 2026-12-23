@@ -126,7 +126,7 @@ This procedure reuses `contracts/work-item.md`, `contracts/design-evidence.md`, 
 
 For material documentation, pass existing artifact references and relevant sections/dependencies, distinguishing proposed, accepted and realized knowledge. Reconcile versions at the receiving handoff and after compaction; expand targeted retrieval only when needed and authorized. Apply the Delivery Rule's Slice-Scoped Context Integrity and Product Slice Continuity policies; carry unresolved material documentary obligations into the existing completion evidence.
 
-Apply Delivery's Slice-Scoped Context Integrity guidance for externally authored items. Select only necessary authorized recovery/refinement and preserve source authority, unresolved gaps, existing item identity and any scoped documentary obligation. No formal artifact prerequisite or new stage.
+Apply Delivery's Slice-Scoped Context Integrity guidance for work-item inputs. Select only necessary authorized recovery/refinement and preserve source authority, unresolved gaps, existing item identity and any scoped documentary obligation. No formal artifact prerequisite or new stage.
 
 ## Optional Feedback Handoff
 

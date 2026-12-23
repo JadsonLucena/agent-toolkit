@@ -55,7 +55,7 @@ This diagram terminates at technical readiness or a technical blocker. Standalon
 
 For durable technical knowledge, apply the Design Rule's Durable design knowledge section in the existing workflow and evaluation. Reference source revisions, affected durable targets, owner and intended deltas when material; carry maintenance and verification obligations into the existing Design Plan when execution planning is authorized.
 
-Apply the Design Rule's External item readiness guidance before dependent technical choices, including direct design entry. Use the existing Requirements owner for material semantic gaps and preserve source evidence; adequate external items need no additional refinement.
+At Sources, apply the Design Rule's Work-item readiness guidance before judging source sufficiency, including direct design entry. At Evaluate and Gate, apply Design Evaluation to material source and obligation coverage using Design Evidence. Use the existing Requirements owner for material semantic gaps; adequate work items need no additional refinement.
 
 ## Output
 
