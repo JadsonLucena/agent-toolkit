@@ -149,7 +149,7 @@ class ReviewDispatchTests(unittest.TestCase):
             "Path(os.environ['CAPTURE_CONTEXT_PATH']).write_text(json.dumps(ctx))\n"
             "print(json.dumps({'review_status':'INCOMPLETE','target':ctx['target'],"
             "'changed_files':ctx['changed_files'],'reviewed_files':[],"
-            "'unreviewed_files':ctx['changed_files'],'risk_profile':'R3','review_profile':'advisory',"
+            "'unreviewed_files':ctx['changed_files'],'findings':[],'blocking_findings':[],'risk_profile':'R3','review_profile':'advisory',"
             "'review_id':ctx['team_plan']['review_id']}))\n"
         )
         code, result = self.call(
@@ -188,7 +188,7 @@ class ReviewDispatchTests(unittest.TestCase):
             "print(json.dumps({'review_status':'PASS','review_profile':'advisory',"
             "'coverage_status':'complete','target':ctx['target'],"
             "'changed_files':ctx['changed_files'],'reviewed_files':ctx['changed_files'],"
-            "'unreviewed_files':[],'blocking_findings':[],'unresolved_questions':[]}))\n"
+            "'unreviewed_files':[],'findings':[],'blocking_findings':[],'unresolved_questions':[]}))\n"
         )
         code, out = self.call(
             "--no-ocr", "--risk-profile", "R3", "--task-capable",
@@ -208,7 +208,7 @@ class ReviewDispatchTests(unittest.TestCase):
             "print(json.dumps({'review_status':'PASS','coverage_status':'complete',"
             "'target':ctx['target'],'changed_files':ctx['changed_files'],"
             "'reviewed_files':ctx['changed_files'],'unreviewed_files':[],"
-            "'blocking_findings':[],'unresolved_questions':[]}))\n"
+            "'findings':[],'blocking_findings':[],'unresolved_questions':[]}))\n"
         )
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
@@ -237,7 +237,7 @@ class ReviewDispatchTests(unittest.TestCase):
             "ctx=json.load(sys.stdin)\n"
             "print(json.dumps({'review_status':'PASS','coverage_status':'complete',"
             "'target':ctx['target'],'changed_files':ctx['changed_files'],"
-            "'reviewed_files':['app.py'],'unreviewed_files':[],'review_profile':'advisory' }))\n"
+            "'reviewed_files':['app.py'],'unreviewed_files':[],'findings':[],'blocking_findings':[],'review_profile':'advisory' }))\n"
         )
         code, result = self.call("--no-ocr")
         self.assertEqual(2, code)

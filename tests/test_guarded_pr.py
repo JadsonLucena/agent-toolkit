@@ -82,7 +82,7 @@ class GuardedPRTests(unittest.TestCase):
         self.check_policy.write_text(json.dumps(value))
         return value
 
-    def write_evidence(self, *, sign=True, **changes):
+    def write_evidence(self, *, sign=True, omit=(), **changes):
         value = {
             "repository": "org/repo", "review_profile": "gate", "review_status": "PASS",
             "coverage_status": "complete", "reviewer": self.reviewer,
@@ -101,6 +101,8 @@ class GuardedPRTests(unittest.TestCase):
             "changed_files": self.review_paths,
         }))
         value.update(changes)
+        for field in omit:
+            del value[field]
         self.evidence.write_text(json.dumps(value, sort_keys=True))
         if sign:
             self.signature.unlink(missing_ok=True)
@@ -146,6 +148,13 @@ class GuardedPRTests(unittest.TestCase):
         self.assertTrue(result["signed_review_verified"])
         self.assertEqual({"lint", "tests"}, set(result["checks_passed"]))
         self.assertEqual(self.review_paths, result["changed_files"])
+
+    def test_signed_pass_requires_explicit_finding_inventories(self):
+        for field in ("findings", "blocking_findings"):
+            with self.subTest(field=field):
+                self.write_evidence(omit=(field,))
+                with self.assertRaisesRegex(gate.GateError, field):
+                    self.preflight()
 
     def test_signed_pass_with_confirmed_blocker_or_omitted_candidate_is_blocked(self):
         candidate = {"finding_id": "C1", "severity": "high", "blocking": True}

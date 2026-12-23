@@ -223,16 +223,32 @@ class PortableReviewTests(unittest.TestCase):
         self.assertEqual(2, code)
         self.assertIn("review_profile", result["reason"])
 
+    def test_native_rejects_missing_finding_inventories(self):
+        context = self.prepare()
+        for verdict in ("PASS", "INCOMPLETE", "FAIL"):
+            finding = {"id": "F1", "verification_status": "confirmed",
+                       "lead_confirmed": True, "blocks_review": True}
+            valid = self.valid_evidence(context)
+            items = [finding] if verdict == "FAIL" else []
+            valid.update(review_status=verdict, findings=items, blocking_findings=items)
+            for field in ("findings", "blocking_findings"):
+                invalid = dict(valid)
+                del invalid[field]
+                with self.subTest(verdict=verdict, missing=field):
+                    code, result = self.validate(invalid)
+                    self.assertEqual(2, code, result)
+
     def test_fail_requires_lead_confirmation_of_blocker(self):
         context = self.prepare()
         evidence = self.valid_evidence(context)
         evidence.update(review_status="FAIL", blocking_findings=[
-            {"id": "f1", "verification_status": "confirmed", "lead_confirmed": False}
+            {"id": "f1", "verification_status": "confirmed", "lead_confirmed": False, "blocks_review": True}
         ])
         code, result = self.validate(evidence)
         self.assertEqual(2, code, result)
         self.assertIn("lead_confirmed", result["reason"])
         evidence["blocking_findings"][0]["lead_confirmed"] = True
+        evidence["findings"] = list(evidence["blocking_findings"])
         code, result = self.validate(evidence)
         self.assertEqual(1, code, result)
         self.assertEqual("FAIL", result["review_status"])
@@ -326,9 +342,11 @@ class PortableReviewTests(unittest.TestCase):
     def test_verified_blocker_precedes_material_uncertainty(self):
         context = self.prepare()
         evidence = self.valid_evidence(context)
+        finding = {"id": "F1", "verification_status": "confirmed", "lead_confirmed": True, "blocks_review": True}
         evidence.update(
             review_status="FAIL",
-            blocking_findings=[{"finding_id": "F1", "verification_status": "confirmed", "lead_confirmed": True}],
+            findings=[finding],
+            blocking_findings=[finding],
             unresolved_questions=["Unverified external state"],
         )
         code, result = self.validate(evidence)

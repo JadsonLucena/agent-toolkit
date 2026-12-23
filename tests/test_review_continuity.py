@@ -105,6 +105,18 @@ class ReviewContinuityTests(unittest.TestCase):
         self.assertEqual(["b.py", "c.py"], frozen["investigation_target"]["delta_files"])
         self.assertEqual({"a.py", "b.py", "c.py"}, self.check(current, frozen))
 
+    def test_prior_and_current_require_canonical_finding_inventories(self):
+        for field in ("findings", "blocking_findings"):
+            with self.subTest(field=field):
+                prior = copy.deepcopy(self.prior)
+                del prior[field]
+                with self.assertRaises(ContinuityError):
+                    self.prepare(prior)
+                current, frozen = self.current()
+                del current[field]
+                with self.assertRaises(ContinuityError):
+                    self.check(current, frozen)
+
     def test_third_round_uses_validated_cumulative_record(self):
         current, frozen = self.current()
         self.check(current, frozen)

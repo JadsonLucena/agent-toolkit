@@ -86,6 +86,7 @@ Identity and scope excerpt:
   "changed_files": [{"path": "src/app.py"}],
   "reviewed_files": [{"path": "src/app.py"}],
   "unreviewed_files": [],
+  "findings": [],
   "blocking_findings": [],
   "unresolved_questions": []
 }
@@ -190,7 +191,7 @@ protected check-policy failures, and simulates `gh pr create` plus subsequent
 
 The protected pre-PR validator accepts only SSHSIG-signed evidence explicitly
 declaring `review_profile: gate` for any remote PR, including Draft. Signed `advisory` results,
-missing legacy profiles and independent-looking flags cannot bypass the gate.
+missing or invalid profiles and independent-looking flags cannot bypass the gate.
 The profile is part of the **exact signed JSON bytes**; no adapter may
 retroactively promote an advisory finding. An advisory PASS may satisfy the canonical pre-publication review record
 when otherwise valid, but does not satisfy this adapter's signed gate. Explicitly nonmaterial questions with

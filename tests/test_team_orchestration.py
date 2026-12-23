@@ -155,7 +155,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
                                               self.ctx["changed_files"][0]),
                 review_rationale="Synthetic fixture review",
                 lead_reviewed_files=list(self.ctx["changed_files"]),
-                lead_independent=True, verified_blockers=[], unresolved_material=[],
+                lead_independent=True, normalized_findings=[], verified_blockers=[], unresolved_material=[],
                 finding_dispositions=dispositions)
         incomplete = {**result, "raw_findings": [candidate("F1")]}
         self.assertEqual("INCOMPLETE", finalize(incomplete, {"F1": "refuted"})["review_status"])
@@ -225,7 +225,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         proof = team.finalize(resumed, self.ctx, self.repo, plan=plan,
             investigations=investigations(plan["n_justification"]["distinct_concerns"], "payments.py"),
             review_rationale="Synthetic fixture", lead_reviewed_files=list(self.ctx["changed_files"]),
-            lead_independent=True, verified_blockers=[], unresolved_material=[],
+            lead_independent=True, normalized_findings=[], verified_blockers=[], unresolved_material=[],
             finding_dispositions=dispositions)
         self.assertEqual("PASS", proof["review_status"], proof["unresolved_questions"])
 
@@ -249,7 +249,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         proof = team.finalize(paused, self.ctx, self.repo, plan=plan,
             investigations=investigations(plan["n_justification"]["distinct_concerns"], "payments.py"),
             review_rationale="Synthetic fixture", lead_reviewed_files=list(self.ctx["changed_files"]),
-            lead_independent=True, verified_blockers=[], unresolved_material=[])
+            lead_independent=True, normalized_findings=[], verified_blockers=[], unresolved_material=[])
         self.assertEqual("INCOMPLETE", proof["review_status"])
         resumed = await team.resume_relay(plan, paused, host, relay_budget=5)
         self.assertEqual([], resumed["pending_relay_requests"])
@@ -316,7 +316,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
             return team.finalize(record, self.ctx, self.repo, plan=plan,
                 investigations=investigations(plan["n_justification"]["distinct_concerns"], "payments.py"),
                 review_rationale="Synthetic fixture", lead_reviewed_files=list(self.ctx["changed_files"]),
-                lead_independent=True, verified_blockers=[], unresolved_material=[],
+                lead_independent=True, normalized_findings=[], verified_blockers=[], unresolved_material=[],
                 finding_dispositions={f["finding_id"]: "refuted" for f in record["raw_findings"]})
         self.assertEqual("INCOMPLETE", finalize(paused)["review_status"])
         late = {**initial[0], "finding_id": "late", "discovery_origin": "lead-synthesis"}
@@ -540,7 +540,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
                     investigations=investigations(plan["n_justification"]["distinct_concerns"], "payments.py"),
                     review_rationale="Synthetic long audit fixture",
                     lead_reviewed_files=list(self.ctx["changed_files"]),
-                    lead_independent=True, verified_blockers=[], unresolved_material=[],
+                    lead_independent=True, normalized_findings=[], verified_blockers=[], unresolved_material=[],
                 )
                 self.assertEqual("PASS", proof["review_status"], proof["unresolved_questions"])
                 validate_execution(proof, plan)
@@ -630,8 +630,17 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         proof = team.finalize(result, self.ctx, self.repo, plan=plan,
             investigations=investigations(plan["n_justification"]["distinct_concerns"], "payments.py"),
             review_rationale="Synthetic fixture", lead_reviewed_files=list(self.ctx["changed_files"]),
-            lead_independent=True, verified_blockers=[], unresolved_material=[])
+            lead_independent=True, normalized_findings=[], verified_blockers=[], unresolved_material=[])
         self.assertEqual("INCOMPLETE", proof["review_status"])
+
+    async def test_finalize_rejects_missing_normalized_inventory(self):
+        plan = self.plan()
+        result = await team.execute(plan, self.host())
+        with self.assertRaises((TypeError, team.TeamPlanningError)):
+            team.finalize(result, self.ctx, self.repo, plan=plan,
+                investigations=investigations(plan["n_justification"]["distinct_concerns"], "payments.py"),
+                review_rationale="Synthetic fixture", lead_reviewed_files=list(self.ctx["changed_files"]),
+                lead_independent=True, verified_blockers=[], unresolved_material=[])
 
     async def test_lead_only_passes_after_complete_reconciliation(self):
         plan = self.plan()
@@ -641,7 +650,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
             plan=plan, investigations=investigations(plan["n_justification"]["distinct_concerns"], self.ctx["changed_files"][0]),
             review_rationale="Synthetic fixture review",
             lead_reviewed_files=list(self.ctx["changed_files"]),
-            lead_independent=True, verified_blockers=[], unresolved_material=[],
+            lead_independent=True, normalized_findings=[], verified_blockers=[], unresolved_material=[],
         )
         self.assertEqual("PASS", proof["review_status"])
         incomplete = team.finalize(
@@ -649,7 +658,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
             plan=plan, investigations=investigations(plan["n_justification"]["distinct_concerns"], self.ctx["changed_files"][0]),
             review_rationale="Synthetic fixture review",
             lead_reviewed_files=["payments.py"],
-            lead_independent=True, verified_blockers=[], unresolved_material=[],
+            lead_independent=True, normalized_findings=[], verified_blockers=[], unresolved_material=[],
         )
         self.assertEqual("INCOMPLETE", incomplete["review_status"])
 
@@ -657,27 +666,25 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         plan = self.plan()
         result = await team.execute(plan, self.host())
         evidence = {
-            "finding_id": "F1", "verification_status": "confirmed",
+            "id": "F1", "verification_status": "unverified", "blocks_review": True,
             "location": "payments.py:1", "lead_confirmed": False,
         }
-        incomplete = team.finalize(
-            result, self.ctx, self.repo,
-            plan=plan, investigations=investigations(plan["n_justification"]["distinct_concerns"], self.ctx["changed_files"][0]),
-            review_rationale="Synthetic fixture review",
-            lead_reviewed_files=list(self.ctx["changed_files"]),
-            lead_independent=True, verified_blockers=[evidence], unresolved_material=[],
-        )
+        kwargs = dict(plan=plan,
+            investigations=investigations(plan["n_justification"]["distinct_concerns"], self.ctx["changed_files"][0]),
+            review_rationale="Synthetic fixture review", lead_reviewed_files=list(self.ctx["changed_files"]),
+            lead_independent=True, unresolved_material=["Fixture unresolved source inspection"])
+        incomplete = team.finalize(result, self.ctx, self.repo, **kwargs,
+            normalized_findings=[evidence], verified_blockers=[])
         self.assertEqual("INCOMPLETE", incomplete["review_status"])
-        self.assertIn("lead-confirmed", str(incomplete["unresolved_questions"]))
-        evidence["lead_confirmed"] = True
-        failed = team.finalize(
-            result, self.ctx, self.repo,
-            plan=plan, investigations=investigations(plan["n_justification"]["distinct_concerns"], self.ctx["changed_files"][0]),
-            review_rationale="Synthetic fixture review",
-            lead_reviewed_files=list(self.ctx["changed_files"]),
-            lead_independent=True, verified_blockers=[evidence], unresolved_material=[],
-        )
+        self.assertEqual([], incomplete["blocking_findings"])
+        with self.assertRaisesRegex(team.TeamPlanningError, "lead_confirmed"):
+            team.finalize(result, self.ctx, self.repo, **kwargs,
+                normalized_findings=[evidence], verified_blockers=[evidence])
+        evidence.update(lead_confirmed=True, verification_status="confirmed")
+        failed = team.finalize(result, self.ctx, self.repo, **kwargs,
+            normalized_findings=[evidence], verified_blockers=[evidence])
         self.assertEqual("FAIL", failed["review_status"])
+        self.assertTrue(failed["unresolved_questions"])
 
     async def test_explicit_nonmaterial_questions_do_not_prevent_advisory_pass(self):
         plan = self.plan()
@@ -687,7 +694,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
             plan=plan, investigations=investigations(plan["n_justification"]["distinct_concerns"], self.ctx["changed_files"][0]),
             review_rationale="Synthetic fixture review",
             lead_reviewed_files=list(self.ctx["changed_files"]),
-            lead_independent=True, verified_blockers=[],
+            lead_independent=True, normalized_findings=[], verified_blockers=[],
             unresolved_material=[{"question": "Optional display wording", "material": False}],
         )
         self.assertEqual("PASS", clean["review_status"])
@@ -717,7 +724,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
             plan=plan, investigations=investigations(plan["n_justification"]["distinct_concerns"], self.ctx["changed_files"][0]),
             review_rationale="Synthetic fixture review",
             lead_reviewed_files=list(self.ctx["changed_files"]),
-            lead_independent=False, verified_blockers=[], unresolved_material=[],
+            lead_independent=False, normalized_findings=[], verified_blockers=[], unresolved_material=[],
         )
         self.assertEqual("PASS", final["review_status"])
         self.assertEqual("advisory", final["review_profile"])
@@ -732,7 +739,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
             plan=plan, investigations=investigations(plan["n_justification"]["distinct_concerns"], self.ctx["changed_files"][0]),
             review_rationale="Synthetic fixture review",
             lead_reviewed_files=list(self.ctx["changed_files"]),
-            lead_independent=False, verified_blockers=[], unresolved_material=[],
+            lead_independent=False, normalized_findings=[], verified_blockers=[], unresolved_material=[],
         )
         self.assertEqual("INCOMPLETE", proof["review_status"])
         self.assertFalse(proof["reviewer_independent"])
@@ -748,7 +755,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         out = team.finalize(
             result, ctx, self.repo,
             lead_reviewed_files=ctx["changed_files"],
-            lead_independent=True, verified_blockers=[], unresolved_material=[],
+            lead_independent=True, normalized_findings=[], verified_blockers=[], unresolved_material=[],
         )
         self.assertEqual("INCOMPLETE", out["review_status"])
         self.assertIn("reviewed Git target/fingerprint changed", out["unresolved_questions"])
@@ -758,12 +765,12 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         result = await team.execute(plan, None)
         bad = team.finalize(
             result, self.ctx, self.repo, lead_reviewed_files=list(self.ctx["changed_files"]),
-            lead_independent=True, verified_blockers=[], unresolved_material=[],
+            lead_independent=True, normalized_findings=[], verified_blockers=[], unresolved_material=[],
         )
         self.assertEqual("INCOMPLETE", bad["review_status"])
         supported = team.finalize(
             result, self.ctx, self.repo, lead_reviewed_files=list(self.ctx["changed_files"]),
-            lead_independent=True, verified_blockers=[], unresolved_material=[],
+            lead_independent=True, normalized_findings=[], verified_blockers=[], unresolved_material=[],
             plan=plan, investigations=investigations(plan["n_justification"]["distinct_concerns"], "payments.py"),
             review_rationale="Synthetic second-pass fixture",
             native_second_pass_evidence=["payments.py:1"],
@@ -780,7 +787,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
             investigations=investigations(plan["n_justification"]["distinct_concerns"], "payments.py"),
             review_rationale="Synthetic fixture review",
             lead_reviewed_files=list(self.ctx["changed_files"]),
-            lead_independent=True, verified_blockers=[], unresolved_material=[],
+            lead_independent=True, normalized_findings=[], verified_blockers=[], unresolved_material=[],
         )
         self.assertEqual("PASS", proof["review_status"])
         validate_execution(proof, plan)
@@ -811,7 +818,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
             investigations=investigations(plan["n_justification"]["distinct_concerns"], "payments.py"),
             review_rationale="Synthetic live fixture",
             lead_reviewed_files=list(self.ctx["changed_files"]),
-            lead_independent=True, verified_blockers=[], unresolved_material=[],
+            lead_independent=True, normalized_findings=[], verified_blockers=[], unresolved_material=[],
         )
         self.assertEqual("PASS", proof["review_status"])
         validate_execution(proof, plan)
@@ -887,7 +894,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
             plan=plan, investigations=investigations(plan["n_justification"]["distinct_concerns"], self.ctx["changed_files"][0]),
             review_rationale="Synthetic fixture review",
             lead_reviewed_files=list(self.ctx["changed_files"]),
-            lead_independent=True, verified_blockers=[], unresolved_material=[],
+            lead_independent=True, normalized_findings=[], verified_blockers=[], unresolved_material=[],
         )
         self.assertEqual([], proof["unreviewed_files"])
         prepared = {**self.ctx, "review_risk_profile": plan["risk_profile"], "team_plan": plan}
@@ -897,7 +904,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
             plan=plan, investigations=investigations(plan["n_justification"]["distinct_concerns"], self.ctx["changed_files"][0]),
             review_rationale="Synthetic fixture review",
             lead_reviewed_files=["payments.py"],
-            lead_independent=True, verified_blockers=[], unresolved_material=[],
+            lead_independent=True, normalized_findings=[], verified_blockers=[], unresolved_material=[],
         )
         self.assertEqual(
             sorted(set(self.ctx["changed_files"]) - {"payments.py"}),
