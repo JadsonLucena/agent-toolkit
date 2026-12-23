@@ -8,4 +8,4 @@ On drift, preserve the original version and verified execution record. Replan wi
 
 Reconcile material source/target artifact references, revisions, ownership and intended maintenance/verification in the existing six dimensions. Preserve their dependency closure without copying entire durable sources. A proposed design attachment or changed tracker association requires its own existing publication authorization; the Design Plan does not grant that operation.
 
-Apply the Requirements Rule's External Work Items and Knowledge Recovery guidance when composing an execution plan from an external item. Accepted equivalent evidence suffices; preserve material source provenance and scoped newly validated knowledge obligations without requiring formal artifacts, full refinement, or tracker publication.
+Apply the Requirements Rule's Work Items and Knowledge Recovery guidance when composing an execution plan from a work item, including when reusing evaluated design. Accepted equivalent evidence suffices; preserve material source provenance and scoped newly validated knowledge obligations without requiring formal artifacts, full refinement, or tracker publication.

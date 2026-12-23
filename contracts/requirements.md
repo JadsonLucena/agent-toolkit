@@ -108,7 +108,7 @@ A requirement specification must make the following available when material and 
 
 ### Acceptance and completion condition identity
 
-Preserve each established acceptance criterion or technical/operational completion condition as a stable source-scoped identity, observable condition, authoritative source reference/revision and applicability when supported. Distinguish established (authorized source), derived (faithful refinement of sufficient authorized meaning without new policy), and proposed (not yet accepted) conditions. Preserve existing identities; a local identifier may distinguish conditions within an identified source/work item when none exists, without pretending to be an upstream identifier. Keep criteria shared across work items traceable to the same source meaning. A proposed condition cannot establish accepted scope until its governing authority resolves it. Apply the Requirements Rule's External Work Items and Knowledge Recovery guidance to incomplete or absent conditions.
+Preserve each established acceptance criterion or technical/operational completion condition as a stable source-scoped identity, observable condition, authoritative source reference/revision and applicability when supported. Distinguish established (authorized source), derived (faithful refinement of sufficient authorized meaning without new policy), and proposed (not yet accepted) conditions. Preserve existing identities; a local identifier may distinguish conditions within an identified source/work item when none exists, without pretending to be an upstream identifier. Keep criteria shared across work items traceable to the same source meaning. A proposed condition cannot establish accepted scope until its governing authority resolves it. Apply the Requirements Rule's Work Items and Knowledge Recovery guidance to incomplete or absent conditions.
 
 ## Rule Governance
 
@@ -141,7 +141,7 @@ For material business rules, the handoff may preserve:
 
 ## Durable requirements knowledge
 
-When material, preserve references to existing authoritative requirements, domain rules and behavioral specifications, their source revisions and relevant scope; describe accepted changes and affected durable knowledge, with unresolved source or authority conflicts explicit. Use the semantic reference described in the [Artifact Reference Contract](artifact-reference.md). Existing equivalent source references remain valid. Distinguish proposed/accepted meaning from observed realization or deployment. A work-item copy or snapshot does not silently become a new authority.
+When material, preserve references to existing authoritative requirements, domain rules and behavioral specifications, their source revisions and relevant scope; describe accepted changes and affected durable knowledge, with unresolved source or authority conflicts explicit. Use the semantic reference described in the [Artifact Reference Contract](artifact-reference.md). Carry the material knowledge produced or recovered in the current scope into the downstream handoff, including its reference, applicable scope, authority/revision and any missing durable location or consumer access. Do not lose newly produced knowledge merely because it has not been published. Existing equivalent source references remain valid. Distinguish proposed/accepted meaning from observed realization or deployment. A work-item copy or snapshot does not silently become a new authority.
 
 ## Portability
 

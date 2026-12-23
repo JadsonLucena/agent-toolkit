@@ -63,9 +63,9 @@ For a managed technical-conformance checklist, a check represents a current, att
 
 ## Associated knowledge
 
-When material, preserve item-to-artifact relationships using the [Artifact Reference Contract](artifact-reference.md), including relevant knowledge scope, intended consumer, source revision, authority and planned association (accessible reference, authorized snapshot attachment or concise inline content). Parent and child items may share a reference without duplicating the artifact; record how the child obtains access and any gaps. A planned association is not an observed external effect or permission to publish.
+When material, preserve item-to-artifact relationships using the [Artifact Reference Contract](artifact-reference.md), including relevant knowledge scope, intended consumer, source revision, authority and planned association (accessible reference, authorized snapshot attachment or concise inline content). Parent and child items may share a reference without duplicating the artifact; record how the child obtains access and any gaps. Preserve the material coverage findings and dispositions from bidirectional source-to-consumer reconciliation, including sources without a relevant consumer, equivalent knowledge, missing associations or unresolved material gaps in the existing planning handoff. Distinguish planned association from existing observed association, publication and permission to publish.
 
-An externally authored item need not carry attachments or explicit artifact references. Preserve supported item scope, recovered source references and their authority/status, material missing knowledge and proposed associations when relevant. Existing equivalent accepted knowledge suffices; a new document, replacement item or publication is not implied.
+A work item may initially lack attachments or explicit artifact references regardless of its authorship. Preserve supported item scope, recovered source references and their authority/status, material missing knowledge and proposed associations when relevant. Existing equivalent accepted knowledge suffices; a new document, replacement item or publication is not implied.
 
 ## Integrity
 

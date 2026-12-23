@@ -13,7 +13,7 @@ This is the exhaustive declared inventory of canonical Rules, Skills, Commands, 
 | Requirements | `skills/example-discovery/SKILL.md` | Skill | Discover domain examples, counterexamples, boundaries, and questions before test automation |
 | Requirements | `skills/requirements-validation/SKILL.md` | Skill | Read-only, risk-proportional validation and cross-artifact consistency analysis |
 | Requirements | `skills/backlog-planning/SKILL.md` | Skill | Build or refine traceable, prioritized and dependency-aware planning items, including operational and lifecycle work, while preserving source semantics |
-| Requirements | `skills/backlog-publication/SKILL.md` | Skill | Reconcile aggregate scope, preview and apply approved tracker batches including work-item/PR relationships, and verify effects |
+| Requirements | `skills/backlog-publication/SKILL.md` | Skill | Reconcile aggregate scope, preview and apply approved tracker batches including work-item artifact/PR relationships, and verify effects |
 | Requirements | `commands/plan-change.md` | Command | Route the minimum necessary Requirements capabilities toward validated planning; specialist orchestration remains with agents |
 | Requirements | `commands/gather-requirements.md` | Command | Start requirements discovery |
 | Requirements | `commands/define-requirements.md` | Command | Start formal requirement definition |

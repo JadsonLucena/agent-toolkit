@@ -32,7 +32,7 @@ alwaysApply: false
 ## Design Evaluation
 
 * Before claiming design readiness, attempt proportionate falsification of the proposed solution against authoritative requirements, existing architecture, material quality scenarios, feasibility and counterexamples. Assess static and dynamic consistency, failure paths, security and operational consequences when applicable. A completed template or human acceptance does not prove adequacy.
-* Record inspected evidence, counterevidence, residual uncertainty and verification obligations; distinguish supported reasoning, unexecuted probes and actual experimental results. A material unresolved risk or contradiction blocks the affected readiness claim. Correct technical defects, route changed business meaning to Requirements, and stop on nonprogress or bounded evidence.
+* Reconcile material obligations from associated and other authoritative sources with the design's decisions, mechanisms and verification; record inspected or validly reused evidence, uncovered obligations, counterevidence, residual uncertainty and verification obligations; distinguish supported reasoning, unexecuted probes and actual experimental results. A material unresolved risk or contradiction blocks the affected readiness claim. Correct technical defects, route changed business meaning to Requirements, and stop on nonprogress or bounded evidence.
 * A separate independent critique is an optional evaluation pilot for consequential decisions, not a mandatory role, command, approval or Code Review gate. Claim independence only when a separate observed context actually investigates the frozen proposal. Do not fabricate a prototype, experiment or reviewer.
 
 ## Relational Data and Derived Read Models
@@ -88,9 +88,9 @@ Identify necessary operational changes outside versioned artifacts and temporary
 * Preserve long-lived technical knowledge independently from the temporary execution baseline: identify affected ADRs, architecture/interface models and documentation to update, and include their maintenance in the authorized execution scope when necessary. Design does not silently edit repository artifacts or imply publication.
 * Return material technical drift to Design for evaluation and update; changed business semantics to Requirements; execution-only changes to their actual planning owner. Material changes to the approved execution plan require a new presented version and explicit approval before affected edits.
 
-### External item readiness
+### Work-item readiness
 
-Before a material technical decision, apply the Requirements Rule's External Work Items and Knowledge Recovery guidance when the supplied item lacks sufficient source evidence, regardless of direct or coordinated entry. Reuse adequate accepted meaning, including informal item content and recovered sources; return only unresolved material business meaning to Requirements. Do not require formal SRS, BDD or use-case documents or full backlog refinement. Distinguish observed code/tests from accepted intent and carry source provenance and any scoped durable documentation delta into Design Evidence and the execution plan.
+Before judging the sufficiency of a work item for a material technical decision, apply the Requirements Rule's Work Items and Knowledge Recovery guidance, regardless of whether its description appears sufficient or entry is direct or coordinated. Discover and consult the relevant authorized associations and their dependencies, or reuse current equivalent source evidence with supported applicability. Reuse adequate accepted meaning, including informal item content and recovered sources; return only unresolved material business meaning to Requirements. Do not require formal SRS, BDD or use-case documents or full backlog refinement. Distinguish observed code/tests from accepted intent and carry source provenance and any scoped durable documentation delta into Design Evidence and the execution plan.
 
 ## Durable design knowledge
 

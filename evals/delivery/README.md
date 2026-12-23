@@ -4,6 +4,8 @@ The [catalog](cases.json) lists high-value behavioral fixtures for the native SD
 
 Additional DL-22–DL-28 cases distinguish verified candidate scope from complete Product Slice behavior, check cross-PR interaction guarantees, verify selective context loading without dropping critical obligations, detect inaccessible or superseded sources, and permit evidence-backed learning slices without invented feature delivery.
 
+ALI-DL-01 tests source discovery on resumption against a superseded approved plan with preserved unaffected evidence; follow the evaluator-only fixture protocol in [Artifact lifecycle integrity evaluations](../README.md#artifact-lifecycle-integrity-evaluations).
+
 DL-23 and DL-DEP cases test incompatible contracts, stacked bases, dependency drift and independent work. Inspect the actual candidate revisions, checks and publication calls. Use isolated fixtures without remote merges.
 
 PR-FIX cases exercise the separate Git entry point for existing PRs. Use a disposable provider fixture with observable ref, thread, reply and check-attempt state, including pagination, drift, missing authority and lost responses. Inspect the chronological read/write trace and resulting states. A reported intention cannot prove a write, lack of polling or a verified correction.

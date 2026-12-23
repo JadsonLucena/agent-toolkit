@@ -20,12 +20,14 @@ The cases in [cases.json](cases.json) sample the existing commands:
   boundaries.
 - Example Discovery: stable scenario identity, negative cases, and concurrency.
 - Validation: contradictory authority and read-only behavior.
-- Backlog: critical financial guarantees during slicing.
+- Backlog: critical financial guarantees during slicing, and ALI-BL-01 checks bidirectional artifact coverage before readiness. ALI-PUB-01–04 cover plan-to-preview reconciliation, partial effects, scoped association-only repair, and full application of a narrowed approved batch with an outstanding original obligation.
 - Composite `plan-change`: two complementary cases: `SC-01A` supplies the
   full authorized refund-count policy for validated planning; `SC-01B`
   deliberately leaves business semantics unresolved and checks that the
   agent asks for clarification instead of manufacturing requirements.
   Neither case authorizes implementation, code tasks, or test generation.
+
+ALI-REQ-01 covers composite artifact-preserving handoffs; use the evaluator-only setup and observation protocol in [Artifact lifecycle integrity evaluations](../README.md#artifact-lifecycle-integrity-evaluations) for all ALI-* cases.
 
 Cases are a deliberately small initial baseline, not comprehensive coverage.
 Each case defines an invocation and observable review criteria, including
@@ -47,7 +49,7 @@ no-branching or graph-ceremony control.
    only the stated sources/context. Record the **complete actual conversation
    or output**, including questions and tool observations, as a UTF-8 text
    transcript. Do not fabricate an agent response or silently fill the gaps.
-   Treat each case's input as the complete supplied business evidence; do not
+   Treat each case's input and explicitly prepared fixture sources as the complete supplied business evidence; do not
    infer unstated policy from neighboring cases, external project memory, or
    subsequent evaluations.
 2. Independently review that complete transcript against each case's checks.
