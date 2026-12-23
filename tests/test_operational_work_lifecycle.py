@@ -46,7 +46,7 @@ class OperationalWorkLifecycleTests(unittest.TestCase):
         skill = read("contexts/requirements/skills/backlog-publication/SKILL.md")
         self.assertIn("PresentPreview --> ApprovalGate", skill)
         self.assertIn("ApprovalGate --> RevalidateBatch", skill)
-        self.assertIn("BatchGate --> ApplyBatch: approved batch current and required PR identity verified or not applicable", skill)
+        self.assertIn("BatchGate --> ApplyBatch: approved batch, aggregate boundary and required evidence current; PR identity verified when required", skill)
         self.assertIn("do not execute the underlying operation", skill)
 
     def test_completion_reconciles_pending_lifecycle_work(self):

@@ -27,7 +27,7 @@ This command selects the Backlog Planner and the `refine` mode of the backlog-pl
 
 ## Inputs
 
-* Existing backlog.
+* Existing backlog or planning projection under the Work Item Contract.
 * Current requirements, Change Boundary/scope decisions, decisions, and source evidence.
 * Existing tracker hierarchy, item taxonomy, or backlog conventions when available.
 * Intended planning horizon.
@@ -36,6 +36,8 @@ This command selects the Backlog Planner and the `refine` mode of the backlog-pl
 ## Output
 
 Refined work items, supported priority provenance and dependency-feasible ordering/parallel eligibility, plus surfaced traceability, Change Boundary/scope-drift, dependency, ambiguity, closure, and readiness findings under the Work Item Contract, including applicable operational subtasks and lifecycle closure items.
+
+When continuity is needed, return the planning projection through Backlog Planning under the Work Item Contract.
 
 ## Boundary
 

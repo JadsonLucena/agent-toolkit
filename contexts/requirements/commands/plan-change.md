@@ -37,7 +37,7 @@ Invocation does not authorize architecture selection, implementation, automated-
 * The requested change or problem context.
 * Available stakeholder, product, domain, project, or existing-system evidence.
 * Existing elicitation or requirement artifacts when present.
-* Existing backlog when refinement rather than initial planning is intended.
+* Existing backlog or planning projection under the Work Item Contract when resuming/refining rather than starting anew.
 * Intended planning horizon or next material decision when known.
 * Existing Change Boundary, scope decisions, or applicable local requirements representation when present.
 * Optional known security, privacy, compliance, migration, financial, or assurance constraints.
@@ -48,11 +48,12 @@ The diagram selects existing capabilities. Each specialist keeps its own procedu
 
 ```mermaid
 flowchart TD
-    Inspect["Earliest capability still needed"] --> Entry{"Which capability is still necessary?"}
+    Inspect["Identify the next necessary transition"] --> Entry{"What is still necessary?"}
+    Entry -->|reconciled planning target already reached| Done[Return supported result]
     Entry -->|intent, scope, or Change Boundary missing| Elicitation
     Entry -->|formal semantics still missing| Definition
     Entry -->|not validated for planning| Validation
-    Entry -->|sufficient for the planning horizon| Plan{"Backlog exists?"}
+    Entry -->|requirements sufficient; backlog work still needed| Plan{"Backlog exists?"}
     Entry -->|authority or evidence missing| Stop["Stop the affected path"]
     Elicitation --> Recheck
     Definition --> Recheck
@@ -64,20 +65,23 @@ flowchart TD
     Build --> Recheck
     Refine --> Recheck
     Recheck["Only the next necessary transition"] -->|authority or evidence missing| Stop
+    Recheck -->|intended planning target reached| Done
     Recheck -->|another decision remains| Inspect
 ```
 
-Batch size follows `contexts/requirements/rules/tailoring.md`. Preserve identifiers, provenance, Change Boundary, lifecycle claims, and any known baseline/semantic-change/impact evidence across handoffs, including material artifact references and access gaps under the Requirements Contract for Backlog Planning. Do not treat a proposed requirement revision as an accepted baseline or mark unknown downstream consumers current. Do not repair a specification under validation authority. A material Change Boundary change needs an explicit scope decision.
+For resumed planning, route only after reconciling the existing projection's material source evidence and readiness target under the Work Item Contract's Planning continuity section. Batch size follows `contexts/requirements/rules/tailoring.md`. Preserve identifiers, provenance, Change Boundary, lifecycle claims, and any known baseline/semantic-change/impact evidence across handoffs, including material artifact references and access gaps under the Requirements Contract for Backlog Planning. Do not treat a proposed requirement revision as an accepted baseline or mark unknown downstream consumers current. Do not repair a specification under validation authority. A material Change Boundary change needs an explicit scope decision.
 
 ## Output
 
-Return the smallest useful set of outputs actually produced by the routed capabilities, which may include:
+Return the smallest useful set of verified existing or newly produced outputs for the requested target, which may include:
 
 * elicitation evidence conforming to `contracts/requirements.md`;
 * requirement specification and read-only validation findings;
 * explicit lifecycle/readiness state for the intended downstream target;
 * `contracts/work-item.md`-compatible backlog items or refinements;
 * unresolved questions, assumptions, options, conflicts, blockers, and recommended next evidence.
+
+When continuity is needed, reuse the reconciled projection if sufficient; use the existing Backlog Planning skill to produce or refine it only when necessary under the Work Item Contract. Do not infer durable retention or downstream authority.
 
 Do not manufacture empty intermediate artifacts merely to demonstrate that every stage was visited.
 

@@ -30,7 +30,7 @@ A mutation may proceed only after the user or authorized decision-maker explicit
 
 ## Inputs
 
-* Ready backlog/work items and source traceability, or a scoped artifact/PR association-only or acceptance-checklist handoff under the Backlog Publication Contract.
+* Ready backlog/work items and source traceability (including an applicable planning projection under the Work Item Contract), or a scoped artifact/PR association-only or acceptance-checklist handoff under the Backlog Publication Contract.
 * Original and Current Change Boundary when available.
 * Material scope decisions and discovery classifications.
 * Target external tracker/project and existing item state when updating.
