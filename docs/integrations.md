@@ -44,8 +44,9 @@ Invoke [Fix PR](../contexts/git/commands/fix-pr.md) separately for an existing P
 | Request | Scope |
 | --- | --- |
 | `/fix-pr #123` | Inspect feedback and checks once, without writes. |
-| `/fix-pr #123 Fix confirmed findings locally. Do not commit.` | Apply and verify authorized corrections under the approved plan. Keep corrections uncommitted and local; leave the published branch and thread states unchanged. |
-| `/fix-pr #123 Fix confirmed findings, push the fixes to this PR and resolve the corresponding threads.` | Verify changes and Review before conditionally advancing the existing branch at its expected SHA. Resolve eligible threads only after checking the remote result. |
-| `/fix-pr #123 Diagnose only the failed build.` | Limit analysis to that check and its cause. No remote rerun. |
+| `/fix-pr #123 Fix confirmed findings locally. Do not commit.` | Apply and verify authorized corrections under the approved plan. Keep corrections uncommitted and local; no push, no reply, and no thread resolution. |
+| `/fix-pr #123 Fix confirmed findings and publish the improvements to this PR.` | Verify changes and Review, conditionally advance the existing branch at its expected SHA, reply on each handled review thread (with fix evidence or an evidence-backed rationale for `already-fixed`, `invalid`, `obsolete`, or `out-of-scope`), and resolve each handled thread after its reply. Leave `inconclusive` or incomplete threads open. |
+| `/fix-pr #123 Corrija os achados do review e publique as melhorias.` | Same close-out loop as above. |
+| `/fix-pr #123 Diagnose only the failed build.` | Limit analysis to that check and its cause. Read-only; no remote rerun unless explicitly requested. |
 
-A reply or remote rerun needs its own request. If the host cannot guard a branch update against its exact expected SHA or the branch changes concurrently, publication remains pending until reconciled. Actual support and permission enforcement depend on the host. The optional GitHub creation adapter does not implement PR maintenance.
+A remote CI rerun still needs its own explicit request (as do merge, force-push, a new PR, release, deploy, and continuous CI monitoring). If the host cannot guard a branch update against its exact expected SHA or the branch changes concurrently, publication remains pending until reconciled, and threads stay open. Actual support and permission enforcement depend on the host. The optional GitHub creation adapter does not implement PR maintenance.
