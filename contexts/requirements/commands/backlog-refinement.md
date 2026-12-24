@@ -11,7 +11,7 @@ Refine an existing backlog while preserving requirement semantics and traceabili
 
 ## Invocation
 
-Resolve the [model preference](../../../contracts/execution-preference.md) at a new root invocation, reusing a verified chat-session choice when applicable; a verified child handoff inherits the same choice without re-prompting while valid. This preference does not authorize operations.
+Apply the [model preference](../../../contracts/execution-preference.md) at the root: ask only when a verified applicable native control lacks valid choice, offering session scope only when supported. When no applicable control is verified, keep settings without invented consent. Reuse a verified chat-session choice when applicable; a verified child handoff inherits valid choice or no-override path without re-prompting while valid. This preference does not authorize operations.
 
 This command selects the Backlog Planner and the `refine` mode of the backlog-planning skill. It authorizes planning refinement, not silent requirement change, unsupported scope expansion, or external tracker mutation. Publication requires `/requirements/publish-backlog` or an equivalent separately authorized publication capability.
 

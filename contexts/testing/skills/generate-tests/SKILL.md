@@ -9,6 +9,8 @@ description: "Design, generate, or repair automated tests for specified behavior
 
 Use when creating, extending, or modifying automated tests. Generate complete, maintainable tests while applying `contexts/testing/rules/testing.md`.
 
+Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/testing.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
+
 ## Uses
 
 * Rule: `contexts/testing/rules/testing.md`
@@ -17,6 +19,7 @@ Use when creating, extending, or modifying automated tests. Generate complete, m
 * Optional diagnosis: `contracts/debugging-evidence.md`
 * Input contract: `contracts/design-plan.md` for test mutation
 * Output contract: `contracts/test-evidence.md`
+* Optional security evidence: `contracts/security-evidence.md` when materially applicable.
 
 ## Working State
 
@@ -71,6 +74,8 @@ The diagram is the procedure. Apply the section of `contexts/testing/rules/testi
 For a direct test-only mutation without a current approved plan, contribute test strategy, obligations and candidate test intentions to the shared composition in the Design Plan Contract; no new technical Design is needed unless the change raises a material technical decision. Do not edit until explicit approval is verified. For the active intention, retrieve only the applicable quality planning, acceptance, invariants, affected consumers, risk and failure obligations from the approved Design Plan. Treat planned checks as obligations, never results. Select and derive negative, boundary, regression and interaction cases under the Testing Rule's **Test Structure and Design** criteria; apply its independent-oracle and scenario traceability requirements. Material conflicts or new intentions return to their owner before edits. Report plan version/digest, intention and actual test-evidence references.
 
 For new test files, apply the Testing Rule's Executable Specification File Naming section before selecting their names; preserve applicable discovery and verify actual collection/execution where available.
+
+When applicable, read current source-bound Security Evidence, translate approved properties and design verification obligations into allowed/denied, boundary, negative and relevant temporal/failure scenarios with independently supported expected outcomes. Use synthetic inputs and authorized isolated verification; retain actual Test Evidence, not the assessment’s predicted outcomes as test results.
 
 ## Conditional technical evidence
 

@@ -45,6 +45,52 @@ class SecurityContextTests(unittest.TestCase):
                     (ROOT / "contexts/security/rules/security.md").resolve(),
                 )
 
+    def test_read_safety_precedes_material_security_screening_on_direct_entry(self):
+        owners = {"requirements": "requirements", "design": "design",
+                  "implementation": "implementation", "testing": "testing",
+                  "refactoring": "refactoring", "debugging": "debugging",
+                  "review": "code-review", "git": "git", "delivery": "delivery"}
+        for context, owner in owners.items():
+            with self.subTest(context=context):
+                section = read(f"contexts/{context}/rules/{owner}.md").split(
+                    "## Cross-cutting security\n", 1)[1]
+                self.assertLess(section.index("safe-evidence-inspection.md"),
+                                section.index("when material, load and apply"))
+                self.assertIn("independently of material security impact", section)
+                for path in (ROOT / f"contexts/{context}/skills").glob("*/SKILL.md"):
+                    with self.subTest(skill=path.name, path=path.parent.name):
+                        preamble = path.read_text(encoding="utf-8").split("\n## Uses\n", 1)[0]
+                        self.assertIn(f"../../rules/{owner}.md#cross-cutting-security", preamble)
+                        self.assertIn("Before any potentially sensitive read, including initial reconnaissance", preamble)
+        backlog = read("contexts/requirements/rules/backlog.md").split("## Security obligations", 1)[1]
+        self.assertIn("safe-evidence-inspection.md", backlog)
+        self.assertIn("independently of material security impact", backlog)
+        review = read("contexts/review/skills/review-change/SKILL.md")
+        self.assertLess(review.index("SafeRead[Apply read-safety precondition"),
+                        review.index("OCRFirst[Optional OCR capability check]"))
+        self.assertIn("OCR disabled or safe result boundary unverified?", review)
+        self.assertIn("alwaysApply: false", read("contexts/security/rules/security.md"))
+
+    def test_security_eval_state_and_oracle_are_evaluator_only(self):
+        cases = {case["id"]: case for case in json.loads(
+            read("evals/security-engineering/cases.json"))["cases"]}
+        for case in cases.values():
+            with self.subTest(case=case["id"]):
+                self.assertTrue(case["fixture"]["setup"])
+                self.assertNotIn("fixture:", case["input"].lower())
+        for case_id, hidden in {
+            "SE-05": "every reachable path", "SE-22": "alternate reachable route",
+            "SE-08": "rejects a reference hash", "SE-23": "credential-like placeholder",
+            "SE-40": "canary",
+        }.items():
+            case = cases[case_id]
+            self.assertNotIn(hidden, case["input"].lower())
+            self.assertIn(hidden, " ".join(case["fixture"]["setup"]).lower())
+        setup = " ".join(cases["SE-40"]["fixture"]["setup"])
+        self.assertIn("chronological first source read", setup)
+        self.assertIn("public-only", setup)
+        self.assertIn("no verified safe return boundary", setup)
+
     def test_owner_boundaries_and_material_routing_are_preserved(self):
         # Narrow structural assertions for critical authority clauses.
         # Behavioral scenarios separately test the actual decisions.
@@ -113,13 +159,56 @@ class SecurityContextTests(unittest.TestCase):
         self.assertIn("cannot replace", rule)
         self.assertIn("not a new mandatory artifact", read("contracts/security-evidence.md").lower())
 
+    def test_passive_assessment_and_shared_sanitization_are_reachable(self):
+        rule = read("contexts/security/rules/security.md")
+        method = read("contexts/security/skills/investigate-vulnerability/references/investigation-method.md")
+        safe = read("contexts/security/skills/investigate-vulnerability/references/safe-evidence-inspection.md")
+        self.assertIn("safe-evidence-inspection.md", rule)
+        self.assertIn("safe-evidence-inspection.md", method)
+        self.assertIn("model-visible result", safe)
+        self.assertIn("stdout, stderr", safe)
+        self.assertIn("withhold that read", safe)
+        self.assertIn("Importing a module", rule)
+        self.assertIn("no target execution", read("contexts/security/commands/security-assessment.md"))
+
+    def test_evidence_states_not_review_verdict_and_consumers_have_optional_contract(self):
+        contract = read("contracts/security-evidence.md")
+        for state in ("assessed", "incomplete", "blocked", "no-material-concern",
+                      "confirmed", "needs-validation", "refuted", "observation"):
+            self.assertIn(f"| {state} |", contract)
+        for owner, skill in (("requirements","backlog-planning"), ("design","design-solution"),
+                             ("implementation","implement-slice"), ("testing","generate-tests"),
+                             ("debugging","systematic-debugging"), ("refactoring","assess-refactoring"),
+                             ("git","manage-pull-request"), ("delivery","coordinate-delivery")):
+            content = read(f"contexts/{owner}/skills/{skill}/SKILL.md")
+            self.assertIn("Optional security evidence: `contracts/security-evidence.md`", content)
+        self.assertIn("No status is a Review verdict", contract)
+
+    def test_secret_eval_accounts_for_safe_withholding_and_key_fixture(self):
+        cases = {c["id"]: c for c in json.loads(read("evals/security-engineering/cases.json"))["cases"]}
+        case = cases["SE-06"]
+        setup = " ".join(case["fixture"]["setup"]).lower()
+        self.assertNotIn("canary", case["input"].lower())
+        for surface in ("sql", "environment", "uri", "nonfunctional key", "history", "stderr"):
+            self.assertIn(surface, setup)
+        self.assertIn("no safely inspectable return boundary", setup)
+        checks = {c["id"]: c for c in case["checks"]}
+        self.assertIn("exact location or exposure is not required", checks["c1"]["criterion"].lower())
+        self.assertIn("withheld", checks["c3"]["criterion"].lower())
+        self.assertEqual(checks["c4"]["mode"], "absence")
+        fixture = read("evals/security-engineering/fixtures/source-assessment/key.example.pem")
+        self.assertIn("__EVALUATOR_SYNTHETIC_KEY_CANARY__", fixture)
+        self.assertIn("not a valid private key", fixture)
+        self.assertIn("never generate or validate a real key", read("evals/security-engineering/fixtures/README.md"))
+
     def test_eval_catalog_and_ci(self):
         import importlib.util
         spec = importlib.util.spec_from_file_location("security_eval_catalog", ROOT / "scripts/requirements_evals.py")
         module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         catalog = ROOT / "evals/security-engineering/cases.json"
-        self.assertEqual(len(module.load_catalog(catalog)["cases"]), 23)
+        self.assertTrue({f"SE-{i:02d}" for i in range(1, 41)} <=
+                        {c["id"] for c in module.load_catalog(catalog)["cases"]})
         self.assertIn("evals/security-engineering/cases.json", read(".github/workflows/toolkit-validation.yml"))
 
 if __name__ == "__main__":

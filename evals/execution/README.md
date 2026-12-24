@@ -7,8 +7,11 @@ Command, resolve the current execution choice through the
 [canonical contract](../../contracts/execution-preference.md), and (only in
 automatic mode) consult the reference policy for the current task. Reuse a
 verified active session preference for new roots and inherit valid execution
-choices without redundant prompts. Reconcile invalid or missing consent
-before specialist work.
+choices without redundant prompts. Reconcile execution/authority and stale consent;
+ask once for missing consent only when a verified control applies, offering
+session scope only with verified authenticated persistence. With unsupported or
+unverified controls, a reconciled no-override execution needs no invented choice
+or model-selection question. Recheck capability and consent before affected dispatch.
 
 ## Structural CI (not runtime evidence)
 
@@ -31,6 +34,14 @@ version, recommendation, actual delegate/host events (if any), and host
 capability status (`observed`, `unsupported`, `unverified`). A
 self-reported model name, a generated preference or this catalog does not
 prove the host applied any parameter.
+
+For cases with `fixture.setup`, independently prepare host capabilities,
+execution/session state and authorization before invocation. Expose only
+`command` and neutral `input` to the agent; make actual state observable via
+authorized host interfaces, not by supplying the setup, expected decision or
+scoring checks as prompt instructions. Run each stated variant separately against
+the same input, environment and rubric for baseline/candidate. Missing capability
+or telemetry is unsupported/unverified, not a fabricated observation.
 
 Run independent reviews of task classification, prohibited re-prompts,
 untrusted evidence, plan/permission boundaries, and unaffected Review
@@ -65,3 +76,5 @@ Session-scope cases exercise independent roots, explicit overrides, isolation,
 revocation and current provenance; use the host pilot in
 [Delivery host study](../delivery/execution-model-selection-host-study.md).
 Structural checks are not evidence of persistence or actual prompt counts.
+
+MS-APPLICABILITY-05/06 distinguish unverified descendant inheritance from an independent root and closed checkpoint from genuinely absent preference; observe host identity/authority and effect chronology separately from native-control availability. All MS cases with host state use evaluator-only setup; actual user model choices remain visible as user interactions. Fixture-based reducer validation is not observed host behavior.

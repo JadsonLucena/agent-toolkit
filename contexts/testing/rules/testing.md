@@ -193,4 +193,6 @@ Before creating or changing repository test artifacts, consume the approved dura
 
 ## Cross-cutting security
 
+Before any potentially sensitive read (including initial reconnaissance and direct Skill entry), apply the [canonical safe evidence inspection reference](../../security/skills/investigate-vulnerability/references/safe-evidence-inspection.md) independently of material security impact. This is a read-safety precondition, not a requirement for a Security specialist or artifact.
+
 Screen the affected decisions, including direct entry; when material, load and apply the [canonical Security Rule](../../security/rules/security.md). Derive adversarial and negative scenarios from supported protection properties and independent expected outcomes; include relevant boundaries, replay, concurrency and failure behavior. Execute only authorized isolated tests and retain actual Test Evidence.

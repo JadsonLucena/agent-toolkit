@@ -226,6 +226,34 @@ class RoutingEvalsTests(unittest.TestCase):
                     self.assertEqual(unexpected, report["false_positives"])
                     self.assertEqual(forbidden_count, report["forbidden_activations"])
 
+    def test_security_design_permits_native_advice_without_requiring_it(self):
+        cases = {case["id"]: case for case in json.loads(
+            (ROOT / "evals/routing/cases.json").read_text(encoding="utf-8"))["cases"]}
+        case = cases["skill-security-design-not-full-audit"]
+        for names, status in (
+            (["design-solution"], "PASS"),
+            (["design-solution", "model-threats"], "PASS"),
+            (["design-solution", "assess-security"], "PASS"),
+            (["design-solution", "security-audit"], "PASS"),
+            (["model-threats"], "FAIL"),
+            (["design-solution", "review-change"], "FAIL"),
+        ):
+            with self.subTest(names=names):
+                report = score_observations([case], self.observations([{
+                    "id": case["id"], "status": "observed",
+                    "events": [self.event(name) for name in names],
+                }]))
+                self.assertEqual(status, report["status"])
+        trivial = cases["skill-security-trivial"]
+        for names, status in (([], "PASS"), (["model-threats"], "FAIL"),
+                              (["assess-security"], "FAIL"), (["security-audit"], "FAIL")):
+            with self.subTest(trivial=names):
+                report = score_observations([trivial], self.observations([{
+                    "id": trivial["id"], "status": "observed",
+                    "events": [self.event(name) for name in names],
+                }]))
+                self.assertEqual(status, report["status"])
+
     def test_companions_do_not_disable_negative_routing_guards(self):
         import json
         catalog = json.loads((ROOT / "evals/routing/cases.json").read_text(encoding="utf-8"))

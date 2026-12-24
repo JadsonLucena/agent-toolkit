@@ -9,6 +9,8 @@ description: "Review a bounded diff read-only with evidence-backed findings and 
 
 This is the sole verdict-producing workflow under `contexts/review/rules/code-review.md`. Perform a complete read-only review in `advisory` or `gate` profile with portable findings under `contracts/review-evidence.md`. For PR-purpose publication, complete this workflow and record the verdict against the exact final head/base and full diff before any push or PR creation. The author session may execute the advisory profile without independent reviewer identity or gate signature; all other Review obligations remain. The ready review record consumes a frozen advisory result. A gate claim consumes only externally attested gate evidence. Optional helper preparation can accelerate investigation but never defines scope, correctness or review completeness.
 
+Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/code-review.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
+
 ## Uses
 
 * Rule: `contexts/review/rules/code-review.md`
@@ -39,7 +41,8 @@ Track the frozen execution plan and attributable material investigation records 
 ```mermaid
 flowchart TD
     Start --> Preflight["Supplied target only. A missing target blocks. code-review.md"]
-    Preflight --> SkipOCR{Optional OCR disabled?}
+    Preflight --> SafeRead[Apply read-safety precondition to potentially sensitive context preparation]
+    SafeRead --> SkipOCR{OCR disabled or safe result boundary unverified?}
     SkipOCR -->|yes| NeutralGit
     SkipOCR -->|no| OCRFirst[Optional OCR capability check]
     OCRFirst -->|available| OCRRules[Optional OCR file/rule hints]
@@ -66,7 +69,7 @@ flowchart TD
     CoverageAndEvidence -->|unknown, stale, incomplete| Incomplete
 ```
 
-The diagram is the procedure. Mandatory host-neutral preparation is Preflight.
+The diagram is the procedure. Mandatory host-neutral preparation is Preflight. Before any potentially sensitive OCR or native context read, apply SafeRead. Withhold reads lacking a verified safe return boundary and reconcile material gaps under the existing Review verdict rules.
 Apply `contexts/review/rules/code-review.md` for findings, Specification-Driven Conformance, documentation drift, local checks, and the verdict.
 Before any mode decision, load and apply `contexts/review/skills/coordinate-review-team/SKILL.md` in both profiles, even when native review is expected. Freeze the risk rationale, concerns, capability evidence and activation plan. Reconcile risk changes before continuing; cost preference is not a mode-selection criterion.
 Apply `contexts/review/skills/verify-findings/SKILL.md` before a candidate becomes a blocker.

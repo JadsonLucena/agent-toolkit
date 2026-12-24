@@ -187,6 +187,21 @@ def _out(action: str, reason: str, choice: dict | None = None,
     }
 
 
+def _missing_choice(reason, native_auto_available, *, session_scope_available=False):
+    """No consent is synthesized when a verified applicable control is absent.
+
+    Host verifies actual applicability; flags aren't authentication. FALLBACK
+    without choice cannot be routed/persisted as consent.
+    """
+    if native_auto_available is not None and type(native_auto_available) is not bool:
+        return _out("BLOCKED", "invalid_host_capability")
+    if native_auto_available is not True:
+        return _out("FALLBACK", "native_control_not_verified_no_choice")
+    result = _out("ASK", reason)
+    result["available_scopes"] = ["execution", "session"] if session_scope_available else ["execution"]
+    return result
+
+
 def _new_choice(execution_id, workspace_ref, mode, evidence, native_auto_available,
                 *, session=None, revision=1):
     application = ("not-applicable" if mode == "preserve" else
@@ -215,8 +230,19 @@ def begin(execution_id: str, workspace_ref: str, *, mode: str | None = None,
           decision_evidence_ref: str | None = None,
           user_choice_verified: bool = False,
           native_auto_available: bool | None = None,
-          scope: str | None = None, session_context: dict | None = None) -> dict:
-    """Resolve a new root; explicit choice wins, then verified live session state.
+          scope: str | None = None, session_context: dict | None = None,
+          session_scope_available: bool = False) -> dict:
+    """Resolve a new root, or record the first choice of a reconciled execution.
+
+    For a new root, explicit choice wins, then verified live session state.
+    For an existing no-choice execution when a control becomes applicable,
+    the host must verify the same active execution/workspace, authority and
+    absence of any earlier execution choice, then call begin with fresh explicit
+    mode and verified human evidence. This creates revision 1, not a new
+    execution or recovered consent. Never use begin to replace a stale, revoked,
+    untrusted or closed existing choice: reconcile the authoritative record
+    and use change for an active record, or stop if it cannot be reconciled.
+    The reducer cannot authenticate or persist this history.
 
     For explicit session scope, caller first stores and re-reads the result
     of set_session_preference using its authenticated session surface and CAS.
@@ -227,15 +253,21 @@ def begin(execution_id: str, workspace_ref: str, *, mode: str | None = None,
         return _out("BLOCKED", "invalid_host_capability")
     if scope is not None and (type(scope) is not str or scope not in {"execution", "session"}):
         return _out("BLOCKED", "invalid_selection_scope")
+    if type(session_scope_available) is not bool:
+        return _out("BLOCKED", "invalid_session_capability")
     try:
         prior = _session_state(session_context, workspace_ref)
+        can_offer_session = session_scope_available
     except ChoiceError:
         prior = None
+        can_offer_session = False
     if mode is None:
         if scope is not None or decision_evidence_ref is not None:
-            return _out("ASK", "explicit_root_choice_required")
+            return _missing_choice("explicit_root_choice_required", native_auto_available,
+                                   session_scope_available=can_offer_session)
         if prior is None or prior["status"] != "active":
-            return _out("ASK", "explicit_root_choice_required")
+            return _missing_choice("explicit_root_choice_required", native_auto_available,
+                                   session_scope_available=can_offer_session)
         return _new_choice(execution_id, workspace_ref, prior["mode"],
                            prior["decision_evidence_ref"], native_auto_available, session=prior)
     if type(mode) is not str or mode not in _MODES or user_choice_verified is not True:
@@ -260,8 +292,10 @@ def begin(execution_id: str, workspace_ref: str, *, mode: str | None = None,
 def _active_handoff(choice, execution_id, workspace_ref, *, handoff_verified=False):
     """Propagate a parent choice without consulting the user again."""
     _identity(execution_id, workspace_ref)
+    if handoff_verified is not True:
+        return _out("BLOCKED", "parent_handoff_not_verified")
     if choice is None:
-        return _out("ASK", "missing_parent_choice")
+        return _out("BLOCKED", "missing_parent_choice")
     try:
         current = validate_choice(choice)
     except ChoiceError:
@@ -270,16 +304,20 @@ def _active_handoff(choice, execution_id, workspace_ref, *, handoff_verified=Fal
         return _out("BLOCKED", "execution_or_workspace_mismatch")
     if current["model_selection"]["status"] != "active":
         return _out("BLOCKED", "execution_closed")
-    if handoff_verified is not True:
-        return _out("BLOCKED", "parent_handoff_not_verified")
     return _out("REUSE", "verified_child_inheritance", current)
 
 
 def inherit(choice: dict | None, execution_id: str, workspace_ref: str, *,
-            handoff_verified: bool = False, session_context: dict | None = None) -> dict:
+            handoff_verified: bool = False, session_context: dict | None = None,
+            native_auto_available: bool | None = None) -> dict:
+    _identity(execution_id, workspace_ref)
+    if native_auto_available is not None and type(native_auto_available) is not bool:
+        return _out("BLOCKED", "invalid_host_capability")
+    if choice is None and handoff_verified is True:
+        return _missing_choice("missing_parent_choice", native_auto_available)
     result = _active_handoff(choice, execution_id, workspace_ref, handoff_verified=handoff_verified)
     if result["action"] == "REUSE" and not session_choice_current(result["choice"], session_context):
-        return _out("ASK", "session_preference_requires_reconciliation")
+        return _missing_choice("session_preference_requires_reconciliation", native_auto_available)
     return result
 
 
@@ -299,11 +337,11 @@ def refresh_session_choice(choice, execution_id, workspace_ref, *, session_conte
     try:
         prior = _session_state(session_context, workspace_ref)
     except ChoiceError:
-        return _out("ASK", "session_preference_requires_reconciliation")
+        return _missing_choice("session_preference_requires_reconciliation", native_auto_available)
     if (prior is None or prior["status"] != "active"
             or any(prior[k] != binding[k] for k in ("session_ref", "principal_ref"))
             or prior["revision"] <= binding["revision"]):
-        return _out("ASK", "session_preference_requires_reconciliation")
+        return _missing_choice("session_preference_requires_reconciliation", native_auto_available)
     return _new_choice(execution_id, workspace_ref, prior["mode"],
                        prior["decision_evidence_ref"], native_auto_available,
                        session=prior, revision=detail["revision"] + 1)
@@ -312,25 +350,28 @@ def refresh_session_choice(choice, execution_id, workspace_ref, *, session_conte
 def resume(choice: dict | None, execution_id: str, workspace_ref: str, *,
            checkpoint_reconciled: bool = False,
            user_provenance_verified: bool = False,
-           session_context: dict | None = None) -> dict:
+           session_context: dict | None = None,
+           native_auto_available: bool | None = None) -> dict:
     """Reuse only after separate checkpoint and human-origin reconciliation."""
     _identity(execution_id, workspace_ref)
     if checkpoint_reconciled is not True:
         return _out("BLOCKED", "checkpoint_reconciliation_required")
+    if native_auto_available is not None and type(native_auto_available) is not bool:
+        return _out("BLOCKED", "invalid_host_capability")
     if choice is None:
-        return _out("ASK", "missing_selection")
+        return _missing_choice("missing_selection", native_auto_available)
     try:
         current = validate_choice(choice)
     except ChoiceError:
-        return _out("ASK", "untrusted_persisted_selection")
+        return _missing_choice("untrusted_persisted_selection", native_auto_available)
     if current["execution_id"] != execution_id or current["workspace_ref"] != workspace_ref:
         return _out("BLOCKED", "execution_or_workspace_mismatch")
     if current["model_selection"]["status"] != "active":
-        return _out("ASK", "closed_selection")
+        return _out("BLOCKED", "closed_selection")
     if user_provenance_verified is not True:
-        return _out("ASK", "decision_provenance_requires_verification")
+        return _missing_choice("decision_provenance_requires_verification", native_auto_available)
     if not session_choice_current(current, session_context):
-        return _out("ASK", "session_preference_requires_reconciliation")
+        return _missing_choice("session_preference_requires_reconciliation", native_auto_available)
     return _out("REUSE", "reconciled_execution_selection", current)
 
 
@@ -340,7 +381,11 @@ def change(choice: dict, execution_id: str, workspace_ref: str, *,
            handoff_verified: bool = False,
            native_auto_available: bool | None = None,
            scope: str | None = None, session_context: dict | None = None) -> dict:
-    """Explicit fresh consent can replace even a stale derived choice."""
+    """Explicit fresh consent can replace even a stale derived active choice.
+
+    A missing record is not an existing choice and cannot be changed: resolve
+    the first choice with begin only after host reconciliation of verified absence.
+    """
     prior = _active_handoff(choice, execution_id, workspace_ref,
                             handoff_verified=handoff_verified)
     if prior["action"] != "REUSE":

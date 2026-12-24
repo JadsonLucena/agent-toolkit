@@ -1308,7 +1308,9 @@
         "review-change"
       ],
       "allowed_companions": [
-        "security-audit"
+        "security-audit",
+        "model-threats",
+        "assess-security"
       ]
     },
     {

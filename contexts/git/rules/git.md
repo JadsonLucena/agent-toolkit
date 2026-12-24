@@ -248,4 +248,6 @@ These references inform safety and integration principles; they do not impose a 
 
 ## Cross-cutting security
 
+Before any potentially sensitive read (including initial reconnaissance and direct Skill entry), apply the [canonical safe evidence inspection reference](../../security/skills/investigate-vulnerability/references/safe-evidence-inspection.md) independently of material security impact. This is a read-safety precondition, not a requirement for a Security specialist or artifact.
+
 Screen the affected decisions, including direct entry; when material, load and apply the [canonical Security Rule](../../security/rules/security.md). Assess secrets exposure, repository and pipeline permissions, untrusted build inputs and artifact integrity in the authorized Git operation. Do not transmit secrets or broaden Git authorization.

@@ -9,12 +9,15 @@ description: "Execute one authorized bounded structural transformation within th
 
 Execute a justified structural transformation within the current approved intention (or return a verified no-op). Provide specialized procedure and evidence to the invoking Implementation lifecycle.
 
+Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/refactoring.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
+
 ## Uses
 
 * Rule: `contexts/refactoring/rules/refactoring.md`
 * Input contract: `contracts/design-plan.md`
 * Output contract: `contracts/refactoring-evidence.md`
 * Optional evidence: `contracts/design-evidence.md`, `contracts/test-evidence.md`
+* Optional security evidence: `contracts/security-evidence.md` when materially applicable.
 
 ## Workflow
 
@@ -45,6 +48,8 @@ Consume the outer Implementation lifecycle's current approved plan, pre-edit sta
 Use Debugging's read-only investigation through authorized composition for unexplained failures; stop on missing critical contracts/baseline, failing required checks, scope drift, material unexpected dependencies that invalidate assumptions or may require a technical or execution-plan decision, unverified external effects or no actionable progress. Inspect and route such dependencies to Design or the responsible planning owner; resume only after applicable reconciliation and fresh approval of material plan changes. Reconcile partial writes before retry; route material technical changes to Design and unsupported behavior to Requirements through the caller. Return to caller for integrated checks and the Git handoff; never begin the next intention. Reenter the authority/baseline gate on any retry; select a changed strategy from new evidence and the reconciled workspace rather than repeating blindly.
 
 Use affected verification under `contexts/git/rules/git.md` during transformations and handoff; broaden on uncertain impact and preserve project-required checks. Do not claim a full publication check from partial refactoring evidence.
+
+When applicable, reconcile existing Security Evidence and approved preservation obligations before the transformation. Preserve enforcement points, denial behavior, alternate paths and protected data; verify applicable regression scenarios within the approved outer Implementation lifecycle; never quietly remediate unrelated risks.
 
 ## Output
 

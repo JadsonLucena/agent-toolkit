@@ -427,4 +427,6 @@ These references inform the rule's semantics and quality principles; they do not
 
 ## Cross-cutting security
 
+Before any potentially sensitive read (including initial reconnaissance and direct Skill entry), apply the [canonical safe evidence inspection reference](../../security/skills/investigate-vulnerability/references/safe-evidence-inspection.md) independently of material security impact. This is a read-safety precondition, not a requirement for a Security specialist or artifact.
+
 Screen the affected decisions, including direct entry; when material, load and apply the [canonical Security Rule](../../security/rules/security.md). Identify supported protection properties, actors, data classification, misuse/abuse cases and missing security obligations. Requirements owns semantic decisions; Backlog Planning retains traceable external prerequisites and acceptance conditions.

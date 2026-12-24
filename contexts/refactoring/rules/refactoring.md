@@ -24,4 +24,6 @@ Apply the existing Design Plan and Implementation gates before any edit; do not 
 
 ## Cross-cutting security
 
+Before any potentially sensitive read (including initial reconnaissance and direct Skill entry), apply the [canonical safe evidence inspection reference](../../security/skills/investigate-vulnerability/references/safe-evidence-inspection.md) independently of material security impact. This is a read-safety precondition, not a requirement for a Security specialist or artifact.
+
 Screen the affected decisions, including direct entry; when material, load and apply the [canonical Security Rule](../../security/rules/security.md). Treat security properties, enforcement points and trust boundaries as behavior-preservation obligations; investigate changed reachability and avoid silently correcting unrelated vulnerabilities.

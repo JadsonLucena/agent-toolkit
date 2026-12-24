@@ -14,6 +14,8 @@ Carry a change toward the explicitly authorized target stage, selecting only the
 - An end-to-end target is not blanket mutation authority. Scoped implementation may permit verified local commits; **an explicit PR-creation request permits only the necessary first non-force publication of its exact unpublished topic branch** under Git's policy. A target stage or implementation alone does not authorize push. Existing remote updates, merge, release and deployment remain separate decisions.
 - Before delegating a material action, retrieve the **next owner's applicable canonical Rule and procedure** if they are not already verified in the active context. Do not substitute a coordinator's summary or the model's prior knowledge for an unread gate. Load only what the next decision needs.
 
+Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/delivery.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
+
 ## Uses
 
 * Rule: `contexts/delivery/rules/delivery.md`
@@ -27,10 +29,11 @@ Carry a change toward the explicitly authorized target stage, selecting only the
 * Input/output contract: `contracts/review-evidence.md` when available
 * Optional input diagnosis: `contracts/debugging-evidence.md`
 * Optional output contract: `contracts/outcome-evidence.md`
+* Optional security evidence: `contracts/security-evidence.md` when materially applicable.
 
 ## Working State
 
-Obtain or inherit the [execution-scoped model-selection choice](../../../../contracts/execution-preference.md) at each logical root, reusing verified session preference when applicable; pass its identity, workspace, mode, provenance and revision through every specialist handoff, retry and continuation without re-prompting while the choice remains valid. If unselected or no longer valid, reconcile through the canonical contract before specialist execution. Keep the preference separate from approved Design Plan content and mutation authority. If native automatic routing is unavailable, preserve model/effort settings and disclose fallback once.
+Resolve or inherit the [execution-scoped model-selection choice](../../../../contracts/execution-preference.md) according to applicable native controls. Carry execution identity and a valid bounded choice when present, or the no-override path, through handoff and resume; no re-prompt while valid. Reconcile current authority, effects, choice and capability before routing; missing/stale consent cannot authorize a request. Keep preference separate from the approved Design Plan and mutation authority; disclose fallback once.
 
 Preserve a small slice-scoped context selection: source and baseline references, accepted Change Boundary, applicable scenarios and critical guarantees, needed design/code/test references, checked revision/freshness, missing sources and the current owner. Keep references separate from verified retrieved content.
 
@@ -113,6 +116,8 @@ Apply the Design Plan Contract's discovery order and approval-binding requiremen
 When reviewing, testing or preparing planned work for publication, pass the exact approved plan reference plus only relevant decisions, critical guarantees, intention/PR and verification-obligation references. Retrieve full sections on demand. Reconcile the Definition of Done against actual test, review, commit and PR evidence, distinguishing technical completion from business acceptance; retain deferred obligations and unknowns.
 
 On every applicable Review return, before continuing or returning the blocked technical result, apply the Delivery Rule's Acceptance evidence coordination section. Route the scoped handoff to Backlog Publication for its preview and separately authorized effects, or retain/report pending synchronization. Reuse verified equivalent effects; do not defer this handoff until merge or require a PR first. Keep the existing Review/Git gates and the technical result unchanged.
+
+For material security decisions, consume applicable Security Evidence with source identity, access bounds, authority and changed assumptions reconciled. Preserve accepted protections, references, design decisions, verification needs and external prerequisites across handoffs and resumption under owning artifacts. Route unresolved material conditions without blocking unrelated work; do not call Security for trivial work or replace Review. Stop at the existing requested milestone.
 
 ## Slice-Scoped Context Handoffs
 

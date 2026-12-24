@@ -97,4 +97,6 @@ Use change-by-change feedback from test-first development, continuous integratio
 
 ## Cross-cutting security
 
+Before any potentially sensitive read (including initial reconnaissance and direct Skill entry), apply the [canonical safe evidence inspection reference](../../security/skills/investigate-vulnerability/references/safe-evidence-inspection.md) independently of material security impact. This is a read-safety precondition, not a requirement for a Security specialist or artifact.
+
 Screen the affected decisions, including direct entry; when material, load and apply the [canonical Security Rule](../../security/rules/security.md). Before affected edits, identify applicable approved security obligations and controls; preserve them throughout TDD and implementation. Escalate material newly discovered obligations to Requirements/Design; do not silently expand the approved plan.

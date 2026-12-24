@@ -11,7 +11,7 @@ Create a structured, traceable backlog from sufficiently defined requirements an
 
 ## Invocation
 
-Resolve the [model preference](../../../contracts/execution-preference.md) at a new root invocation, reusing a verified chat-session choice when applicable; a verified child handoff inherits the same choice without re-prompting while valid. This preference does not authorize operations.
+Apply the [model preference](../../../contracts/execution-preference.md) at the root: ask only when a verified applicable native control lacks valid choice, offering session scope only when supported. When no applicable control is verified, keep settings without invented consent. Reuse a verified chat-session choice when applicable; a verified child handoff inherits valid choice or no-override path without re-prompting while valid. This preference does not authorize operations.
 
 This command selects the Backlog Planner and the `build` mode of the backlog-planning skill. It does not authorize requirement changes, architecture selection, implementation, repository mutation, or external tracker mutation. Publication requires `/requirements/publish-backlog` or an equivalent separately authorized publication capability.
 

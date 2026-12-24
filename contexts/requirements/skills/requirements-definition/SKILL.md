@@ -9,6 +9,8 @@ description: "Define traceable functional, quality, and temporal requirements fr
 
 Use to transform sufficiently understood needs and evidence into precise, verifiable, traceable requirements with rigor proportional to the context and without inventing missing stakeholder intent.
 
+Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/requirements.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
+
 ## Uses
 
 * Rule: `contexts/requirements/rules/tailoring.md`
@@ -16,6 +18,7 @@ Use to transform sufficiently understood needs and evidence into precise, verifi
 * Skill (conditional): `contexts/requirements/skills/example-discovery/SKILL.md`
 * Contract: `contracts/requirements.md`
 * Optional handoff: `contracts/test-basis.md`
+* Optional security evidence: `contracts/security-evidence.md` when materially applicable.
 
 ## State Model
 
@@ -51,6 +54,8 @@ ComparePriorSemantics applies **Requirement Change and Impact** when a previous 
 For material durable requirements knowledge, apply the Requirements Rule's Durable Requirements Knowledge section. Preserve relevant authoritative source revisions, identities and dependencies, distinguish proposed and accepted semantics, and report documentary impact and unresolved conflicts through the existing requirements handoff. No repository or tracker mutation is inferred.
 
 For work-item inputs, apply the Requirements Rule's Work Items and Knowledge Recovery section before judging source sufficiency. Use supported knowledge and target only material unresolved meaning within the existing scope and handoff.
+
+Before committing requirement meaning, use material current Security Evidence as input: identify accepted protection conditions separately from proposed controls, threats and unresolved entitlement/authority. Link the supported security source and verification conditions to the Requirements output; route unsupported semantics to the owner.
 
 ## Output
 

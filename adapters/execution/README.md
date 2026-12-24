@@ -103,8 +103,7 @@ small applicable profile only when the authorized task needs a recommendation.
 
 ## Optional chat-session preference
 
-The [canonical contract](../../contracts/execution-preference.md) defines the
-choice and scope. The caller supplies authenticated `session_context` with
+The [canonical contract](../../contracts/execution-preference.md) defines the operational choice and scope; [conditional host lifecycle](preference-lifecycle.md) governs authenticated persistence and dispatch. With no verified applicable control and no valid choice, begin returns FALLBACK with choice=None and native_auto_request=False. This is not user consent. Session questions require verified authenticated state and observed persistence/revocation support; available_scopes on ASK reflects those caller-verified capabilities. For a newly applicable control, resolve fresh consent before issuing any request; never use a fallback as a record. The [lifecycle reference](preference-lifecycle.md#reconciliation-changes-and-native-dispatch) describes how to record the first explicit choice of a verified, already active no-choice execution using `begin` with the same identity, and when to retain the prior record and use `change` instead. The caller supplies authenticated `session_context` with
 `session_ref`, `principal_ref`, `workspace_ref`, `verified` and current
 `preference` (null only for verified absence). `set_session_preference` and
 `revoke_session_preference` propose revisions; the host must commit them with

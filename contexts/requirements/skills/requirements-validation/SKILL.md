@@ -13,6 +13,8 @@ Do not judge quality by document count.
 
 When examining proposed editorial restructuring of requirements, compare meaning, identifiers, traceability and known downstream consumers against the accepted baseline; a clearer representation is not authorization to change acceptance semantics. Structural debt found in code is an engineering observation, not automatically a requirements-quality defect: retain evidence and route authorized technical decisions to Design or planning without altering the validated specification.
 
+Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/requirements.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
+
 ## Uses
 
 * Rule: `contexts/requirements/rules/tailoring.md`
@@ -21,6 +23,7 @@ When examining proposed editorial restructuring of requirements, compare meaning
 * Optional observed-behavior evidence: `contracts/debugging-evidence.md`
 
 A current debugging diagnosis may support an observed-versus-specified behavior comparison, but it does not establish stakeholder authority or independently validate a requirement. Keep the requirements finding taxonomy and readiness decision owned here; do not convert a technical `confirmed` diagnosis into an automatic specification defect.
+* Optional security evidence: `contracts/security-evidence.md` when materially applicable.
 
 ## Finding Taxonomy
 
@@ -82,6 +85,8 @@ For the `Quality Requirements` pass, check whether each **material** fit criteri
 For material durable requirements knowledge, apply the Requirements Rule's Durable Requirements Knowledge section. Preserve relevant authoritative source revisions, identities and dependencies, distinguish proposed and accepted semantics, and report documentary impact and unresolved conflicts through the existing requirements handoff. No repository or tracker mutation is inferred.
 
 For work-item inputs, apply the Requirements Rule's Work Items and Knowledge Recovery section before judging source sufficiency. Use supported knowledge and target only material unresolved meaning within the existing scope and handoff.
+
+When material Security Evidence exists, inspect applicable content and source revision; validate accepted invariant and verification traceability, not agreement with an unaccepted recommendation. Report missing semantic decisions using this validation workflow’s existing disposition, not a Security verdict.
 
 ## Output
 

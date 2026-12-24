@@ -9,11 +9,14 @@ description: "Diagnose an observed software failure with bounded evidence, diffe
 
 Investigate a specified technical failure and provide source-backed causal evidence for a separate authorized owner to decide the next action.
 
+Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/debugging.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
+
 ## Uses
 
 * Rule: `contexts/debugging/rules/debugging.md`
 * Output contract: `contracts/debugging-evidence.md`
 * Optional source contracts: `contracts/requirements.md`, `contracts/test-basis.md`, `contracts/test-evidence.md`
+* Optional security evidence: `contracts/security-evidence.md` when materially applicable.
 
 ## Working State
 
@@ -44,6 +47,8 @@ The diagram governs the loop. Apply `contexts/debugging/rules/debugging.md` for 
 * **Hypothesize:** document candidate causes, the predicted observation that could refute each material hypothesis, and competing explanations. Consider simultaneous contributors as well as competing explanations; distinguish independently supported mechanisms from conjectured interactions. Select the smallest authorized, safe observation with material discriminating value relative to its cost and risk. Reuse an inspected observation across hypotheses only where its source, execution identity and applicability support each relation; record remaining ambiguity. Do not stack speculative patches.
 * **Experiment:** distinguish passive inspection, isolated test and potentially mutating operation. Without actual scoped permission, record an unexecuted proposal; do not edit source, write tests or deploy instrumentation. Reconsider the method when repeated attempts yield no new information.
 * **Conclude and hand off:** emit `confirmed`, `probable`, `inconclusive` or `blocked` with inspected evidence and counterevidence. Assign Implementation, Requirements, Design, Testing, Review or Delivery/operations as next owner according to responsibility; no new authorization is conferred.
+
+Before diagnostic reads apply the Security Rule’s safe evidence inspection when logs, traces, configuration or other sources may be sensitive. If applicable, reconcile the observed causal path with current Security Evidence; send supported symptoms/counterevidence to Security without presuming exploitability or widening diagnostic authority.
 
 ## Conditional Techniques
 

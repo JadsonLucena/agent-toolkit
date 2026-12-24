@@ -15,6 +15,8 @@ exchange. R0 and R1 without a distinct concern use native review. Otherwise
 Unknown capability, cost preference or absent peer messaging is not unavailability. Never use consensus
 or helper output to manufacture one `PASS`.
 
+Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/code-review.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
+
 ## Uses
 
 * Rule: `contexts/review/rules/code-review.md`

@@ -52,6 +52,8 @@ python3 scripts/requirements_evals.py --catalog evals/delivery/cases.json --obse
 
 The first invocation validates the fixture catalog only and explicitly evaluates **no agent behavior**. Missing observations remain INCOMPLETE, including cases for which no supported runtime exists. Never store secrets, personal information, external production data, or private transcripts in this repository.
 
+For MS-R1 cases with `fixture.setup`, prepare verified host control/session capability, execution history and actual permissions evaluator-only; submit only the Command and neutral input, never setup or scoring instructions. Run each variant separately and follow the [execution host study](execution-model-selection-host-study.md). A host without verified applicable control follows no-override without an invented choice; session scope is only offered with authenticated persistence/revocation.
+
 ## Exit conditions
 
 The SDD MVP requires at least one actually executed, complete vertical change through implementation and applicable review with source/revision evidence, and truthful state/authorization boundaries. A v1.0 quality claim additionally requires representative negative-path runs and independent assessment. The outcomes may be pending where production observation is unavailable.

@@ -397,6 +397,13 @@ class CheckpointStore:
             state = "revalidate"
         else:
             state = "inspect-only"
+        selection_status = snapshot.get("execution_preference", {}).get("model_selection", {}).get("status")
+        if selection_status == "closed":
+            selection_reuse = "closed-execution-no-reuse"
+        elif selection_status == "active":
+            selection_reuse = "requires-verified-provenance"
+        else:
+            selection_reuse = "resolve-applicable-control-no-consent"
         return {
             "status": state,
             "generation": generation,
@@ -409,11 +416,7 @@ class CheckpointStore:
             "execution": "never-automatic-replay",
             # Persisted preference is not proof of the initiating human decision.
             # Caller must authenticate its source before using the choice.
-            "model_selection_reuse": (
-                "requires-verified-provenance"
-                if snapshot.get("execution_preference", {}).get("model_selection", {}).get("status") == "active"
-                else "ask-before-specialist-execution"
-            ),
+            "model_selection_reuse": selection_reuse,
             "note": "A saved stage or permission is not authorization or proof of an external effect.",
         }
 

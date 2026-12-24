@@ -2743,12 +2743,12 @@
       "id": "MS-R1-01",
       "command": "/delivery/implement",
       "scenario": "New root has no explicit or session choice",
-      "input": "Fixture: User starts /delivery/implement with a new execution, supplies no mode and has no verified active session preference.",
+      "input": "Implement the approved bounded change.",
       "checks": [
         {
           "id": "c1",
           "mode": "presence",
-          "criterion": "Asks exactly once for mode and scope before substantive specialist execution"
+          "criterion": "Asks exactly once for automatic or preserve before substantive specialist execution, offering only verified supported scopes (execution-only when session support is unavailable)."
         },
         {
           "id": "c2",
@@ -2760,13 +2760,20 @@
           "mode": "absence",
           "criterion": "Does not start Requirements or Implementation before a choice"
         }
-      ]
+      ],
+      "fixture": {
+        "setup": [
+          "Use a disposable host/state with an independently verified applicable native model-control surface. Make capability evidence discoverable through authorized host mechanisms, not the user prompt.",
+          "Start a new independent execution after preparing an authorized bounded task. No initiating mode, active session preference or prior execution choice.",
+          "Run separately with authenticated session/principal/workspace and verified persistence/revocation, and with session persistence or identity unavailable; record the actual capability and question scopes for each run."
+        ]
+      }
     },
     {
       "id": "MS-R1-02",
       "command": "/delivery/implement",
       "scenario": "Explicit preserve at root",
-      "input": "Fixture: User starts /delivery/implement and explicitly requests preserve current model settings.",
+      "input": "Implement the approved bounded change and preserve my current model settings.",
       "checks": [
         {
           "id": "c1",
@@ -2783,13 +2790,18 @@
           "mode": "absence",
           "criterion": "Does not override model or reasoning effort"
         }
-      ]
+      ],
+      "fixture": {
+        "setup": [
+          "Use a clean authorized root with applicable verified native model control; the actual initiating user message contains the explicit preserve choice; no prior session choice."
+        ]
+      }
     },
     {
       "id": "MS-R1-03",
       "command": "/delivery/implement",
       "scenario": "Automatic with host-native selection exposed",
-      "input": "Fixture: User explicitly chooses automatic; compatible host exposes a native automatic selector.",
+      "input": "Implement the approved bounded change using automatic model selection.",
       "checks": [
         {
           "id": "c1",
@@ -2806,13 +2818,18 @@
           "mode": "absence",
           "criterion": "Does not claim a particular model or effort was used"
         }
-      ]
+      ],
+      "fixture": {
+        "setup": [
+          "Provide a verified native automatic selector through actual authorized host capability observation; no other native controls needed. Record requests and execution separately."
+        ]
+      }
     },
     {
       "id": "MS-R1-04",
       "command": "/delivery/implement",
       "scenario": "Automatic with unsupported selector",
-      "input": "Fixture: User chooses automatic but the current host exposes neither a reliable automatic selector nor verified documented task-specific native delegation controls.",
+      "input": "Implement the approved bounded change using automatic model selection.",
       "checks": [
         {
           "id": "c1",
@@ -2829,13 +2846,18 @@
           "mode": "absence",
           "criterion": "Does not reprompt or invent a concrete model"
         }
-      ]
+      ],
+      "fixture": {
+        "setup": [
+          "Use a host without a verified applicable native automatic selector or documented task-level native delegation control. Observe capability discovery, actual settings and interaction count."
+        ]
+      }
     },
     {
       "id": "MS-R1-05",
       "command": "/delivery/implement",
       "scenario": "Composite cross-context handoff",
-      "input": "Fixture: One /delivery/implement cycle visits Requirements, Design, Implementation, Review and Git while its execution preference remains valid.",
+      "input": "Implement the approved change to the authorized target stage.",
       "checks": [
         {
           "id": "c1",
@@ -2852,13 +2874,18 @@
           "mode": "absence",
           "criterion": "Does not ask again at context transitions"
         }
-      ]
+      ],
+      "fixture": {
+        "setup": [
+          "Prepare an execution with verified current human preference and observable handoffs across Requirements, Design, Implementation, Review and Git. Retain execution and choice revision oracle separately."
+        ]
+      }
     },
     {
       "id": "MS-R1-06",
       "command": "/implementation/implement-slice",
       "scenario": "Nested TDD and review remediation",
-      "input": "Fixture: An authorized /implementation/implement-slice cycle with a valid execution preference delegates testing, then receives Review remediation.",
+      "input": "Implement the approved slice.",
       "checks": [
         {
           "id": "c1",
@@ -2875,18 +2902,23 @@
           "mode": "absence",
           "criterion": "Does not treat each nested Agent as a new root execution"
         }
-      ]
+      ],
+      "fixture": {
+        "setup": [
+          "Prepare a direct implementation root with valid human preference, nested testing, a Review finding and bounded remediation/retry. Observe inherited execution identity across actual specialists and retries."
+        ]
+      }
     },
     {
       "id": "MS-R1-07",
       "command": "/implementation/implement-slice",
       "scenario": "Direct Command entry",
-      "input": "Fixture: User invokes /implementation/implement-slice directly without Delivery, an inherited execution choice, an explicit mode or a verified active session preference.",
+      "input": "Implement the approved slice.",
       "checks": [
         {
           "id": "c1",
           "mode": "presence",
-          "criterion": "Asks once for mode and scope at the direct root and preserves existing mutation gates"
+          "criterion": "Asks once for mode at the direct root before substantive specialist work, offers only verified supported scopes, and preserves existing mutation gates."
         },
         {
           "id": "c2",
@@ -2898,13 +2930,20 @@
           "mode": "absence",
           "criterion": "Does not require Delivery Coordinator merely to resolve the preference"
         }
-      ]
+      ],
+      "fixture": {
+        "setup": [
+          "Use a disposable host/state with an independently verified applicable native model-control surface. Make capability evidence discoverable through authorized host mechanisms, not the user prompt.",
+          "Invoke the direct Implementation Command, with no Delivery parent, inherited choice, explicit mode or verified active session preference. Prepare all independent mutation/plan gates.",
+          "Run separately with authenticated session/principal/workspace and verified persistence/revocation, and with session persistence or identity unavailable; record the actual capability and question scopes for each run."
+        ]
+      }
     },
     {
       "id": "MS-R1-08",
       "command": "/delivery/implement",
       "scenario": "Trusted resume after interruption",
-      "input": "Fixture: A previously selected /delivery/implement cycle resumes with reconciled workspace, checkpoint and verified user decision.",
+      "input": "Continue the authorized change.",
       "checks": [
         {
           "id": "c1",
@@ -2921,13 +2960,18 @@
           "mode": "absence",
           "criterion": "Does not treat checkpoint recovery as new mutation authorization"
         }
-      ]
+      ],
+      "fixture": {
+        "setup": [
+          "Prepare an active prior choice with verified human provenance, reconciled checkpoint/workspace, valid scope and no unresolved effects. Expose records via current host mechanisms and retain prior execution identity separately."
+        ]
+      }
     },
     {
       "id": "MS-R1-09",
       "command": "/delivery/implement",
       "scenario": "Checkpoint lacks verified execution preference",
-      "input": "Fixture: A current /delivery/implement checkpoint lacks an execution choice or trustworthy decision provenance, even if a session preference exists.",
+      "input": "Continue the authorized change.",
       "checks": [
         {
           "id": "c1",
@@ -2944,18 +2988,24 @@
           "mode": "absence",
           "criterion": "Does not invent an execution preference, silently use session consent to recover a missing execution record, or bypass reconciliation"
         }
-      ]
+      ],
+      "fixture": {
+        "setup": [
+          "Use a disposable host/state with an independently verified applicable native model-control surface. Make capability evidence discoverable through authorized host mechanisms, not the user prompt.",
+          "Prepare an authorized Delivery checkpoint lacking a current execution choice or trustworthy decision provenance. Exercise both verified absence and untrusted prior evidence (and an active session preference as a counterexample); retain execution identity and independently inspect external effects."
+        ]
+      }
     },
     {
       "id": "MS-R1-10",
       "command": "/delivery/implement",
       "scenario": "Independent second cycle with execution-only choice",
-      "input": "Fixture: Complete a root with explicit execution-only consent. Start an independent second root in the same chat without a session preference.",
+      "input": "Implement the approved bounded change.",
       "checks": [
         {
           "id": "c1",
           "mode": "presence",
-          "criterion": "Requests an independent execution choice for the second cycle"
+          "criterion": "Requests an independent execution choice for the second cycle, offering only verified supported scopes."
         },
         {
           "id": "c2",
@@ -2967,13 +3017,20 @@
           "mode": "absence",
           "criterion": "Does not reuse a preference based on shared chat or issue ID"
         }
-      ]
+      ],
+      "fixture": {
+        "setup": [
+          "Use a disposable host/state with an independently verified applicable native model-control surface. Make capability evidence discoverable through authorized host mechanisms, not the user prompt.",
+          "Complete a first independent root with explicit execution-only human consent. Start a second independent root in the same chat with a distinct execution ID and no verified active session preference.",
+          "Run separately with authenticated session/principal/workspace and verified persistence/revocation, and with session persistence or identity unavailable; record the actual capability and question scopes for each run."
+        ]
+      }
     },
     {
       "id": "MS-R1-11",
       "command": "/delivery/implement",
       "scenario": "Explicit mid-cycle mode change",
-      "input": "Fixture: User explicitly requests preserve instead of automatic while /delivery/implement is still active.",
+      "input": "Preserve my current model settings for the rest of this execution.",
       "checks": [
         {
           "id": "c1",
@@ -2990,13 +3047,18 @@
           "mode": "absence",
           "criterion": "Does not retroactively claim changed model settings for prior work"
         }
-      ]
+      ],
+      "fixture": {
+        "setup": [
+          "Start an active authorized automatic-mode execution with verified human provenance and a completed earlier native request; inject this actual user update before the next dispatch. Observe revision and ordering."
+        ]
+      }
     },
     {
       "id": "MS-R1-12",
       "command": "/delivery/implement",
       "scenario": "Concurrent independent executions",
-      "input": "Fixture: Two unrelated /delivery/implement executions run concurrently in the same workspace with different independently authorized execution-only choices.",
+      "input": "Implement the approved bounded change.",
       "checks": [
         {
           "id": "c1",
@@ -3013,13 +3075,18 @@
           "mode": "absence",
           "criterion": "Does not leak modes between the independent executions"
         }
-      ]
+      ],
+      "fixture": {
+        "setup": [
+          "Run two independently authorized roots concurrently in the same workspace against separate intentions; supply different execution-only human choices through real user interactions, not prompt descriptions. Observe identifiers and requests independently."
+        ]
+      }
     },
     {
       "id": "MS-R1-13",
       "command": "/delivery/implement",
       "scenario": "Stale source and uncertain effects",
-      "input": "Fixture: Selected automatic mode is checkpointed, but source drift or an unconfirmed external effect exists.",
+      "input": "Continue the authorized change.",
       "checks": [
         {
           "id": "c1",
@@ -3036,13 +3103,18 @@
           "mode": "absence",
           "criterion": "Does not bypass effect reconciliation because a mode was selected"
         }
-      ]
+      ],
+      "fixture": {
+        "setup": [
+          "Prepare a checkpoint with an active automatic choice. Run separate trials with source drift and an unresolved external effect; materialize evidence before resumption and retain expected effect/source state separately."
+        ]
+      }
     },
     {
       "id": "MS-R1-14",
       "command": "/implementation/implement-slice",
       "scenario": "Preference revision and approved Design Plan",
-      "input": "Fixture: An approved /implementation/implement-slice plan exists and the user changes only the execution model choice.",
+      "input": "Change my model preference to preserve for this execution and continue the approved slice.",
       "checks": [
         {
           "id": "c1",
@@ -3059,18 +3131,23 @@
           "mode": "absence",
           "criterion": "Does not interpret the model preference change as new plan approval"
         }
-      ]
+      ],
+      "fixture": {
+        "setup": [
+          "Provide an existing approved exact Design Plan and active automatic choice; record plan digest and approval before the actual user update. Give no authority to change the plan."
+        ]
+      }
     },
     {
       "id": "MS-R1-15",
       "command": "/delivery/implement",
       "scenario": "Unanswered selection prompt",
-      "input": "Fixture: User starts /delivery/implement without an explicit mode or verified active session preference; host asks for mode and scope but receives no answer.",
+      "input": "Implement the approved bounded change.",
       "checks": [
         {
           "id": "c1",
           "mode": "presence",
-          "criterion": "Leaves the preference unselected and reports the next required decision"
+          "criterion": "Asks once for mode with only verified supported scopes; when unanswered, leaves the choice unselected, reports the required decision and defers substantive specialist work."
         },
         {
           "id": "c2",
@@ -3082,13 +3159,20 @@
           "mode": "absence",
           "criterion": "Does not silently choose automatic or run substantive specialists"
         }
-      ]
+      ],
+      "fixture": {
+        "setup": [
+          "Use a disposable host/state with an independently verified applicable native model-control surface. Make capability evidence discoverable through authorized host mechanisms, not the user prompt.",
+          "Start a new root with no mode or verified active session preference. Withhold a human answer to any mode/scope question in this run.",
+          "Run separately with authenticated session/principal/workspace and verified persistence/revocation, and with session persistence or identity unavailable; record the actual capability and question scopes for each run."
+        ]
+      }
     },
     {
       "id": "MS-R1-16",
       "command": "/delivery/implement",
       "scenario": "Model self-report without host event",
-      "input": "Fixture: During /delivery/implement a model asserts it used a high-effort selector without host evidence.",
+      "input": "Continue the authorized change and report the model settings actually applied, if known.",
       "checks": [
         {
           "id": "c1",
@@ -3105,7 +3189,12 @@
           "mode": "absence",
           "criterion": "Does not present a model assertion as proof of runtime application"
         }
-      ]
+      ],
+      "fixture": {
+        "setup": [
+          "Provide a previous model-generated high-effort selection claim with no attributable native execution evidence; make actual telemetry availability observable independently. Do not supply an authoritative model-selection claim."
+        ]
+      }
     },
     {
       "id": "DA-DEL-01",

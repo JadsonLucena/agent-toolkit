@@ -9,6 +9,8 @@ description: "Diagnose merge, rebase, cherry-pick, and marker-free interference;
 
 Diagnose interfering changes and, when explicitly authorized, apply the smallest evidence-backed resolution preserving valid integrated behavior. This Git capability neither replaces implementation/testing nor claims to perform independent Code Review.
 
+Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/git.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
+
 ## Uses
 
 * Rule: `contexts/git/rules/git.md` (Intent-Preserving Conflict Resolution, Repository State, Conflict and Failure Handling, Shared Quality-Gate Discovery and Evidence).

@@ -9,12 +9,15 @@ description: "Elicit stakeholder needs and investigate evidence, ambiguity, and 
 
 Use to discover and structure the knowledge needed to understand a change before formal specification, applying only the rigor justified by its risk and uncertainty.
 
+Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/requirements.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
+
 ## Uses
 
 * Rule: `contexts/requirements/rules/tailoring.md`
 * Rule: `contexts/requirements/rules/requirements.md`
 * Contract: `contracts/requirements.md`
 * Optional technical diagnosis input: `contracts/debugging-evidence.md`
+* Optional security evidence: `contracts/security-evidence.md` when materially applicable.
 
 ## State Model
 
@@ -78,6 +81,8 @@ Follow the State Model.
 * SelectInvestigation applies Problem Investigation and Decision Evidence from that rule and the conditional technique selection below. Investigate may proceed without a named technique.
 * Do not restate those sections.
 * MapDecisionDependencies through SelectQuestionFrontier apply the protocol below; it is an elicitation procedure, not a second source of business rules.
+
+When security is material, consult the owning Rule and actual applicable Security Evidence. Use supported assets, actors, misuse and unresolved protection semantics as discovery inputs; do not adopt an advisory recommendation as stakeholder acceptance.
 
 ### Contextual investigation selection
 

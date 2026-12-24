@@ -11,6 +11,8 @@ Use when scenarios and concrete examples are needed to refine shared understandi
 
 This skill supports Example Mapping, Specification by Example, and BDD-oriented behavioral discovery without requiring Gherkin, a BDD framework, or the Testing context.
 
+Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/requirements.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
+
 ## Uses
 
 * Rule: `contexts/requirements/rules/requirements.md`

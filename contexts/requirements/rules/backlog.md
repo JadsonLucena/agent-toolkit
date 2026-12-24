@@ -222,4 +222,6 @@ User-story, INVEST, story-mapping, and slicing guidance remains diagnostic and o
 
 ## Security obligations
 
-Apply the [canonical Security Rule](../../security/rules/security.md) for material planning decisions. Preserve accepted security conditions, source-linked threat/control verification obligations, external prerequisites and closure conditions under the existing Work Item Contract; do not invent requirements or authorize operations from Security advice.
+Before any potentially sensitive read (including initial reconnaissance and direct Skill entry), apply the [canonical safe evidence inspection reference](../../security/skills/investigate-vulnerability/references/safe-evidence-inspection.md) independently of material security impact. This is a read-safety precondition, not a requirement for a Security specialist or artifact.
+
+Apply the [canonical Security Rule](../../security/rules/security.md) for material planning decisions. Consume available material Security Evidence content through approved artifact references and preserve accepted security conditions, source-linked threat/control verification obligations, external prerequisites and closure conditions under the existing Work Item Contract; do not invent requirements or authorize operations from Security advice.

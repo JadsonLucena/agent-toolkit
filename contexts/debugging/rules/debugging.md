@@ -28,4 +28,6 @@ Andreas Zeller, *Why Programs Fail* (experimental causal investigation); David A
 
 ## Cross-cutting security
 
+Before any potentially sensitive read (including initial reconnaissance and direct Skill entry), apply the [canonical safe evidence inspection reference](../../security/skills/investigate-vulnerability/references/safe-evidence-inspection.md) independently of material security impact. This is a read-safety precondition, not a requirement for a Security specialist or artifact.
+
 Screen the affected decisions, including direct entry; when material, load and apply the [canonical Security Rule](../../security/rules/security.md). Separate observed protection failures from vulnerability hypotheses; preserve causal evidence and counterevidence. Route security investigation without expanding diagnostic or mutation authority.

@@ -9,10 +9,13 @@ description: "Assess structural improvement opportunities read-only using eviden
 
 Identify a justified structural improvement or no-op and supply source-bound evidence to the responsible owner.
 
+Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/refactoring.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
+
 ## Uses
 
 * Rule: `contexts/refactoring/rules/refactoring.md`
 * Output contract: `contracts/refactoring-evidence.md`
+* Optional security evidence: `contracts/security-evidence.md` when materially applicable.
 
 ## Workflow
 
@@ -25,6 +28,8 @@ flowchart TD
 ```
 
 Inspect actual change propagation, coupling, cohesion, information hiding, cognitive load, duplication of knowledge (not text alone), test friction, abstraction and legacy risk. Consider counterexamples and legitimate domain complexity; use [refactoring strategies](references/refactoring-strategies.md) only when useful. For material preservation questions consult the [preservation guide](../apply-refactoring/references/behavior-preservation.md) as knowledge, not execution. Compare automation opportunity using actual patterns and costs; do not assume a tool is installed. For each material candidate, associate the observed cost and supporting evidence, bounded scope, intended structural benefit, preservation obligations and expected verification; keep unrelated opportunities separate. A simple well-bounded opportunity may need only inline evidence. Route material architectural decisions to Design, unsupported business semantics to Requirements, and causal uncertainty about a failure to Debugging.
+
+When security is material, inspect applicable Security Evidence against current source; identify enforcement points, alternate paths, authorization order, data/tenant and failure boundaries as preservation obligations; route newly discovered vulnerabilities separately.
 
 ## Output
 

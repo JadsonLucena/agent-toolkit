@@ -139,4 +139,6 @@ Conventional Commit types communicate declared intent; they do not override cont
 
 ## Cross-cutting security
 
+Before potentially sensitive reads, apply the [Git Rule’s read-safety precondition](git.md#cross-cutting-security), independent of material security impact.
+
 Apply the [canonical Security Rule](../../security/rules/security.md) for material risks in the actual Git operation, including secrets exposure, source and build integrity. Preserve existing operation-specific authority, review and publication gates; no separate security verdict or permission expansion.

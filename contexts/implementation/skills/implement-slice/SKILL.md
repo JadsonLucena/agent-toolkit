@@ -9,6 +9,8 @@ description: "Implement authorized code slices with TDD as the preferred testabl
 
 Implement one supported, independently verifiable code slice without silently modifying its requirement meaning or crossing its mutation boundary.
 
+Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/implementation.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
+
 ## Uses
 
 * Rule: `contexts/implementation/rules/implementation.md`
@@ -20,6 +22,7 @@ Implement one supported, independently verifiable code slice without silently mo
 * Optional input contract: `contracts/test-basis.md`
 * Optional output contract: `contracts/test-evidence.md`
 * Optional input diagnosis: `contracts/debugging-evidence.md`
+* Optional security evidence: `contracts/security-evidence.md` when materially applicable.
 
 ## Working State
 
@@ -103,6 +106,8 @@ When an accepted change affects outward data, trace the authorized audience, pur
 ## Relational Data Contract Realization (Conditional)
 
 For a material relational schema, migration or derived read-model change, retrieve accepted Design Evidence and the relevant relational decisions before editing. Preserve supported identities, dependencies, historical facts, constraints, null semantics, ownership, transaction/isolation and consistency boundaries. Implement the selected decomposition and enforcement strategy; do not assume a normal form alone establishes business integrity. Follow approved safe migration/backfill, mixed-version compatibility, cutover, reconciliation and recovery obligations; distinguish durable effects from Git reversal. Maintain projection freshness, replay/deduplication and rebuilding guarantees as applicable. Use Testing's relational verification criteria against an isolated compatible database engine where required. Missing or contradicted semantic/technical decisions return to Requirements or Design, not an opportunistic schema redesign.
+
+Before affected edits, inspect any relevant Security Evidence and current accepted protection obligations. Reconcile affected controls and verification with the approved Design Plan (source and scope); use evidence to preserve guarantees, not to approve new requirements or controls. Return changed material premises to Requirements/Design and obtain required reapproval before dependent edits.
 
 ## Pre-Edit Atomic Intention Plan
 

@@ -34,6 +34,8 @@ Use only the verified root and relevant `selected_references` when the resolver 
 
 The upstream full audit workflow requires separate explicit authorization and is not automatically invoked by ordinary Design or Review. Guidance use does not authorize audit phases, vendor script execution, target execution, creation of audit artifacts or delegation outside the owning context.
 
+For material secrets/history analysis, the explicit `secrets-delivery` topic also selects pinned `ATTACK-CLASSES.md`; use only relevant sections and safe evidence inspection. `resource-exhaustion` selects availability guidance. No automatic full audit, history fetch, scanner or target execution follows selection.
+
 ## Validation
 
 Run `python3 -m unittest discover -s tests -v`, `python3 scripts/toolkit_lint.py`, and `python3 scripts/claude_plugin_lint.py`. These checks verify static packaging and local integrity; they do not establish actual host activation or the security value of model-generated investigations. Real Cursor and Claude plugin pilots remain necessary.
