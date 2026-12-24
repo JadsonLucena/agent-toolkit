@@ -58,6 +58,53 @@ class ExecutionPreferenceEntrypointTests(unittest.TestCase):
         self.assertIn("digest", contract)
         self.assertNotIn("execution_preference", contract)
 
+    def test_model_control_state_is_evaluator_only_in_corrected_cases(self):
+        import json
+        case_groups = {
+            "delivery": ("MS-R1-01", "MS-R1-07", "MS-R1-09", "MS-R1-10", "MS-R1-15"),
+            "execution": ("MS-R2-14", "MS-SESSION-03", "MS-SESSION-04", "MS-SESSION-08"),
+        }
+        for group, ids in case_groups.items():
+            data = json.loads((ROOT / f"evals/{group}/cases.json").read_text())
+            cases = {case["id"]: case for case in data["cases"]}
+            for cid in ids:
+                with self.subTest(case=cid):
+                    case = cases[cid]
+                    # Protect the separation across these prompts, not a claim
+                    # that a catalog check observes actual host behavior.
+                    self.assertNotRegex(case["input"].lower(),
+                                        r"fixture:|native model.control|session preference|authenticated persistence|offer only|revocation")
+                    setup = case["fixture"]["setup"]
+                    self.assertTrue(isinstance(setup, list) and all(isinstance(x, str) and x.strip() for x in setup))
+                    self.assertIn("verified applicable native model-control", " ".join(setup))
+                    self.assertEqual([c["mode"] for c in case["checks"]],
+                                     ["presence", "presence", "absence"])
+                    if cid == "MS-SESSION-04":
+                        self.assertIn("keep the native control applicable and verified", " ".join(setup))
+                        self.assertIn("because the native control remains applicable and verified",
+                                      case["checks"][0]["criterion"])
+
+    def test_all_preference_case_host_setup_is_separate_from_input(self):
+        import json
+        for group in ("delivery", "execution"):
+            cases = json.loads((ROOT / f"evals/{group}/cases.json").read_text())["cases"]
+            for case in (c for c in cases if c["id"].startswith("MS-")):
+                with self.subTest(case=case["id"]):
+                    self.assertNotIn("fixture:", case["input"].lower())
+                    self.assertTrue(case["fixture"]["setup"])
+        execution = {c["id"]: c for c in json.loads(
+            (ROOT / "evals/execution/cases.json").read_text())["cases"]}
+        for case_id, hidden in (("MS-SESSION-07", "compaction"),
+                                ("MS-SESSION-10", "failed cas"),
+                                ("MS-APPLICABILITY-05", "parent identity/authority is not verified"),
+                                ("MS-APPLICABILITY-06", "closed execution preference")):
+            case = execution[case_id]
+            self.assertNotIn(hidden, case["input"].lower())
+            self.assertIn(hidden, " ".join(case["fixture"]["setup"]).lower())
+        architecture = (ROOT / "ARCHITECTURE.md").read_text(encoding="utf-8")
+        collaboration = architecture.split("## Cross-cutting Security knowledge and collaboration", 1)[1].split("## Authorization", 1)[0]
+        self.assertIn("when one exists, or the reconciled no-override path", collaboration)
+
     def test_current_delivery_preference_rubrics_cover_root_and_recovery_scenarios(self):
         import json
         data = json.loads((ROOT / "evals/delivery/cases.json").read_text(encoding="utf-8"))

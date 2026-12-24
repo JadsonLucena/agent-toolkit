@@ -11,7 +11,7 @@ Create a remote pull request using a verified head/base, truthful description, r
 
 ## Invocation
 
-Resolve the [model preference](../../../contracts/execution-preference.md) at a new root invocation, reusing a verified chat-session choice when applicable; a verified child handoff inherits the same choice without re-prompting while valid. This preference does not authorize operations.
+Apply the [model preference](../../../contracts/execution-preference.md) at the root: ask only when a verified applicable native control lacks valid choice, offering session scope only when supported. When no applicable control is verified, keep settings without invented consent. Reuse a verified chat-session choice when applicable; a verified child handoff inherits valid choice or no-override path without re-prompting while valid. This preference does not authorize operations.
 
 **Before any remote action:** An explicit PR-creation request may include **only the necessary initial non-force publication of its unpublished source branch** to the verified hosting remote. Verify the exact intended source ref, remote and permission to create the PR. If the remote source is already at the intended SHA, reuse it without pushing. If publication is needed, confirm push is permitted and perform only the Git Rule's atomic creation conditioned on absence. Stop on missing permission, an ambiguous or divergent ref, or an unavailable required conditional write. Do not infer force-push, merge, release or deployment authority. Apply the Git-owned remote authorization invariant before acting.
 

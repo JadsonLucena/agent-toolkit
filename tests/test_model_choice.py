@@ -17,10 +17,89 @@ class ModelChoiceTests(unittest.TestCase):
                      native_auto_available=host)
 
     def test_root_requires_explicit_answer(self):
-        result = begin("run-1", "/workspace/one")
+        result = begin("run-1", "/workspace/one", native_auto_available=True)
         self.assertEqual(result["action"], "ASK")
         self.assertIsNone(result["choice"])
         self.assertFalse(result["native_auto_request"])
+
+    def test_no_verified_control_returns_no_choice_without_prompt(self):
+        for availability in (False, None):
+            with self.subTest(availability=availability):
+                result = begin("run-1", "/workspace/one", native_auto_available=availability)
+                self.assertEqual(result["action"], "FALLBACK")
+                self.assertIsNone(result["choice"])
+                self.assertFalse(result["native_auto_request"])
+                self.assertNotIn("available_scopes", result)
+                self.assertEqual(inherit(None, "run-1", "/workspace/one",
+                                         handoff_verified=True, native_auto_available=availability)["action"], "FALLBACK")
+                self.assertEqual(resume(None, "run-1", "/workspace/one",
+                                        checkpoint_reconciled=True, native_auto_available=availability)["action"], "FALLBACK")
+                self.assertEqual(inherit(None, "run-1", "/workspace/one",
+                                         handoff_verified=True, native_auto_available=True)["action"], "ASK")
+                self.assertEqual(resume(None, "run-1", "/workspace/one",
+                                        checkpoint_reconciled=True, native_auto_available=True)["action"], "ASK")
+                self.assertEqual(resume(None, "run-1", "/workspace/one",
+                                        native_auto_available=availability)["action"], "BLOCKED")
+
+    def test_first_choice_after_verified_no_choice_execution(self):
+        # Caller has reconciled the same active execution, effects and verified
+        # absence of any prior choice; flags and the reducer are not host proof.
+        execution, workspace = "run-1", "/workspace/one"
+        fallback = begin(execution, workspace, native_auto_available=False)
+        self.assertEqual(fallback["action"], "FALLBACK")
+        self.assertIsNone(fallback["choice"])
+        self.assertFalse(fallback["native_auto_request"])
+        self.assertEqual(resume(None, execution, workspace,
+                                native_auto_available=True)["action"], "BLOCKED")
+        asked = resume(None, execution, workspace, checkpoint_reconciled=True,
+                       native_auto_available=True)
+        self.assertEqual(asked["action"], "ASK")
+        self.assertIsNone(asked["choice"])
+        self.assertFalse(asked["native_auto_request"])
+        self.assertEqual(begin(execution, workspace, mode="automatic",
+                               native_auto_available=True,
+                               decision_evidence_ref="user-turn-2")["action"], "BLOCKED")
+        for mode in ("automatic", "preserve"):
+            with self.subTest(mode=mode):
+                first = begin(execution, workspace, mode=mode, native_auto_available=True,
+                              decision_evidence_ref="user-turn-2", user_choice_verified=True)
+                self.assertEqual(first["action"], "REUSE")
+                self.assertEqual(first["native_auto_request"], mode == "automatic")
+                record = first["choice"]
+                self.assertEqual(record["execution_id"], execution)
+                self.assertEqual(record["workspace_ref"], workspace)
+                selected = record["model_selection"]
+                self.assertEqual(selected["revision"], 1)
+                self.assertEqual(selected["decision_source"], "explicit_user_choice")
+                self.assertEqual(selected["decision_evidence_ref"], "user-turn-2")
+                self.assertEqual(selected["scope"], "execution")
+                inherited = inherit(record, execution, workspace, handoff_verified=True,
+                                    native_auto_available=True)
+                self.assertEqual(inherited["choice"], record)
+                self.assertFalse(inherited["native_auto_request"])
+                revised = change(record, execution, workspace, mode="preserve",
+                                 decision_evidence_ref="user-turn-3", user_choice_verified=True,
+                                 handoff_verified=True, native_auto_available=True)
+                self.assertEqual(revised["choice"]["model_selection"]["revision"], 2)
+                stopped = close(revised["choice"], execution, workspace, handoff_verified=True)
+                self.assertEqual(stopped["action"], "CLOSED")
+                rejected = change(stopped["choice"], execution, workspace, mode="automatic",
+                                  decision_evidence_ref="user-turn-4", user_choice_verified=True,
+                                  handoff_verified=True, native_auto_available=True)
+                self.assertEqual(rejected["action"], "BLOCKED")
+                self.assertIsNone(rejected["choice"])
+                self.assertFalse(rejected["native_auto_request"])
+
+    def test_scope_options_require_authenticated_session_and_persistence(self):
+        ctx = {"session_ref": "host:chat-1", "principal_ref": "host:user-1",
+               "workspace_ref": "/workspace/one", "verified": True, "preference": None}
+        self.assertEqual(begin("run-1", "/workspace/one", native_auto_available=True)["available_scopes"], ["execution"])
+        self.assertEqual(begin("run-1", "/workspace/one", native_auto_available=True,
+                               session_context=ctx)["available_scopes"], ["execution"])
+        self.assertEqual(begin("run-1", "/workspace/one", native_auto_available=True,
+                               session_scope_available=True, session_context=ctx)["available_scopes"], ["execution", "session"])
+        self.assertEqual(begin("run-1", "/workspace/one", native_auto_available=True,
+                               session_scope_available=True, session_context={**ctx, "verified": False})["available_scopes"], ["execution"])
 
     def test_preserve_is_a_no_override_even_if_native_auto_exists(self):
         result = self.choice(mode="preserve")
@@ -63,8 +142,30 @@ class ModelChoiceTests(unittest.TestCase):
 
     def test_child_without_verified_parent_cannot_reuse(self):
         c = self.choice()["choice"]
-        self.assertEqual(inherit(c, "run-1", "/workspace/one")["action"], "BLOCKED")
-        self.assertEqual(inherit(None, "run-1", "/workspace/one")["action"], "ASK")
+        for available in (False, None, True):
+            for choice in (c, None):
+                with self.subTest(available=available, present=choice is not None):
+                    result = inherit(choice, "run-1", "/workspace/one",
+                                     native_auto_available=available)
+                    self.assertEqual(result["action"], "BLOCKED")
+                    self.assertEqual(result["reason"], "parent_handoff_not_verified")
+                    self.assertIsNone(result["choice"])
+                    self.assertFalse(result["native_auto_request"])
+
+    def test_missing_record_cannot_refresh_change_or_close(self):
+        for verified in (False, True):
+            for result in (
+                refresh_session_choice(None, "run-1", "/workspace/one",
+                                       session_context=None, handoff_verified=verified),
+                change(None, "run-1", "/workspace/one", mode="preserve",
+                       decision_evidence_ref="human:choice", user_choice_verified=True,
+                       handoff_verified=verified),
+                close(None, "run-1", "/workspace/one", handoff_verified=verified),
+            ):
+                with self.subTest(verified=verified, reason=result["reason"]):
+                    self.assertEqual(result["action"], "BLOCKED")
+                    self.assertIsNone(result["choice"])
+                    self.assertFalse(result["native_auto_request"])
 
     def test_no_cross_execution_or_workspace_or_concurrent_leakage(self):
         c = self.choice()["choice"]
@@ -72,18 +173,18 @@ class ModelChoiceTests(unittest.TestCase):
                                  handoff_verified=True)["action"], "BLOCKED")
         self.assertEqual(inherit(c, "run-1", "/workspace/two",
                                  handoff_verified=True)["action"], "BLOCKED")
-        self.assertEqual(begin("run-2", "/workspace/one")["action"], "ASK")
+        self.assertEqual(begin("run-2", "/workspace/one", native_auto_available=True)["action"], "ASK")
 
     def test_resume_requires_reconciled_checkpoint_and_human_provenance(self):
         c = self.choice()["choice"]
         self.assertEqual(resume(c, "run-1", "/workspace/one")["action"], "BLOCKED")
         self.assertEqual(resume(c, "run-1", "/workspace/one",
-                                 checkpoint_reconciled=True)["action"], "ASK")
+                                 checkpoint_reconciled=True, native_auto_available=True)["action"], "ASK")
         self.assertEqual(resume(c, "run-1", "/workspace/one",
                                  checkpoint_reconciled=True,
                                  user_provenance_verified=True)["action"], "REUSE")
         self.assertEqual(resume(None, "run-1", "/workspace/one",
-                                 checkpoint_reconciled=True)["action"], "ASK")
+                                 checkpoint_reconciled=True, native_auto_available=True)["action"], "ASK")
 
     def test_explicit_mode_revision_does_not_mutate_prior_record(self):
         before = self.choice()["choice"]
@@ -162,7 +263,7 @@ class ModelChoiceTests(unittest.TestCase):
                                  handoff_verified=True)["action"], "BLOCKED")
         self.assertEqual(resume(stopped["choice"], "run-1", "/workspace/one",
                                  checkpoint_reconciled=True,
-                                 user_provenance_verified=True)["action"], "ASK")
+                                 user_provenance_verified=True, native_auto_available=True)["action"], "BLOCKED")
 
     def test_malformed_or_extra_fields_rejected(self):
         c = self.choice()["choice"]
@@ -278,11 +379,11 @@ class SessionChoiceTests(unittest.TestCase):
     def test_current_binding_required_on_handoff_and_resume(self):
         context = self.context(self.set())
         current = self.root(context)["choice"]
-        self.assertEqual(inherit(current, "run-1", self.workspace, handoff_verified=True)["action"], "ASK")
+        self.assertEqual(inherit(current, "run-1", self.workspace, handoff_verified=True, native_auto_available=True)["action"], "ASK")
         self.assertEqual(inherit(current, "run-1", self.workspace, handoff_verified=True,
                                  session_context=context)["action"], "REUSE")
         self.assertEqual(resume(current, "run-1", self.workspace, checkpoint_reconciled=True,
-                                user_provenance_verified=True)["action"], "ASK")
+                                user_provenance_verified=True, native_auto_available=True)["action"], "ASK")
         self.assertEqual(resume(current, "run-1", self.workspace, checkpoint_reconciled=True,
                                 user_provenance_verified=True, session_context=context)["action"], "REUSE")
         self.assertEqual(resume(current, "run-1", self.workspace, session_context=context)["action"], "BLOCKED")
@@ -306,6 +407,13 @@ class SessionChoiceTests(unittest.TestCase):
         self.assertIsNone(tombstone["mode"])
         for old in (first, second, rebound["choice"]):
             self.assertFalse(session_choice_current(old, revoked))
+        for capability, action in ((False, "FALLBACK"), (None, "FALLBACK"), (True, "ASK")):
+            result = refresh_session_choice(first, "run-1", self.workspace,
+                                            session_context=revoked, handoff_verified=True,
+                                            native_auto_available=capability)
+            self.assertEqual(result["action"], action)
+            self.assertIsNone(result["choice"])
+            self.assertFalse(result["native_auto_request"])
         self.assertTrue(session_choice_current(independent, revoked))
         self.assertEqual(self.root(revoked, "run-4")["action"], "ASK")
         self.assertEqual(self.set(revoked)["revision"], 4)
@@ -317,7 +425,7 @@ class SessionChoiceTests(unittest.TestCase):
             ctx, self.workspace, decision_evidence_ref="human:revoke",
             user_choice_verified=True))
         self.assertEqual(inherit(current, "run-1", self.workspace, handoff_verified=True,
-                                 session_context=revoked)["action"], "ASK")
+                                 session_context=revoked, native_auto_available=True)["action"], "ASK")
         changed = change(current, "run-1", self.workspace, mode="preserve",
                          decision_evidence_ref="human:override", user_choice_verified=True,
                          handoff_verified=True, session_context=revoked)
@@ -328,6 +436,22 @@ class SessionChoiceTests(unittest.TestCase):
                                  handoff_verified=True, session_context=revoked)["action"], "REUSE")
         self.assertEqual(self.root(revoked, "run-2")["action"], "ASK")
 
+    def test_revoked_choice_cannot_route_even_if_no_override_path_continues(self):
+        ctx = self.context(self.set())
+        current = self.root(ctx)["choice"]
+        revoked = self.context(revoke_session_preference(ctx, self.workspace,
+                              decision_evidence_ref="human:revoke", user_choice_verified=True))
+        for result in (inherit(current, "run-1", self.workspace, handoff_verified=True,
+                               session_context=revoked, native_auto_available=False),
+                       resume(current, "run-1", self.workspace, checkpoint_reconciled=True,
+                              user_provenance_verified=True, session_context=revoked, native_auto_available=False)):
+            self.assertEqual(result["action"], "FALLBACK")
+            self.assertIsNone(result["choice"])
+            self.assertFalse(result["native_auto_request"])
+        self.assertEqual(inherit(current, "run-1", self.workspace, handoff_verified=True,
+                                 session_context=revoked, native_auto_available=True)["action"], "ASK")
+        self.assertFalse(session_choice_current(current, revoked))
+
     def test_pending_failed_revocation_makes_cached_state_unverified(self):
         ctx = self.context(self.set())
         derived = self.root(ctx)["choice"]
@@ -336,9 +460,9 @@ class SessionChoiceTests(unittest.TestCase):
         pending = {**ctx, "verified": False}
         self.assertEqual(self.root(pending, "run-2")["action"], "ASK")
         self.assertEqual(inherit(derived, "run-1", self.workspace, handoff_verified=True,
-                                 session_context=pending)["action"], "ASK")
+                                 session_context=pending, native_auto_available=True)["action"], "ASK")
         self.assertEqual(resume(derived, "run-1", self.workspace, checkpoint_reconciled=True,
-                                user_provenance_verified=True, session_context=pending)["action"], "ASK")
+                                user_provenance_verified=True, session_context=pending, native_auto_available=True)["action"], "ASK")
         self.assertFalse(session_choice_current(derived, pending))
         with self.assertRaises(ChoiceError):
             revoke_session_preference(pending, self.workspace, decision_evidence_ref="human:retry",

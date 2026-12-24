@@ -73,7 +73,7 @@ class SQLiteCheckpointTests(unittest.TestCase):
         self.assertEqual(persisted, selected)
         self.assertEqual(result["model_selection_reuse"], "requires-verified-provenance")
         self.assertEqual(resume(persisted, "execution-1", workspace, checkpoint_reconciled=True,
-                                user_provenance_verified=True)["action"], "ASK")
+                                user_provenance_verified=True, native_auto_available=True)["action"], "ASK")
         self.assertEqual(resume(persisted, "execution-1", workspace, checkpoint_reconciled=True,
                                 user_provenance_verified=True, session_context=context)["action"], "REUSE")
 
@@ -83,7 +83,25 @@ class SQLiteCheckpointTests(unittest.TestCase):
             result = store.resume("execution-1", self.repo)
         self.assertEqual(result["status"], "inspect-only")
         self.assertEqual(result["model_selection_reuse"],
-                         "ask-before-specialist-execution")
+                         "resolve-applicable-control-no-consent")
+
+    def test_closed_choice_remains_terminal_even_when_checkpoint_is_inspectable(self):
+        from adapters.execution.model_choice import begin, close, resume
+        workspace = str(self.repo.resolve())
+        choice = begin("execution-1", workspace, mode="preserve",
+                       decision_evidence_ref="human:choice", user_choice_verified=True)["choice"]
+        closed = close(choice, "execution-1", workspace, handoff_verified=True)["choice"]
+        with CheckpointStore(self.db) as store:
+            store.save({**self.snapshot, "execution_preference": closed})
+            result = store.resume("execution-1", self.repo)
+            self.assertEqual(result["status"], "inspect-only")
+            self.assertEqual(result["model_selection_reuse"], "closed-execution-no-reuse")
+            self.assertEqual(result["snapshot"]["execution_preference"], closed)
+            for capability in (False, None, True):
+                resolved = resume(closed, "execution-1", workspace, checkpoint_reconciled=True,
+                                  user_provenance_verified=True, native_auto_available=capability)
+                self.assertEqual(resolved["action"], "BLOCKED")
+                self.assertEqual(resolved["reason"], "closed_selection")
 
     def test_execution_preference_roundtrip_is_not_user_attestation(self):
         from adapters.execution.model_choice import begin, resume
@@ -100,7 +118,7 @@ class SQLiteCheckpointTests(unittest.TestCase):
             self.assertEqual(result["snapshot"]["execution_preference"], selected)
             self.assertEqual(resume(selected, "execution-1",
                                     str(self.repo.resolve()),
-                                    checkpoint_reconciled=True)["action"], "ASK")
+                                    checkpoint_reconciled=True, native_auto_available=True)["action"], "ASK")
             self.assertEqual(store.save(snapshot, expected_generation=1), 2)
 
     def test_checkpoint_accepts_optional_host_application_and_normalizes(self):

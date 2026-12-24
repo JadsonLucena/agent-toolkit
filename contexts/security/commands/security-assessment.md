@@ -11,7 +11,7 @@ Provide a scoped read-only security assessment, threat model or vulnerability in
 
 ## Invocation
 
-Resolve the [model preference](../../../contracts/execution-preference.md) at a new root invocation, reusing a verified chat-session choice when applicable; a verified child handoff inherits it without re-prompting while valid. This preference does not authorize operations.
+Apply the [model preference](../../../contracts/execution-preference.md) at the root: ask only when a verified applicable native control lacks valid choice, offering session scope only when supported. When no applicable control is verified, keep settings without invented consent. Reuse a verified chat-session choice when applicable; a verified child handoff inherits valid choice or no-override path without re-prompting while valid. This preference does not authorize operations.
 
 Resolve target, scope, available evidence and authorized read access; unknowns remain explicit. With no arguments, use the unambiguous active authorized repository or proposal, declare a proportional assessment scope and begin safe reconnaissance; ask one focused question only for material ambiguity or missing authority.
 

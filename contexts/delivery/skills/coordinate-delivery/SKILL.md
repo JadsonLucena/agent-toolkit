@@ -33,7 +33,7 @@ Before any potentially sensitive read, including initial reconnaissance, apply t
 
 ## Working State
 
-Obtain or inherit the [execution-scoped model-selection choice](../../../../contracts/execution-preference.md) at each logical root, reusing verified session preference when applicable; pass its identity, workspace, mode, provenance and revision through every specialist handoff, retry and continuation without re-prompting while the choice remains valid. If unselected or no longer valid, reconcile through the canonical contract before specialist execution. Keep the preference separate from approved Design Plan content and mutation authority. If native automatic routing is unavailable, preserve model/effort settings and disclose fallback once.
+Resolve or inherit the [execution-scoped model-selection choice](../../../../contracts/execution-preference.md) according to applicable native controls. Carry execution identity and a valid bounded choice when present, or the no-override path, through handoff and resume; no re-prompt while valid. Reconcile current authority, effects, choice and capability before routing; missing/stale consent cannot authorize a request. Keep preference separate from the approved Design Plan and mutation authority; disclose fallback once.
 
 Preserve a small slice-scoped context selection: source and baseline references, accepted Change Boundary, applicable scenarios and critical guarantees, needed design/code/test references, checked revision/freshness, missing sources and the current owner. Keep references separate from verified retrieved content.
 
