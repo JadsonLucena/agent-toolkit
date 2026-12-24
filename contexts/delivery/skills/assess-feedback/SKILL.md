@@ -9,6 +9,8 @@ description: "Assess agent or workflow observations and product outcomes outside
 
 Turn material observations into an evidence-based decision or an explicit unresolved question. This optional Skill works after any relevant activity, including a delivery or operational outcome handoff; it does not execute a corrective change.
 
+Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/delivery.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
+
 ## Uses
 
 * Rule: `contexts/delivery/rules/delivery.md`

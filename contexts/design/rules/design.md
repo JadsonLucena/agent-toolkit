@@ -102,4 +102,6 @@ Apply design reasoning proportionally, drawing where relevant on architecture de
 
 ## Cross-cutting security
 
+Before any potentially sensitive read (including initial reconnaissance and direct Skill entry), apply the [canonical safe evidence inspection reference](../../security/skills/investigate-vulnerability/references/safe-evidence-inspection.md) independently of material security impact. This is a read-safety precondition, not a requirement for a Security specialist or artifact.
+
 Screen the affected decisions, including direct entry; when material, load and apply the [canonical Security Rule](../../security/rules/security.md). Relate threats, trust boundaries, candidate controls, trade-offs, residual risks and intended verification to the affected technical decision. Design retains control selection, Design Evidence and approval boundaries.

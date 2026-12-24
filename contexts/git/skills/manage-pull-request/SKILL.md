@@ -21,6 +21,8 @@ This skill supports three modes:
 - PR creation itself requires its own authorization, verified remote head/base **after any permitted initial publication**, and Code Review/check evidence required by the Git Rule. Merge, release and deployment remain separate operations.
 - Before a `create` decision, **retrieve and apply** the relevant sections of `contexts/git/rules/pull-request.md` and `contexts/git/rules/git.md` if they are not already present and verified. Listing a Rule in `## Uses` is not evidence that the host loaded it. Lack of access blocks only the affected creation decision.
 
+Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/git.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
+
 ## Uses
 
 * Rule: `contexts/git/rules/git.md`
@@ -31,6 +33,7 @@ This skill supports three modes:
 * Optional contract: `contracts/test-basis.md`
 * Optional input contract: `contracts/review-evidence.md`
 * Optional contract: `contracts/test-evidence.md`
+* Optional security evidence: `contracts/security-evidence.md` when materially applicable.
 
 ## Working State
 
@@ -162,6 +165,8 @@ At BuildBoundaries, identify material interactions and expected verification wit
 Apply the PR Rule's Work-item traceability section at PrePublishPlanGate and FinalPlanGate, before any triggering push or create. A pending association is not permission to trigger a tracker mutation; consume the Backlog Publication preflight decision when needed, and verify actual effects in the association handoff.
 
 When this workflow requests or consumes applicable Review evidence, reconcile the acceptance synchronization handoff under the Backlog Publication Rule immediately after Review returns, including a blocked prepare/create result. Route it to the existing Backlog Publication owner or report the pending effect; avoid duplicate synchronization when the caller already reconciled it. This applies to direct PR preparation/creation without Delivery, and does not grant tracker authority, require a remote PR identity, or change the existing technical quality gate. At AcceptanceHandoff, reconcile only applicable current individual assessments; if Review was unavailable, record the missing evidence and pending or non-applicable synchronization without inventing results. Every handoff outcome returns to ReviewResult; it is not a tracker-success decision. ReviewResult evaluates the existing exact-target evidence, not the publication result: a known FAIL or unresolved INCOMPLETE remains blocked for creation and is not retried merely to seek PASS.
+
+Before inspection or inclusion of diffs, history, descriptions and supporting artifacts, apply Git/Security rules for safe evidence inspection and disclosure. If relevant Security Evidence exists, preserve current source-bound obligations and limitations in the appropriate handoff without publishing the report or raw sensitive content. No new publication authority or gate.
 
 ## Description template selection
 

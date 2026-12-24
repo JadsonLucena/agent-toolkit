@@ -76,7 +76,7 @@ Evaluate applicable concerns, with evidence and reachable consequences:
 * When relational schema or derived read-model changes are material, inspect reachable integrity/decomposition defects, source-of-truth and freshness assumptions, projection maintenance, concurrency, migration and measured query claims. Do not enforce a preferred normal form, prohibit legitimate historical snapshots or treat a JOIN as a performance defect without evidence.
 * **Quality attributes:** performance, availability, scalability, observability, accessibility, and measurable nonfunctional requirements when material.
 * **Architecture and maintainability:** actual dependency constraints, modularity, coupling, cohesion, complexity, duplication, testability and declared repository conventions. Do not impose SOLID, DDD, CQRS, Hexagonal Architecture, DRY, Object Calisthenics or other patterns by default; see Project Conventions below.
-* **Test adequacy:** verify what regressions existing assertions would catch; identify missing, stale, skipped, flaky, or ineffective tests. Use coverage, CRAP, mutation testing, and complexity as contextual signals, not universal merge blockers. In native and specialist review, apply relevant test-quality standards as evaluation criteria, without invoking test-generation workflows or granting authorization to edit tests. Review alone owns finding calibration and the verdict.
+* **Test adequacy:** verify what regressions existing assertions would catch; identify missing, stale, skipped, flaky, or ineffective tests. Use coverage, CRAP, mutation testing, and complexity as contextual signals, not universal merge blockers. In native and specialist review, apply relevant test-quality standards as evaluation criteria, without invoking test-generation workflows or granting authorization to edit tests. Review alone owns finding calibration for its own findings and the verdict.
 * **Delivery safety:** reviewability, impact radius, rollout, feature flags, compatibility windows, deployment dependencies, and recovery when applicable.
 
 ## Structural Refactoring Assessment
@@ -195,23 +195,8 @@ gate profiles, and retain the existing independence and signature boundaries.
 
 ### Finding Impact and Priority Calibration
 
-| Severity | Reachable consequence |
-| --- | --- |
-| `critical` | Financial or data loss at scale; broadly exploitable security/privacy compromise without rare preconditions; or widespread, sustained unavailability of an essential service with demonstrated severe impact |
-| `high` | Financial/data loss, unauthorized action or critical invariant violation under realistic conditions; or significant critical-workflow outage, cascading overload or impaired recovery with material impact |
-| `medium` | Manually recoverable inconsistency, bounded service degradation/backlog, fresh-environment operational failure or violated specification without direct critical loss |
-| `low` | Minor, bounded observability, operational diagnosability, documentation or maintainability issue without critical behavior loss |
+Use the [shared impact calibration](../../security/skills/investigate-vulnerability/references/impact-calibration.md) for severity, likelihood, confidence, exposure and availability consequences. Review retains the classification and blocking authority in this Rule.
 
-`likelihood=high` means a routinely reachable trigger; `medium` means
-credible but conditional; `low` means exceptional yet realistic. Separately,
-`confidence=high|medium|low` records how strongly inspected evidence supports
-the claim. Set `priority` from severity **and** likelihood **and** exposure
-(blast radius, affected users/data, exploitability); explain exceptions.
-Availability and recovery consequences require the same source-grounded impact,
-likelihood and exposure analysis as integrity findings. Consider duration, user/
-workflow criticality, blast radius, existing isolation and recovery controls;
-never invent SLO breaches or outage measurements. An absent circuit breaker,
-retry, fallback or SLO is not by itself a finding.
 Do not automatically block based on a checklist match, severity label alone
 or a numerical matrix.
 
@@ -245,5 +230,7 @@ Drawing on Fagan's software inspections, Hoare logic and Design by Contract, ISO
 For planned implementation, retrieve the approved plan identity/version/digest, relevant decisions, constraints, intentions and verification obligations as additional source-linked evidence. Compare actual scope and behavior against the approved baseline; challenge the plan itself where evidence disproves its safety or correctness. Requirements remains authoritative for business semantics. Unknown plan provenance or material drift in agent work is not silently accepted. Use the existing risk-selected specialist procedure and single Lead verdict; read-only retrospective review may inspect independent work without inventing plan approval. Report observed and missing conformance evidence, not a second verdict.
 
 ## Cross-cutting security
+
+Before any potentially sensitive read (including initial reconnaissance and direct Skill entry), apply the [canonical safe evidence inspection reference](../../security/skills/investigate-vulnerability/references/safe-evidence-inspection.md) independently of material security impact. This is a read-safety precondition, not a requirement for a Security specialist or artifact.
 
 Screen the affected decisions, including direct entry; when material, load and apply the [canonical Security Rule](../../security/rules/security.md). Use shared investigation knowledge through the existing Review workflow, Security Reviewer and required verifier; never substitute Security Engineer assessment for Review, introduce another verdict, or bypass frozen scope, R0–R3 activation or profile-specific independence.

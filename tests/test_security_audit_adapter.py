@@ -31,6 +31,22 @@ class SecurityAuditAdapterTests(unittest.TestCase):
                 content_hash(root),
             )
 
+    def test_history_and_availability_topics_select_only_pinned_references(self):
+        result = adapter(topics=["secrets-delivery", "resource-exhaustion"])
+        self.assertEqual("available", result["status"], result)
+        self.assertEqual("guidance", result["mode"])
+        self.assertEqual(
+            {"ATTACK-CLASSES.md", "SUPPLY-CHAIN-AND-RELEASE.md",
+             "CLOUD-AND-DEPLOYMENT.md", "RESOURCE-EXHAUSTION-AND-AVAILABILITY.md"},
+            {item["path"] for item in result["selected_references"]},
+        )
+        self.assertTrue(all("explicit security topic" in item["reason"]
+                            for item in result["selected_references"]))
+        self.assertFalse(result["review_performed"])
+        self.assertIsNone(result["review_verdict"])
+        self.assertNotIn("ATTACK-CLASSES.md", {item["path"] for item in
+                         adapter(changed_files=["src/auth/session.py"])["selected_references"]})
+
     def test_empty_context_does_not_force_all_references(self):
         result = adapter(changed_files=[])
         self.assertEqual("available", result["status"])

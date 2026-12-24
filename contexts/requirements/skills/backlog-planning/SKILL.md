@@ -9,6 +9,8 @@ description: "Build or refine traceable backlog items from supported requirement
 
 Use to transform sufficiently defined requirements and other supported work sources into a structured, traceable backlog with decomposition and slicing proportional to the context, without silently changing source semantics.
 
+Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/requirements.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
+
 ## Uses
 
 * Rule: `contexts/requirements/rules/tailoring.md`
@@ -16,6 +18,7 @@ Use to transform sufficiently defined requirements and other supported work sour
 * Rule: `contexts/requirements/rules/backlog.md`
 * Contract: `contracts/requirements.md`
 * Contract: `contracts/work-item.md`
+* Optional security evidence: `contracts/security-evidence.md` when materially applicable.
 
 ## Modes
 
@@ -72,6 +75,8 @@ At InspectSources, apply the Requirements Rule's Work Items and Knowledge Recove
 Apply `contexts/requirements/rules/backlog.md` throughout. During ShapeSlices and scoped refinement of late discoveries, apply Operational work and lifecycle closure and include the resulting items and links before sibling coherence, dependency analysis and prioritization. Apply Sibling Coherence and Coordination at CheckSiblingCoherence, Dependencies and Ordering at AnalyzeDependencies and PrioritizeAndOrder, and Prioritization at PrioritizeAndOrder. Requirement semantics remain owned by `contexts/requirements/rules/requirements.md`.
 
 Apply the Backlog Rule's Artifact associations section at Trace and EvaluateReadiness, including the bidirectional reconciliation of material sources and consumers before Ready. Route correctable omissions to RevisePlan and unresolved material meaning/evidence to the existing clarification or blocked outcomes. At EvaluateReadiness apply Planning Closure for the scope of the readiness claim. When assessing the aggregate backlog, reconcile source dispositions, sibling coherence, dependencies, critical guarantees and coverage across relevant items or batches, including reused results; do not infer aggregate readiness from individually sufficient items. Reuse still-valid verification and route correctable aggregate gaps for scoped revision. Return independently sufficient results and disclose unresolved aggregate gaps without claiming whole-backlog readiness. At EvaluateReadiness apply Acceptance checklist planning, including existing checklist recovery; return applicable checklist identities, required verification scope and pending differences under the Work Item Contract, without treating a missing checklist as missing accepted meaning.
+
+When material, consult applicable Security Evidence and accepted security requirements during decomposition/refinement. Preserve source association to the supported protection condition, threat/control verification, dependencies and external prerequisites/closure within the Work Item Contract and current planning horizon. Future work may retain critical guarantees without premature implementation detail; proposed remediations do not expand accepted scope.
 
 ## Output
 

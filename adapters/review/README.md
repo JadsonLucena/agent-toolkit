@@ -42,9 +42,11 @@ The logical `/review/code-review` Command is **canonical Markdown**, not a guara
 
 | Input | Preparation before review | Native reviewer |
 | --- | --- | --- |
-| Default, OCR >= 1.9.0 | `ocr --version`, `ocr delegate preview`, `ocr delegate rule` | Full review of all Git changed files, with OCR hints |
+| Default, OCR >= 1.9.0 and safe result boundary verified | `ocr --version`, `ocr delegate preview`, `ocr delegate rule` | Full review of all Git changed files, with OCR hints |
 | Default, OCR missing/old/failing | Git inventory, OCR diagnostic | Full native-only review |
-| `--no-ocr`, regardless of installation | **Neutral Git scope only; no OCR import or process** | Full native-only review |
+| `--no-ocr`, regardless of installation (including unverified OCR safety) | **Neutral Git scope only; no OCR import or process** | Native-only review within safely inspectable scope |
+
+Before OCR delegation or native diff/context preparation, apply the canonical [Security Rule](../../contexts/security/rules/security.md) and its [safe evidence inspection reference](../../contexts/security/skills/investigate-vulnerability/references/safe-evidence-inspection.md). OCR rule resolution can return rule text; successful version/structure validation is not sanitization. Use OCR only when its inputs, outputs (including errors) and forwarded context can be inspected without exposing sensitive values to the model. Otherwise invoke `--no-ocr` and use authorized safe native metadata/sanitized evidence. If even native reading is unsafe, withhold that read and report the material gap under Review evidence rules; do not claim coverage or PASS from an unread required surface. This is a caller obligation, not a claim that the optional runner automatically enforces redaction.
 
 The bridge uses OCR's **delegation** capabilities (file selection and rule resolution), **not a separate OCR LLM Code Review**. A host reviewer remains responsible for the entire native analysis, even of OCR-excluded test files, and supplies the final `PASS`, `FAIL`, or `INCOMPLETE`. An executable returning OCR hints cannot count as reviewed evidence.
 

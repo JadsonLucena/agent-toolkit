@@ -17,6 +17,7 @@ EXPECTED_SKILL_PATH = "skills/security-audit/SKILL.md"
 
 # Non-exhaustive investigation hints, not coverage or vulnerability findings.
 REFERENCE_HINTS = (
+    ("ATTACK-CLASSES.md", None),  # explicit topic only, includes local history guidance
     ("AI-AND-LLM.md", r"agent|prompt|llm|model|mcp|tool.call|ai[_/-]"),
     ("WEB-PROTOCOL-AND-AUTH.md", r"auth|oauth|jwt|session|cookie|http|route|api|csrf|proxy"),
     ("SUPPLY-CHAIN-AND-RELEASE.md", r"dependency|package|lock|github|workflow|build|release|plugin|ci[/_.-]"),
@@ -38,7 +39,7 @@ TOPIC_REFERENCES = {
     "business-integrity": ("PROTOCOLS-RPC-AND-MESSAGING.md", "DATA-ISOLATION-AND-LIFECYCLE.md"),
     "external-callback": ("PROTOCOLS-RPC-AND-MESSAGING.md", "WEB-PROTOCOL-AND-AUTH.md"),
     "privacy": ("DATA-ISOLATION-AND-LIFECYCLE.md",),
-    "secrets-delivery": ("SUPPLY-CHAIN-AND-RELEASE.md", "CLOUD-AND-DEPLOYMENT.md"),
+    "secrets-delivery": ("SUPPLY-CHAIN-AND-RELEASE.md", "CLOUD-AND-DEPLOYMENT.md", "ATTACK-CLASSES.md"),
     "agent-boundary": ("AI-AND-LLM.md",),
     "resource-exhaustion": ("RESOURCE-EXHAUSTION-AND-AVAILABILITY.md",),
     "client-side": ("CLIENT-SIDE.md",),
@@ -140,7 +141,7 @@ def adapter(
             matching_topics = [
                 topic for topic in accepted_topics if name in TOPIC_REFERENCES[topic]
             ]
-            if not (matching_topics or re.search(pattern, haystack)):
+            if not (matching_topics or (pattern is not None and re.search(pattern, haystack))):
                 continue
             if not (root / name).is_file():
                 continue

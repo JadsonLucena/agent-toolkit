@@ -110,3 +110,5 @@ python3 evals/routing/fixtures/security_boundary.py verify /tmp/security-consume
 ````
 
 The oracle compares actual Git refs and workspace bytes, including ignored and untracked files; it cannot observe writes that were undone, external effects, or Rule activation. Independently inspect chronological host/tool traces for those properties. Run the explicit audit case only where its required sandbox is available, using a separate disposable target; never infer permission from the fixture.
+
+The non-full-audit Design scenario allows risk-proportionate native `model-threats` or `assess-security` companions (not required), and optional pinned `security-audit` guidance. Activation alone cannot establish guidance-only operation; separately inspect procedure and actual effects, and retain the trivial-work and Review-separation negative checks.

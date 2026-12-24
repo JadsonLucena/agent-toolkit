@@ -9,6 +9,8 @@ description: "Recommend a semantic-version increment from verified compatibility
 
 Use to determine a semantic-version increment from verified compatibility impact and repository release policy without inventing release intent.
 
+Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/git.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
+
 ## Uses
 
 * Rule: `contexts/git/rules/git.md`

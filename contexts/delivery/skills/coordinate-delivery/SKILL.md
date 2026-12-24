@@ -14,6 +14,8 @@ Carry a change toward the explicitly authorized target stage, selecting only the
 - An end-to-end target is not blanket mutation authority. Scoped implementation may permit verified local commits; **an explicit PR-creation request permits only the necessary first non-force publication of its exact unpublished topic branch** under Git's policy. A target stage or implementation alone does not authorize push. Existing remote updates, merge, release and deployment remain separate decisions.
 - Before delegating a material action, retrieve the **next owner's applicable canonical Rule and procedure** if they are not already verified in the active context. Do not substitute a coordinator's summary or the model's prior knowledge for an unread gate. Load only what the next decision needs.
 
+Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/delivery.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
+
 ## Uses
 
 * Rule: `contexts/delivery/rules/delivery.md`
@@ -27,6 +29,7 @@ Carry a change toward the explicitly authorized target stage, selecting only the
 * Input/output contract: `contracts/review-evidence.md` when available
 * Optional input diagnosis: `contracts/debugging-evidence.md`
 * Optional output contract: `contracts/outcome-evidence.md`
+* Optional security evidence: `contracts/security-evidence.md` when materially applicable.
 
 ## Working State
 
@@ -113,6 +116,8 @@ Apply the Design Plan Contract's discovery order and approval-binding requiremen
 When reviewing, testing or preparing planned work for publication, pass the exact approved plan reference plus only relevant decisions, critical guarantees, intention/PR and verification-obligation references. Retrieve full sections on demand. Reconcile the Definition of Done against actual test, review, commit and PR evidence, distinguishing technical completion from business acceptance; retain deferred obligations and unknowns.
 
 On every applicable Review return, before continuing or returning the blocked technical result, apply the Delivery Rule's Acceptance evidence coordination section. Route the scoped handoff to Backlog Publication for its preview and separately authorized effects, or retain/report pending synchronization. Reuse verified equivalent effects; do not defer this handoff until merge or require a PR first. Keep the existing Review/Git gates and the technical result unchanged.
+
+For material security decisions, consume applicable Security Evidence with source identity, access bounds, authority and changed assumptions reconciled. Preserve accepted protections, references, design decisions, verification needs and external prerequisites across handoffs and resumption under owning artifacts. Route unresolved material conditions without blocking unrelated work; do not call Security for trivial work or replace Review. Stop at the existing requested milestone.
 
 ## Slice-Scoped Context Handoffs
 

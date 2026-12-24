@@ -9,6 +9,8 @@ description: "Execute RED/GREEN/REFACTOR for authorized testable code changes; p
 
 Guide implementation through one small executable behavior at a time with verifiable RED, GREEN and REFACTOR evidence when selected by the owning Implementation workflow. Selection and exceptions are decided by `implement-slice` under the Implementation rule, not by this inner loop.
 
+Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/implementation.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
+
 ## Uses
 
 * Rule: `contexts/implementation/rules/implementation.md`
@@ -16,6 +18,7 @@ Guide implementation through one small executable behavior at a time with verifi
 * Optional output contract: `contracts/test-evidence.md`
 * Optional input contract: `contracts/design-evidence.md`
 * Optional diagnosis: `contracts/debugging-evidence.md`
+* Optional security evidence: `contracts/security-evidence.md` when materially applicable.
 
 ## Working State
 
@@ -57,6 +60,8 @@ flowchart TD
 The workflow implements `contexts/implementation/rules/implementation.md` sections **Test-Driven Execution** and **Verification and Feedback**; the rule owns TDD phase invariants. A RED/GREEN/REFACTOR cycle is not automatically a commit boundary: multiple cycles may be needed for one coherent intention **only when they cannot yield separately valid, verifiable/revertible outcomes under Git's separation test**. A task/card is never the default commit boundary; an external `commit per task` cadence is subordinate to `contexts/git/rules/semantic-commit.md`. If a newly discovered behavior is independently reversible, finish and verify the current intention and return to `implement-slice` for its Git handoff before beginning that behavior. Dependencies between valid changes determine ordering, not forced grouping. TDD does not create commits. Apply `contexts/testing/rules/testing.md` as the **canonical test-quality reference** in RED, including relevant observable assertions, test isolation, determinism, scenario traceability and test-level selection, without copying its procedure here.
 
 For unexpected, nontrivial RED/GREEN failures whose causal uncertainty affects the next action, apply the parent `implement-slice` Failure diagnosis boundary. Reuse a current diagnosis or request a bounded authorized investigation; a valid expected RED or evidenced local test setup issue does not require specialist delegation. Do not advance GREEN on an unrelated failing test or derive acceptance from diagnosis.
+
+Where a protected property is material, use accepted requirements/design and applicable Security Evidence to select positive and adversarial negative scenarios for RED/GREEN (including alternate entry, replay, concurrency or failure when relevant). Preserve enforcement points/invariants in REFACTOR. Never use raw secret or customer data, or treat a proposed check as executed.
 
 ## REFACTOR Decision
 

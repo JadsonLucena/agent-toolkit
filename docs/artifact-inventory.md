@@ -26,11 +26,11 @@ This is the exhaustive declared inventory of canonical Rules, Skills, Commands, 
 | Requirements | `agents/backlog-planner.md` | Agent | Own backlog decomposition, traceability, dependencies, tracker alignment, and readiness boundaries |
 | Security | `rules/security.md` | Rule | Shared secure-development properties, applicability, authority and evidence invariants |
 | Security | `agents/security-engineer.md` | Agent | Bounded read-only cross-context security assessment and handoff |
-| Security | `commands/security-assessment.md` | Command | Explicit read-only security assessment, modeling or investigation |
-| Security | `skills/assess-security/SKILL.md` | Skill | Risk-proportional source-bound security assessment |
+| Security | `commands/security-assessment.md` | Command | Scoped passive security assessment, modeling or investigation; safe advisory output |
+| Security | `skills/assess-security/SKILL.md` | Skill | Risk-proportional surface inventory, source investigation, coverage reconciliation and advisory assessment |
 | Security | `skills/model-threats/SKILL.md` | Skill | Threat-to-control and intended verification analysis |
 | Security | `skills/investigate-vulnerability/SKILL.md` | Skill | Source-grounded adversarial investigation and counterevidence |
-| Cross-context | `contracts/security-evidence.md` | Contract | Optional advisory security evidence and handoff semantics |
+| Cross-context | `contracts/security-evidence.md` | Contract | Optional advisory security evidence, observation/impact and overall coverage status, safe output and handoff semantics |
 | Design | `rules/design.md` | Rule | Technical decision, risk, traceability, compatibility and reversible slice invariants |
 | Design | `skills/design-solution/SKILL.md` | Skill | Synthesize and evaluate Solution Design for the next bounded slice |
 | Design | `commands/design.md` | Command | Start scoped technical design without implementation authority |
@@ -105,4 +105,3 @@ This is the exhaustive declared inventory of canonical Rules, Skills, Commands, 
 | Cross-context | `contracts/backlog-publication.md` | Contract | Vendor-neutral publication preview, batch authorization, checklist synchronization and observed external tracker effect semantics |
 | Cross-context | `contracts/test-basis.md` | Contract | Optional portable Scenario Set and behavioral evidence handoff for Testing |
 | Cross-context | `contracts/test-evidence.md` | Contract | Scenario-to-automation coverage and verification evidence |
-

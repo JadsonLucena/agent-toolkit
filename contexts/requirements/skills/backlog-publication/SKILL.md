@@ -9,6 +9,8 @@ description: "Prepare and safely publish a ready backlog or scoped work-item art
 
 Use after backlog planning is ready, or for a scoped artifact-association-only handoff to identified existing work items, an association-only PR handoff with verified PR identity and supported existing work-item references (or a proposed conditional association before PR creation), or a scoped acceptance-checklist handoff under the Backlog Publication Contract. Prepare a concise publication review and, only after explicit batch approval, apply the approved operations to an external planning system. An association-only or checklist-only handoff does not require rebuilding the backlog.
 
+Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/requirements.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
+
 ## Uses
 
 * Rule: `contexts/requirements/rules/requirements.md`
@@ -17,6 +19,7 @@ Use after backlog planning is ready, or for a scoped artifact-association-only h
 * Contract: `contracts/requirements.md`
 * Contract: `contracts/work-item.md`
 * Contract: `contracts/backlog-publication.md`
+* Optional security evidence: `contracts/security-evidence.md` when materially applicable.
 
 ## State Model
 
@@ -81,6 +84,8 @@ For priority, dependency and PR associations, apply the Publication Rule's Prior
 For planned operational and lifecycle closure items, including scoped late discoveries, apply the Publication Rule's Operational and lifecycle work-item publication section in the existing preview, approval, batch and effect states. Return verified item identities, associations and unresolved effects to the caller; do not execute the underlying operation.
 
 For acceptance-checklist creation or synchronization, apply the Publication Rule's Acceptance checklist publication and synchronization section through the same preview, approval, batch revalidation and effect states, including checklist-only handoffs for existing items. Return verified entry-level effects or explicit pending/conflict/unknown states to the caller; do not infer that a Review verdict, evidence handoff or an earlier batch authorizes a write. No PR identity is required for a pre-PR review or operational-only verification handoff.
+
+When selected source associations include Security Evidence, apply the Security Rule’s safe output boundary in the existing preview and batch authorization. Preserve the approved work-item-to-source relationship, use an authorized access-appropriate reference or separately approved sanitized attachment, and never automatically attach a sensitive assessment to a tracker. Reconcile actual effects under Publication policy.
 
 ## Output
 

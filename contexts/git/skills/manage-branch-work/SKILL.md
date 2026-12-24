@@ -9,6 +9,8 @@ description: "Choose and verify branch, synchronization, integration, or worktre
 
 Use for authorized branch, synchronization, integration, or worktree operations when repository policy and verified branch intent determine the safe procedure.
 
+Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/git.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
+
 ## Uses
 
 * Rule: `contexts/git/rules/git.md`

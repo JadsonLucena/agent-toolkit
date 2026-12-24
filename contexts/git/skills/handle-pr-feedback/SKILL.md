@@ -9,6 +9,8 @@ description: "Triage hosted PR comments, review threads and CI failures on reque
 
 Inspect a bounded snapshot of an existing PR. Default to read-only analysis even on direct entry. Retrieve and apply the Git and PR Rules before any effect. Missing authority or evidence leaves that operation pending.
 
+Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/git.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
+
 ## Uses
 
 * Rule: `contexts/git/rules/git.md`

@@ -9,6 +9,8 @@ description: "Create atomic Git commits for authorized completed intentions; ver
 
 Use for each completed intention during authorized implementation, or to partition an explicitly requested change set into the smallest coherent sequence of atomic commits. The Git-owned separation test, not task or TDD cadence, defines the commit unit.
 
+Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/git.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
+
 ## Uses
 
 * Rule: `contexts/git/rules/git.md`
