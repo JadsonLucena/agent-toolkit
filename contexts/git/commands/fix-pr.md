@@ -15,8 +15,8 @@ Apply the [model preference](../../../contracts/execution-preference.md) at the 
 
 `/fix-pr #123` selects read-only analysis. A narrower question limits the inspection. Additional instructions select only the requested operations under the Existing PR feedback rule.
 
-* “Fix confirmed findings” permits scoped local corrections under the current approved Design Plan and normal Implementation and Git commit rules. If the plan is absent or stale, reconcile and present the bounded correction plan for approval before edits.
-* “Publish those fixes to this PR and resolve the corresponding threads” additionally requests an update to that verified source branch and resolution of those eligible threads. Apply the existing publication checks and Review. Clarify ambiguous targets or effects before acting.
+* “Fix confirmed findings” permits scoped local corrections under the current approved Design Plan and normal Implementation and Git commit rules, without pushing, replying, or resolving threads unless publication or a PR update is also requested. If the plan is absent or stale, reconcile and present the bounded correction plan for approval before edits.
+* A request to fix review findings and publish or update the existing PR (for example, “Fix confirmed findings and publish the improvements to this PR” or “Fix the review findings and update this PR”) includes the guarded update to that verified source branch, a public reply on each handled review thread (stating what changed, the published head SHA and evidence, or the evidence-backed reason for `invalid`, `obsolete`, or `out-of-scope`), and resolution of each handled thread after the reply is published. Apply the existing publication checks and Review. Clarify ambiguous targets or effects before acting.
 
 ## Uses
 
@@ -31,8 +31,8 @@ PR number in a known repository, URL or unambiguous existing PR from context. Op
 
 ## Output
 
-Report the inspected revision, findings and check causes with evidence, actual local and remote changes, unresolved items and any decision needed.
+Report the inspected revision, findings and check causes with evidence, actual local and remote changes, per-thread reply and resolution states after re-read, threads left open with reasons, unresolved items and any decision needed.
 
 ## Boundary
 
-Analysis grants no writes. Permission to correct does not imply push. Treat a PR branch update, public reply, thread resolution and remote CI rerun as separate permissions. Never resolve by bulk status or infer permission to force-push, create another PR, merge, release, deploy or monitor continuously.
+Analysis grants no writes. Permission to correct locally does not imply push, reply, or thread resolution. An authorized fix-and-publish request for an existing PR includes the guarded source-branch update, public reply on each handled review thread, and resolution of each handled thread after that reply; it does not grant merge, force-push, a new PR, release, deploy, continuous CI monitoring, or a remote CI rerun, each of which still requires its own explicit request. Never resolve by bulk status, never resolve before the remote head contains the verified remedy or the explanatory reply, and leave a thread open when the disposition is inconclusive, the remedy is incomplete, publication failed, the host cannot reply or resolve, or the user explicitly said not to reply or not to resolve.

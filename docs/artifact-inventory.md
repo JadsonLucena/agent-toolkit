@@ -82,14 +82,14 @@ This is the exhaustive declared inventory of canonical Rules, Skills, Commands, 
 | Git | `skills/manage-branch-work/SKILL.md` | Skill | Branch, synchronization, integration, and worktree decision and verification workflow |
 | Git | `skills/resolve-merge-conflicts/SKILL.md` | Skill | Three-way intent reconstruction, reconciliation, authorized patching and integrated-behavior verification |
 | Git | `skills/manage-pull-request/SKILL.md` | Skill | Plan, prepare, and explicitly create coherent pull requests with scoped authorization and verified work-item association handoffs |
-| Git | `skills/handle-pr-feedback/SKILL.md` | Skill | Assess existing PR feedback and checks, coordinate scoped fixes and verify authorized effects |
+| Git | `skills/handle-pr-feedback/SKILL.md` | Skill | Assess existing PR feedback and checks, coordinate scoped fixes, publish verified updates and close handled review threads with reply and resolution |
 | Git | `commands/commit.md` | Command | Start explicitly requested semantic commit creation |
 | Git | `commands/semver.md` | Command | Start semantic-version analysis without release mutation |
 | Git | `commands/plan-prs.md` | Command | Plan coherent PR boundaries without repository mutation |
 | Git | `commands/prepare-pr.md` | Command | Inspect the final change and prepare a truthful PR without remote mutation |
 | Git | `commands/resolve-conflicts.md` | Command | Begin read-only conflict diagnosis or explicitly authorized scoped application |
 | Git | `commands/create-pr.md` | Command | Create an authorized remote PR, including only required first-time non-force publication of its unpublished source branch |
-| Git | `commands/fix-pr.md` | Command | Analyze an existing PR on demand with separate authorization for corrections and remote actions |
+| Git | `commands/fix-pr.md` | Command | Analyze an existing PR read-only by default; fix-and-publish requests include guarded branch updates, per-thread replies and resolution of handled threads |
 | Git | `agents/git-engineer.md` | Agent | Own Git specialization, evidence discipline, operation routing, and boundaries |
 | Cross-context | `contracts/execution-preference.md` | Contract | Execution and optional chat-session model preference, provenance, propagation and host limitations |
 | Cross-context | `contracts/artifact-reference.md` | Contract | Portable identity, revision, authority, scope and representation semantics for project knowledge |
