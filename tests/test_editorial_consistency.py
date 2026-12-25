@@ -33,7 +33,7 @@ class EditorialConsistencyTests(unittest.TestCase):
         self.assertIn("adapters/review/README.md", cli)
 
     def test_detail_constraints_do_not_replay_numbered_workflow(self):
-        el = read("contexts/requirements/skills/elicitation/SKILL.md")
+        el = read("contexts/requirements/skills/requirements-elicitation/SKILL.md")
         section = el.split("### Decision-frontier interview protocol", 1)[1].split(
             "## Output", 1
         )[0]

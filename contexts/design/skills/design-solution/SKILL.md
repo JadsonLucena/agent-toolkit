@@ -11,6 +11,8 @@ Produce enough technical decisions and interface detail to implement the next bo
 
 Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/design.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
 
+At an independent user-initiated root, apply the [model preference contract](../../../../contracts/execution-preference.md); inherit a verified parent choice or no-override path without re-prompting. Skill selection never authorizes operations.
+
 ## Uses
 
 * Rule: `contexts/design/rules/design.md`

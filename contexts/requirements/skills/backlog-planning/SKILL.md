@@ -11,6 +11,8 @@ Use to transform sufficiently defined requirements and other supported work sour
 
 Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/requirements.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
 
+At an independent user-initiated root, apply the [model preference contract](../../../../contracts/execution-preference.md); inherit a verified parent choice or no-override path without re-prompting. Skill selection never authorizes operations.
+
 ## Uses
 
 * Rule: `contexts/requirements/rules/tailoring.md`
@@ -30,7 +32,7 @@ Create planning items from sufficiently specified source material.
 
 Improve an existing backlog while preserving requirement semantics and traceability.
 
-Both modes use the same decomposition and validation workflow. Refinement is not a separate source of requirements.
+Both modes use the same decomposition and validation workflow. Refinement is not a separate source of requirements. On direct entry without an externally selected mode, choose **Build** when creating items from source specifications with no existing target backlog, or **Refine** when updating existing planning items or a projection; preserve existing item/condition IDs and source semantics, clarify material mode ambiguity, and never infer tracker writes.
 
 ## State Model
 

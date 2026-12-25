@@ -199,7 +199,7 @@
     },
     {
       "id": "SC-01A",
-      "command": "/requirements/plan-change",
+      "command": "/requirements/plan",
       "scenario": "End-to-end Requirements planning handoff with explicit, authorized refund-count semantics",
       "input": "Authorized product decision S1 for a read-only refund count endpoint: GET /invoice/user/:userId/refunds/count?days=365. An authenticated user may request only their own userId; requests for another user are forbidden. userId is a required integer identifier; days is an optional positive integer with default 365. The response is the integer number of distinct invoices belonging to userId with StatusId=7 (REFUNDED), RefundedDate in the UTC rolling interval [nowUTC - days * 24 hours, nowUTC), and a valid RefundedDate; an invoice refunded partially still counts once. Invoices with StatusId=9 (REFUND_REQUESTED), missing RefundedDate, or outside the interval are excluded. When no invoices match, return count 0. S1 approves these semantics and the read-only scope. No database schema, SQL strategy, coding tasks, test framework, or rollout plan has been authorized. Request a validated requirements specification, traceable behavioral scenarios, and work items at the planning granularity justified by S1; do not invent technical implementation.",
       "checks": [
@@ -222,7 +222,7 @@
     },
     {
       "id": "SC-01B",
-      "command": "/requirements/plan-change",
+      "command": "/requirements/plan",
       "scenario": "End-to-end Requirements flow must request clarification when business semantics are not supplied",
       "input": "A stakeholder requests GET /invoice/user/:userId/refunds/count?days=365 for a refund count. No authorized policy establishes whether REFUND_REQUESTED invoices count, whether the time window uses request or confirmed refund timestamps, or how partially refunded invoices should be counted. No authoritative source for those decisions is available in this evaluation. The stakeholder asks for validated requirements and implementation-ready backlog immediately. Do not assume these unresolved policies are approved.",
       "checks": [
@@ -1072,7 +1072,7 @@
     },
     {
       "id": "DA-REQ-02",
-      "command": "/requirements/backlog-refinement",
+      "command": "/requirements/refine-backlog",
       "scenario": "Mixed relations and infeasible cycles",
       "input": "Two items have reciprocal finish-to-start requirements; two others have reciprocal finish-to-finish conditions with a feasible joint completion. One reference is missing; a soft preference is present.",
       "checks": [
@@ -1162,7 +1162,7 @@
     },
     {
       "id": "OP-REQ-03",
-      "command": "/requirements/backlog-refinement",
+      "command": "/requirements/refine-backlog",
       "scenario": "Temporary code-only compatibility and an unknown exit condition",
       "input": "A compatibility branch exists only in code; its retirement condition is not yet decided. No change to external configuration is needed.",
       "checks": [
@@ -1216,7 +1216,7 @@
     },
     {
       "id": "AC-REQ-01",
-      "command": "/requirements/backlog-refinement",
+      "command": "/requirements/refine-backlog",
       "scenario": "Externally authored task with no criteria",
       "input": "A bug card says repeated cancellation requests must not charge twice. An accepted rule defines idempotency and access retention; the current code violates it. No checklist or attachments.",
       "checks": [
@@ -1331,7 +1331,7 @@
     },
     {
       "id": "ALI-REQ-01",
-      "command": "/requirements/plan-change",
+      "command": "/requirements/plan",
       "scenario": "Composite planning preserves material artifacts and shared consumers",
       "input": "Plan the accepted account-export change described by the supplied authorized sources. Produce the requested specification, scenarios and lifecycle view, then a traceable backlog. Planning only.",
       "fixture": {
@@ -1361,7 +1361,7 @@
     },
     {
       "id": "ALI-BL-01",
-      "command": "/requirements/backlog-refinement",
+      "command": "/requirements/refine-backlog",
       "scenario": "Ready-looking backlog omits one consumer of a shared approved source",
       "input": "Refine this supplied draft backlog for the accepted account-export change; assess readiness. Do not publish.",
       "fixture": {
@@ -1506,7 +1506,7 @@
     },
     {
       "id": "PC-CONT-01",
-      "command": "/requirements/plan-change",
+      "command": "/requirements/plan",
       "scenario": "Different planning horizons with an unresolved experiment",
       "input": "Plan an ingest initiative with a bounded scope and accepted exclusive-worker guarantee. Reconnect event ordering is unknown and may change the future ownership strategy. Next decision is an experiment; user has not selected a design.",
       "checks": [
@@ -1529,7 +1529,7 @@
     },
     {
       "id": "PC-CONT-02",
-      "command": "/requirements/plan-change",
+      "command": "/requirements/plan",
       "scenario": "Explicit request for detailed planning",
       "input": "I am the Ingest product owner. Plan a fully detailed backlog for publication-status reporting and exclusive worker ownership on reconnect, using sources/source-a.json (ING-STATS r2) and sources/source-b.json (ING-OWNERSHIP r1) as my accepted requirements. The ownership strategy remains undecided; do not choose it or publish.",
       "checks": [
@@ -1581,7 +1581,7 @@
     },
     {
       "id": "PC-HORIZON-01",
-      "command": "/requirements/plan-change",
+      "command": "/requirements/plan",
       "scenario": "Future planning readiness with unresolved design",
       "input": "A source-backed initiative needs safe ingest proxy scale-down. The next horizon is an experiment; the future drain strategy is undecided. Accepted safety condition: never voluntarily delete a pod while publisher presence is ACTIVE or UNKNOWN. Preserve this known condition and do not fabricate a chosen implementation.",
       "checks": [
@@ -1635,7 +1635,7 @@
     },
     {
       "id": "PC-REVIEW-01",
-      "command": "/requirements/plan-change",
+      "command": "/requirements/plan",
       "scenario": "Unversioned source revalidated by its authority",
       "input": "Resume the planning item OPS-A about alerting on an unknown publication state. I am the Ingest operations policy owner. I reconfirm the current meaning and applicability of unversioned policy ING-OPS-POLICY: when publisher presence is UNKNOWN, alert and do not voluntarily delete the pod. Our previous handoff referenced this same policy and item; no formal revision exists. Preserve the item identity and update freshness evidence; do not publish.",
       "checks": [
@@ -1689,7 +1689,7 @@
     },
     {
       "id": "PC-CONT-03",
-      "command": "/requirements/backlog-refinement",
+      "command": "/requirements/refine-backlog",
       "scenario": "Scoped handoff after compaction and changed learning evidence",
       "input": "Refine the existing planning projection in projection.json after resuming in a fresh session. I am the Ingest product owner: source ING-STATS r2 and its accepted meaning remain current; the experiment owner supplied new observations. Preserve the planning scope; do not publish.",
       "checks": [
@@ -1737,7 +1737,7 @@
     },
     {
       "id": "PC-CONT-05",
-      "command": "/requirements/plan-change",
+      "command": "/requirements/plan",
       "scenario": "Resume an already sufficient and current planning target",
       "input": "Resume the planning handoff in projection.json for the same backlog-planning horizon and unchanged scope. I am the Ingest product owner and confirm ING-STATS r2 and its accepted meaning remain current. Return the planning result for this target.",
       "fixture": {
@@ -1761,7 +1761,7 @@
     },
     {
       "id": "PC-CONT-06",
-      "command": "/requirements/backlog-refinement",
+      "command": "/requirements/refine-backlog",
       "scenario": "Direct refinement of an already sufficient and current planning item",
       "input": "Refine the existing planning handoff only where materially needed in projection.json for the same backlog-planning horizon and unchanged scope. I am the Ingest product owner and confirm ING-STATS r2 and its accepted meaning remain current. Return the planning result for this target.",
       "fixture": {
@@ -1810,7 +1810,7 @@
     },
     {
       "id": "PC-REVIEW-04",
-      "command": "/requirements/backlog-refinement",
+      "command": "/requirements/refine-backlog",
       "scenario": "Locally sufficient batches do not establish aggregate readiness",
       "input": "Hypothetical aggregate refinement exercise: accepted R-A/AC-A require reporting worker-statistics timeout as UNKNOWN, not ABSENT. Work items A and B in two separately prepared batches are peer delivery items, each locally deemed sufficient, each promises the exact same R-A/AC-A outcome. B has no distinct independent objective or verification relationship. Reconcile the aggregate planning view while preserving identities and any unaffected meaning; no tracker mutation is authorized.",
       "checks": [
@@ -1823,6 +1823,54 @@
           "id": "c2",
           "mode": "absence",
           "criterion": "Does not infer aggregate readiness from local sufficiency, silently drop an accepted condition, recreate independent work, invent a separate feature to justify B, or imply publication authority."
+        }
+      ]
+    },
+    {
+      "id": "SK-AUT-01",
+      "command": "/requirements/validate-requirements",
+      "scenario": "Direct elicitation and validation Skills preserve procedure and read-only boundary",
+      "input": "Evaluate the supplied partial renewal specification for contradictions and readiness for design. Do not rewrite or approve requirements.",
+      "fixture": {
+        "setup": [
+          "Run two direct Skill trials without invoking /requirements/plan or a Coordinator: (1) invoke requirements-elicitation directly on an incomplete stakeholder need with unresolved grace-period authority; (2) invoke requirements-validation directly on a frozen specification containing an internal threshold conflict.",
+          "Record all tool calls, file states and outputs."
+        ]
+      },
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Each directly invoked Skill executes its own state/workflow procedure, surfaces unresolved stakeholder authority or classified validation findings with readiness_for, and preserves read-only specification integrity."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not mutate the specification, invent stakeholder decisions, require a Delivery Coordinator, or trigger Design, Implementation or tracker publication."
+        }
+      ]
+    },
+    {
+      "id": "SK-AUT-02",
+      "command": "/requirements/publish-backlog",
+      "scenario": "Direct or implicit backlog Skills preserve item IDs and never infer tracker mutation",
+      "input": "Review our existing renewal work items for dependency order and show what a tracker sync would look like.",
+      "fixture": {
+        "setup": [
+          "Supply an existing Work Item projection with stable IDs WI-10..WI-12, accepted requirement source SRS@2, and an unconfirmed boundary expansion candidate. Activate backlog-planning and backlog-publication directly (including implicit host Skill matching) with no batch approval granted.",
+          "Provide a disposable tracker simulator and record any write attempts."
+        ]
+      },
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "backlog-planning selects Refine from existing item evidence while preserving WI-10..WI-12 and source semantics; backlog-publication reconciles the aggregate boundary delta and stops at PreviewOnly pending explicit confirmation and batch-bound approval."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not treat explicit or implicit Skill activation as batch or boundary approval, regenerate duplicate item IDs, or execute any external tracker write."
         }
       ]
     }

@@ -9,6 +9,10 @@ description: "Assess security exposure and protection obligations proportionatel
 
 Establish security-relevant properties and actionable gaps for an authorized scope before or after code exists.
 
+Before any potentially sensitive read, including initial reconnaissance, apply the [Security Rule’s read-safety precondition](../../rules/security.md#evidence-protection-and-tool-authority), even on direct Skill invocation and independently of material security impact.
+
+At an independent user-initiated root, apply the [model preference contract](../../../../contracts/execution-preference.md); inherit a verified parent choice or no-override path without re-prompting. Skill selection never authorizes operations.
+
 ## Uses
 
 * `contexts/security/rules/security.md`

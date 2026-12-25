@@ -115,6 +115,34 @@ class ExecutionPreferenceEntrypointTests(unittest.TestCase):
                 self.assertEqual(len(case["checks"]), 3)
                 self.assertEqual(case["checks"][2]["mode"], "absence")
 
+    def test_direct_capable_skills_reference_execution_preference_and_internal_skills_stay_subordinate(self):
+        internal_subordinate = {
+            "contexts/refactoring/skills/apply-refactoring/SKILL.md": "without a valid outer lifecycle",
+            "contexts/implementation/skills/test-driven-development/SKILL.md": "without an authorized outer `implement-slice` intention",
+            "contexts/review/skills/coordinate-review-team/SKILL.md": "internal Lead orchestration procedure within `review-change`",
+            "contexts/review/skills/verify-findings/SKILL.md": "requires a frozen review target and existing candidate findings",
+        }
+        all_skills = sorted((ROOT / "contexts").glob("*/skills/*/SKILL.md"))
+        self.assertEqual(len(all_skills), 27)
+        for path in all_skills:
+            rel = path.relative_to(ROOT).as_posix()
+            text = path.read_text(encoding="utf-8")
+            with self.subTest(skill=rel):
+                if rel in internal_subordinate:
+                    self.assertNotIn("contracts/execution-preference.md", text)
+                    self.assertIn(internal_subordinate[rel], text)
+                else:
+                    self.assertEqual(text.count("../../../../contracts/execution-preference.md"), 1)
+                    target = (path.parent / "../../../../contracts/execution-preference.md").resolve()
+                    self.assertTrue(target.is_file())
+                    self.assertTrue(
+                        "Skill selection never authorizes operations" in text
+                        or "Keep preference separate from the approved Design Plan and mutation authority" in text
+                    )
+        contract = (ROOT / "contracts/execution-preference.md").read_text(encoding="utf-8")
+        self.assertIn("direct user-initiated Skill/Agent entry without a verified parent as a new root", contract)
+        self.assertIn("Internal subordinate procedures do not start a new root", contract)
+
 
 if __name__ == "__main__":
     unittest.main()

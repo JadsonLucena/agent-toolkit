@@ -29,7 +29,7 @@ class RefactoringRoutingPolicyTests(unittest.TestCase):
             "command-refactor-existing-entry": "implement-slice",
             "command-refactor-review-only": "code-review",
             "command-refactor-design-only": "design",
-            "command-refactor-requirements-only": "plan-change",
+            "command-refactor-requirements-only": "plan",
             "command-refactor-end-to-end": "implement",
         }
         for case_id, target in expected.items():

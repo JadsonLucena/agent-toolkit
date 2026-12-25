@@ -34,7 +34,7 @@ class RequirementsScopeClassificationPolicyTests(unittest.TestCase):
                 self.assertIn(token, section)
 
     def test_elicitation_applies_counterfactual_during_reconciliation(self):
-        skill = read("contexts/requirements/skills/elicitation/SKILL.md")
+        skill = read("contexts/requirements/skills/requirements-elicitation/SKILL.md")
         protocol = skill.split("### Decision-frontier interview protocol", 1)[1].split(
             "## Output", 1
         )[0]

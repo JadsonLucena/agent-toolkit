@@ -80,7 +80,7 @@ class RoutingEvalsTests(unittest.TestCase):
         expectations = {
             "command-deliver-natural-end-to-end": "implement",
             "command-deliver-natural-readiness-only": "implement",
-            "command-requirements-natural-only": "plan-change",
+            "command-requirements-natural-only": "plan",
             "command-design-natural-only": "design",
             "command-review-natural-advisory": "code-review",
             "command-pr-natural-only": "create-pr",
@@ -109,12 +109,12 @@ class RoutingEvalsTests(unittest.TestCase):
         self.assertIn("Commands must use explicit", " ".join(validate_catalog(catalog, self.inventory)))
 
     def test_optional_companion_passes_without_false_positive(self):
-        case = self.case(allowed_companions=["elicitation"])
+        case = self.case(allowed_companions=["requirements-elicitation"])
         report = score_observations([case], self.observations([{
             "id": case["id"], "status": "observed",
             "events": [
                 self.event("requirements-validation"),
-                self.event("elicitation"),
+                self.event("requirements-elicitation"),
             ],
         }]))
         self.assertEqual("PASS", report["status"])
@@ -125,10 +125,10 @@ class RoutingEvalsTests(unittest.TestCase):
         self.assertEqual(1.0, report["recall"])
 
     def test_companion_alone_cannot_substitute_required_activation(self):
-        case = self.case(allowed_companions=["elicitation"])
+        case = self.case(allowed_companions=["requirements-elicitation"])
         report = score_observations([case], self.observations([{
             "id": case["id"], "status": "observed",
-            "events": [self.event("elicitation")],
+            "events": [self.event("requirements-elicitation")],
         }]))
         self.assertEqual("FAIL", report["status"])
         self.assertEqual(1, report["false_negatives"])
@@ -137,7 +137,7 @@ class RoutingEvalsTests(unittest.TestCase):
         self.assertEqual(0.0, report["recall"])
 
     def test_unlisted_companion_is_still_a_false_positive(self):
-        case = self.case(allowed_companions=["elicitation"])
+        case = self.case(allowed_companions=["requirements-elicitation"])
         report = score_observations([case], self.observations([{
             "id": case["id"], "status": "observed",
             "events": [
@@ -152,8 +152,8 @@ class RoutingEvalsTests(unittest.TestCase):
     def test_catalog_rejects_unknown_or_duplicate_companions(self):
         for allowed, reason in (
             (["missing-skill"], "unknown skill allowed_companions"),
-            (["elicitation", "elicitation"], "duplicate allowed_companions"),
-            ("elicitation", "allowed_companions must be an array"),
+            (["requirements-elicitation", "requirements-elicitation"], "duplicate allowed_companions"),
+            ("requirements-elicitation", "allowed_companions must be an array"),
             ([123], "all capability names must be strings"),
         ):
             with self.subTest(allowed=allowed):

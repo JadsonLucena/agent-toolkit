@@ -11,6 +11,8 @@ Use for each completed intention during authorized implementation, or to partiti
 
 Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/git.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
 
+At an independent user-initiated root, apply the [model preference contract](../../../../contracts/execution-preference.md); inherit a verified parent choice or no-override path without re-prompting. Skill selection never authorizes operations.
+
 ## Uses
 
 * Rule: `contexts/git/rules/git.md`
@@ -19,7 +21,7 @@ Before any potentially sensitive read, including initial reconnaissance, apply t
 
 ## Preconditions
 
-* Local commits are permitted by a scoped implementation task, or commit creation is explicitly requested for a defined change set.
+* Local commits are permitted by a scoped authorized implementation task, or commit creation is explicitly requested for a defined change set; direct or implicit Skill selection alone grants neither staging nor commit permission.
 * The repository is inspectable.
 * No unresolved Git operation or conflict makes committing unsafe.
 * The authorized change set can be distinguished from unrelated work.

@@ -13,7 +13,7 @@ available; promote to `team-live` only on **observed runtime** direct peer
 exchange. R0 and R1 without a distinct concern use native review. Otherwise
 `native-solo` requires established unavailability of isolated subagents.
 Unknown capability, cost preference or absent peer messaging is not unavailability. Never use consensus
-or helper output to manufacture one `PASS`.
+or helper output to manufacture one `PASS`. This is an internal Lead orchestration procedure within `review-change`, not a standalone entry point that can invent an unfrozen target or emit a valid verdict outside `review-change`'s complete diff, conformance, and verification workflow.
 
 Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/code-review.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
 
