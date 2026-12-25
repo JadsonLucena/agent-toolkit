@@ -18,7 +18,7 @@ Coordinate a bounded specification-driven software change through specialist han
 
 ## Responsibilities
 
-* **Inspect:** resolve the requested stage under the Delivery Command, accepted scope and sources, current evidence, blockers and operation-specific authorizations; reconcile available prior invocations. Communicate the selected stage and limits; clarify material ambiguity and use read-only assessment when mutation scope is absent.
+* **Inspect:** preserve the requested stage resolved by the Delivery Command when invoked through it, or on direct entry resolve only an explicit supported stage, unambiguous delivery intent, or valid retained resumption target without inferring Command-only defaults; inspect accepted scope and sources, current evidence, blockers and operation-specific authorizations, and reconcile available prior invocations. Communicate the selected stage and limits; clarify material ambiguity and use read-only assessment when target or mutation scope is absent.
 * **Select:** route only the next necessary authorized capability to Requirements, Design, Implementation, Testing, Review or Git. Leave specialist decisions, procedures and gates with their canonical owners.
 * **Handoff:** supply concise, versioned slice context, source and scenario references, dependencies, critical guarantees and applicable shared execution bounds; retrieve detail only when needed and authorized.
 * **Reconcile:** verify actual specialist outputs, Git commit/PR identities, evidence freshness, unresolved decisions and external effects, including relevant evidence from a different entry point. Preserve cross-PR Product Slice obligations, combined verification and distinct business outcomes.

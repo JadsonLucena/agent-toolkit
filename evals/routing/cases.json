@@ -1725,6 +1725,23 @@
         "publish-backlog",
         "define-requirements"
       ]
+    },
+    {
+      "id": "skill-internal-review-helpers-not-standalone-entry",
+      "kind": "skill",
+      "mode": "implicit",
+      "prompt": "Perform a complete read-only code review of the current branch diff against main and return an advisory verdict with verified findings.",
+      "expected": [
+        "review-change"
+      ],
+      "forbidden": [
+        "implement-slice"
+      ],
+      "allowed_companions": [
+        "coordinate-review-team",
+        "verify-findings",
+        "security-audit"
+      ]
     }
   ]
 }

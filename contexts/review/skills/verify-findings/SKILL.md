@@ -7,7 +7,7 @@ description: "Falsify, verify, and deduplicate candidate Code Review findings ag
 
 ## Purpose
 
-Independently investigate candidate code-review findings and produce traceable, evidence-backed classifications without discarding genuine defects or converting speculation into blockers.
+Independently investigate candidate code-review findings and produce traceable, evidence-backed classifications without discarding genuine defects or converting speculation into blockers. This post-candidate procedure requires a frozen review target and existing candidate findings; if invoked without them, return `unverified` or `INCOMPLETE` rather than fabricating findings or issuing a standalone Review `PASS`.
 
 Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/code-review.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
 

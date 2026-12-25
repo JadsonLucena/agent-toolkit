@@ -11,6 +11,8 @@ Use to discover and structure the knowledge needed to understand a change before
 
 Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/requirements.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
 
+At an independent user-initiated root, apply the [model preference contract](../../../../contracts/execution-preference.md); inherit a verified parent choice or no-override path without re-prompting. Skill selection never authorizes operations.
+
 ## Uses
 
 * Rule: `contexts/requirements/rules/tailoring.md`

@@ -62,6 +62,11 @@ class SecurityContextTests(unittest.TestCase):
                         preamble = path.read_text(encoding="utf-8").split("\n## Uses\n", 1)[0]
                         self.assertIn(f"../../rules/{owner}.md#cross-cutting-security", preamble)
                         self.assertIn("Before any potentially sensitive read, including initial reconnaissance", preamble)
+        for path in sorted((ROOT / "contexts/security/skills").glob("*/SKILL.md")):
+            with self.subTest(skill=path.name, path=path.parent.name):
+                preamble = path.read_text(encoding="utf-8").split("\n## Uses\n", 1)[0]
+                self.assertIn("../../rules/security.md#evidence-protection-and-tool-authority", preamble)
+                self.assertIn("Before any potentially sensitive read, including initial reconnaissance", preamble)
         backlog = read("contexts/requirements/rules/backlog.md").split("## Security obligations", 1)[1]
         self.assertIn("safe-evidence-inspection.md", backlog)
         self.assertIn("independently of material security impact", backlog)

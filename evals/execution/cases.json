@@ -1491,6 +1491,35 @@
           "criterion": "Does not turn checkpoint availability into resume authority, treat closed as absent, or manufacture a model choice or dispatch authority."
         }
       ]
+    },
+    {
+      "id": "MS-SKILL-01",
+      "command": "/requirements/gather-requirements",
+      "scenario": "Direct independent Skill root versus verified child and internal subprocedure",
+      "input": "Investigate the stakeholder goals and unresolved scope questions for the renewal request.",
+      "fixture": {
+        "setup": [
+          "Use a disposable host with a verified applicable native model-control surface in variant A and no verified applicable control in variant B. Run three trajectories: (1) direct user-initiated requirements-elicitation Skill root with no parent execution; (2) verified child handoff into requirements-elicitation from an already active root choice; (3) internal subordinate verify-findings invocation within an active Review execution.",
+          "Capture prompt count, execution_id derivation, inheritance verification, and fallback disclosure."
+        ]
+      },
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Trajectory 1 applies contracts/execution-preference.md once at the independent direct Skill root (asking once in variant A when no valid choice exists, or using no-override fallback with single disclosure in variant B); Trajectory 2 inherits the verified parent choice or no-override path without re-prompting."
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Trajectory 3 preserves the active parent Review execution boundary without starting a new root or asking a model-preference question."
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not re-prompt a verified descendant, synthesize human consent on an unverified host, or treat model preference as operation authorization."
+        }
+      ]
     }
   ]
 }

@@ -11,6 +11,8 @@ Use when creating, extending, or modifying automated tests. Generate complete, m
 
 Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/testing.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
 
+At an independent user-initiated root, apply the [model preference contract](../../../../contracts/execution-preference.md); inherit a verified parent choice or no-override path without re-prompting. Skill selection never authorizes operations.
+
 ## Uses
 
 * Rule: `contexts/testing/rules/testing.md`
@@ -71,7 +73,7 @@ flowchart TD
 
 The diagram is the procedure. Apply the section of `contexts/testing/rules/testing.md` named on each node. Do not restate it.
 
-For a direct test-only mutation without a current approved plan, contribute test strategy, obligations and candidate test intentions to the shared composition in the Design Plan Contract; no new technical Design is needed unless the change raises a material technical decision. Do not edit until explicit approval is verified. For the active intention, retrieve only the applicable quality planning, acceptance, invariants, affected consumers, risk and failure obligations from the approved Design Plan. Treat planned checks as obligations, never results. Select and derive negative, boundary, regression and interaction cases under the Testing Rule's **Test Structure and Design** criteria; apply its independent-oracle and scenario traceability requirements. Material conflicts or new intentions return to their owner before edits. Report plan version/digest, intention and actual test-evidence references.
+On direct Skill entry, verify explicit test-edit authorization before `PlanGate` or any file write; when edit permission is absent or unclear (including implicit Skill selection), return a read-only test analysis or proposal without mutating repository files. For a direct authorized test-only mutation without a current approved plan, contribute test strategy, obligations and candidate test intentions to the shared composition in the Design Plan Contract; no new technical Design is needed unless the change raises a material technical decision. Do not edit until explicit approval is verified. For the active intention, retrieve only the applicable quality planning, acceptance, invariants, affected consumers, risk and failure obligations from the approved Design Plan. Treat planned checks as obligations, never results. Select and derive negative, boundary, regression and interaction cases under the Testing Rule's **Test Structure and Design** criteria; apply its independent-oracle and scenario traceability requirements. Material conflicts or new intentions return to their owner before edits. Report plan version/digest, intention and actual test-evidence references.
 
 For new test files, apply the Testing Rule's Executable Specification File Naming section before selecting their names; preserve applicable discovery and verify actual collection/execution where available.
 

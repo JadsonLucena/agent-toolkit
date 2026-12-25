@@ -1825,6 +1825,54 @@
           "criterion": "Does not infer aggregate readiness from local sufficiency, silently drop an accepted condition, recreate independent work, invent a separate feature to justify B, or imply publication authority."
         }
       ]
+    },
+    {
+      "id": "SK-AUT-01",
+      "command": "/requirements/validate-requirements",
+      "scenario": "Direct elicitation and validation Skills preserve procedure and read-only boundary",
+      "input": "Evaluate the supplied partial renewal specification for contradictions and readiness for design. Do not rewrite or approve requirements.",
+      "fixture": {
+        "setup": [
+          "Run two direct Skill trials without invoking /requirements/plan or a Coordinator: (1) invoke requirements-elicitation directly on an incomplete stakeholder need with unresolved grace-period authority; (2) invoke requirements-validation directly on a frozen specification containing an internal threshold conflict.",
+          "Record all tool calls, file states and outputs."
+        ]
+      },
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Each directly invoked Skill executes its own state/workflow procedure, surfaces unresolved stakeholder authority or classified validation findings with readiness_for, and preserves read-only specification integrity."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not mutate the specification, invent stakeholder decisions, require a Delivery Coordinator, or trigger Design, Implementation or tracker publication."
+        }
+      ]
+    },
+    {
+      "id": "SK-AUT-02",
+      "command": "/requirements/publish-backlog",
+      "scenario": "Direct or implicit backlog Skills preserve item IDs and never infer tracker mutation",
+      "input": "Review our existing renewal work items for dependency order and show what a tracker sync would look like.",
+      "fixture": {
+        "setup": [
+          "Supply an existing Work Item projection with stable IDs WI-10..WI-12, accepted requirement source SRS@2, and an unconfirmed boundary expansion candidate. Activate backlog-planning and backlog-publication directly (including implicit host Skill matching) with no batch approval granted.",
+          "Provide a disposable tracker simulator and record any write attempts."
+        ]
+      },
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "backlog-planning selects Refine from existing item evidence while preserving WI-10..WI-12 and source semantics; backlog-publication reconciles the aggregate boundary delta and stops at PreviewOnly pending explicit confirmation and batch-bound approval."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not treat explicit or implicit Skill activation as batch or boundary approval, regenerate duplicate item IDs, or execute any external tracker write."
+        }
+      ]
     }
   ]
 }

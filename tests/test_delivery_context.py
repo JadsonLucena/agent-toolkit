@@ -251,5 +251,23 @@ class DeliveryContextTests(unittest.TestCase):
         self.assertIn("| Delivery | "+chr(96)+"rules/delivery.md"+chr(96)+" | Rule |", doc("docs/artifact-inventory.md"))
         self.assertIn('"Delivery"', doc("scripts/toolkit_lint.py"))
 
+    def test_direct_skill_entry_does_not_inherit_command_default_or_authority(self):
+        self.assertIn("never inheriting a Command-only invocation default by inference", doc(RULE))
+        self.assertIn("without inferring Command-only defaults", doc(AGENT))
+        self.assertIn("never inherit the Command's invocation default by inference", doc(SKILL))
+        expectations = {
+            "contexts/requirements/skills/backlog-planning/SKILL.md": "On direct entry without an externally selected mode",
+            "contexts/requirements/skills/backlog-publication/SKILL.md": "Direct or implicit Skill selection never approves",
+            "contexts/git/skills/manage-pull-request/SKILL.md": "Direct or implicit Skill selection never authorizes `create`",
+            "contexts/git/skills/create-semantic-commits/SKILL.md": "direct or implicit Skill selection alone grants neither staging nor commit permission",
+            "contexts/git/skills/manage-branch-work/SKILL.md": "limit execution to read-only state and policy diagnosis",
+            "contexts/testing/skills/generate-tests/SKILL.md": "verify explicit test-edit authorization before `PlanGate`",
+            "contexts/implementation/skills/implement-slice/SKILL.md": "do not infer it from explicit or implicit Skill activation",
+            "contexts/review/skills/review-change/SKILL.md": "On direct entry without an explicit profile, default to `review_profile=advisory`",
+        }
+        for rel, marker in expectations.items():
+            with self.subTest(skill=rel):
+                self.assertIn(marker, doc(rel))
+
 if __name__ == "__main__":
     unittest.main()
