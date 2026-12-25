@@ -111,7 +111,7 @@ class DeliveryContextTests(unittest.TestCase):
         skill = doc(SKILL)
         self.assertIn("applicable canonical Requirements Skills", skill)
         self.assertIn("not an internal dependency or an assumed host alias", skill)
-        self.assertNotIn("/requirements/plan-change", skill)
+        self.assertNotIn("/requirements/plan", skill)
 
     def test_preimplementation_plan_and_verified_commits_survive(self):
         skill = doc(SKILL)

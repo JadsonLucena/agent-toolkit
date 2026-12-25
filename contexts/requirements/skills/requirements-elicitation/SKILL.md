@@ -1,5 +1,5 @@
 ---
-name: elicitation
+name: requirements-elicitation
 description: "Elicit stakeholder needs and investigate evidence, ambiguity, and decision dependencies before specification. Use when change intent or boundaries are not yet understood."
 ---
 

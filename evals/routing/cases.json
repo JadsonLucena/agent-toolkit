@@ -14,7 +14,7 @@
         "fix-pr"
       ],
       "allowed_companions": [
-        "plan-change",
+        "plan",
         "design",
         "implement-slice",
         "code-review",
@@ -40,10 +40,12 @@
       "mode": "explicit",
       "prompt": "Take this stakeholder change request through elicitation, validated requirements, and a prioritized backlog, then stop. Do not design or implement it.",
       "expected": [
-        "plan-change"
+        "plan"
       ],
       "forbidden": [
-        "implement"
+        "implement",
+        "design",
+        "plan-prs"
       ]
     },
     {
@@ -55,7 +57,8 @@
         "design"
       ],
       "forbidden": [
-        "implement"
+        "implement",
+        "plan"
       ]
     },
     {
@@ -131,9 +134,9 @@
       "id": "command-requirements-not-delivery",
       "kind": "command",
       "mode": "explicit",
-      "prompt": "Invoke /requirements/plan-change solely for elicitation, requirements validation and backlog generation; do not orchestrate design, implementation or PR creation.",
+      "prompt": "Invoke /requirements/plan solely for elicitation, requirements validation and backlog generation; do not orchestrate design, implementation or PR creation.",
       "expected": [
-        "plan-change"
+        "plan"
       ],
       "forbidden": [
         "implement"
@@ -155,7 +158,7 @@
       "mode": "implicit",
       "prompt": "We have an unclear request for a subscription renewal feature. Interview for stakeholder needs, current behavior, and missing business decisions before writing requirements.",
       "expected": [
-        "elicitation"
+        "requirements-elicitation"
       ],
       "forbidden": [
         "requirements-definition",
@@ -171,7 +174,7 @@
         "requirements-definition"
       ],
       "forbidden": [
-        "elicitation",
+        "requirements-elicitation",
         "requirements-validation"
       ]
     },
@@ -194,7 +197,7 @@
       "mode": "implicit",
       "prompt": "We still do not know what problem the users face. Identify stakeholders, investigate goals, and surface unanswered questions; do not assess an existing specification.",
       "expected": [
-        "elicitation"
+        "requirements-elicitation"
       ],
       "forbidden": [
         "requirements-validation"
@@ -688,7 +691,8 @@
         "plan-prs"
       ],
       "forbidden": [
-        "create-pr"
+        "create-pr",
+        "plan"
       ]
     },
     {
@@ -951,7 +955,7 @@
       "mode": "implicit",
       "prompt": "Two stakeholders disagree on the intended billing grace-period policy and no runtime defect has been observed. Clarify authority and expected behavior before specification.",
       "expected": [
-        "elicitation"
+        "requirements-elicitation"
       ],
       "forbidden": [
         "systematic-debugging"
@@ -1128,7 +1132,7 @@
       "mode": "explicit",
       "prompt": "Investigate the reported maintenance cost of duplicated renewal rules, preserve accepted business semantics, and create a traceable technical backlog without writing production code.",
       "expected": [
-        "plan-change"
+        "plan"
       ],
       "forbidden": [
         "implement-slice",
@@ -1145,7 +1149,7 @@
       ],
       "forbidden": [],
       "allowed_companions": [
-        "plan-change",
+        "plan",
         "design",
         "implement-slice",
         "code-review",
@@ -1193,7 +1197,7 @@
       ],
       "forbidden": [
         "create-backlog",
-        "backlog-refinement"
+        "refine-backlog"
       ]
     },
     {
@@ -1691,6 +1695,35 @@
       ],
       "allowed_companions": [
         "review-change"
+      ]
+    },
+    {
+      "id": "command-plan-prs-natural-not-requirements-plan",
+      "kind": "command",
+      "mode": "explicit",
+      "prompt": "Decompose this already specified multi-component implementation into coherent, independently reviewable pull request boundaries and dependencies read-only. Do not re-run requirements planning, write code, or open a remote PR.",
+      "expected": [
+        "plan-prs"
+      ],
+      "forbidden": [
+        "plan",
+        "design",
+        "create-pr",
+        "implement"
+      ]
+    },
+    {
+      "id": "command-refine-backlog-preserve-semantics",
+      "kind": "command",
+      "mode": "explicit",
+      "prompt": "Refine our existing backlog items to improve slicing, dependency ordering, and readiness while preserving accepted source requirement semantics and item IDs. Do not publish to Jira.",
+      "expected": [
+        "refine-backlog"
+      ],
+      "forbidden": [
+        "create-backlog",
+        "publish-backlog",
+        "define-requirements"
       ]
     }
   ]

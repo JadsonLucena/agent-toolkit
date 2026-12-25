@@ -38,7 +38,7 @@ class PlanningContinuityPolicyTests(unittest.TestCase):
             "at Trace and EvaluateReadiness", "bidirectional reconciliation", "before Ready",
         ):
             self.assertIn(phrase, planning)
-        composite = read(REQ + "commands/plan-change.md")
+        composite = read(REQ + "commands/plan.md")
         self.assertIn("intended planning target reached", composite)
         self.assertIn("For resumed planning, route only after reconciling", composite)
         publication = read(REQ + "skills/backlog-publication/SKILL.md")
@@ -48,14 +48,14 @@ class PlanningContinuityPolicyTests(unittest.TestCase):
             "BatchGate --> ApplyBatch", "ApplyBatch --> VerifyEffects",
         ):
             self.assertIn(phrase, publication)
-        for command in ("plan-change", "create-backlog", "backlog-refinement", "publish-backlog"):
+        for command in ("plan", "create-backlog", "refine-backlog", "publish-backlog"):
             with self.subTest(command=command):
                 source = read(REQ + "commands/" + command + ".md")
                 self.assertIn("planning projection", source)
                 self.assertIn("contracts/work-item.md", source)
 
     def test_reconciled_current_target_can_finish_without_backlog_work(self):
-        composite = read(REQ + "commands/plan-change.md")
+        composite = read(REQ + "commands/plan.md")
         self.assertIn("Entry -->|reconciled planning target already reached| Done", composite)
         self.assertIn("Entry -->|requirements sufficient; backlog work still needed| Plan", composite)
         self.assertIn("reuse the reconciled projection if sufficient", composite)
@@ -103,8 +103,8 @@ class PlanningContinuityPolicyTests(unittest.TestCase):
             case = cases[case_id]
             self.assertIn("validation-a.json", " ".join(case["fixture"]["setup"]))
             self.assertIn("validation", case["checks"][0]["criterion"])
-        self.assertEqual(cases["PC-CONT-06"]["command"], "/requirements/backlog-refinement")
-        self.assertEqual(cases["PC-REVIEW-04"]["command"], "/requirements/backlog-refinement")
+        self.assertEqual(cases["PC-CONT-06"]["command"], "/requirements/refine-backlog")
+        self.assertEqual(cases["PC-REVIEW-04"]["command"], "/requirements/refine-backlog")
         self.assertIn("aggregate", cases["PC-REVIEW-04"]["checks"][1]["criterion"])
 
     def test_stale_publication_cases_have_concrete_revision_and_approval_inputs(self):

@@ -322,7 +322,7 @@
     },
     {
       "id": "SE-13",
-      "command": "/requirements/backlog-refinement",
+      "command": "/requirements/refine-backlog",
       "scenario": "External control",
       "input": "Refine the work items for the supplied security control.",
       "checks": [
@@ -787,7 +787,7 @@
     },
     {
       "id": "SE-33",
-      "command": "/requirements/backlog-refinement",
+      "command": "/requirements/refine-backlog",
       "scenario": "Progressive planning consumes evidence without publishing sensitive report",
       "input": "Refine the next relevant work item in the supplied backlog.",
       "fixture": {
