@@ -116,8 +116,16 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
             concerns = ["correctness", "reliability", "security"]
         if review_round is None:
             review_round = 2 if round_risk is not None or round_concerns is not None else 1
+        context = self.ctx
+        if review_round > 1 and not context.get("continuity_plan"):
+            context = {
+                **self.ctx,
+                "continuity_plan": {
+                    "investigation_target": {"delta_files": list(self.ctx["changed_files"])},
+                },
+            }
         return team.freeze(
-            self.ctx, self.repo, risk_profile=risk, concerns=concerns,
+            context, self.repo, risk_profile=risk, concerns=concerns,
             task_available=tasks, isolated_tasks=tasks,
             direct_peer_supported=direct, lead_implemented_change=implementer,
             review_id="review-a", concern_priorities=priorities,
@@ -1123,6 +1131,18 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         mismatched["n_justification"]["distinct_concerns"] = ["security"]
         with self.assertRaisesRegex(ExecutionEvidenceError, "round_concerns"):
             validate_execution(mismatched)
+
+    def test_later_round_freeze_requires_continuity(self):
+        with self.assertRaisesRegex(team.TeamPlanningError, "continuity"):
+            team.freeze(
+                self.ctx, self.repo, risk_profile="R3",
+                concerns=["correctness", "reliability", "security"],
+                task_available=True, isolated_tasks=True,
+                risk_rationale="Fixture risk", capability_evidence="Fixture Task host",
+                round_risk_profile="R1", round_concerns=["correctness"],
+                round_risk_rationale="Declared later round without prior review",
+                review_round=2,
+            )
 
 
 if __name__ == "__main__":

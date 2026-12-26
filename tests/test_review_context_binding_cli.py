@@ -218,6 +218,19 @@ class CrossProcessReviewBindingTests(unittest.TestCase):
         self.assertEqual(2, outcome.returncode)
         self.assertIn("trusted expected context digest", json.loads(outcome.stdout)["reason"])
 
+    def test_cli_later_round_without_continuity_cannot_undersize_first_review(self):
+        process = self.call(
+            "--no-ocr", "--from", self.base, "--to", self.head,
+            *NATIVE_FLAGS, "--risk-profile", "R3",
+            "--concern", "correctness", "--concern", "security",
+            "--review-round", "2", "--round-risk-profile", "R1",
+            "--round-risk-rationale", "Declared later round without prior review",
+            "--round-concern", "correctness",
+            "--prepare-only", "--out", str(self.context_file),
+        )
+        self.assertNotEqual(0, process.returncode)
+        self.assertIn("continuity", process.stdout + process.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

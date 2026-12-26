@@ -103,6 +103,8 @@ def freeze(
             raise TeamPlanningError("round concerns must be declared cumulative concerns")
     if review_round == 1 and (sizing_risk != risk_profile or set(sizing_concerns) != set(concerns)):
         raise TeamPlanningError("Round 1 round identity must equal the cumulative identity")
+    if review_round > 1 and not context.get("continuity_plan"):
+        raise TeamPlanningError("later review rounds require verified continuity")
     if round_risk_profile is not None and (not isinstance(round_risk_rationale, str) or not round_risk_rationale.strip()):
         raise TeamPlanningError("round_risk_rationale required when round_risk_profile is supplied")
     if not isinstance(context.get("changed_files"), list) or not context["changed_files"]:
