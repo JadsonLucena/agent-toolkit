@@ -21,7 +21,7 @@ TRANSITION_BASELINE = {
     "pre-plan": (RULE, ("before the first implementation mutation", "read-only", "PR Boundary")),
     "commit": (RULE, ("create-semantic-commits/SKILL.md", "verified commit SHA or blocker")),
     "review": (RULE, ("single Code Review verdict", "review_profile=advisory", "PASS")),
-    "draft": (RULE, ("remote Draft PR", "same mandatory pre-publication tests/lint and Code Review", "local `draft` preparation")),
+    "draft": (RULE, ("remote Draft PR", "same mandatory pre-publication tests/lint and Code Review", "explicit user-only Draft waiver", "local `draft` preparation")),
     "publication": (RULE, ("terminal", "pr-created", "Do not monitor", "association handoff")),
     "slice-completeness": (RULE, ("candidate revision", "cross-PR", "Product Slice still incomplete")),
     "recovery": (RULE, ("Checkpoints cannot undo", "no material progress")),

@@ -60,6 +60,16 @@ class ReviewLoopPolicyTests(unittest.TestCase):
         self.assertIn("INCOMPLETE coverage gets one completion pass", rule)
         self.assertIn("not reclassified as FAIL", rule)
 
+    def test_explicit_draft_waiver_is_user_only_and_adapter_stays_strict(self):
+        pr_rule = read("contexts/git/rules/pull-request.md")
+        delivery = read("contexts/delivery/rules/delivery.md")
+        adapter = read("adapters/github/guarded_pr.py")
+        self.assertIn("explicit user-only Draft waiver", pr_rule)
+        self.assertIn("name the waived items", pr_rule)
+        self.assertIn("explicit user-only Draft waiver", delivery)
+        self.assertIn("all PRs including Draft require --evidence and --signature", adapter)
+        self.assertNotIn("def guard_unsigned_draft(", adapter)
+
 
 if __name__ == "__main__":
     unittest.main()
