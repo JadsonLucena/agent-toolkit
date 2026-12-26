@@ -6,8 +6,9 @@ own task APIs; this template never requires a particular IDE, model or provider.
 ## Frozen identity
 
 * `review_id`, `repository`, `target` (base/head SHA or workspace fingerprint)
-* `risk_profile`, `role`, `changed_files` (full verdict inventory), `output_language`
+* `risk_profile` (cumulative), `round_risk_profile`, `round_concerns`, `role`, `changed_files` (full verdict inventory), `output_language`
 * `review_required_files` (current required verdict paths), `additional_investigation_files` (delta paths outside the verdict inventory), and the frozen continuity plan when applicable
+* Inspect that round's modified impact, invalidated dependencies, and open finding anchors; prior findings are leads only
 * `read_only=true`, relevant acceptance criteria when available
 
 ## First-pass assignment
