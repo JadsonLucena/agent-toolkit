@@ -40,15 +40,19 @@ Example protected trust policy (outside the checked-out repository):
 }
 ```
 
-The deployment-protected `checks` list must represent the full applicable
-project pipeline, not affected-only commands. Add build, type checking,
+The deployment-protected `checks` list represents the full applicable project
+pipeline as the identity and fail-closed fallback (matching CI). For the `tests`
+check, when the protected command is Python `unittest discover -s tests` and
+`base..head` impact is safely bounded to specific `tests/test_*.py` cases or
+modules, the adapter runs only the smallest necessary affected `unittest`
+targets; any unbounded change, global trigger, or uncertain selection falls back
+to the protected full-pipeline command. Add build, type checking,
 established coverage and other mandated checks when applicable; do not invent
-a build for a buildless project. The adapter runs every protected command and
-cannot infer omitted project obligations or their semantic scope from names.
-The optional committed `.github/toolkit-pr-checks.json` is **not an authority**:
+a build for a buildless project. The optional committed `.github/toolkit-pr-checks.json` is **not an authority**:
 when it exists, this wrapper additionally rejects differences from the protected
 check list. The protected policy, not a user-supplied manifest, selects the
-actual commands run.
+fallback commands; if a deployment runs an older copy of the adapter, it will
+continue executing the literal protected argv until updated.
 
 Checks run in a disposable local clone checked out at the exact proposed head, not in the author's working tree. Ignored local files and index flags are not copied; the protected commands must provision any required dependencies or submodules. The original checkout must also have verifiable index flags. This is source isolation, not hermetic execution, a credential sandbox, or proof against a concurrent/malicious check process; the trusted host must protect execution and Git configuration.
 

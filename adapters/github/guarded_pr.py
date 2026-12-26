@@ -11,6 +11,7 @@ reviewer isolation by itself.
 from __future__ import annotations
 
 import argparse
+import ast
 import json
 import os
 import re
@@ -348,6 +349,113 @@ def recheck_checkout(
         raise GateError("trusted reviewer keys changed during verification")
 
 
+def _is_unittest_discover_tests(argv: list[str]) -> bool:
+    """Return True when argv is a Python unittest discovery command over tests/."""
+    if len(argv) < 6:
+        return False
+    return (
+        argv[1:4] == ["-m", "unittest", "discover"]
+        and "-s" in argv
+        and argv[argv.index("-s") + 1] == "tests"
+        and "-p" not in argv
+    )
+
+
+def _changed_lines_in_file(source: Path, base: str, head: str, rel_path: str) -> set[int] | None:
+    """Return 1-based line numbers added/modified in head for rel_path, or None on error."""
+    try:
+        diff = git(source, "diff", "-U0", f"{base}..{head}", "--", rel_path)
+    except GateError:
+        return None
+    lines: set[int] = set()
+    for line in diff.splitlines():
+        if not line.startswith("@@"):
+            continue
+        match = re.search(r"\+(\d+)(?:,(\d+))?", line)
+        if not match:
+            return None
+        start = int(match.group(1))
+        count = 1 if match.group(2) is None else int(match.group(2))
+        if count == 0:
+            lines.add(max(1, start))
+        else:
+            lines.update(range(start, start + count))
+    return lines
+
+
+def _select_unittest_targets(source: Path, base: str, head: str, rel_path: str) -> list[str] | None:
+    """Select affected unittest case(s) in rel_path, broadening to the module if needed."""
+    module = f"tests.{Path(rel_path).stem}"
+    file_path = source / rel_path
+    if not file_path.is_file():
+        return None
+    changed = _changed_lines_in_file(source, base, head, rel_path)
+    if not changed:
+        return [module]
+    try:
+        tree = ast.parse(file_path.read_text(encoding="utf-8"), filename=rel_path)
+    except (OSError, SyntaxError, UnicodeDecodeError):
+        return [module]
+
+    methods: list[tuple[int, int, str]] = []
+    for node in tree.body:
+        if not isinstance(node, ast.ClassDef):
+            continue
+        for item in node.body:
+            if (
+                isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))
+                and item.name.startswith("test_")
+                and item.end_lineno is not None
+            ):
+                start = min([item.lineno, *(d.lineno for d in item.decorator_list)])
+                methods.append((start, item.end_lineno, f"{module}.{node.name}.{item.name}"))
+
+    selected: list[str] = []
+    for lineno in sorted(changed):
+        matched = [target for start, end, target in methods if start <= lineno <= end]
+        if not matched:
+            return [module]
+        for target in matched:
+            if target not in selected:
+                selected.append(target)
+    return selected or [module]
+
+
+def select_check_argv(name: str, argv: list[str], state: dict[str, Any], source: Path) -> list[str]:
+    """Narrow the protected unittest discovery command when base..head impact is bounded.
+
+    Fail closed to the protected full-pipeline argv whenever base/head are absent,
+    the diff touches anything outside tests/test_*.py, or selection is uncertain.
+    """
+    if name != "tests" or not _is_unittest_discover_tests(argv):
+        return argv
+    base = state.get("base")
+    head = state.get("head")
+    if not isinstance(base, str) or not isinstance(head, str) or not base or not head:
+        return argv
+    try:
+        diff_out = git(source, "diff", "--name-only", f"{base}..{head}")
+    except GateError:
+        return argv
+    changed_files = [line.strip() for line in diff_out.splitlines() if line.strip()]
+    if not changed_files:
+        return argv
+    if any(not re.fullmatch(r"tests/test_[A-Za-z0-9_]+\.py", p) for p in changed_files):
+        return argv
+    targets: list[str] = []
+    for rel_path in changed_files:
+        selected = _select_unittest_targets(source, base, head, rel_path)
+        if not selected:
+            return argv
+        for target in selected:
+            if target not in targets:
+                targets.append(target)
+    if not targets:
+        return argv
+    verbose = ["-v"] if "-v" in argv else []
+    return [argv[0], "-m", "unittest", *targets, *verbose]
+
+
 def run_checks(state: dict[str, Any], timeout: int) -> list[str]:
     """Execute trusted check commands without inheriting credential-bearing host env."""
     safe_names = ("PATH", "LANG", "LC_ALL", "LC_CTYPE", "TZ", "CI", "SYSTEMROOT", "SystemRoot", "WINDIR")
@@ -373,7 +481,8 @@ def run_checks(state: dict[str, Any], timeout: int) -> list[str]:
                 require_safe_index(source)
                 if commit(source, "HEAD") != state["head"] or git(source, "status", "--porcelain=v1", "--untracked-files=no"):
                     raise GateError("isolated tracked source changed before checks")
-                invoke(argv, source, timeout, env=env)
+                effective_argv = select_check_argv(name, argv, state, source)
+                invoke(effective_argv, source, timeout, env=env)
                 completed.append(name)
             require_safe_index(source)
             if commit(source, "HEAD") != state["head"] or git(source, "status", "--porcelain=v1", "--untracked-files=no"):

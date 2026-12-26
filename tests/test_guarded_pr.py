@@ -745,6 +745,61 @@ class GuardedPRTests(unittest.TestCase):
         self.assertEqual(["create", "verify"], seen)
         self.assertTrue(result["signed_review_verified"])
 
+    def test_select_check_argv_narrows_to_single_test_case_and_falls_back_fail_closed(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        tests_dir = self.repo / "tests"
+        tests_dir.mkdir()
+        test_file = tests_dir / "test_sample.py"
+        test_file.write_text(
+            "import unittest\n\n"
+            "HELPER = 1\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(1, HELPER)\n\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(2, 2)\n",
+            encoding="utf-8",
+        )
+        git(self.repo, "add", "tests/test_sample.py")
+        git(self.repo, "commit", "-q", "-m", "add sample tests")
+        base_sha = git(self.repo, "rev-parse", "HEAD")
+
+        # Only test_beta changes -> narrow to the individual test case.
+        test_file.write_text(
+            test_file.read_text(encoding="utf-8").replace("self.assertEqual(2, 2)", "self.assertEqual(2, 1 + 1)"),
+            encoding="utf-8",
+        )
+        git(self.repo, "add", "tests/test_sample.py")
+        git(self.repo, "commit", "-q", "-m", "edit single test case")
+        case_head = git(self.repo, "rev-parse", "HEAD")
+        self.assertEqual(
+            [sys.executable, "-m", "unittest", "tests.test_sample.SampleTests.test_beta", "-v"],
+            gate.select_check_argv("tests", full_argv, {"base": base_sha, "head": case_head}, self.repo),
+        )
+
+        # Shared helper outside test_* changes -> broaden only to the module.
+        test_file.write_text(
+            test_file.read_text(encoding="utf-8").replace("HELPER = 1", "HELPER = 1  # touched"),
+            encoding="utf-8",
+        )
+        git(self.repo, "add", "tests/test_sample.py")
+        git(self.repo, "commit", "-q", "-m", "edit module helper")
+        mod_head = git(self.repo, "rev-parse", "HEAD")
+        self.assertEqual(
+            [sys.executable, "-m", "unittest", "tests.test_sample", "-v"],
+            gate.select_check_argv("tests", full_argv, {"base": case_head, "head": mod_head}, self.repo),
+        )
+
+        # Non-test file changes -> fail closed to the protected full-pipeline argv.
+        (self.repo / "app.py").write_text("value = 3\n", encoding="utf-8")
+        git(self.repo, "add", "app.py")
+        git(self.repo, "commit", "-q", "-m", "edit production file")
+        prod_head = git(self.repo, "rev-parse", "HEAD")
+        self.assertEqual(
+            full_argv,
+            gate.select_check_argv("tests", full_argv, {"base": mod_head, "head": prod_head}, self.repo),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()
