@@ -304,15 +304,26 @@ def reconcile(repo: Path, record: dict[str, Any], actual: set[str], prior: dict[
         require(path_set(claims[path]["source_refs"], "reuse applicability source_refs") <= new_basis[path],
                 "reuse basis omits newly inspected applicability dependencies")
     current_risk, prior_risk = record.get("risk_profile"), prior.get("risk_profile")
+    require(current_risk in RISKS and prior_risk in RISKS
+            and RISKS.index(current_risk) >= RISKS.index(prior_risk),
+            "cumulative risk cannot be reduced")
+    round_risk = record.get("round_risk_profile")
+    if round_risk is not None:
+        require(round_risk in RISKS and RISKS.index(round_risk) <= RISKS.index(current_risk),
+                "round risk cannot exceed cumulative risk")
+        require(text(record.get("round_risk_rationale")), "round risk lacks rationale")
+        round_concerns = record.get("round_concerns")
+        require(isinstance(round_concerns, list) and all(text(x) for x in round_concerns),
+                "invalid round concerns")
     if reused:
-        require(current_risk in RISKS and RISKS.index(current_risk) >= RISKS.index(prior_risk),
-                "reused evidence cannot reduce cumulative risk")
         def concerns(value):
             sizing = value.get("n_justification", {})
             items = sizing.get("distinct_concerns", []) if isinstance(sizing, dict) else None
             require(isinstance(items, list) and all(text(x) for x in items), "invalid risk concerns")
             return set(items)
-        require(concerns(prior) <= concerns(record), "reused evidence loses prior risk concerns")
+        prior_concerns = set(prior.get("cumulative_concerns") or concerns(prior))
+        current_concerns = set(record.get("cumulative_concerns") or concerns(record))
+        require(prior_concerns <= current_concerns, "reused evidence loses prior risk concerns")
     previous_items, current_items = prior_items(prior), prior_items(record)
     dispositions = continuity.get("finding_reconciliation")
     require(isinstance(dispositions, dict) and set(dispositions) == set(previous_items),

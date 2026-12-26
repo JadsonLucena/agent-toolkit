@@ -76,6 +76,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--ocr-timeout", type=int, default=30)
     ap.add_argument("--risk-profile", choices=("R0", "R1", "R2", "R3"))
     ap.add_argument("--risk-rationale", help="source-backed rationale for frozen risk")
+    ap.add_argument("--round-risk-profile", choices=("R0", "R1", "R2", "R3"),
+                    help="current-round risk; defaults to the cumulative --risk-profile")
+    ap.add_argument("--round-risk-rationale", help="source-backed rationale for the current-round risk")
+    ap.add_argument("--round-concern", action="append", choices=sorted(CONCERN_CHOICES), default=[],
+                    help="current-round concerns used to size Round 2+ first-pass specialists")
     ap.add_argument("--capability-evidence", help="observed or trusted host capability declaration")
     ap.add_argument("--no-isolated-subagents", action="store_true", help="explicit observed lack of isolated subagents")
     ap.add_argument("--concern", action="append", choices=sorted(CONCERN_CHOICES), default=[],
@@ -173,6 +178,9 @@ def main(argv: list[str] | None = None) -> int:
                     lead_implemented_change=args.lead_implemented_change,
                     concern_priorities=concern_priorities or None,
                     risk_rationale=args.risk_rationale, capability_evidence=args.capability_evidence,
+                    round_risk_profile=args.round_risk_profile,
+                    round_concerns=args.round_concern or None,
+                    round_risk_rationale=args.round_risk_rationale,
                 )
             if args.prepare_only:
                 assert_target_fresh(context, args.repo)

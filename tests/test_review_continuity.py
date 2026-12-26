@@ -181,6 +181,23 @@ class ReviewContinuityTests(unittest.TestCase):
         with self.assertRaisesRegex(ContinuityError, "cumulative risk"):
             self.check(rec, frozen)
 
+    def test_round_risk_may_be_lower_than_cumulative_risk(self):
+        rec, frozen = self.current()
+        rec["risk_profile"] = "R3"
+        rec["round_risk_profile"] = "R1"
+        rec["round_concerns"] = ["correctness"]
+        rec["round_risk_rationale"] = "delta is a local reversible correction"
+        self.prior["risk_profile"] = "R3"
+        self.assertEqual(set(rec["changed_files"]), self.check(rec, frozen))
+
+    def test_round_risk_cannot_exceed_cumulative_risk(self):
+        rec, frozen = self.current()
+        rec["risk_profile"] = "R1"
+        rec["round_risk_profile"] = "R3"
+        rec["round_risk_rationale"] = "claimed higher round risk"
+        with self.assertRaisesRegex(ContinuityError, "round risk"):
+            self.check(rec, frozen)
+
     def failing_prior(self):
         self.prior["review_status"] = "FAIL"
         blocker = {"id": "F1", "location": "b.py:1", "blocks_review": True, "lead_confirmed": True}

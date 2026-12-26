@@ -60,6 +60,20 @@ class TaskRuntime(Protocol):
     async def direct_message_audit(self, review_id: str) -> list[dict[str, Any]]: ...
 
 
+RISK_ORDER = ("R0", "R1", "R2", "R3")
+
+
+def _normalize_concerns(concerns: list[str], *, label: str) -> tuple[list[str], list[str]]:
+    accepted = ", ".join(sorted(CONCERN_ROLES))
+    if not isinstance(concerns, list) or any(c not in CONCERN_CHOICES for c in concerns):
+        raise TeamPlanningError(f"Unknown {label}; valid canonical concerns: {accepted}; aliases: spec, specification, arch")
+    raw = list(concerns)
+    normalized = [CONCERN_ALIASES.get(c, c) for c in concerns]
+    if len(set(normalized)) != len(normalized):
+        raise TeamPlanningError(f"duplicate normalized {label} cannot justify extra specialists")
+    return raw, normalized
+
+
 def freeze(
     context: dict[str, Any], repo: Path, *, risk_profile: str,
     concerns: list[str], task_available: bool, isolated_tasks: bool,
@@ -67,17 +81,26 @@ def freeze(
     review_id: str | None = None,
     concern_priorities: dict[str, dict[str, Any]] | None = None,
     risk_rationale: str | None = None, capability_evidence: str | None = None,
+    round_risk_profile: str | None = None, round_concerns: list[str] | None = None,
+    round_risk_rationale: str | None = None,
 ) -> dict[str, Any]:
     """Freeze target and assign bounded lenses BEFORE any Task call."""
     if risk_profile not in BOUNDS:
         raise TeamPlanningError("risk_profile must be R0, R1, R2 or R3")
-    accepted = ", ".join(sorted(CONCERN_ROLES))
-    if not isinstance(concerns, list) or any(c not in CONCERN_CHOICES for c in concerns):
-        raise TeamPlanningError(f"Unknown concern; valid canonical concerns: {accepted}; aliases: spec, specification, arch")
-    raw_concerns = list(concerns)
-    concerns = [CONCERN_ALIASES.get(c, c) for c in concerns]
-    if len(set(concerns)) != len(concerns):
-        raise TeamPlanningError("duplicate normalized concerns cannot justify extra specialists")
+    raw_concerns, concerns = _normalize_concerns(concerns, label="concern")
+    sizing_risk = risk_profile if round_risk_profile is None else round_risk_profile
+    if sizing_risk not in BOUNDS:
+        raise TeamPlanningError("round_risk_profile must be R0, R1, R2 or R3")
+    if RISK_ORDER.index(sizing_risk) > RISK_ORDER.index(risk_profile):
+        raise TeamPlanningError("round risk cannot exceed cumulative risk")
+    if round_concerns is None:
+        raw_round_concerns, sizing_concerns = raw_concerns, list(concerns)
+    else:
+        raw_round_concerns, sizing_concerns = _normalize_concerns(round_concerns, label="round concern")
+        if not set(sizing_concerns) <= set(concerns):
+            raise TeamPlanningError("round concerns must be declared cumulative concerns")
+    if round_risk_profile is not None and (not isinstance(round_risk_rationale, str) or not round_risk_rationale.strip()):
+        raise TeamPlanningError("round_risk_rationale required when round_risk_profile is supplied")
     if not isinstance(context.get("changed_files"), list) or not context["changed_files"]:
         raise TeamPlanningError("complete non-empty Git change inventory required")
     if not isinstance(context.get("target"), dict) or not isinstance(context.get("scope"), dict):
@@ -97,7 +120,7 @@ def freeze(
         raise TeamPlanningError("Git target changed between preparation and team planning")
     if context["mode"] == "workspace" and not context["target"].get("workspace_fingerprint_sha256"):
         raise TeamPlanningError("workspace fingerprint missing")
-    minimum, maximum = BOUNDS[risk_profile]
+    minimum, maximum = BOUNDS[sizing_risk]
     # A list of concerns identifies possible lenses; its order is not evidence
     # that an omitted specialist is less relevant. Require explicit, grounded
     # ranking only when capacity forces the Lead to omit a genuine concern.
@@ -115,36 +138,36 @@ def freeze(
                     not isinstance(reason, str) or not reason.strip()):
                 raise TeamPlanningError("each ranked concern requires a positive integer rank and evidence-based reason")
             ranked_evidence[canonical] = {"rank": rank, "reason": reason.strip()}
-        if set(ranked_evidence) != set(concerns):
+        if set(ranked_evidence) != set(sizing_concerns):
             raise TeamPlanningError("concern_priorities must cover exactly the declared distinct concerns")
         if len({entry["rank"] for entry in ranked_evidence.values()}) != len(ranked_evidence):
             raise TeamPlanningError("concern ranks must be unique to avoid arbitrary tie-breaking")
-    if (task_available and isolated_tasks and risk_profile != "R0"
-            and len(concerns) > maximum and not ranked_evidence):
+    if (task_available and isolated_tasks and sizing_risk != "R0"
+            and len(sizing_concerns) > maximum and not ranked_evidence):
         raise TeamPlanningError("over-capacity concerns require explicit ranked priorities and evidence; input order is not a risk ranking")
     ranked_concerns = (
-        sorted(concerns, key=lambda concern: ranked_evidence[concern]["rank"])
-        if ranked_evidence else list(concerns)
+        sorted(sizing_concerns, key=lambda concern: ranked_evidence[concern]["rank"])
+        if ranked_evidence else list(sizing_concerns)
     )
-    selected = ranked_concerns[:maximum] if risk_profile != "R0" else []
-    if risk_profile == "R2" and task_available and isolated_tasks and len(selected) < minimum:
+    selected = ranked_concerns[:maximum] if sizing_risk != "R0" else []
+    if sizing_risk == "R2" and task_available and isolated_tasks and len(selected) < minimum:
         raise TeamPlanningError(f"R2 needs {minimum}-{maximum} distinct concerns, not one all-purpose Task")
-    if risk_profile == "R3" and not concerns:
+    if sizing_risk == "R3" and not sizing_concerns:
         raise TeamPlanningError("R3 requires at least one genuine distinct concern")
-    below_ideal = risk_profile == "R3" and 0 < len(selected) < minimum
-    if risk_profile == "R1" and not concerns:
+    below_ideal = sizing_risk == "R3" and 0 < len(selected) < minimum
+    if sizing_risk == "R1" and not sizing_concerns:
         selected = []
     # R0/R1 without a distinct concern are deliberate native-solo choices.
     use_team = bool(task_available and isolated_tasks and selected)
-    if risk_profile in ("R2", "R3") and task_available and isolated_tasks:
+    if sizing_risk in ("R2", "R3") and task_available and isolated_tasks:
         use_team = True
     if not use_team:
         selected = []
     omitted = {CONCERN_ROLES[k]: (
-        "R0 uses the native Lead" if risk_profile == "R0" else
+        "R0 uses the native Lead" if sizing_risk == "R0" else
         ("Task/isolated subagents unavailable" if not use_team else "outside proportional N cap")
     ) for k in ranked_concerns[len(selected):]}
-    omitted.update({role: "no distinct concern in diff" for k, role in CONCERN_ROLES.items() if k not in concerns})
+    omitted.update({role: "no distinct concern in diff" for k, role in CONCERN_ROLES.items() if k not in sizing_concerns})
     if ranked_evidence and use_team:
         for k in ranked_concerns[len(selected):]:
             omitted[CONCERN_ROLES[k]] += (
@@ -156,6 +179,10 @@ def freeze(
         "repository": str(repo.resolve()), "target": dict(fresh["target"]),
         "scope": dict(scope), "mode": context["mode"],
         "changed_files": list(fresh["changed_files"]), "risk_profile": risk_profile,
+        "round_risk_profile": sizing_risk, "round_concerns": list(sizing_concerns),
+        "cumulative_concerns": list(concerns),
+        "round_risk_rationale": (round_risk_rationale.strip() if isinstance(round_risk_rationale, str)
+                                 and round_risk_rationale.strip() else risk_rationale),
         "review_required_files": list(context.get("review_required_files", fresh["changed_files"])),
         "continuity_plan": context.get("continuity_plan"),
         "additional_investigation_files": sorted(set((context.get("continuity_plan") or {})
@@ -181,7 +208,7 @@ def freeze(
         "output_language": context.get("output_language"),
         "verifier_required": risk_profile == "R3",
         "n_justification": {
-            "distinct_concerns": list(ranked_concerns), "input_concerns": raw_concerns,
+            "distinct_concerns": list(ranked_concerns), "input_concerns": raw_round_concerns,
             "priority_ranking": [
                 {"concern": k, **ranked_evidence[k]} for k in ranked_concerns
             ] if ranked_evidence else [],
@@ -290,6 +317,8 @@ def _assignment(plan: dict[str, Any], role: str, *, purpose: str, findings: Any 
         "agent_prompt": _agent_prompt(role), "purpose": purpose,
         "review_id": plan["review_id"], "repository": plan["repository"],
         "target": dict(plan["target"]), "risk_profile": plan["risk_profile"],
+        "round_risk_profile": plan.get("round_risk_profile", plan["risk_profile"]),
+        "round_concerns": list(plan.get("round_concerns", [])),
         "output_language": plan.get("output_language"),
         "changed_files": list(plan["changed_files"]),
         "review_required_files": list(plan.get("review_required_files", plan["changed_files"])),
@@ -712,10 +741,11 @@ def _distinct_candidate_ids(candidates: list[dict]) -> set[str]:
 
 
 def _verifier_needed(plan: dict, candidates: list[dict]) -> bool:
+    sizing = plan.get("round_risk_profile", plan["risk_profile"])
     return bool(plan["verifier_required"] or (
         plan["execution_mode"] == "team-relayed" and (
-            (plan["risk_profile"] == "R2" and candidates)
-            or (plan["risk_profile"] == "R1" and any(
+            (sizing == "R2" and candidates)
+            or (sizing == "R1" and any(
                 f.get("blocking") is True or f.get("severity") in ("critical", "high")
                 for f in candidates)))))
 
@@ -825,6 +855,10 @@ async def execute(
         "target": plan["target"], "scope": plan["scope"],
         "review_profile": plan.get("review_profile", "advisory"),
         "changed_files": plan["changed_files"], "risk_profile": plan["risk_profile"],
+        "round_risk_profile": plan.get("round_risk_profile", plan["risk_profile"]),
+        "round_concerns": list(plan.get("round_concerns", [])),
+        "round_risk_rationale": plan.get("round_risk_rationale", plan.get("risk_rationale")),
+        "cumulative_concerns": list(plan.get("cumulative_concerns", [])),
         "risk_rationale": plan["risk_rationale"], "capability_evidence": plan["capability_evidence"],
         "capabilities": plan["capabilities"],
         "execution_mode": execution_mode,
@@ -984,7 +1018,8 @@ async def _process_candidate_verification(
 
     if not _verifier_needed(plan, candidates):
         return out
-    if plan["execution_mode"] == "native-solo":
+    isolated_available = bool(plan["capabilities"].get("isolated_tasks"))
+    if plan["execution_mode"] == "native-solo" and not (plan["risk_profile"] == "R3" and isolated_available):
         return {**out, "independent_verification": {
             "mode": "native-second-pass", "independent": False, "completed": False}}
     rounds = deepcopy(out["independent_verification"].get("verification_rounds", []))
@@ -1100,8 +1135,9 @@ def finalize(
     profile = result.get("review_profile", "advisory")
     if profile == "gate" and (not lead_independent or result["lead_implemented_change"] or (plan and plan.get("lead_implemented_change"))):
         reasons.append("lead independence from implementation not established")
+    isolated_available = bool((plan or result).get("capabilities", result.get("capabilities", {})).get("isolated_tasks"))
     if result["risk_profile"] == "R3" and result["independent_verification"]["mode"] != "isolated-agent" \
-            and result["team_members"]:
+            and (result["team_members"] or isolated_available):
         reasons.append("R3 requires isolated finding-verifier with subagents available")
     if result["independent_verification"]["mode"] == "native-second-pass":
         if not native_second_pass_evidence:

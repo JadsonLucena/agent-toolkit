@@ -68,6 +68,11 @@ python3 /path/to/agent-toolkit/adapters/review/run_review.py \
   -- /path/to/host-reviewer-with-task-api
 ```
 
+Round 2+ dispatch may pass `--round-risk-profile`, `--round-risk-rationale`
+and `--round-concern` so first-pass specialists follow the current round.
+`--risk-profile` remains the cumulative floor and still requires the isolated
+R3 verifier when that floor is R3.
+
 `--task-capable` asserts that the runtime supplies *isolated* subagents. Do
 not set it for in-process function calls or ordinary subprocesses; doing so
 does not create real subagents. In Cursor, each selected specialist is a

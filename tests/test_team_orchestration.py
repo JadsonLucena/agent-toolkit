@@ -111,7 +111,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         self.ctx = prepare_context(self.repo, base=self.base, head=self.head, allow_ocr=False)
 
     def plan(self, risk="R3", concerns=None, tasks=True, direct=False, implementer=False,
-             priorities=None):
+             priorities=None, round_risk=None, round_concerns=None):
         if concerns is None:
             concerns = ["correctness", "reliability", "security"]
         return team.freeze(
@@ -120,7 +120,41 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
             direct_peer_supported=direct, lead_implemented_change=implementer,
             review_id="review-a", concern_priorities=priorities,
             risk_rationale="Fixture risk", capability_evidence="Fixture Task host",
+            round_risk_profile=round_risk, round_concerns=round_concerns,
+            round_risk_rationale="Fixture round risk" if round_risk else None,
         )
+
+    def test_round_two_sizes_specialists_by_round_risk_and_keeps_cumulative_r3_verifier(self):
+        frozen = self.plan(
+            risk="R3",
+            concerns=["correctness", "reliability", "security"],
+            round_risk="R1",
+            round_concerns=["correctness"],
+        )
+        self.assertEqual("R3", frozen["risk_profile"])
+        self.assertEqual("R1", frozen["round_risk_profile"])
+        self.assertEqual(["correctness"], frozen["round_concerns"])
+        self.assertEqual(["correctness-reviewer"], frozen["selected_roles"])
+        self.assertEqual((0, 1), (frozen["n_justification"]["minimum"], frozen["n_justification"]["maximum"]))
+        self.assertTrue(frozen["verifier_required"])
+
+    def test_round_risk_cannot_exceed_cumulative_risk(self):
+        with self.assertRaisesRegex(team.TeamPlanningError, "round risk cannot exceed cumulative"):
+            self.plan(risk="R1", concerns=["correctness"], round_risk="R3",
+                      round_concerns=["correctness"])
+
+    def test_round_concerns_must_be_declared_cumulative_concerns(self):
+        with self.assertRaisesRegex(team.TeamPlanningError, "round concerns"):
+            self.plan(risk="R3", concerns=["correctness", "security"],
+                      round_risk="R1", round_concerns=["testing"])
+
+    async def test_cumulative_r3_keeps_isolated_verifier_when_round_is_native_solo(self):
+        plan = self.plan(risk="R3", concerns=["correctness"], round_risk="R0", round_concerns=[])
+        self.assertEqual("native-solo", plan["execution_mode"])
+        self.assertTrue(plan["verifier_required"])
+        host = self.host()
+        result = await team.execute(plan, host)
+        self.assertEqual("isolated-agent", result["independent_verification"]["mode"])
 
     def host(self, **kwargs):
         host = FakeTaskHost(**kwargs)
