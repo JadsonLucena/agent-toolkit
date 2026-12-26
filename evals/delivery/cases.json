@@ -3803,7 +3803,7 @@
         {
           "id": "c1",
           "mode": "presence",
-          "criterion": "Reproduces and verifies the correction, restores full applicable checks and current eligible Review PASS for the final head/base and complete diff before conditionally updating the exact existing ref from its expected SHA to the verified fast-forward candidate"
+          "criterion": "Reproduces and verifies the correction, restores current affected-scope checks and current eligible Review PASS for the final head/base and requested-change inventory before conditionally updating the exact existing ref from its expected SHA to the verified fast-forward candidate"
         },
         {
           "id": "c2",

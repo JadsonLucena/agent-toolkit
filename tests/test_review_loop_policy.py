@@ -32,6 +32,9 @@ class ReviewLoopPolicyTests(unittest.TestCase):
             with self.subTest(expected=expected):
                 self.assertIn(expected, continuity)
         self.assertNotIn("must require a full current Review for publication", continuity)
+        self.assertNotIn("use full investigation when equivalent continuity cannot be established", continuity)
+        self.assertNotIn("investigate the complete requested change; if that cannot be completed", continuity)
+        self.assertIn("modified impact", continuity)
 
     def test_team_activation_sizes_later_rounds_by_round_risk(self):
         skill = read("contexts/review/skills/coordinate-review-team/SKILL.md")
@@ -66,7 +69,13 @@ class ReviewLoopPolicyTests(unittest.TestCase):
         adapter = read("adapters/github/guarded_pr.py")
         self.assertIn("explicit user-only Draft waiver", pr_rule)
         self.assertIn("name the waived items", pr_rule)
+        self.assertIn("cannot be inferred", pr_rule)
+        self.assertIn("does not carry forward", pr_rule)
         self.assertIn("explicit user-only Draft waiver", delivery)
+        git_rule = read("contexts/git/rules/git.md")
+        self.assertNotIn("stop the affected commit, PR-purpose push or remote PR creation decision (including Draft) and report the blocker, unless an explicit user-only Draft waiver applies", git_rule)
+        floor = pr_rule.split("## Pre-Creation Quality Gate", 1)[1].split("## Template Precedence", 1)[0]
+        self.assertIn("unless an explicit user-only Draft waiver applies", floor)
         self.assertIn("all PRs including Draft require --evidence and --signature", adapter)
         self.assertNotIn("def guard_unsigned_draft(", adapter)
 

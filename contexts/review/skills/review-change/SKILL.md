@@ -51,8 +51,10 @@ flowchart TD
     NeutralGit --> Scope
     Scope --> Continuity{"Review Continuity: trusted prior record and exact delta?"}
     Continuity -->|verified| Affected["Freeze delta, dependencies, invalidations and prior findings"]
-    Continuity -->|unavailable or explicit full| Full["Full current change investigation"]
+    Continuity -->|unavailable| Fallback["Requested-change modified-impact investigation"]
+    Continuity -->|explicit full or unbounded impact| Full["Complete requested-change investigation"]
     Affected --> Risk
+    Fallback --> Risk
     Full --> Risk
     Risk --> Mode{"Apply coordinate-review-team: frozen risk, concerns and observed capabilities"}
     Mode -->|team required and available| TeamCoordination
