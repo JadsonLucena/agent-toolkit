@@ -123,9 +123,9 @@ class DeliveryContextTests(unittest.TestCase):
     def test_review_publication_and_draft_gates_survive(self):
         skill = doc(SKILL)
         for marker in ("collect missing authorized checks", "including applicable build",
-                       "contexts/git/rules/git.md", "affected scope for intermediate rounds",
-                       "full applicable pipeline for PR readiness/publication", "review-change/SKILL.md",
-                       "contracts/review-evidence.md", "exact final head/base and full diff",
+                       "contexts/git/rules/git.md", "affected scope for every round, including Round 1 and publication",
+                       "full-pipeline fallback only after a closed invalidation trigger", "review-change/SKILL.md",
+                       "contracts/review-evidence.md", "exact final head/base and requested-change inventory",
                        "stop before any PR-purpose push", "before remote PR creation (including Draft)",
                        "pr-prepared", "pr-created", "stop after verification"):
             self.assertIn(marker, skill)

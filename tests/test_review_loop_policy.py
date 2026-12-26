@@ -44,6 +44,15 @@ class ReviewLoopPolicyTests(unittest.TestCase):
         for expected in ("round_risk_profile", "round_concerns", "round_risk_rationale"):
             self.assertIn(expected, contract)
 
+    def test_git_publication_uses_affected_scope_unless_invalidated(self):
+        git_rule = read("contexts/git/rules/git.md")
+        pr_rule = read("contexts/git/rules/pull-request.md")
+        self.assertIn("every round, including Round 1 and publication", git_rule)
+        self.assertIn("closed invalidation trigger", git_rule)
+        self.assertIn("affected-scope checks for that round", pr_rule)
+        self.assertNotIn("Partial per-round checks do not establish full verification", pr_rule)
+        self.assertNotIn("Require current **full** applicable project pipeline evidence", git_rule)
+
 
 if __name__ == "__main__":
     unittest.main()

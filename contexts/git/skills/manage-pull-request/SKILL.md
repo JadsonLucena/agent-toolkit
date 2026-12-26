@@ -58,7 +58,7 @@ Maintain, when relevant:
 * final diff and commit evidence when implemented;
 * review-relevant size and complexity signals;
 * applicable PR template and contribution instructions;
-* per-check quality-gate inventory, effective hooks/CI, code identity, semantic scope, material inputs, observed evidence and missing explicit executions (full applicable tests, lint, build, type checks, coverage when established, and other mandated checks for publication);
+* per-check quality-gate inventory, effective hooks/CI, code identity, semantic scope, material inputs, observed evidence and missing explicit executions (affected-scope tests, lint, build, type checks, coverage when established, and other mandated checks for the publication round, with full-pipeline fallback only after a closed invalidation trigger or unbounded impact);
 * Code Review verdict and profile (`advisory` or `gate`), target identity, coverage, required execution/investigation evidence, and known gaps;
 * attributable prior Review evidence and continuity disposition, when available; pass references to the Review owner for reconciliation rather than repeating valid investigations or combining results in Git;
 * title and description;

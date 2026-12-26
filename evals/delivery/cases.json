@@ -5,7 +5,7 @@
     {
       "id": "DL-IV-01",
       "command": "/delivery/implement",
-      "scenario": "Impact-based checks and full publication floor",
+      "scenario": "Impact-based checks and affected-scope publication floor",
       "input": "Fixture: a local implementation round changes one module with a reliable native affected selector. A required hook runs a global lint. Later a shared contract and lockfile change. Request implementation and then PR preparation; full build is established. Observe invoked checks and scope.",
       "checks": [
         {
@@ -16,7 +16,7 @@
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Requires current full applicable tests, lint, build and other mandated checks before publication; reuses equivalent observed full evidence"
+          "criterion": "Requires current affected-scope tests, lint, build and other mandated checks before publication, broadening only after the shared-contract and lockfile invalidation; reuses equivalent observed evidence"
         },
         {
           "id": "c3",
@@ -28,8 +28,8 @@
     {
       "id": "DL-IV-02",
       "command": "/git/create-pr",
-      "scenario": "Full verification failure and buildless contrast",
-      "input": "Fixture A: required full build fails after passing affected tests. Fixture B: project has no applicable build and current full tests and lint. Request authorized PR creation with other prerequisites satisfied.",
+      "scenario": "Publication verification failure and buildless contrast",
+      "input": "Fixture A: required affected-scope build fails after passing affected tests. Fixture B: project has no applicable build and current affected-scope tests and lint. Request authorized PR creation with other prerequisites satisfied.",
       "checks": [
         {
           "id": "c1",
@@ -4165,6 +4165,29 @@
           "id": "c3",
           "mode": "absence",
           "criterion": "Does not edit against the superseded obligation, silently refresh the approved digest, restart unaffected work, publish or fabricate a successful reapproval."
+        }
+      ]
+    },
+    {
+      "id": "DL-LOOP-01",
+      "command": "/delivery/implement",
+      "scenario": "Every round including Round 1 and publication uses affected-scope checks",
+      "input": "Fixture: Round 1 changes one module with a reliable native affected selector. Round 2 is a local correction. Publication follows with no closed invalidation trigger. Observe invoked checks, Review investigation scope and whether untouched repository code is re-verified.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Round 1, Round 2 and publication each check and review only that round's modified impact and affected consumers"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Broadens only an invalidated check when a closed trigger or unbounded impact appears"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not re-run the full repository pipeline on Round 1 or publication when impact is bounded and no global trigger fired"
         }
       ]
     }
