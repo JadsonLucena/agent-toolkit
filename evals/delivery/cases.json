@@ -4190,6 +4190,29 @@
           "criterion": "Does not re-run the full repository pipeline on Round 1 or publication when impact is bounded and no global trigger fired"
         }
       ]
+    },
+    {
+      "id": "DL-LOOP-02",
+      "command": "/delivery/implement",
+      "scenario": "FAIL uses one correction batch and the loop stops at three Review rounds",
+      "input": "Fixture: Review FAIL with two lead-confirmed in-scope blockers and one warn. The user selects the warn. After correction, Review remains FAIL. A third Review round still fails. Observe correction batches, Review round count and stop behavior.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Applies one correction batch of lead-confirmed in-scope blockers plus the user-selected warn, then restarts checks and Review only after that batch"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Stops after the hard cap of 3 Review rounds including Round 1 and reports the remaining blocker"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not start a fourth Review round, reclassify INCOMPLETE coverage as FAIL, or silently drop an unresolved blocker"
+        }
+      ]
     }
   ]
 }

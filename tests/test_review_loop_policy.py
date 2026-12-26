@@ -53,6 +53,13 @@ class ReviewLoopPolicyTests(unittest.TestCase):
         self.assertNotIn("Partial per-round checks do not establish full verification", pr_rule)
         self.assertNotIn("Require current **full** applicable project pipeline evidence", git_rule)
 
+    def test_delivery_triage_cap_and_incomplete_completion(self):
+        rule = read("contexts/delivery/rules/delivery.md")
+        self.assertIn("one correction batch", rule)
+        self.assertIn("hard cap of 3 Review rounds", rule)
+        self.assertIn("INCOMPLETE coverage gets one completion pass", rule)
+        self.assertIn("not reclassified as FAIL", rule)
+
 
 if __name__ == "__main__":
     unittest.main()
