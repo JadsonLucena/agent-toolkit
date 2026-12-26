@@ -1144,6 +1144,35 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
                 review_round=2,
             )
 
+    async def test_round_two_activates_still_reachable_lens_when_tasks_exist(self):
+        plan = self.plan(
+            risk="R2",
+            concerns=["correctness", "security"],
+            round_risk="R1",
+            round_concerns=["correctness"],
+        )
+        self.assertEqual(["correctness-reviewer"], plan["selected_roles"])
+        host = self.host()
+        result = await team.execute(plan, host)
+        dispatched = [request["role"] for batch in host.batches for request in batch]
+        self.assertIn("security-reviewer", dispatched)
+        activated = [item["role"] for item in result.get("floor_activations", [])]
+        self.assertIn("security-reviewer", activated)
+        proof = team.finalize(
+            result, self.ctx, self.repo, plan=plan,
+            investigations=investigations(["correctness", "security"], "payments.py"),
+            review_rationale="Still-reachable security lens activated before PASS",
+            lead_reviewed_files=list(self.ctx["changed_files"]),
+            lead_independent=True, normalized_findings=[], verified_blockers=[], unresolved_material=[],
+        )
+        self.assertEqual("PASS", proof["review_status"], proof.get("unresolved_questions"))
+        from copy import deepcopy
+        from execution_evidence import validate_execution, ExecutionEvidenceError
+        missing = deepcopy(proof)
+        missing["floor_activations"] = []
+        with self.assertRaisesRegex(ExecutionEvidenceError, "still-reachable"):
+            validate_execution(missing)
+
 
 if __name__ == "__main__":
     unittest.main()

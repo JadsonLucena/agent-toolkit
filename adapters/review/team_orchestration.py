@@ -552,8 +552,19 @@ def _validate_material_observations(observations: Any, plan: dict[str, Any]) -> 
                 raise TeamPlanningError("material observation line range exceeds source length")
 
 
-def _validate_first_pass(replies: list[dict[str, Any]], plan: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    roles = plan["selected_roles"]
+def _floor_roles(plan: dict[str, Any]) -> list[str]:
+    round_concerns = set(plan.get("round_concerns") or [])
+    return [
+        CONCERN_ROLES[concern]
+        for concern in plan.get("cumulative_concerns") or []
+        if concern not in round_concerns
+    ]
+
+
+def _validate_first_pass(
+    replies: list[dict[str, Any]], plan: dict[str, Any], *, roles: list[str] | None = None,
+) -> dict[str, dict[str, Any]]:
+    roles = list(plan["selected_roles"] if roles is None else roles)
     if not isinstance(replies, list) or len(replies) != len(roles):
         raise TeamPlanningError("first Task batch returned missing/extra specialists")
     grouped = {}
@@ -861,7 +872,25 @@ async def execute(
             relayed, unresolved = await _relay(plan, grouped, host, outstanding[:relay_budget])
             ledger = [*ledger, *relayed]
             pending_relay = outstanding[relay_budget:]
-    candidates = [f for item in grouped.values() for f in item["candidate_findings"]]
+    floor_roles = _floor_roles(plan)
+    floor_grouped: dict[str, dict] = {}
+    if floor_roles and plan["capabilities"].get("isolated_tasks"):
+        if host is None:
+            raise TeamPlanningError("still-reachable cumulative lens requires an isolated Task host")
+        asks = [
+            _assignment(
+                plan, role,
+                purpose="still-reachable cumulative concern omitted from first-pass round team",
+            )
+            for role in floor_roles
+        ]
+        floor_grouped = _validate_first_pass(await host.task_batch(asks), plan, roles=floor_roles)
+        first_pass_ids = {reply["task_id"] for reply in grouped.values()}
+        if any(reply["task_id"] in first_pass_ids for reply in floor_grouped.values()):
+            raise TeamPlanningError("floor activation reused a first-pass Task ID")
+    candidates = [
+        f for item in (*grouped.values(), *floor_grouped.values()) for f in item["candidate_findings"]
+    ]
     _distinct_candidate_ids(candidates)
     result = {
         "review_id": plan["review_id"], "repository": plan["repository"],
@@ -896,21 +925,34 @@ async def execute(
         "independent_verification": {"mode": "not-required"},
         "candidate_verification_pending": [],
         "n_justification": {**plan["n_justification"], "omitted_roles": plan["omitted_roles"]},
-        "specialist_coverage": sorted({p for reply in grouped.values() for p in reply["reviewed_files"]}),
-        "specialist_additional_inspection": sorted({p for reply in grouped.values()
-            for p in reply.get("additional_inspected_files", [])}),
-        "raw_findings": [f for reply in grouped.values() for f in reply["candidate_findings"]],
-        "specialist_uncertainties": [u for reply in grouped.values() for u in reply["uncertainties"]],
+        "floor_activations": [
+            {"role": role, "task_id": floor_grouped[role]["task_id"],
+             "reason": "still-reachable cumulative concern omitted from first-pass round team"}
+            for role in floor_roles if role in floor_grouped
+        ],
+        "specialist_coverage": sorted({
+            p for reply in (*grouped.values(), *floor_grouped.values()) for p in reply["reviewed_files"]
+        }),
+        "specialist_additional_inspection": sorted({
+            p for reply in (*grouped.values(), *floor_grouped.values())
+            for p in reply.get("additional_inspected_files", [])
+        }),
+        "raw_findings": [
+            f for reply in (*grouped.values(), *floor_grouped.values()) for f in reply["candidate_findings"]
+        ],
+        "specialist_uncertainties": [
+            u for reply in (*grouped.values(), *floor_grouped.values()) for u in reply["uncertainties"]
+        ],
         # Preserve each specialist's supplied priority order and all accepted
         # observations. The Lead, not this adapter, assesses global relevance.
         "specialist_observations": [
             {"role": role, "task_id": reply["task_id"], "target": dict(plan["target"]),
              "observations": reply["material_observations"]}
-            for role, reply in grouped.items() if "material_observations" in reply
+            for role, reply in (*grouped.items(), *floor_grouped.items()) if "material_observations" in reply
         ],
         "specialist_obligations": [
             {"role": role, "obligations": reply["assessed_obligations"]}
-            for role, reply in grouped.items() if "assessed_obligations" in reply
+            for role, reply in (*grouped.items(), *floor_grouped.items()) if "assessed_obligations" in reply
         ],
         "verifier": None,
         "lead_implemented_change": plan["lead_implemented_change"],
@@ -1055,6 +1097,7 @@ async def _process_candidate_verification(
     if host is None or not plan["capabilities"]["isolated_tasks"]:
         return blocked("required isolated verifier unavailable")
     excluded = {m["task_id"] for m in out["team_members"]}
+    excluded.update(item["task_id"] for item in out.get("floor_activations") or [])
     excluded.update(r["task_id"] for r in rounds)
     excluded.update(f["source_task_id"] for f in candidates if f.get("source_task_id"))
     remaining = verification_budget

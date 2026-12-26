@@ -75,8 +75,9 @@ cannot declare `--review-round 2` to undersize the team. Round 1 keeps
 `--review-round 1` (the default) and requires round identity to equal the
 cumulative identity. `--risk-profile` remains the cumulative floor and still
 requires the isolated R3 verifier when that floor is R3. PASS material
-investigations cover `cumulative_concerns`, including a still-reachable
-concern omitted from the first-pass round team.
+investigations cover `cumulative_concerns`. When isolated tasks exist, a
+still-reachable concern omitted from the first-pass round team is activated
+before PASS and recorded in `floor_activations`.
 
 `--task-capable` asserts that the runtime supplies *isolated* subagents. Do
 not set it for in-process function calls or ordinary subprocesses; doing so

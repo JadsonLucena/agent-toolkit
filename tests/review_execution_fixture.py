@@ -44,6 +44,7 @@ def native_record(plan):
         n_justification={**deepcopy(plan["n_justification"]),
                          "omitted_roles": deepcopy(plan["omitted_roles"])},
         independent_verification={"mode": "not-required"},
+        floor_activations=[],
         investigations=investigations(plan.get("cumulative_concerns", plan["n_justification"]["distinct_concerns"]),
                                       plan["changed_files"][0]),
         review_rationale="Synthetic complete fixture review",

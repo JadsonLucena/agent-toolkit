@@ -68,7 +68,7 @@ distinct concerns needs scope/risk reconsideration. **R3 with only one or two
 genuine concerns is valid:** activate those lenses, record the below-ideal N
 and keep the source-inspecting isolated verifier. Never invent concerns.
 
-Round 1 sizes first-pass specialists by the cumulative identity. Round 2+ first-pass specialists follow `round_risk_profile` and `round_concerns`. Do not size later-round first-pass dispatch by cumulative risk. The cumulative R3 PASS still requires the isolated verifier when subagents exist, with Round 2+ inspection scoped to open blocker anchors, the delta, and invalidated paths. If a still-reachable cumulative concern is missing from the round team, activate that lens before PASS.
+Round 1 sizes first-pass specialists by the cumulative identity. Round 2+ first-pass specialists follow `round_risk_profile` and `round_concerns`. Do not size later-round first-pass dispatch by cumulative risk. The cumulative R3 PASS still requires the isolated verifier when subagents exist, with Round 2+ inspection scoped to open blocker anchors, the delta, and invalidated paths. If a still-reachable cumulative concern is missing from the round team, activate that lens before PASS. When isolated tasks exist, activation means dispatching that specialist; Lead investigation alone is not activation. Native-solo covers the concern by Lead investigation.
 
 Concern mapping:
 

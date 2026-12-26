@@ -297,6 +297,24 @@ def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = N
     require(roles == expected_roles, "specialist allocation conflicts with frozen risk/capabilities")
     require(type(sizing.get("selected")) is int and sizing["selected"] == len(members),
             "specialist N mismatch")
+    floor_needed = {
+        CONCERN_ROLES[concern] for concern in cumulative_concerns if concern not in set(round_concerns)
+    }
+    activations = evidence.get("floor_activations", [])
+    require(isinstance(activations, list) and all(
+        isinstance(item, dict) and _text(item.get("role")) and _text(item.get("reason"))
+        and _text(item.get("task_id")) for item in activations
+    ), "invalid still-reachable floor activations")
+    activated = {item["role"] for item in activations}
+    activation_ids = {item["task_id"] for item in activations}
+    require(len(activated) == len(activation_ids) == len(activations),
+            "duplicate still-reachable floor activation")
+    require(activation_ids.isdisjoint(ids), "floor activation reused a first-pass Task ID")
+    if available and floor_needed:
+        require(activated == floor_needed, "still-reachable cumulative lens not activated")
+    else:
+        require(not activations, "unexpected still-reachable floor activation")
+    ids |= activation_ids
     omissions = sizing.get("omitted_roles")
     require(isinstance(omissions, dict) and set(omissions) == set(CONCERN_ROLES.values()) - roles
             and all(_text(x) for x in omissions.values()), "missing omitted-role rationale")
