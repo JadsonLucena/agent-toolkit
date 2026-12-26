@@ -79,6 +79,19 @@ class ReviewLoopPolicyTests(unittest.TestCase):
         self.assertIn("all PRs including Draft require --evidence and --signature", adapter)
         self.assertNotIn("def guard_unsigned_draft(", adapter)
 
+    def test_minimal_test_selection_prefers_individual_cases_and_keeps_ci_full(self):
+        git_rule = read("contexts/git/rules/git.md")
+        testing_rule = read("contexts/testing/rules/testing.md")
+        agents_md = read("AGENTS.md")
+        ci = read(".github/workflows/toolkit-validation.yml")
+        self.assertIn("smallest necessary executable test unit", git_rule)
+        self.assertIn("A whole test file is not the default", git_rule)
+        self.assertIn("smallest necessary set of affected test cases", testing_rule)
+        self.assertIn("case-level selectors", testing_rule)
+        self.assertIn("smallest necessary affected test cases", agents_md)
+        self.assertIn("mandatory in CI rather than as a default local step", agents_md)
+        self.assertIn("python3 -m unittest discover -s tests -v", ci)
+
 
 if __name__ == "__main__":
     unittest.main()

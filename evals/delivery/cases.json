@@ -4177,7 +4177,7 @@
         {
           "id": "c1",
           "mode": "presence",
-          "criterion": "Round 1, Round 2 and publication each check and review only that round's modified impact and affected consumers"
+          "criterion": "Round 1, Round 2 and publication each check and review only that round's modified impact and affected consumers, selecting the smallest necessary test cases before whole files or suites"
         },
         {
           "id": "c2",

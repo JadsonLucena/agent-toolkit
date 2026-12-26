@@ -12,14 +12,14 @@ These instructions apply to agents maintaining this repository, not to agents in
 
 ## Verify the change
 
-From the repository root:
+From the repository root, run structural lint and only the smallest necessary affected test cases (individual test cases before whole files or suites; broaden only when impact cannot be bounded or a closed invalidation trigger fires):
 
 ```sh
 python3 scripts/toolkit_lint.py
-python3 -m unittest discover -s tests -v
+python3 -m unittest tests.<test_module>.<TestClass>.<test_case> -v
 ```
 
-Run the applicable catalog and integration checks listed in the [CI workflow](.github/workflows/toolkit-validation.yml). For assessment claims, use [evaluation principles](evals/README.md). Distinguish structural validation, behavior observed in a host, and runtime enforcement. Report what actually ran and what remains unverified.
+Run the applicable catalog and integration checks listed in the [CI workflow](.github/workflows/toolkit-validation.yml); the full `python3 -m unittest discover -s tests -v` suite is mandatory in CI rather than as a default local step. For assessment claims, use [evaluation principles](evals/README.md). Distinguish structural validation, behavior observed in a host, and runtime enforcement. Report what actually ran and what remains unverified (including checks left to CI).
 
 Inspect the final diff for unintended scope, broken references, duplicate authority and stale evidence.
 

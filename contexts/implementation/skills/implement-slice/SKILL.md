@@ -121,7 +121,7 @@ For **standalone behavior-preserving refactoring**, use the structural-only bran
 
 For material repetitive or structural transformations (including applicable migrations), apply **Automated Transformation Integrity** and consult the centralized [automated code transformation](../../../refactoring/skills/apply-refactoring/references/automated-code-transformation.md) only when the mechanism decision, discovery or execution warrants it. For behavior-changing migrations use this reference as knowledge within the authorized behavior workflow, not the structural-only Skill. Consume relevant Design constraints and Testing criteria.
 
-For each verification and correction loop, apply the parent Implementation Rule's Verification and Feedback policy. Reconcile actual changes since the last valid check, not merely the last commit; hand off observed scope and material inputs to Git. Publication uses the same affected-scope rule unless Git requires a full-pipeline fallback; it is not a new Implementation stage.
+For each verification and correction loop, apply the parent Implementation Rule's Verification and Feedback policy, running only the smallest necessary affected test cases (individual cases before whole files or suites) under `contexts/testing/rules/testing.md`. Reconcile actual changes since the last valid check, not merely the last commit; hand off observed scope and material inputs to Git. Publication uses the same affected-scope rule unless Git requires a full-pipeline fallback; it is not a new Implementation stage.
 
 ## Composes
 

@@ -20,7 +20,7 @@ alwaysApply: false
 * Add comments only for non-obvious business rules, formulas, magic values, or complex reasoning.
 * Focus on behavior and risk coverage, not coverage percentage alone.
 
-* For every verification round, including Round 1 and publication, select affected tests by that round's changed behavior, relevant dependencies and contract consumers under the scope policy in `contexts/git/rules/git.md`. Prefer reliable project-native selection; when test discovery or impact is uncertain, broaden the test scope. Preserve repository-required full suites and distinguish selected tests from a full-pipeline fallback in observed evidence.
+* For every verification round, including Round 1 and publication, select the **smallest necessary set of affected test cases** for that round's changed behavior, relevant dependencies and contract consumers under the scope policy in `contexts/git/rules/git.md`. Prefer project-native case-level selectors over running whole test files or suites; broaden to a test class, file, or broader scope only when the runner cannot select narrower cases or impact cannot be separated safely, and use a full-pipeline fallback only when impact remains unbounded or a closed invalidation trigger fires. Preserve repository-required full suites (such as CI) and distinguish selected test cases from broader or full-pipeline fallbacks in observed evidence, recording the selection rationale and unexecuted scope.
 
 ## Executable Specification File Naming
 
