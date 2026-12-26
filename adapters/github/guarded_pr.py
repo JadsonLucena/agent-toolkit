@@ -383,42 +383,49 @@ def _changed_lines_in_file(source: Path, base: str, head: str, rel_path: str) ->
     return lines
 
 
-def _select_unittest_targets(source: Path, base: str, head: str, rel_path: str) -> list[str] | None:
-    """Select affected unittest case(s) in rel_path, broadening to the module if needed."""
-    module = f"tests.{Path(rel_path).stem}"
-    file_path = source / rel_path
-    if not file_path.is_file():
-        return None
-    changed = _changed_lines_in_file(source, base, head, rel_path)
-    if not changed:
-        return [module]
+def _base_names(node: ast.ClassDef) -> set[str]:
+    return {base.attr if isinstance(base, ast.Attribute) else base.id
+            for base in node.bases if isinstance(base, (ast.Attribute, ast.Name))}
+
+
+def _test_method_spans(node: ast.ClassDef) -> list[tuple[int, int, str]]:
+    """Return (first line, last line, qualified name) for each test method in the class."""
+    return [
+        (min([item.lineno, *(d.lineno for d in item.decorator_list)]), item.end_lineno, f"{node.name}.{item.name}")
+        for item in node.body
+        if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))
+        and item.name.startswith("test_")
+        and item.end_lineno is not None
+    ]
+
+
+def _select_unittest_patterns(source: Path, base: str, head: str, rel_path: str) -> list[str] | None:
+    """Return `-k` patterns for the affected case(s), or None when a match is not certain.
+
+    Only direct TestCase subclasses count as runnable: a pattern that matches no
+    test exits successfully on Python versions before 3.12.
+    """
     try:
-        tree = ast.parse(file_path.read_text(encoding="utf-8"), filename=rel_path)
+        tree = ast.parse((source / rel_path).read_text(encoding="utf-8"), filename=rel_path)
     except (OSError, SyntaxError, UnicodeDecodeError):
-        return [module]
+        return None
+    classes = [node for node in tree.body if isinstance(node, ast.ClassDef)]
+    runnable = [node for node in classes
+                if any(name.endswith("TestCase") for name in _base_names(node)) and _test_method_spans(node)]
+    if not runnable:
+        return None
 
-    methods: list[tuple[int, int, str]] = []
-    for node in tree.body:
-        if not isinstance(node, ast.ClassDef):
-            continue
-        for item in node.body:
-            if (
-                isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))
-                and item.name.startswith("test_")
-                and item.end_lineno is not None
-            ):
-                start = min([item.lineno, *(d.lineno for d in item.decorator_list)])
-                methods.append((start, item.end_lineno, f"{module}.{node.name}.{item.name}"))
-
+    module = Path(rel_path).stem
+    whole_module = [f"{module}.*"]
+    inherited = set().union(*(_base_names(node) for node in classes))
+    spans = [span for node in runnable if node.name not in inherited for span in _test_method_spans(node)]
     selected: list[str] = []
-    for lineno in sorted(changed):
-        matched = [target for start, end, target in methods if start <= lineno <= end]
+    for lineno in sorted(_changed_lines_in_file(source, base, head, rel_path) or ()):
+        matched = [name for start, end, name in spans if start <= lineno <= end]
         if not matched:
-            return [module]
-        for target in matched:
-            if target not in selected:
-                selected.append(target)
-    return selected or [module]
+            return whole_module
+        selected.extend(f"*{module}.{name}" for name in matched)
+    return list(dict.fromkeys(selected)) or whole_module
 
 
 def select_check_argv(name: str, argv: list[str], state: dict[str, Any], source: Path) -> list[str]:
@@ -442,18 +449,13 @@ def select_check_argv(name: str, argv: list[str], state: dict[str, Any], source:
         return argv
     if any(not re.fullmatch(r"tests/test_[A-Za-z0-9_]+\.py", p) for p in changed_files):
         return argv
-    targets: list[str] = []
+    patterns: list[str] = []
     for rel_path in changed_files:
-        selected = _select_unittest_targets(source, base, head, rel_path)
+        selected = _select_unittest_patterns(source, base, head, rel_path)
         if not selected:
             return argv
-        for target in selected:
-            if target not in targets:
-                targets.append(target)
-    if not targets:
-        return argv
-    verbose = ["-v"] if "-v" in argv else []
-    return [argv[0], "-m", "unittest", *targets, *verbose]
+        patterns.extend(selected)
+    return [*argv, *(part for pattern in patterns for part in ("-k", pattern))]
 
 
 def run_checks(state: dict[str, Any], timeout: int) -> list[str]:

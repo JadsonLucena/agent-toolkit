@@ -16,7 +16,7 @@ From the repository root, run structural lint and only the smallest necessary af
 
 ```sh
 python3 scripts/toolkit_lint.py
-python3 -m unittest tests.<test_module>.<TestClass>.<test_case> -v
+python3 -m unittest discover -s tests -p '<test_module>.py' -k '<TestClass>.<test_case>' -v
 ```
 
 Run the applicable catalog and integration checks listed in the [CI workflow](.github/workflows/toolkit-validation.yml); the full `python3 -m unittest discover -s tests -v` suite is mandatory in CI rather than as a default local step. For assessment claims, use [evaluation principles](evals/README.md). Distinguish structural validation, behavior observed in a host, and runtime enforcement. Report what actually ran and what remains unverified (including checks left to CI).

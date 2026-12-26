@@ -44,8 +44,8 @@ The deployment-protected `checks` list represents the full applicable project
 pipeline as the identity and fail-closed fallback (matching CI). For the `tests`
 check, when the protected command is Python `unittest discover -s tests` and
 `base..head` impact is safely bounded to specific `tests/test_*.py` cases or
-modules, the adapter runs only the smallest necessary affected `unittest`
-targets; any unbounded change, global trigger, or uncertain selection falls back
+modules, the adapter keeps that discovery command and adds `-k` filters for the
+smallest necessary affected cases; any unbounded change, global trigger, or uncertain selection falls back
 to the protected full-pipeline command. Add build, type checking,
 established coverage and other mandated checks when applicable; do not invent
 a build for a buildless project. The optional committed `.github/toolkit-pr-checks.json` is **not an authority**:

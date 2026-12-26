@@ -773,7 +773,7 @@ class GuardedPRTests(unittest.TestCase):
         git(self.repo, "commit", "-q", "-m", "edit single test case")
         case_head = git(self.repo, "rev-parse", "HEAD")
         self.assertEqual(
-            [sys.executable, "-m", "unittest", "tests.test_sample.SampleTests.test_beta", "-v"],
+            [*full_argv, "-k", "*test_sample.SampleTests.test_beta"],
             gate.select_check_argv("tests", full_argv, {"base": base_sha, "head": case_head}, self.repo),
         )
 
@@ -786,7 +786,7 @@ class GuardedPRTests(unittest.TestCase):
         git(self.repo, "commit", "-q", "-m", "edit module helper")
         mod_head = git(self.repo, "rev-parse", "HEAD")
         self.assertEqual(
-            [sys.executable, "-m", "unittest", "tests.test_sample", "-v"],
+            [*full_argv, "-k", "test_sample.*"],
             gate.select_check_argv("tests", full_argv, {"base": case_head, "head": mod_head}, self.repo),
         )
 
@@ -799,6 +799,60 @@ class GuardedPRTests(unittest.TestCase):
             full_argv,
             gate.select_check_argv("tests", full_argv, {"base": mod_head, "head": prod_head}, self.repo),
         )
+
+    def commit_test_module(self, name, content):
+        path = self.repo / "tests" / name
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+        git(self.repo, "add", f"tests/{name}")
+        git(self.repo, "commit", "-q", "-m", f"update {name}")
+        return git(self.repo, "rev-parse", "HEAD")
+
+    def test_selected_command_runs_only_the_changed_case_with_sibling_helper_imports(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        self.commit_test_module("sample_fixture.py", "VALUE = 1\n")
+        content = (
+            "import unittest\n"
+            "from sample_fixture import VALUE\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(1, VALUE)\n\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(VALUE, 1)\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module("test_sample.py", content.replace("(VALUE, 1)", "(VALUE + 1, 2)"))
+
+        argv = gate.select_check_argv("tests", full_argv, {"base": base, "head": head}, self.repo)
+        result = subprocess.run(argv, cwd=self.repo, capture_output=True, text=True)
+
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn("Ran 1 test", result.stderr)
+        self.assertIn("test_beta", result.stderr)
+
+    def test_selection_that_could_match_no_test_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = "class NotATestCase:\n    def test_alpha(self):\n        return 1\n"
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module("test_sample.py", content.replace("return 1", "return 2"))
+        self.assertEqual(
+            full_argv, gate.select_check_argv("tests", full_argv, {"base": base, "head": head}, self.repo))
+
+    def test_changed_case_inherited_in_the_module_selects_the_whole_module(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "import unittest\n\n"
+            "class BaseTests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(1, 1)\n\n"
+            "class DerivedTests(BaseTests):\n"
+            "    pass\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module("test_sample.py", content.replace("(1, 1)", "(2, 2)"))
+        self.assertEqual(
+            [*full_argv, "-k", "test_sample.*"],
+            gate.select_check_argv("tests", full_argv, {"base": base, "head": head}, self.repo))
 
 
 if __name__ == "__main__":
