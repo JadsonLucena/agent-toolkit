@@ -81,6 +81,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--round-risk-rationale", help="source-backed rationale for the current-round risk")
     ap.add_argument("--round-concern", action="append", choices=sorted(CONCERN_CHOICES), default=[],
                     help="current-round concerns used to size Round 2+ first-pass specialists")
+    ap.add_argument("--review-round", type=int, default=1,
+                    help="1-based review round; Round 1 requires round identity to equal cumulative identity")
     ap.add_argument("--capability-evidence", help="observed or trusted host capability declaration")
     ap.add_argument("--no-isolated-subagents", action="store_true", help="explicit observed lack of isolated subagents")
     ap.add_argument("--concern", action="append", choices=sorted(CONCERN_CHOICES), default=[],
@@ -181,6 +183,7 @@ def main(argv: list[str] | None = None) -> int:
                     round_risk_profile=args.round_risk_profile,
                     round_concerns=args.round_concern or None,
                     round_risk_rationale=args.round_risk_rationale,
+                    review_round=args.review_round,
                 )
             if args.prepare_only:
                 assert_target_fresh(context, args.repo)

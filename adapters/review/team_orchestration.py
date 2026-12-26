@@ -82,11 +82,13 @@ def freeze(
     concern_priorities: dict[str, dict[str, Any]] | None = None,
     risk_rationale: str | None = None, capability_evidence: str | None = None,
     round_risk_profile: str | None = None, round_concerns: list[str] | None = None,
-    round_risk_rationale: str | None = None,
+    round_risk_rationale: str | None = None, review_round: int = 1,
 ) -> dict[str, Any]:
     """Freeze target and assign bounded lenses BEFORE any Task call."""
     if risk_profile not in BOUNDS:
         raise TeamPlanningError("risk_profile must be R0, R1, R2 or R3")
+    if type(review_round) is not int or review_round < 1:
+        raise TeamPlanningError("review_round must be a positive integer")
     raw_concerns, concerns = _normalize_concerns(concerns, label="concern")
     sizing_risk = risk_profile if round_risk_profile is None else round_risk_profile
     if sizing_risk not in BOUNDS:
@@ -99,6 +101,8 @@ def freeze(
         raw_round_concerns, sizing_concerns = _normalize_concerns(round_concerns, label="round concern")
         if not set(sizing_concerns) <= set(concerns):
             raise TeamPlanningError("round concerns must be declared cumulative concerns")
+    if review_round == 1 and (sizing_risk != risk_profile or set(sizing_concerns) != set(concerns)):
+        raise TeamPlanningError("Round 1 round identity must equal the cumulative identity")
     if round_risk_profile is not None and (not isinstance(round_risk_rationale, str) or not round_risk_rationale.strip()):
         raise TeamPlanningError("round_risk_rationale required when round_risk_profile is supplied")
     if not isinstance(context.get("changed_files"), list) or not context["changed_files"]:
@@ -167,7 +171,13 @@ def freeze(
         "R0 uses the native Lead" if sizing_risk == "R0" else
         ("Task/isolated subagents unavailable" if not use_team else "outside proportional N cap")
     ) for k in ranked_concerns[len(selected):]}
-    omitted.update({role: "no distinct concern in diff" for k, role in CONCERN_ROLES.items() if k not in sizing_concerns})
+    omitted.update({
+        role: (
+            "still-reachable cumulative concern omitted from first-pass round team"
+            if k in concerns else "no distinct concern in diff"
+        )
+        for k, role in CONCERN_ROLES.items() if k not in sizing_concerns
+    })
     if ranked_evidence and use_team:
         for k in ranked_concerns[len(selected):]:
             omitted[CONCERN_ROLES[k]] += (
@@ -179,6 +189,7 @@ def freeze(
         "repository": str(repo.resolve()), "target": dict(fresh["target"]),
         "scope": dict(scope), "mode": context["mode"],
         "changed_files": list(fresh["changed_files"]), "risk_profile": risk_profile,
+        "review_round": review_round,
         "round_risk_profile": sizing_risk, "round_concerns": list(sizing_concerns),
         "cumulative_concerns": list(concerns),
         "round_risk_rationale": (round_risk_rationale.strip() if isinstance(round_risk_rationale, str)
@@ -855,6 +866,7 @@ async def execute(
         "target": plan["target"], "scope": plan["scope"],
         "review_profile": plan.get("review_profile", "advisory"),
         "changed_files": plan["changed_files"], "risk_profile": plan["risk_profile"],
+        "review_round": plan.get("review_round", 1),
         "round_risk_profile": plan.get("round_risk_profile", plan["risk_profile"]),
         "round_concerns": list(plan.get("round_concerns", [])),
         "round_risk_rationale": plan.get("round_risk_rationale", plan.get("risk_rationale")),

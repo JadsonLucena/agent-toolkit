@@ -111,9 +111,11 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         self.ctx = prepare_context(self.repo, base=self.base, head=self.head, allow_ocr=False)
 
     def plan(self, risk="R3", concerns=None, tasks=True, direct=False, implementer=False,
-             priorities=None, round_risk=None, round_concerns=None):
+             priorities=None, round_risk=None, round_concerns=None, review_round=None):
         if concerns is None:
             concerns = ["correctness", "reliability", "security"]
+        if review_round is None:
+            review_round = 2 if round_risk is not None or round_concerns is not None else 1
         return team.freeze(
             self.ctx, self.repo, risk_profile=risk, concerns=concerns,
             task_available=tasks, isolated_tasks=tasks,
@@ -122,6 +124,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
             risk_rationale="Fixture risk", capability_evidence="Fixture Task host",
             round_risk_profile=round_risk, round_concerns=round_concerns,
             round_risk_rationale="Fixture round risk" if round_risk else None,
+            review_round=review_round,
         )
 
     def test_round_two_sizes_specialists_by_round_risk_and_keeps_cumulative_r3_verifier(self):
@@ -155,6 +158,53 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         host = self.host()
         result = await team.execute(plan, host)
         self.assertEqual("isolated-agent", result["independent_verification"]["mode"])
+
+    def test_round_one_cannot_size_below_cumulative_identity(self):
+        with self.assertRaisesRegex(team.TeamPlanningError, "Round 1"):
+            self.plan(
+                risk="R3",
+                concerns=["correctness", "reliability", "security"],
+                round_risk="R1",
+                round_concerns=["correctness"],
+                review_round=1,
+            )
+
+    def test_omitted_cumulative_roles_are_not_labeled_absent_from_diff(self):
+        frozen = self.plan(
+            risk="R3",
+            concerns=["correctness", "reliability", "security"],
+            round_risk="R1",
+            round_concerns=["correctness"],
+        )
+        self.assertEqual(["correctness-reviewer"], frozen["selected_roles"])
+        self.assertNotEqual("no distinct concern in diff", frozen["omitted_roles"]["security-reviewer"])
+        self.assertIn("cumulative", frozen["omitted_roles"]["security-reviewer"])
+
+    async def test_round_two_pass_requires_still_reachable_cumulative_concerns(self):
+        plan = self.plan(
+            risk="R2",
+            concerns=["correctness", "security"],
+            tasks=False,
+            round_risk="R1",
+            round_concerns=["correctness"],
+        )
+        result = await team.execute(plan, None)
+        omitted = team.finalize(
+            result, self.ctx, self.repo, plan=plan,
+            investigations=investigations(["correctness"], self.ctx["changed_files"][0]),
+            review_rationale="Round-only investigations omit a still-reachable concern",
+            lead_reviewed_files=list(self.ctx["changed_files"]),
+            lead_independent=True, normalized_findings=[], verified_blockers=[], unresolved_material=[],
+        )
+        self.assertNotEqual("PASS", omitted["review_status"])
+        covered = team.finalize(
+            result, self.ctx, self.repo, plan=plan,
+            investigations=investigations(["correctness", "security"], self.ctx["changed_files"][0]),
+            review_rationale="Still-reachable cumulative security concern investigated before PASS",
+            lead_reviewed_files=list(self.ctx["changed_files"]),
+            lead_independent=True, normalized_findings=[], verified_blockers=[], unresolved_material=[],
+        )
+        self.assertEqual("PASS", covered["review_status"])
 
     def host(self, **kwargs):
         host = FakeTaskHost(**kwargs)

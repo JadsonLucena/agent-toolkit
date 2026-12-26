@@ -234,15 +234,19 @@ def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = N
     validate_finding_integrity(evidence, verdict="PASS")
     risk = evidence.get("risk_profile")
     require(isinstance(risk, str) and risk in BOUNDS, "missing or invalid risk_profile")
-    sizing_risk = evidence.get("round_risk_profile", risk)
+    require("round_risk_profile" in evidence, "missing round_risk_profile")
+    sizing_risk = evidence.get("round_risk_profile")
     require(isinstance(sizing_risk, str) and sizing_risk in BOUNDS, "missing or invalid round_risk_profile")
     require(("R0", "R1", "R2", "R3").index(sizing_risk) <= ("R0", "R1", "R2", "R3").index(risk),
             "round risk cannot exceed cumulative risk")
-    if "round_risk_profile" in evidence:
-        require(_text(evidence.get("round_risk_rationale")), "missing round_risk_rationale")
-        round_concerns = evidence.get("round_concerns")
-        require(isinstance(round_concerns, list) and all(isinstance(x, str) and x in CONCERN_ROLES for x in round_concerns),
-                "missing or invalid round_concerns")
+    require(_text(evidence.get("round_risk_rationale")), "missing round_risk_rationale")
+    round_concerns = evidence.get("round_concerns")
+    require(isinstance(round_concerns, list) and all(isinstance(x, str) and x in CONCERN_ROLES for x in round_concerns),
+            "missing or invalid round_concerns")
+    cumulative_concerns = evidence.get("cumulative_concerns")
+    require(isinstance(cumulative_concerns, list) and all(isinstance(x, str) and x in CONCERN_ROLES for x in cumulative_concerns),
+            "missing or invalid cumulative_concerns")
+    require(set(round_concerns) <= set(cumulative_concerns), "round concerns must be declared cumulative concerns")
     for key in ("review_id", "risk_rationale", "capability_evidence", "review_rationale"):
         require(_text(evidence.get(key)), f"missing {key}")
     caps = evidence.get("capabilities")
@@ -319,7 +323,7 @@ def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = N
         require(isinstance(plan, dict), "missing frozen team plan")
         for key in ("review_id", "review_profile", "risk_profile", "risk_rationale", "capabilities", "capability_evidence"):
             require(evidence.get(key) == plan.get(key), f"review evidence mismatches frozen {key}")
-        for key in ("round_risk_profile", "round_concerns", "round_risk_rationale"):
+        for key in ("round_risk_profile", "round_concerns", "round_risk_rationale", "cumulative_concerns", "review_round"):
             if key in plan:
                 require(evidence.get(key) == plan.get(key), f"review evidence mismatches frozen {key}")
         require(roles == set(plan.get("selected_roles", [])), "specialists mismatch frozen team plan")
@@ -373,7 +377,8 @@ def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = N
     for entry in investigations:
         require(isinstance(entry, dict), "invalid material investigation")
         concern = entry.get("concern")
-        require(isinstance(concern, str) and concern in set(concerns or ["scope"]), "unknown investigation concern")
+        allowed_concerns = set(concerns or ["scope"]) | set(cumulative_concerns)
+        require(isinstance(concern, str) and concern in allowed_concerns, "unknown investigation concern")
         for key in ("scenario", "expected_behavior", "observed_behavior", "counterevidence"):
             require(_text(entry.get(key)), f"investigation lacks {key}")
         refs = entry.get("source_refs")
@@ -384,4 +389,5 @@ def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = N
                 "material investigation not resolved")
         require(isinstance(entry.get("limitations"), list), "investigation lacks explicit limitations")
         observed.add(concern)
-    require(observed == set(concerns or ["scope"]), "material investigation coverage incomplete")
+    required_concerns = set(cumulative_concerns or concerns or ["scope"])
+    require(required_concerns <= observed, "material investigation coverage incomplete")

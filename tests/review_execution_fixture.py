@@ -32,9 +32,11 @@ def native_record(plan):
         "review_id", "risk_profile", "risk_rationale", "capabilities",
         "capability_evidence", "review_profile",
     )}
-    for key in ("round_risk_profile", "round_concerns", "round_risk_rationale", "cumulative_concerns"):
-        if key in plan:
-            proof[key] = deepcopy(plan[key])
+    proof["round_risk_profile"] = deepcopy(plan.get("round_risk_profile", plan["risk_profile"]))
+    proof["round_concerns"] = deepcopy(plan.get("round_concerns", plan["n_justification"]["distinct_concerns"]))
+    proof["round_risk_rationale"] = deepcopy(plan.get("round_risk_rationale", plan["risk_rationale"]))
+    proof["cumulative_concerns"] = deepcopy(plan.get("cumulative_concerns", plan["n_justification"]["distinct_concerns"]))
+    proof["review_round"] = deepcopy(plan.get("review_round", 1))
     proof.update(
         execution_mode="native-solo", team_members=[], raw_findings=[],
         findings=[], blocking_findings=[],
@@ -42,7 +44,7 @@ def native_record(plan):
         n_justification={**deepcopy(plan["n_justification"]),
                          "omitted_roles": deepcopy(plan["omitted_roles"])},
         independent_verification={"mode": "not-required"},
-        investigations=investigations(plan["n_justification"]["distinct_concerns"],
+        investigations=investigations(plan.get("cumulative_concerns", plan["n_justification"]["distinct_concerns"]),
                                       plan["changed_files"][0]),
         review_rationale="Synthetic complete fixture review",
     )

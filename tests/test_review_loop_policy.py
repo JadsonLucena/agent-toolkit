@@ -41,7 +41,7 @@ class ReviewLoopPolicyTests(unittest.TestCase):
 
     def test_review_contract_records_round_identity(self):
         contract = read("contracts/review-evidence.md")
-        for expected in ("round_risk_profile", "round_concerns", "round_risk_rationale"):
+        for expected in ("round_risk_profile", "round_concerns", "round_risk_rationale", "review_round"):
             self.assertIn(expected, contract)
 
     def test_git_publication_uses_affected_scope_unless_invalidated(self):

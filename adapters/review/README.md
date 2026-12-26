@@ -68,10 +68,13 @@ python3 /path/to/agent-toolkit/adapters/review/run_review.py \
   -- /path/to/host-reviewer-with-task-api
 ```
 
-Round 2+ dispatch may pass `--round-risk-profile`, `--round-risk-rationale`
-and `--round-concern` so first-pass specialists follow the current round.
-`--risk-profile` remains the cumulative floor and still requires the isolated
-R3 verifier when that floor is R3.
+Round 2+ dispatch may pass `--review-round 2` (or later), `--round-risk-profile`,
+`--round-risk-rationale` and `--round-concern` so first-pass specialists follow
+the current round. Round 1 keeps `--review-round 1` (the default) and requires
+round identity to equal the cumulative identity. `--risk-profile` remains the
+cumulative floor and still requires the isolated R3 verifier when that floor is R3.
+PASS material investigations cover `cumulative_concerns`, including a
+still-reachable concern omitted from the first-pass round team.
 
 `--task-capable` asserts that the runtime supplies *isolated* subagents. Do
 not set it for in-process function calls or ordinary subprocesses; doing so
@@ -180,7 +183,7 @@ The host reviewer receives a single `review-context` JSON object on stdin with `
 
 For a full first review, supply `--source-basis-sha256` from the trusted host's actual authoritative source/policy/environment identities, and optionally `--evidence-repository` for the verified portable repository identity. The Lead may record `reuse_basis` for supported inspected paths as specified by the Review Evidence Contract. Store the returned `review_evidence` and its `review_evidence_sha256` receipt in the existing trusted host evidence handoff/checkpoint (separate from the reviewed repository and untrusted reviewer output). The latter is a canonical content commitment, not authentication by itself.
 
-For the next committed round, pass `--prior-evidence /protected/record.json --expected-prior-sha256 <trusted-receipt> --source-basis-sha256 <current-basis>` together with the same repository identity and the full requested base/current head. Preparation retrieves and checks the record, exact Git comparison and linear ancestry; it supplies `continuity_plan`, `prior_evidence`, and `review_required_files` (minimum current investigation, not a coverage cap). The Lead expands scope for affected dependencies and cross-round risks, reconciles all prior findings and emits the full final verdict plus `continuity`. Reused paths are not newly inspected. The validator recomputes the plan and checks coverage, source basis, findings and risk before applying the existing execution/verdict validation. Unavailable/incompatible records, workspace snapshots, rebase or merge fall back to full investigation; omit the prior inputs for an explicit full review. A protected host must authenticate the prior receipt, source basis and reviewer observations. The reference runner does not independently attest gate identity; the signed gate still verifies that separately. Do not use a fresh hash of an untrusted record as the expected receipt.
+For the next committed round, pass `--prior-evidence /protected/record.json --expected-prior-sha256 <trusted-receipt> --source-basis-sha256 <current-basis>` together with the same repository identity and the full requested base/current head. Preparation retrieves and checks the record, exact Git comparison and linear ancestry; it supplies `continuity_plan`, `prior_evidence`, and `review_required_files` (minimum current investigation, not a coverage cap). The Lead expands scope for affected dependencies and cross-round risks, reconciles all prior findings and emits the full final verdict plus `continuity`. Reused paths are not newly inspected. The validator recomputes the plan and checks coverage, source basis, findings and risk before applying the existing execution/verdict validation. Unavailable/incompatible records, workspace snapshots, rebase or merge fall back to requested-change investigation of modified impact; omit the prior inputs for an explicit full review. A protected host must authenticate the prior receipt, source basis and reviewer observations. The reference runner does not independently attest gate identity; the signed gate still verifies that separately. Do not use a fresh hash of an untrusted record as the expected receipt.
 
 The runner compares the returned target/inventory against the preparer's original values. It rejects an unjustified `PASS` with partial native coverage, overwrites any forged helper-execution metadata with bootstrap data, and returns `INCOMPLETE` when dispatch or validation fails. It **does not authenticate the identity or independence of the host reviewer**; the separate signed Git pre-PR gate is responsible for that check. Only run an explicitly authorized reviewer command with permissible source-code access. No shell expansion, software installation, code edits, Git commits or PR operations are performed by the runner.
 

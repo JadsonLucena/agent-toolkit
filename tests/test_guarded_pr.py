@@ -99,6 +99,9 @@ class GuardedPRTests(unittest.TestCase):
             "n_justification": {"distinct_concerns": [], "selected": 0, "minimum": 0, "maximum": 1},
             "omitted_roles": {role: "No distinct concern" for role in CONCERN_ROLES.values()},
             "changed_files": self.review_paths,
+            "round_risk_profile": "R1", "round_concerns": [],
+            "round_risk_rationale": "Fixture: local value change",
+            "cumulative_concerns": [],
         }))
         value.update(changes)
         for field in omit:
@@ -177,9 +180,21 @@ class GuardedPRTests(unittest.TestCase):
     def test_signed_pass_with_native_bypass_is_blocked(self):
         self.write_evidence(
             risk_profile="R3",
+            round_risk_profile="R3",
+            round_concerns=["security"],
+            round_risk_rationale="Fixture: isolated R3 review",
+            cumulative_concerns=["security"],
             capabilities={"task_available": True, "isolated_tasks": True, "direct_peer_supported": False},
             n_justification={"distinct_concerns": ["security"], "selected": 0,
                              "minimum": 3, "maximum": 5},
+            investigations=[{
+                "concern": "security", "scenario": "Fixture change and regression",
+                "source_refs": [{"path": "app.py", "location": "line 1"}],
+                "expected_behavior": "Fixture value remains in accepted range",
+                "observed_behavior": "Fixture source changes value from 1 to 2",
+                "counterevidence": "Fixture compares changed assertion with source",
+                "assessment": "supported", "limitations": [],
+            }],
         )
         with self.assertRaisesRegex(gate.GateError, "specialist allocation"):
             self.preflight()

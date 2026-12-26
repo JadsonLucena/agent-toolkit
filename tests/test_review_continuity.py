@@ -60,6 +60,7 @@ class ReviewContinuityTests(unittest.TestCase):
                 "target": inv["target"], "changed_files": paths, "reviewed_files": paths,
                 "unreviewed_files": [], "coverage_status": "complete", "blocking_findings": [],
                 "unresolved_questions": [], "findings": [], "n_justification": {"distinct_concerns": ["correctness"]},
+                "cumulative_concerns": ["correctness"],
                 "investigations": [{"source_refs": [{"path": p}], "assessment": "supported",
                     "expected_behavior": "fixture contract", "observed_behavior": "fixture actual source",
                     "counterevidence": "fixture counterexample considered"} for p in paths]}
@@ -196,6 +197,18 @@ class ReviewContinuityTests(unittest.TestCase):
         rec["round_risk_profile"] = "R3"
         rec["round_risk_rationale"] = "claimed higher round risk"
         with self.assertRaisesRegex(ContinuityError, "round risk"):
+            self.check(rec, frozen)
+
+    def test_reuse_requires_cumulative_concerns_not_round_distinct_concerns(self):
+        rec, frozen = self.current()
+        self.prior["cumulative_concerns"] = ["correctness", "security"]
+        self.prior["n_justification"] = {"distinct_concerns": ["correctness", "security"]}
+        rec.pop("cumulative_concerns", None)
+        rec["n_justification"] = {"distinct_concerns": ["correctness"]}
+        rec["round_risk_profile"] = "R1"
+        rec["round_concerns"] = ["correctness"]
+        rec["round_risk_rationale"] = "delta is a local reversible correction"
+        with self.assertRaisesRegex(ContinuityError, "cumulative"):
             self.check(rec, frozen)
 
     def failing_prior(self):
