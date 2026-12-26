@@ -247,6 +247,11 @@ def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = N
     require(isinstance(cumulative_concerns, list) and all(isinstance(x, str) and x in CONCERN_ROLES for x in cumulative_concerns),
             "missing or invalid cumulative_concerns")
     require(set(round_concerns) <= set(cumulative_concerns), "round concerns must be declared cumulative concerns")
+    review_round = evidence.get("review_round")
+    require(type(review_round) is int and review_round >= 1, "missing or invalid review_round")
+    if review_round == 1:
+        require(sizing_risk == risk and set(round_concerns) == set(cumulative_concerns),
+                "Round 1 round identity must equal the cumulative identity")
     for key in ("review_id", "risk_rationale", "capability_evidence", "review_rationale"):
         require(_text(evidence.get(key)), f"missing {key}")
     caps = evidence.get("capabilities")
@@ -261,6 +266,7 @@ def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = N
     require(isinstance(concerns, list) and all(isinstance(x, str) and x in CONCERN_ROLES for x in concerns),
             "missing or invalid distinct concerns")
     require(len(set(concerns)) == len(concerns), "duplicate distinct concerns")
+    require(set(concerns) == set(round_concerns), "distinct_concerns must match round_concerns")
     minimum, maximum = BOUNDS[sizing_risk]
     require(type(sizing.get("minimum")) is int and type(sizing.get("maximum")) is int
             and (sizing["minimum"], sizing["maximum"]) == (minimum, maximum), "risk sizing bounds mismatch")

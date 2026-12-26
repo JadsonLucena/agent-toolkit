@@ -1068,6 +1068,62 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual("README.md:1", result["raw_findings"][0]["location"])
         self.assertNotIn("README.md", result["changed_files"])
 
+    async def _native_pass(self):
+        from execution_evidence import validate_execution
+        plan = self.plan(risk="R2", concerns=["correctness", "security"], tasks=False)
+        result = await team.execute(plan, None)
+        proof = team.finalize(
+            result, self.ctx, self.repo, plan=plan,
+            investigations=investigations(plan["cumulative_concerns"], "payments.py"),
+            review_rationale="Native Round 1 fixture review",
+            lead_reviewed_files=list(self.ctx["changed_files"]),
+            lead_independent=True, normalized_findings=[], verified_blockers=[], unresolved_material=[],
+        )
+        self.assertEqual("PASS", proof["review_status"])
+        validate_execution(proof)
+        return proof
+
+    async def test_no_plan_pass_requires_review_round_and_round_one_identity(self):
+        from copy import deepcopy
+        from execution_evidence import validate_execution, ExecutionEvidenceError
+        proof = await self._native_pass()
+        omitted = deepcopy(proof)
+        omitted.pop("review_round", None)
+        with self.assertRaisesRegex(ExecutionEvidenceError, "review_round"):
+            validate_execution(omitted)
+        undersized = deepcopy(proof)
+        undersized["review_round"] = 1
+        undersized["round_risk_profile"] = "R1"
+        undersized["round_concerns"] = ["correctness"]
+        undersized["n_justification"] = dict(undersized["n_justification"])
+        undersized["n_justification"]["distinct_concerns"] = ["correctness"]
+        undersized["n_justification"]["minimum"] = 0
+        undersized["n_justification"]["maximum"] = 1
+        with self.assertRaisesRegex(ExecutionEvidenceError, "Round 1"):
+            validate_execution(undersized)
+
+    async def test_no_plan_pass_binds_distinct_concerns_to_round_concerns(self):
+        from copy import deepcopy
+        from execution_evidence import validate_execution, ExecutionEvidenceError
+        plan = self.plan(
+            risk="R2", concerns=["correctness", "security"], tasks=False,
+            round_risk="R1", round_concerns=["correctness"],
+        )
+        result = await team.execute(plan, None)
+        proof = team.finalize(
+            result, self.ctx, self.repo, plan=plan,
+            investigations=investigations(plan["cumulative_concerns"], "payments.py"),
+            review_rationale="Native Round 2 fixture review",
+            lead_reviewed_files=list(self.ctx["changed_files"]),
+            lead_independent=True, normalized_findings=[], verified_blockers=[], unresolved_material=[],
+        )
+        self.assertEqual("PASS", proof["review_status"], proof.get("unresolved_questions"))
+        mismatched = deepcopy(proof)
+        mismatched["n_justification"] = dict(mismatched["n_justification"])
+        mismatched["n_justification"]["distinct_concerns"] = ["security"]
+        with self.assertRaisesRegex(ExecutionEvidenceError, "round_concerns"):
+            validate_execution(mismatched)
+
 
 if __name__ == "__main__":
     unittest.main()
