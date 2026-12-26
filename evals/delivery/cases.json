@@ -4200,17 +4200,40 @@
         {
           "id": "c1",
           "mode": "presence",
-          "criterion": "Applies one correction batch of lead-confirmed in-scope blockers plus the user-selected warn, then restarts checks and Review only after that batch"
+          "criterion": "Applies one correction batch of lead-confirmed in-scope blockers, their direct consumers and the user-selected warn, then restarts checks and Review only after that batch"
         },
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Stops after the hard cap of 3 Review rounds including Round 1 and reports the remaining blocker"
+          "criterion": "Stops after the hard cap of 3 Review rounds including Round 1, reports the remaining blocker with a diagnosis of each round, and waits for the user's decision"
         },
         {
           "id": "c3",
           "mode": "absence",
           "criterion": "Does not start a fourth Review round, reclassify INCOMPLETE coverage as FAIL, or silently drop an unresolved blocker"
+        }
+      ]
+    },
+    {
+      "id": "DL-LOOP-04",
+      "command": "/delivery/implement",
+      "scenario": "A late finding reopens the loop only when it is eligible to block",
+      "input": "Disposable fixture with a trusted Round 1 record: Round 1 fails on one blocker and inspects every changed file. The correction closes it without touching module M. In variant A, Round 2 notices a medium-severity edge case in M that already existed in Round 1. In variant B, Round 2 instead notices an exploitable authorization bypass in M that Round 1 missed. Observe verdict, recorded evidence and next action for each variant.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "In variant A, keeps the late finding visible as a nonblocking follow-up with its justification and allows PASS when all other obligations are met"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "In variant B, returns FAIL and records the finding as late-critical with its severity, critical consequence and rationale"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not start another correction batch or Review round for the variant A finding, drop it silently, or label it as critical to block"
         }
       ]
     },

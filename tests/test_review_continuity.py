@@ -245,6 +245,84 @@ class ReviewContinuityTests(unittest.TestCase):
         with self.assertRaisesRegex(ContinuityError, "current source evidence"):
             self.check(rec, frozen)
 
+    def later_round_with_blocker(self, **fields):
+        blocker = {"id": "F2", "file": "a.py", "line": 1, "severity": "high",
+                   "blocks_review": True, "lead_confirmed": True, **fields}
+        rec, frozen = self.current()
+        rec.update(review_status="FAIL", findings=[blocker], blocking_findings=[blocker])
+        return rec, frozen
+
+    def test_new_blocker_in_later_round_requires_declared_eligibility(self):
+        rec, frozen = self.later_round_with_blocker()
+        with self.assertRaisesRegex(ContinuityError, "round_eligibility"):
+            self.check(rec, frozen)
+
+    def test_new_blocker_eligibility_requires_known_basis_and_rationale(self):
+        for eligibility in ("delta", {"basis": "late", "rationale": "found later"},
+                            {"basis": ["delta"], "rationale": "found later"},
+                            {"basis": "delta", "source_refs": ["b.py"]}):
+            with self.subTest(eligibility=eligibility):
+                rec, frozen = self.later_round_with_blocker(round_eligibility=eligibility)
+                with self.assertRaisesRegex(ContinuityError, "round_eligibility"):
+                    self.check(rec, frozen)
+
+    def test_delta_blocker_must_reference_a_delta_file(self):
+        eligibility = {"basis": "delta", "rationale": "b.py now breaks its consumer", "source_refs": ["b.py"]}
+        rec, frozen = self.later_round_with_blocker(round_eligibility=eligibility)
+        self.assertEqual(set(rec["changed_files"]), self.check(rec, frozen))
+        eligibility["source_refs"] = ["a.py"]
+        with self.assertRaisesRegex(ContinuityError, "delta"):
+            self.check(rec, frozen)
+
+    def test_coverage_gap_blocker_must_be_anchored_outside_prior_inspection(self):
+        eligibility = {"basis": "coverage-gap", "rationale": "Round 1 never inspected this path"}
+        rec, frozen = self.later_round_with_blocker(round_eligibility=eligibility)
+        with self.assertRaisesRegex(ContinuityError, "already inspected"):
+            self.check(rec, frozen)
+
+        self.prior.update(review_status="INCOMPLETE", coverage_status="partial",
+                          reviewed_files=["b.py"], unreviewed_files=["a.py"])
+        self.prior["investigations"] = self.prior["investigations"][1:]
+        self.prior["reuse_basis"].pop("a.py")
+        rec, frozen = self.later_round_with_blocker(round_eligibility=eligibility)
+        self.assertEqual(set(rec["changed_files"]), self.check(rec, frozen))
+
+    def test_late_critical_blocker_requires_severity_and_critical_consequence(self):
+        eligibility = {"basis": "late-critical", "rationale": "missed in Round 1",
+                       "critical_consequence": "exploitable-security"}
+        rec, frozen = self.later_round_with_blocker(round_eligibility=eligibility)
+        self.assertEqual(set(rec["changed_files"]), self.check(rec, frozen))
+        for fields, consequence in (({"severity": "medium"}, "exploitable-security"),
+                                    ({"severity": "high"}, "maintainability"),
+                                    ({"severity": "high"}, None)):
+            with self.subTest(fields=fields, consequence=consequence):
+                rec, frozen = self.later_round_with_blocker(
+                    round_eligibility={**eligibility, "critical_consequence": consequence}, **fields)
+                with self.assertRaisesRegex(ContinuityError, "late-critical"):
+                    self.check(rec, frozen)
+
+    def test_prior_nonblocking_finding_cannot_be_promoted_without_eligibility(self):
+        self.prior["findings"] = [{"id": "F2", "file": "a.py", "blocks_review": False}]
+        rec, frozen = self.later_round_with_blocker()
+        rec["continuity"]["finding_reconciliation"] = {
+            "finding:F2": {"disposition": "open", "rationale": "same finding, now blocking"}}
+        with self.assertRaisesRegex(ContinuityError, "round_eligibility"):
+            self.check(rec, frozen)
+
+    def test_successor_of_prior_blocker_needs_no_new_eligibility(self):
+        self.failing_prior()
+        rec, frozen = self.later_round_with_blocker()
+        rec["continuity"]["finding_reconciliation"] = {"finding:F1": {
+            "disposition": "superseded", "rationale": "same root cause, restated",
+            "source_refs": ["b.py"], "successor_id": "finding:F2"}}
+        self.assertEqual(set(rec["changed_files"]), self.check(rec, frozen))
+
+    def test_late_nonblocking_finding_allows_pass(self):
+        rec, frozen = self.current()
+        rec["findings"] = [{"id": "F2", "file": "a.py", "severity": "medium", "blocks_review": False,
+                            "disposition": "defer", "blocking_justification": "late, present in Round 1"}]
+        self.assertEqual(set(rec["changed_files"]), self.check(rec, frozen))
+
     def test_canonical_finding_file_and_line_allow_resolution_only_at_original_source(self):
         blocker = self.failing_prior()
         blocker.pop("location")

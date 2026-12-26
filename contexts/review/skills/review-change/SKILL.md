@@ -74,7 +74,7 @@ flowchart TD
 The diagram is the procedure. Mandatory host-neutral preparation is Preflight. Before any potentially sensitive OCR or native context read, apply SafeRead. Withhold reads lacking a verified safe return boundary and reconcile material gaps under the existing Review verdict rules.
 Apply `contexts/review/rules/code-review.md` for findings, Specification-Driven Conformance, documentation drift, local checks, and the verdict.
 Before any mode decision, load and apply `contexts/review/skills/coordinate-review-team/SKILL.md` in both profiles, even when native review is expected. Freeze the risk rationale, concerns, capability evidence and activation plan. Reconcile risk changes before continuing; cost preference is not a mode-selection criterion.
-Apply `contexts/review/skills/verify-findings/SKILL.md` before a candidate becomes a blocker.
+Apply `contexts/review/skills/verify-findings/SKILL.md` before a candidate becomes a blocker. In Round 2+, apply the Rule's Later-Round Blocking Eligibility before the verdict and report ineligible late findings as follow-ups.
 Apply `contexts/review/rules/high-risk-patterns.md` as falsification prompts. Do not restate those sources.
 
 - For a change that affects an HTTP API's contract, behavior or consumers, consult only relevant concerns in [HTTP API review investigation](references/http-api-review.md). Its probes are falsification aids, not independent blockers, a mandatory REST level, or a substitute for project/standard source authority.

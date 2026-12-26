@@ -63,6 +63,32 @@ class ReviewLoopPolicyTests(unittest.TestCase):
         self.assertIn("INCOMPLETE coverage gets one completion pass", rule)
         self.assertIn("not reclassified as FAIL", rule)
 
+    def test_later_rounds_limit_which_new_findings_may_block(self):
+        rule = read("contexts/review/rules/code-review.md")
+        gate = rule.split("### Later-Round Blocking Eligibility", 1)[1].split("\n### ", 1)[0]
+        for expected in ("still-open prior blocker", "`delta`", "`coverage-gap`", "`late-critical`",
+                         "exploitable security", "data loss or corruption",
+                         "does not block", "never dropped"):
+            with self.subTest(expected=expected):
+                self.assertIn(expected, gate)
+        integrity = rule.split("## Finding Integrity and Decision", 1)[1]
+        self.assertIn("concrete trigger and a realistic consequence", integrity)
+        self.assertIn("eligible to block in the current round", integrity)
+
+    def test_contract_records_later_round_eligibility(self):
+        contract = read("contracts/review-evidence.md")
+        for expected in ("`round_eligibility`", "`critical_consequence`", "`exploitable-security`",
+                         "`data-loss-or-corruption`", "`contract-or-acceptance-break`"):
+            with self.subTest(expected=expected):
+                self.assertIn(expected, contract)
+
+    def test_delivery_closes_the_batch_and_hands_the_last_failure_to_the_user(self):
+        rule = read("contexts/delivery/rules/delivery.md")
+        self.assertIn("every confirmed in-scope blocker together with its direct consumers", rule)
+        self.assertIn("Round 2 verifies the corrections and their regressions", rule)
+        self.assertIn("A FAIL in Round 3 stops the loop", rule)
+        self.assertIn("late nonblocking findings", rule)
+
     def test_explicit_draft_waiver_is_user_only_and_adapter_stays_strict(self):
         pr_rule = read("contexts/git/rules/pull-request.md")
         delivery = read("contexts/delivery/rules/delivery.md")

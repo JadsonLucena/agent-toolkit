@@ -16,6 +16,9 @@ from git_scope import GitScopeError, git, git_inventory
 from execution_evidence import ExecutionEvidenceError, validate_finding_integrity
 
 RISKS = ("R0", "R1", "R2", "R3")
+LATE_CRITICAL_SEVERITIES = ("high", "critical")
+LATE_CRITICAL_CONSEQUENCES = (
+    "exploitable-security", "data-loss-or-corruption", "contract-or-acceptance-break")
 SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 COMMIT = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})\Z")
 
@@ -255,6 +258,70 @@ def plan(repo: Path, *, target: dict[str, Any], actual: set[str], repository: st
             "eligible_reuse": sorted(eligible), "required_files": sorted(actual - eligible)}
 
 
+def source_anchor(finding: dict[str, Any]) -> Any:
+    """Return the path a finding is anchored to, from `file`, `location` or `path`."""
+    if text(finding.get("file")):
+        return finding["file"]
+    location = finding.get("location")
+    if text(location) and ":" in location:
+        return location.rsplit(":", 1)[0]
+    return finding.get("path")
+
+
+def inspected_paths(record: dict[str, Any]) -> set[str]:
+    paths = coverage(record, path_set(record.get("changed_files"), "changed_files"))
+    for investigation in record.get("investigations", []):
+        if isinstance(investigation, dict):
+            paths |= current_source_paths(record, investigation)
+    return paths
+
+
+def require_delta_basis(finding: dict[str, Any], delta: set[str]) -> None:
+    refs = path_set(finding["round_eligibility"].get("source_refs"), "round_eligibility source_refs")
+    require(bool(refs & delta), "delta blocker must reference a file changed since the prior round")
+
+
+def require_coverage_gap_basis(finding: dict[str, Any], prior_inspected: set[str]) -> None:
+    anchor = source_anchor(finding)
+    require(text(anchor) and anchor not in prior_inspected,
+            "coverage-gap blocker is anchored to source already inspected in the prior round")
+
+
+def require_late_critical_basis(finding: dict[str, Any]) -> None:
+    require(finding.get("severity") in LATE_CRITICAL_SEVERITIES
+            and finding["round_eligibility"].get("critical_consequence") in LATE_CRITICAL_CONSEQUENCES,
+            "late-critical blocker requires high/critical severity and a recognized critical_consequence")
+
+
+def require_round_eligibility(finding: dict[str, Any], prior: dict[str, Any], delta: set[str]) -> None:
+    """Check the declared basis for a new later-round blocker, not whether it is true."""
+    eligibility = finding.get("round_eligibility")
+    require(isinstance(eligibility, dict) and text(eligibility.get("rationale")),
+            "new later-round blocker requires round_eligibility with basis and rationale")
+    basis_name = eligibility.get("basis")
+    if basis_name == "delta":
+        require_delta_basis(finding, delta)
+    elif basis_name == "coverage-gap":
+        require_coverage_gap_basis(finding, inspected_paths(prior))
+    elif basis_name == "late-critical":
+        require_late_critical_basis(finding)
+    else:
+        raise ContinuityError("unknown round_eligibility basis")
+
+
+def carried_blockers(previous_items: dict[str, tuple[Any, bool, str]],
+                     dispositions: dict[str, Any]) -> set[str]:
+    """Identify current items that continue a prior material finding or question."""
+    carried = set()
+    for key, (_, material, _) in previous_items.items():
+        if not material:
+            continue
+        carried.add(key)
+        if dispositions[key]["disposition"] == "superseded":
+            carried.add(dispositions[key]["successor_id"])
+    return carried
+
+
 def reconcile(repo: Path, record: dict[str, Any], actual: set[str], prior: dict[str, Any],
               frozen: dict[str, Any], source_sha256: str) -> set[str]:
     """Validate exact current reconciliation; final verdict remains Review-owned."""
@@ -352,10 +419,7 @@ def reconcile(repo: Path, record: dict[str, Any], actual: set[str], prior: dict[
             refs = path_set(disposition.get("source_refs"), "finding resolution source_refs")
             require(bool(refs) and refs <= current_refs, "finding resolution lacks current source evidence")
             if material and kind == "finding" and isinstance(item, dict):
-                location = item.get("location")
-                anchor = item.get("file")
-                if not text(anchor):
-                    anchor = location.rsplit(":", 1)[0] if text(location) and ":" in location else item.get("path")
+                anchor = source_anchor(item)
                 require(text(anchor) and anchor in refs,
                         "material finding resolution must revisit its original source anchor")
             require(not (key in current_items and current_items[key][1]),
@@ -365,4 +429,9 @@ def reconcile(repo: Path, record: dict[str, Any], actual: set[str], prior: dict[
                 require(text(successor) and successor != key and successor in current_items,
                         "supersession lacks attributable current finding/question")
                 require(not material or current_items[successor][1], "supersession hides a material blocker")
+    carried = carried_blockers(previous_items, dispositions)
+    delta = set(frozen["investigation_target"]["delta_files"])
+    for key, (item, blocks, kind) in current_items.items():
+        if kind == "finding" and blocks and key not in carried:
+            require_round_eligibility(item, prior, delta)
     return covered

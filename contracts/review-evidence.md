@@ -162,6 +162,7 @@ Each finding should include:
 * `verification_status` — `confirmed` / `supported` / `unverified` / `refuted`;
 * `priority`, `disposition` — `fix` / `investigate` / `decision-needed` / `defer`; priority considers severity × likelihood × exposure rather than confidence alone;
 * `blocks_review` — yes/no and justification, distinct from Git's remote-creation policy;
+* `round_eligibility` — required on each new blocking finding in Round 2+ when a trusted prior record exists: `{basis, rationale}`, with `basis` `delta`, `coverage-gap` or `late-critical` as defined by Later-Round Blocking Eligibility in the Review Rule. `delta` adds `source_refs` naming at least one path in `investigation_target.delta_files`; `coverage-gap` anchors the finding to a path the prior record did not inspect; `late-critical` adds `critical_consequence` (`exploitable-security`, `data-loss-or-corruption` or `contract-or-acceptance-break`) and needs `high` or `critical` severity. Still-open prior blockers and successors of prior material items omit it. A late finding that is not eligible keeps `blocks_review: false` with `blocking_justification`;
 * `lead_confirmed` — Boolean source-inspection attestation on every confirmed blocking finding before a final `FAIL`; the Lead must directly reread the triggering code and evidence. Never claim independent verification from a truncated or referential-only reply;
 * `resolution_evidence` — optional relevant correction or decision references.
 
