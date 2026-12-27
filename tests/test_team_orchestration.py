@@ -1173,6 +1173,75 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ExecutionEvidenceError, "still-reachable"):
             validate_execution(missing)
 
+    async def test_floor_specialist_relay_requests_are_relayed_not_dropped(self):
+        plan = self.plan(
+            risk="R2",
+            concerns=["correctness", "security"],
+            round_risk="R1",
+            round_concerns=["correctness"],
+        )
+        host = self.host()
+        original = host.task_batch
+
+        async def batch(requests):
+            replies = await original(requests)
+            for reply in replies:
+                if reply["role"] == "security-reviewer":
+                    reply["relay_requests"] = [{
+                        "recipient_role": "correctness-reviewer", "kind": "challenge",
+                        "subject": "Can the guard be bypassed?",
+                        "requested_action": "Trace the authorization guard",
+                        "evidence_refs": ["payments.py:1"],
+                    }]
+            return replies
+
+        host.task_batch = batch
+        result = await team.execute(plan, host)
+        self.assertTrue(result["peer_threads"])
+        self.assertEqual([], result["pending_relay_requests"])
+        self.assertEqual([], result["unresolved_questions"])
+
+    async def test_floor_critical_candidate_in_r0_round_reaches_isolated_verifier(self):
+        plan = self.plan(
+            risk="R2",
+            concerns=["correctness", "security"],
+            round_risk="R0",
+            round_concerns=[],
+        )
+        self.assertEqual("native-solo", plan["execution_mode"])
+        host = self.host()
+        original = host.task_batch
+        candidate = {"finding_id": "F1", "location": "payments.py:1",
+                     "claim": "Authorization bypass", "trigger": "fixture input",
+                     "evidence": "payments.py:1 source guard", "consequence": "material loss",
+                     "severity": "critical", "confidence": "high", "blocking": True}
+
+        async def batch(requests):
+            replies = await original(requests)
+            if requests[0]["role"] == "finding-verifier":
+                replies[0]["verified_findings"] = [{
+                    "finding_id": "F1", "verification_status": "refuted",
+                    "location": "payments.py:1", "source_evidence": "Inspected fixture guard"}]
+            else:
+                for reply in replies:
+                    if reply["role"] == "security-reviewer":
+                        reply["candidate_findings"] = [candidate]
+            return replies
+
+        host.task_batch = batch
+        result = await team.execute(plan, host)
+        self.assertEqual("isolated-agent", result["independent_verification"]["mode"])
+        self.assertEqual([], result["candidate_verification_pending"])
+        proof = team.finalize(
+            result, self.ctx, self.repo, plan=plan,
+            investigations=investigations(["correctness", "security"], "payments.py"),
+            review_rationale="Floor critical candidate independently refuted",
+            lead_reviewed_files=list(self.ctx["changed_files"]),
+            lead_independent=True, normalized_findings=[], verified_blockers=[], unresolved_material=[],
+            finding_dispositions={"F1": "refuted"},
+        )
+        self.assertEqual("PASS", proof["review_status"], proof.get("unresolved_questions"))
+
 
 if __name__ == "__main__":
     unittest.main()

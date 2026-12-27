@@ -766,12 +766,18 @@ def _distinct_candidate_ids(candidates: list[dict]) -> set[str]:
 
 def _verifier_needed(plan: dict, candidates: list[dict]) -> bool:
     sizing = plan.get("round_risk_profile", plan["risk_profile"])
-    return bool(plan["verifier_required"] or (
-        plan["execution_mode"] == "team-relayed" and (
-            (sizing == "R2" and candidates)
-            or (sizing == "R1" and any(
-                f.get("blocking") is True or f.get("severity") in ("critical", "high")
-                for f in candidates)))))
+    cumulative = plan["risk_profile"]
+    material = any(f.get("blocking") is True or f.get("severity") in ("critical", "high")
+                   for f in candidates)
+    if plan["verifier_required"]:
+        return True
+    if plan["execution_mode"] == "team-relayed" and (
+            (sizing == "R2" and candidates) or (sizing == "R1" and material)):
+        return True
+    # Floor-activated specialists keep the cumulative verifier floor even when
+    # the round itself is sized R0/native-solo.
+    return bool(_floor_roles(plan) and (
+        (cumulative == "R2" and candidates) or (cumulative in ("R1", "R2") and material)))
 
 
 def _verification_summary(rounds: list[dict]) -> dict:
@@ -837,6 +843,7 @@ async def execute(
     _positive_budget(batch_size, "batch_size")
     _positive_budget(verification_budget, "verification_budget")
     pending_relay: list[tuple[str, Any]] = []
+    relay_spent = 0
     roles = plan["selected_roles"]
     grouped: dict[str, dict] = {}
     ledger: list[dict] = []
@@ -870,6 +877,7 @@ async def execute(
         ]
         if outstanding or execution_mode != "team-live":
             relayed, unresolved = await _relay(plan, grouped, host, outstanding[:relay_budget])
+            relay_spent = min(len(outstanding), relay_budget)
             ledger = [*ledger, *relayed]
             pending_relay = outstanding[relay_budget:]
     floor_roles = _floor_roles(plan)
@@ -888,6 +896,18 @@ async def execute(
         first_pass_ids = {reply["task_id"] for reply in grouped.values()}
         if any(reply["task_id"] in first_pass_ids for reply in floor_grouped.values()):
             raise TeamPlanningError("floor activation reused a first-pass Task ID")
+        floor_outstanding = [
+            (role, request)
+            for role, reply in floor_grouped.items()
+            for request in reply["relay_requests"]
+        ]
+        if floor_outstanding:
+            remaining = max(0, relay_budget - relay_spent)
+            relayed, floor_unresolved = await _relay(
+                plan, {**grouped, **floor_grouped}, host, floor_outstanding[:remaining])
+            ledger = [*ledger, *relayed]
+            unresolved = [*unresolved, *floor_unresolved]
+            pending_relay = [*pending_relay, *floor_outstanding[remaining:]]
     candidates = [
         f for item in (*grouped.values(), *floor_grouped.values()) for f in item["candidate_findings"]
     ]
@@ -1075,7 +1095,8 @@ async def _process_candidate_verification(
     if not _verifier_needed(plan, candidates):
         return out
     isolated_available = bool(plan["capabilities"].get("isolated_tasks"))
-    if plan["execution_mode"] == "native-solo" and not (plan["risk_profile"] == "R3" and isolated_available):
+    if plan["execution_mode"] == "native-solo" and not (
+            isolated_available and (plan["risk_profile"] == "R3" or out.get("floor_activations"))):
         return {**out, "independent_verification": {
             "mode": "native-second-pass", "independent": False, "completed": False}}
     rounds = deepcopy(out["independent_verification"].get("verification_rounds", []))

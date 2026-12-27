@@ -372,11 +372,13 @@ def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = N
                 and set(dispositions) == candidate_ids
                 and all(v in ("confirmed", "refuted", "deferred") for v in dispositions.values()),
                 "candidate finding disposition coverage incomplete")
+    material_candidate = any(f.get("blocking") is True
+                               or f.get("severity") in ("critical", "high") for f in raw)
     needs_verifier = risk == "R3" or (use_team and sizing_risk == "R2" and bool(raw)) or (
-        use_team and sizing_risk == "R1" and any(f.get("blocking") is True
-        or f.get("severity") in ("critical", "high") for f in raw)
-    )
-    isolated_required = available and (use_team or risk == "R3")
+        use_team and sizing_risk == "R1" and material_candidate
+    ) or (bool(activations) and (
+        (risk == "R2" and bool(raw)) or (risk in ("R1", "R2") and material_candidate)))
+    isolated_required = available and (use_team or risk == "R3" or bool(activations))
     if needs_verifier or method != "not-required":
         if isolated_required:
             require(method == "isolated-agent" and verification.get("independent") is True and _text(verification.get("task_id"))
