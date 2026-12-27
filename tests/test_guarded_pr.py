@@ -830,6 +830,61 @@ class GuardedPRTests(unittest.TestCase):
         self.assertIn("Ran 1 test", result.stderr)
         self.assertIn("test_beta", result.stderr)
 
+    def assert_selection_fails_like_the_suite(self, full_argv, base, head):
+        argv = gate.select_check_argv("tests", full_argv, {"base": base, "head": head}, self.repo)
+        for command in (full_argv, argv):
+            result = subprocess.run(command, cwd=self.repo, capture_output=True, text=True)
+            self.assertNotEqual(0, result.returncode, f"{command}\n{result.stderr}")
+            self.assertIn("test_beta", result.stderr)
+        return argv
+
+    def test_removed_shared_setup_selects_every_case_that_relied_on_it(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "\n\nimport unittest\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, self.value)\n\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(1, 1)\n"
+        )
+        setup = "    def setUp(self):\n        self.value = 1\n"
+        base = self.commit_test_module("test_sample.py", content + setup)
+        head = self.commit_test_module("test_sample.py", content)
+        self.assert_selection_fails_like_the_suite(full_argv, base, head)
+
+    def test_line_removed_inside_a_case_selects_only_that_case(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "\n\nimport unittest\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(1, 1)\n\n"
+            "    def test_beta(self):\n"
+            "        value = 1\n"
+            "        value = 2\n"
+            "        self.assertEqual(2, value)\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module("test_sample.py", content.replace("        value = 2\n", ""))
+        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
+        self.assertEqual([*full_argv, "-k", "*test_sample.SampleTests.test_beta"], argv)
+
+    def test_removed_case_selects_the_whole_module(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "import unittest\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(1, 1)\n"
+        )
+        removed = "    def test_gamma(self):\n        self.assertEqual(1, 1)\n"
+        base = self.commit_test_module("test_sample.py", content + removed)
+        head = self.commit_test_module("test_sample.py", content)
+        argv = gate.select_check_argv("tests", full_argv, {"base": base, "head": head}, self.repo)
+        self.assertEqual("-k", argv[-2])
+        self.assertTrue(argv[-1].endswith("test_sample.*"), argv)
+
     def test_selection_that_could_match_no_test_keeps_the_protected_suite(self):
         full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
         content = "class NotATestCase:\n    def test_alpha(self):\n        return 1\n"

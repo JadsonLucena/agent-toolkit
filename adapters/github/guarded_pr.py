@@ -40,6 +40,12 @@ class GateError(Exception):
 def invoke(
     argv: list[str], repo: Path, timeout: int = 300, *, env: dict[str, str] | None = None,
 ) -> str:
+    return invoke_bytes(argv, repo, timeout, env=env).decode("utf-8", "replace").strip()
+
+
+def invoke_bytes(
+    argv: list[str], repo: Path, timeout: int = 300, *, env: dict[str, str] | None = None,
+) -> bytes:
     try:
         result = subprocess.run(
             argv, cwd=repo, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
@@ -49,7 +55,7 @@ def invoke(
         raise GateError(f"{argv[0]} unavailable or timed out: {type(exc).__name__}") from exc
     if result.returncode:
         raise GateError(f"{argv[0]} failed (exit {result.returncode})")
-    return result.stdout.decode("utf-8", "replace").strip()
+    return result.stdout
 
 
 def git(repo: Path, *args: str) -> str:
@@ -361,26 +367,29 @@ def _is_unittest_discover_tests(argv: list[str]) -> bool:
     )
 
 
-def _changed_lines_in_file(source: Path, base: str, head: str, rel_path: str) -> set[int] | None:
-    """Return 1-based line numbers added/modified in head for rel_path, or None on error."""
+def _hunk_lines(start: str, count: str | None) -> range:
+    return range(int(start), int(start) + (1 if count is None else int(count)))
+
+
+def _changed_lines_in_file(
+    source: Path, base: str, head: str, rel_path: str,
+) -> tuple[set[int], set[int]] | None:
+    """Return 1-based lines (removed from base, added in head), or None on error."""
     try:
         diff = git(source, "diff", "--no-renames", "-U0", f"{base}..{head}", "--", rel_path)
     except GateError:
         return None
-    lines: set[int] = set()
+    removed: set[int] = set()
+    added: set[int] = set()
     for line in diff.splitlines():
         if not line.startswith("@@"):
             continue
-        match = re.search(r"\+(\d+)(?:,(\d+))?", line)
+        match = re.match(r"@@ -(\d+)(?:,(\d+))? \+(\d+)(?:,(\d+))? @@", line)
         if not match:
             return None
-        start = int(match.group(1))
-        count = 1 if match.group(2) is None else int(match.group(2))
-        if count == 0:
-            lines.add(max(1, start))
-        else:
-            lines.update(range(start, start + count))
-    return lines
+        removed.update(_hunk_lines(match.group(1), match.group(2)))
+        added.update(_hunk_lines(match.group(3), match.group(4)))
+    return removed, added
 
 
 def _base_names(node: ast.ClassDef) -> set[str]:
@@ -418,33 +427,66 @@ def _imports_any(path: Path, stems: set[str]) -> bool:
     return False
 
 
+def _runnable_classes(tree: ast.Module) -> list[ast.ClassDef]:
+    """Return direct TestCase subclasses with tests; other shapes are not certain to run."""
+    return [node for node in tree.body if isinstance(node, ast.ClassDef)
+            and any(name.endswith("TestCase") for name in _base_names(node)) and _test_method_spans(node)]
+
+
+def _isolated_test_spans(tree: ast.Module) -> list[tuple[int, int, str]]:
+    """Return spans of tests that no other class in the module inherits."""
+    inherited = set().union(*(_base_names(node) for node in tree.body if isinstance(node, ast.ClassDef)))
+    return [span for node in _runnable_classes(tree) if node.name not in inherited
+            for span in _test_method_spans(node)]
+
+
+def _tests_owning_lines(tree: ast.Module, lines: set[int]) -> set[str] | None:
+    """Return the tests containing every line, or None when a line is shared code."""
+    spans = _isolated_test_spans(tree)
+    owners: set[str] = set()
+    for lineno in lines:
+        matched = {name for start, end, name in spans if start <= lineno <= end}
+        if not matched:
+            return None
+        owners |= matched
+    return owners
+
+
+def _affected_tests(source: Path, base: str, head: str, rel_path: str, head_tree: ast.Module) -> set[str]:
+    """Return the only tests a change can affect; empty when that is not certain."""
+    changed = _changed_lines_in_file(source, base, head, rel_path)
+    if changed is None:
+        return set()
+    removed, added = changed
+    affected = _tests_owning_lines(head_tree, added)
+    if affected is None or not removed:
+        return affected or set()
+    try:
+        base_source = invoke_bytes(["git", "--no-pager", "show", f"{base}:{rel_path}"], source, 30)
+        edited = _tests_owning_lines(ast.parse(base_source, filename=rel_path), removed)
+    except (GateError, SyntaxError, ValueError):
+        return set()
+    surviving = {name for _, _, name in _isolated_test_spans(head_tree)}
+    if edited is None or not edited <= surviving:
+        return set()
+    return affected | edited
+
+
 def _select_unittest_patterns(source: Path, base: str, head: str, rel_path: str) -> list[str] | None:
     """Return `-k` patterns for the affected case(s), or None when a match is not certain.
 
-    Only direct TestCase subclasses count as runnable: a pattern that matches no
-    test exits successfully on Python versions before 3.12.
+    A pattern that matches no test exits successfully on Python versions before
+    3.12, so a module without runnable classes is never narrowed.
     """
     try:
         tree = ast.parse((source / rel_path).read_text(encoding="utf-8"), filename=rel_path)
     except (OSError, SyntaxError, UnicodeDecodeError):
         return None
-    classes = [node for node in tree.body if isinstance(node, ast.ClassDef)]
-    runnable = [node for node in classes
-                if any(name.endswith("TestCase") for name in _base_names(node)) and _test_method_spans(node)]
-    if not runnable:
+    if not _runnable_classes(tree):
         return None
-
     module = Path(rel_path).stem
-    whole_module = [f"{module}.*"]
-    inherited = set().union(*(_base_names(node) for node in classes))
-    spans = [span for node in runnable if node.name not in inherited for span in _test_method_spans(node)]
-    selected: list[str] = []
-    for lineno in sorted(_changed_lines_in_file(source, base, head, rel_path) or ()):
-        matched = [name for start, end, name in spans if start <= lineno <= end]
-        if not matched:
-            return whole_module
-        selected.extend(f"*{module}.{name}" for name in matched)
-    return list(dict.fromkeys(selected)) or whole_module
+    affected = _affected_tests(source, base, head, rel_path, tree)
+    return [f"*{module}.{name}" for name in sorted(affected)] or [f"{module}.*"]
 
 
 def select_check_argv(name: str, argv: list[str], state: dict[str, Any], source: Path) -> list[str]:
