@@ -50,7 +50,7 @@ A Cursor `beforeShellExecution` or `beforeMCPExecution` hook can provide **defen
 
 ## Validation
 
-For local verification, run structural lint and the smallest necessary affected test cases (for example, `python3 -m unittest tests.<module>.<Class>.<test_case> -v`):
+For local verification, run structural lint and the smallest necessary affected test cases (for example, `python3 -m unittest discover -s tests -p '<test_module>.py' -k '<TestClass>.<test_case>' -v`):
 
 ```sh
 python3 scripts/toolkit_lint.py
