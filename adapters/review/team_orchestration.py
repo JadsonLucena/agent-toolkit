@@ -14,7 +14,9 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from git_scope import GitScopeError, MAX_OUTPUT_BYTES, git as git_bytes, git_inventory
-from continuity import ContinuityError, plan as continuity_plan, reconcile, basis, path_set
+from continuity import (
+    ContinuityError, plan as continuity_plan, reconcile, basis, path_set, require_eligible_blockers,
+)
 
 # Stable semantic concerns, with one specialist per distinct investigation.
 from execution_evidence import (
@@ -1134,6 +1136,19 @@ async def _process_candidate_verification(
     return out
 
 
+def _reject_ineligible_blockers(
+    findings: list[dict[str, Any]], verified_blockers: list[Any],
+    prior: dict[str, Any], frozen: dict[str, Any], continuity: Any,
+) -> None:
+    """Refuse to issue a verdict for a blocker the later-round policy excludes."""
+    blocking_ids = {blocker["id"] for blocker in verified_blockers}
+    try:
+        require_eligible_blockers([finding for finding in findings if finding["id"] in blocking_ids],
+                                  prior, frozen, continuity)
+    except ContinuityError as exc:
+        raise TeamPlanningError(f"ineligible later-round blocker: {exc}") from exc
+
+
 def finalize(
     result: dict[str, Any], context: dict[str, Any], repo: Path,
     *, lead_reviewed_files: list[str], lead_independent: bool,
@@ -1239,7 +1254,10 @@ def finalize(
             actual_plan = continuity_plan(repo, target=context["target"], actual=required,
                 repository=context["evidence_repository"], profile=context["review_profile"],
                 source_sha256=source_basis, prior=prior, prior_sha256=frozen["prior_evidence_ref"])
-            if actual_plan != frozen or not isinstance(continuity, dict):
+            if actual_plan != frozen:
+                raise ContinuityError("missing or stale frozen continuity reconciliation")
+            _reject_ineligible_blockers(normalized_findings, verified_blockers, prior, frozen, continuity)
+            if not isinstance(continuity, dict):
                 raise ContinuityError("missing or stale frozen continuity reconciliation")
             proposed = inspected | path_set(continuity.get("reused_files"), "reused_files")
             candidate.update(continuity=deepcopy(continuity),

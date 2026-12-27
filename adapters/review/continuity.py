@@ -271,7 +271,7 @@ def source_anchor(finding: dict[str, Any]) -> Any:
 
 def inspected_paths(record: dict[str, Any]) -> set[str]:
     paths = coverage(record, path_set(record.get("changed_files"), "changed_files"))
-    for investigation in record.get("investigations", []):
+    for investigation in record.get("investigations") or []:
         if isinstance(investigation, dict):
             paths |= current_source_paths(record, investigation)
     return paths
@@ -289,8 +289,10 @@ def require_coverage_gap_basis(finding: dict[str, Any], prior_inspected: set[str
 
 
 def require_late_critical_basis(finding: dict[str, Any]) -> None:
-    require(finding.get("severity") in LATE_CRITICAL_SEVERITIES
-            and finding["round_eligibility"].get("critical_consequence") in LATE_CRITICAL_CONSEQUENCES,
+    severity = finding.get("severity")
+    consequence = finding["round_eligibility"].get("critical_consequence")
+    require(text(severity) and severity in LATE_CRITICAL_SEVERITIES
+            and text(consequence) and consequence in LATE_CRITICAL_CONSEQUENCES,
             "late-critical blocker requires high/critical severity and a recognized critical_consequence")
 
 
@@ -318,9 +320,22 @@ def carried_blockers(previous_items: dict[str, tuple[Any, bool, str]],
         if not material:
             continue
         carried.add(key)
-        if dispositions[key]["disposition"] == "superseded":
-            carried.add(dispositions[key]["successor_id"])
+        disposition = dispositions.get(key)
+        if (isinstance(disposition, dict) and disposition.get("disposition") == "superseded"
+                and text(disposition.get("successor_id"))):
+            carried.add(disposition["successor_id"])
     return carried
+
+
+def require_eligible_blockers(blockers: list[dict[str, Any]], prior: dict[str, Any],
+                              frozen: dict[str, Any], continuity: Any) -> None:
+    """Reject new later-round blockers without a valid basis, even if other reconciliation is incomplete."""
+    dispositions = continuity.get("finding_reconciliation") if isinstance(continuity, dict) else None
+    carried = carried_blockers(prior_items(prior), dispositions if isinstance(dispositions, dict) else {})
+    delta = set(frozen["investigation_target"]["delta_files"])
+    for blocker in blockers:
+        if "finding:" + blocker["id"] not in carried:
+            require_round_eligibility(blocker, prior, delta)
 
 
 def reconcile(repo: Path, record: dict[str, Any], actual: set[str], prior: dict[str, Any],
@@ -430,9 +445,6 @@ def reconcile(repo: Path, record: dict[str, Any], actual: set[str], prior: dict[
                 require(text(successor) and successor != key and successor in current_items,
                         "supersession lacks attributable current finding/question")
                 require(not material or current_items[successor][1], "supersession hides a material blocker")
-    carried = carried_blockers(previous_items, dispositions)
-    delta = set(frozen["investigation_target"]["delta_files"])
-    for key, (item, blocks, kind) in current_items.items():
-        if kind == "finding" and blocks and key not in carried:
-            require_round_eligibility(item, prior, delta)
+    require_eligible_blockers([item for item, blocks, kind in current_items.values() if kind == "finding" and blocks],
+                              prior, frozen, continuity)
     return covered

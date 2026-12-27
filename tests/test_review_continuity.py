@@ -1,6 +1,7 @@
 """Behavioral regression tests using real Git revisions, not fabricated inventories."""
 from __future__ import annotations
 
+import asyncio
 import copy
 import subprocess
 import sys
@@ -12,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "adapters" / "review"))
 from continuity import ContinuityError, basis, digest, plan, prior_items, reconcile
 from git_scope import git_inventory
+import team_orchestration as team
 
 SOURCE = "a" * 64
 
@@ -316,6 +318,70 @@ class ReviewContinuityTests(unittest.TestCase):
             "disposition": "superseded", "rationale": "same root cause, restated",
             "source_refs": ["b.py"], "successor_id": "finding:F2"}}
         self.assertEqual(set(rec["changed_files"]), self.check(rec, frozen))
+
+    def finalize(self, record, frozen):
+        """Issue the Lead verdict for a native later round through the direct entry point."""
+        context = {
+            **self.inv(self.h3), "mode": "range", "repository": str(self.repo.resolve()),
+            "scope": {"base_ref": self.base, "head_ref": self.h3, "commit_ref": None, "base_branch": None},
+            "evidence_repository": "org/repo", "review_profile": "advisory", "source_basis_sha256": SOURCE,
+            "continuity_plan": frozen, "prior_evidence": self.prior,
+        }
+        frozen_team = team.freeze(
+            context, self.repo, risk_profile="R1", concerns=["correctness"],
+            task_available=False, isolated_tasks=False, risk_rationale="Fixture risk",
+            capability_evidence="Fixture host without tasks", round_risk_profile="R1",
+            round_concerns=["correctness"], round_risk_rationale="Fixture round risk",
+            review_round=2, review_id="r2")
+        return team.finalize(
+            asyncio.run(team.execute(frozen_team, None)), context, self.repo, plan=frozen_team,
+            lead_reviewed_files=record["reviewed_files"], lead_independent=True,
+            normalized_findings=record["findings"], verified_blockers=record["blocking_findings"],
+            unresolved_material=[], investigations=record["investigations"],
+            review_rationale="Fixture later round", continuity=record["continuity"],
+            reuse_basis=record["reuse_basis"])
+
+    def test_finalize_rejects_an_ineligible_later_round_blocker(self):
+        late_critical = {"basis": "late-critical", "rationale": "missed in Round 1"}
+        for eligibility, message in (
+                (None, "round_eligibility"),
+                ({"basis": "coverage-gap", "rationale": "Round 1 never inspected this path"}, "already inspected"),
+                ({**late_critical, "critical_consequence": ["exploitable-security"]}, "late-critical")):
+            with self.subTest(eligibility=eligibility):
+                rec, frozen = self.later_round_with_blocker(round_eligibility=eligibility)
+                with self.assertRaisesRegex(team.TeamPlanningError, message):
+                    self.finalize(rec, frozen)
+
+    def test_finalize_checks_coverage_gap_when_the_prior_round_has_no_investigations(self):
+        eligibility = {"basis": "coverage-gap", "rationale": "Round 1 never inspected this path"}
+        self.prior.update(review_status="INCOMPLETE", investigations=None)
+        self.prior.pop("reuse_basis")
+        rec, frozen = self.later_round_with_blocker(round_eligibility=eligibility)
+        with self.assertRaisesRegex(team.TeamPlanningError, "already inspected"):
+            self.finalize(rec, frozen)
+
+    def test_finalize_rejects_an_ineligible_blocker_despite_another_continuity_error(self):
+        rec, frozen = self.later_round_with_blocker()
+        rec["continuity"]["invalidated_evidence"] = {}
+        with self.assertRaisesRegex(team.TeamPlanningError, "round_eligibility"):
+            self.finalize(rec, frozen)
+
+    def test_finalize_keeps_fail_for_an_eligible_blocker_with_other_uncertainty(self):
+        eligibility = {"basis": "delta", "rationale": "b.py now breaks its consumer", "source_refs": ["b.py"]}
+        rec, frozen = self.later_round_with_blocker(round_eligibility=eligibility)
+        self.assertEqual("FAIL", self.finalize(rec, frozen)["review_status"])
+        rec["continuity"]["invalidated_evidence"] = {}
+        self.assertEqual("FAIL", self.finalize(rec, frozen)["review_status"])
+
+    def test_finalize_keeps_fail_for_a_still_open_prior_blocker(self):
+        blocker = self.failing_prior()
+        rec, frozen = self.current()
+        rec.update(review_status="FAIL", blocking_findings=[blocker], findings=[blocker])
+        rec["continuity"]["finding_reconciliation"] = {
+            "finding:F1": {"disposition": "open", "rationale": "source still violates rule"}}
+        self.assertEqual("FAIL", self.finalize(rec, frozen)["review_status"])
+        rec["continuity"]["finding_reconciliation"] = {}
+        self.assertEqual("FAIL", self.finalize(rec, frozen)["review_status"])
 
     def test_late_nonblocking_finding_allows_pass(self):
         rec, frozen = self.current()

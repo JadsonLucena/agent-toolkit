@@ -11,7 +11,10 @@ defaults. Native-only OCR selection does not disable required subagents.
 `prepare_context.py` remains available for read-only inventory without a verdict.
 `finalize` consumes the original frozen plan, actual material investigations and
 review rationale. Older PASS records missing mandatory execution evidence are
-not eligible for publication. The shared validator checks consistency, not
+not eligible for publication. With a verified prior round, `finalize` raises
+`TeamPlanningError` instead of issuing a verdict when a new blocker lacks a valid
+`round_eligibility`. Declare the basis that applies, or report the finding as
+nonblocking when none does. The shared validator checks consistency, not
 authentication of model/tool claims.
 
 ## Configure the host runtime
