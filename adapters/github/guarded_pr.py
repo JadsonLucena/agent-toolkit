@@ -364,7 +364,7 @@ def _is_unittest_discover_tests(argv: list[str]) -> bool:
 def _changed_lines_in_file(source: Path, base: str, head: str, rel_path: str) -> set[int] | None:
     """Return 1-based line numbers added/modified in head for rel_path, or None on error."""
     try:
-        diff = git(source, "diff", "-U0", f"{base}..{head}", "--", rel_path)
+        diff = git(source, "diff", "--no-renames", "-U0", f"{base}..{head}", "--", rel_path)
     except GateError:
         return None
     lines: set[int] = set()
@@ -397,6 +397,25 @@ def _test_method_spans(node: ast.ClassDef) -> list[tuple[int, int, str]]:
         and item.name.startswith("test_")
         and item.end_lineno is not None
     ]
+
+
+def _imports_any(path: Path, stems: set[str]) -> bool:
+    """Return True when path statically imports any stem; uncertain parses fail closed."""
+    try:
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+    except (OSError, SyntaxError, UnicodeDecodeError):
+        return True
+    for node in ast.walk(tree):
+        names: set[str] = set()
+        if isinstance(node, ast.Import):
+            names = {alias.name for alias in node.names}
+        elif isinstance(node, ast.ImportFrom):
+            names = {alias.name for alias in node.names}
+            if node.module:
+                names.add(node.module)
+        if any(name == stem or name.endswith("." + stem) for name in names for stem in stems):
+            return True
+    return False
 
 
 def _select_unittest_patterns(source: Path, base: str, head: str, rel_path: str) -> list[str] | None:
@@ -441,7 +460,7 @@ def select_check_argv(name: str, argv: list[str], state: dict[str, Any], source:
     if not isinstance(base, str) or not isinstance(head, str) or not base or not head:
         return argv
     try:
-        diff_out = git(source, "diff", "--name-only", f"{base}..{head}")
+        diff_out = git(source, "diff", "--no-renames", "--name-only", f"{base}..{head}")
     except GateError:
         return argv
     changed_files = [line.strip() for line in diff_out.splitlines() if line.strip()]
@@ -449,6 +468,10 @@ def select_check_argv(name: str, argv: list[str], state: dict[str, Any], source:
         return argv
     if any(not re.fullmatch(r"tests/test_[A-Za-z0-9_]+\.py", p) for p in changed_files):
         return argv
+    stems = {Path(p).stem for p in changed_files}
+    for importer in sorted((source / "tests").glob("test_*.py")):
+        if _imports_any(importer, stems - {importer.stem}):
+            return argv
     patterns: list[str] = []
     for rel_path in changed_files:
         selected = _select_unittest_patterns(source, base, head, rel_path)

@@ -854,6 +854,52 @@ class GuardedPRTests(unittest.TestCase):
             [*full_argv, "-k", "test_sample.*"],
             gate.select_check_argv("tests", full_argv, {"base": base, "head": head}, self.repo))
 
+    def test_changed_helper_imported_by_another_test_module_falls_back_to_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        base = self.commit_test_module("test_a.py", (
+            "import unittest\n\n"
+            "def example():\n"
+            "    return 1\n\n"
+            "class ATests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(1, example())\n"))
+        self.commit_test_module("test_b.py", (
+            "import unittest\n"
+            "from test_a import example\n\n"
+            "class BTests(unittest.TestCase):\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, example())\n"))
+        base = git(self.repo, "rev-parse", "HEAD")
+        head = self.commit_test_module("test_a.py", (
+            "import unittest\n\n"
+            "def example():\n"
+            "    return 2\n\n"
+            "class ATests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(2, example())\n"))
+        self.assertEqual(
+            full_argv, gate.select_check_argv("tests", full_argv, {"base": base, "head": head}, self.repo))
+
+    def test_renamed_helper_path_falls_back_to_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        self.commit_test_module("sample_fixture.py", "VALUE = 1\n")
+        self.commit_test_module("test_sample.py", (
+            "import unittest\n"
+            "from sample_fixture import VALUE\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(1, VALUE)\n"))
+        base = git(self.repo, "rev-parse", "HEAD")
+        git(self.repo, "mv", "tests/sample_fixture.py", "tests/test_fixture.py")
+        sample = self.repo / "tests" / "test_sample.py"
+        sample.write_text(sample.read_text(encoding="utf-8").replace("sample_fixture", "test_fixture"),
+                          encoding="utf-8")
+        git(self.repo, "add", "-A")
+        git(self.repo, "commit", "-q", "-m", "rename helper module")
+        head = git(self.repo, "rev-parse", "HEAD")
+        self.assertEqual(
+            full_argv, gate.select_check_argv("tests", full_argv, {"base": base, "head": head}, self.repo))
+
 
 if __name__ == "__main__":
     unittest.main()
