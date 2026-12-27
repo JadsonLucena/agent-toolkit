@@ -23,6 +23,22 @@ CONCERN_CHOICES = frozenset(CONCERN_ROLES) | frozenset(CONCERN_ALIASES)
 BOUNDS = {"R0": (0, 0), "R1": (0, 1), "R2": (2, 4), "R3": (3, 5)}
 
 
+def required_floor_roles(identity: dict[str, Any], dispatched_roles: set[str]) -> list[str]:
+    """Return the cumulative lenses a reduced round still owes before PASS.
+
+    A concern omitted by the cap at the cumulative risk itself is a ranked,
+    accepted omission; the same omission in a lower-risk round is not.
+    """
+    round_concerns = set(identity.get("round_concerns") or [])
+    reduced_round = identity.get("round_risk_profile", identity["risk_profile"]) != identity["risk_profile"]
+    return [
+        CONCERN_ROLES[concern]
+        for concern in identity.get("cumulative_concerns") or []
+        if concern not in round_concerns
+        or (reduced_round and CONCERN_ROLES[concern] not in dispatched_roles)
+    ]
+
+
 class ExecutionEvidenceError(ValueError):
     """Missing or incompatible execution evidence."""
 
@@ -297,9 +313,7 @@ def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = N
     require(roles == expected_roles, "specialist allocation conflicts with frozen risk/capabilities")
     require(type(sizing.get("selected")) is int and sizing["selected"] == len(members),
             "specialist N mismatch")
-    floor_needed = {
-        CONCERN_ROLES[concern] for concern in cumulative_concerns if concern not in set(round_concerns)
-    }
+    floor_needed = set(required_floor_roles(evidence, roles))
     activations = evidence.get("floor_activations", [])
     require(isinstance(activations, list) and all(
         isinstance(item, dict) and _text(item.get("role")) and _text(item.get("reason"))

@@ -19,7 +19,7 @@ from continuity import ContinuityError, plan as continuity_plan, reconcile, basi
 # Stable semantic concerns, with one specialist per distinct investigation.
 from execution_evidence import (
     CONCERN_ROLES, CONCERN_ALIASES, CONCERN_CHOICES, BOUNDS,
-    ExecutionEvidenceError, validate_execution, find_direct_exchange,
+    ExecutionEvidenceError, required_floor_roles, validate_execution, find_direct_exchange,
     candidate_digest, validate_finding_integrity,
 )
 REQUEST_KINDS = {"question", "challenge", "escalation"}
@@ -553,12 +553,7 @@ def _validate_material_observations(observations: Any, plan: dict[str, Any]) -> 
 
 
 def _floor_roles(plan: dict[str, Any]) -> list[str]:
-    round_concerns = set(plan.get("round_concerns") or [])
-    return [
-        CONCERN_ROLES[concern]
-        for concern in plan.get("cumulative_concerns") or []
-        if concern not in round_concerns
-    ]
+    return required_floor_roles(plan, set(plan["selected_roles"]))
 
 
 def _validate_first_pass(

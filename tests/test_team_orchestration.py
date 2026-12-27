@@ -1173,6 +1173,47 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ExecutionEvidenceError, "still-reachable"):
             validate_execution(missing)
 
+    async def test_native_round_repeating_cumulative_concerns_still_activates_their_lenses(self):
+        from execution_evidence import validate_execution, ExecutionEvidenceError
+        concerns = ["correctness", "security"]
+        plan = self.plan(risk="R2", concerns=concerns, round_risk="R0", round_concerns=concerns)
+        self.assertEqual([], plan["selected_roles"])
+        result = await team.execute(plan, self.host())
+        self.assertEqual(["correctness-reviewer", "security-reviewer"],
+                         [item["role"] for item in result["floor_activations"]])
+        proof = team.finalize(
+            result, self.ctx, self.repo, plan=plan,
+            investigations=investigations(concerns, "payments.py"),
+            review_rationale="Cumulative lenses activated for a native round",
+            lead_reviewed_files=list(self.ctx["changed_files"]),
+            lead_independent=True, normalized_findings=[], verified_blockers=[], unresolved_material=[],
+        )
+        self.assertEqual("PASS", proof["review_status"], proof.get("unresolved_questions"))
+        with self.assertRaisesRegex(ExecutionEvidenceError, "still-reachable"):
+            validate_execution({**proof, "floor_activations": []})
+
+    async def test_lower_round_risk_activates_the_concern_its_cap_left_out(self):
+        concerns = ["correctness", "security"]
+        plan = self.plan(
+            risk="R2", concerns=concerns, round_risk="R1", round_concerns=concerns,
+            priorities={"correctness": {"rank": 1, "reason": "delta changes the amount"},
+                        "security": {"rank": 2, "reason": "guard is indirectly affected"}},
+        )
+        self.assertEqual(["correctness-reviewer"], plan["selected_roles"])
+        result = await team.execute(plan, self.host())
+        self.assertEqual(["security-reviewer"], [item["role"] for item in result["floor_activations"]])
+
+    async def test_cap_omission_at_equal_risk_activates_no_extra_specialist(self):
+        concerns = ["contract", "correctness", "security", "reliability", "testing"]
+        plan = self.plan(
+            risk="R2", concerns=concerns,
+            priorities={concern: {"rank": rank, "reason": f"fixture evidence for {concern}"}
+                        for rank, concern in enumerate(concerns, 1)},
+        )
+        self.assertEqual(4, len(plan["selected_roles"]))
+        result = await team.execute(plan, self.host())
+        self.assertEqual([], result["floor_activations"])
+
     async def test_floor_specialist_relay_requests_are_relayed_not_dropped(self):
         plan = self.plan(
             risk="R2",

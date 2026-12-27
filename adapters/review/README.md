@@ -77,7 +77,9 @@ cumulative identity. `--risk-profile` remains the cumulative floor and still
 requires the isolated R3 verifier when that floor is R3. PASS material
 investigations cover `cumulative_concerns`. When isolated tasks exist, a
 still-reachable concern omitted from the first-pass round team is activated
-before PASS and recorded in `floor_activations`.
+before PASS and recorded in `floor_activations`. This includes a round concern
+whose specialist was not dispatched because the round risk is below the
+cumulative risk; a ranked cap omission at equal risk stays valid.
 
 `--task-capable` asserts that the runtime supplies *isolated* subagents. Do
 not set it for in-process function calls or ordinary subprocesses; doing so
