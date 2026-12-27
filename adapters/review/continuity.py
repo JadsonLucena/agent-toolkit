@@ -264,13 +264,8 @@ def source_anchor(finding: dict[str, Any]) -> Any:
         return finding["file"]
     location = finding.get("location")
     if text(location) and ":" in location:
-        anchor = location
-        while True:
-            head, sep, tail = anchor.rpartition(":")
-            if not (sep and head and tail.isdigit()):
-                break
-            anchor = head
-        return anchor
+        anchor = re.sub(r":(?:L|line\s*)?\d+(?:-\d+)?(?::\d+)?$", "", location, flags=re.IGNORECASE)
+        return anchor if anchor != location else location.rsplit(":", 1)[0]
     return finding.get("path")
 
 

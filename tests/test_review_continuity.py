@@ -332,6 +332,23 @@ class ReviewContinuityTests(unittest.TestCase):
         with self.assertRaisesRegex(ContinuityError, "already inspected"):
             self.check(rec, frozen)
 
+    def test_coverage_gap_line_range_location_uses_path_anchor(self):
+        eligibility = {"basis": "coverage-gap", "rationale": "Round 1 never inspected this path"}
+        rec, frozen = self.later_round_with_blocker(round_eligibility=eligibility)
+        blocker = rec["findings"][0]
+        blocker.pop("file")
+        blocker["location"] = "a.py:1-3"
+        with self.assertRaisesRegex(ContinuityError, "already inspected"):
+            self.check(rec, frozen)
+
+    def test_line_range_location_resolves_prior_blocker_at_its_file(self):
+        blocker = self.failing_prior()
+        blocker["location"] = "b.py:1-3"
+        rec, frozen = self.current()
+        rec["continuity"]["finding_reconciliation"] = {"finding:F1": {
+            "disposition": "verified-resolved", "rationale": "fixed in b.py", "source_refs": ["b.py"]}}
+        self.assertEqual(set(rec["changed_files"]), self.check(rec, frozen))
+
     def test_canonical_finding_file_and_line_allow_resolution_only_at_original_source(self):
         blocker = self.failing_prior()
         blocker.pop("location")
