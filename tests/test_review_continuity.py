@@ -323,6 +323,15 @@ class ReviewContinuityTests(unittest.TestCase):
                             "disposition": "defer", "blocking_justification": "late, present in Round 1"}]
         self.assertEqual(set(rec["changed_files"]), self.check(rec, frozen))
 
+    def test_coverage_gap_location_with_line_and_column_uses_path_anchor(self):
+        eligibility = {"basis": "coverage-gap", "rationale": "Round 1 never inspected this path"}
+        rec, frozen = self.later_round_with_blocker(round_eligibility=eligibility)
+        blocker = rec["findings"][0]
+        blocker.pop("file")
+        blocker["location"] = "a.py:10:5"
+        with self.assertRaisesRegex(ContinuityError, "already inspected"):
+            self.check(rec, frozen)
+
     def test_canonical_finding_file_and_line_allow_resolution_only_at_original_source(self):
         blocker = self.failing_prior()
         blocker.pop("location")
