@@ -453,7 +453,7 @@ def _tests_owning_lines(tree: ast.Module, lines: set[int]) -> set[str] | None:
 
 
 def _affected_tests(source: Path, base: str, head: str, rel_path: str, head_tree: ast.Module) -> set[str]:
-    """Return the only tests a change can affect; empty when that is not certain."""
+    """Return the tests containing every changed line; empty when any line is shared code."""
     changed = _changed_lines_in_file(source, base, head, rel_path)
     if changed is None:
         return set()
