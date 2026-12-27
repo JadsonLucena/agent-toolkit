@@ -45,8 +45,9 @@ pipeline as the identity and fail-closed fallback (matching CI). For the `tests`
 check, when the protected command is Python `unittest discover -s tests` and
 `base..head` impact is safely bounded to specific `tests/test_*.py` cases or
 modules, the adapter keeps that discovery command and adds `-k` filters for the
-smallest necessary affected cases. Removed lines count too: deleting shared code
-or a whole case selects the module. Any unbounded change, global trigger, or uncertain selection falls back
+smallest necessary affected cases. Removed lines count too: deleting shared code,
+or adding or deleting a whole case, selects the module. A changed module statically
+imported anywhere under `tests/`, including subpackages, keeps the full command. Any unbounded change, global trigger, or uncertain selection falls back
 to the protected full-pipeline command. Add build, type checking,
 established coverage and other mandated checks when applicable; do not invent
 a build for a buildless project. The optional committed `.github/toolkit-pr-checks.json` is **not an authority**:

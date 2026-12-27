@@ -19,6 +19,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+from collections import Counter
 from pathlib import Path
 from typing import Any, Callable
 
@@ -440,6 +441,11 @@ def _isolated_test_spans(tree: ast.Module) -> list[tuple[int, int, str]]:
             for span in _test_method_spans(node)]
 
 
+def _unique_tests(tree: ast.Module) -> set[str]:
+    names = Counter(name for _, _, name in _isolated_test_spans(tree))
+    return {name for name, definitions in names.items() if definitions == 1}
+
+
 def _tests_owning_lines(tree: ast.Module, lines: set[int]) -> set[str] | None:
     """Return the tests containing every line, or None when a line is shared code."""
     spans = _isolated_test_spans(tree)
@@ -453,23 +459,26 @@ def _tests_owning_lines(tree: ast.Module, lines: set[int]) -> set[str] | None:
 
 
 def _affected_tests(source: Path, base: str, head: str, rel_path: str, head_tree: ast.Module) -> set[str]:
-    """Return the tests containing every changed line; empty when any line is shared code."""
+    """Return the tests containing every changed line; empty when that is not certain.
+
+    A test header added or removed can move shared code into or out of a test,
+    so only tests defined exactly once in both versions count.
+    """
     changed = _changed_lines_in_file(source, base, head, rel_path)
     if changed is None:
         return set()
-    removed, added = changed
-    affected = _tests_owning_lines(head_tree, added)
-    if affected is None or not removed:
-        return affected or set()
     try:
         base_source = invoke_bytes(["git", "--no-pager", "show", f"{base}:{rel_path}"], source, 30)
-        edited = _tests_owning_lines(ast.parse(base_source, filename=rel_path), removed)
+        base_tree = ast.parse(base_source, filename=rel_path)
     except (GateError, SyntaxError, ValueError):
         return set()
-    surviving = {name for _, _, name in _isolated_test_spans(head_tree)}
-    if edited is None or not edited <= surviving:
+    removed, added = changed
+    edited_in_base = _tests_owning_lines(base_tree, removed)
+    edited_in_head = _tests_owning_lines(head_tree, added)
+    if edited_in_base is None or edited_in_head is None:
         return set()
-    return affected | edited
+    affected = edited_in_base | edited_in_head
+    return affected if affected <= _unique_tests(base_tree) & _unique_tests(head_tree) else set()
 
 
 def _select_unittest_patterns(source: Path, base: str, head: str, rel_path: str) -> list[str] | None:
@@ -510,9 +519,8 @@ def select_check_argv(name: str, argv: list[str], state: dict[str, Any], source:
         return argv
     if any(not re.fullmatch(r"tests/test_[A-Za-z0-9_]+\.py", p) for p in changed_files):
         return argv
-    stems = {Path(p).stem for p in changed_files}
-    for importer in sorted((source / "tests").glob("*.py")):
-        if _imports_any(importer, stems - {importer.stem}):
+    for importer in sorted((source / "tests").rglob("*.py")):
+        if _imports_any(importer, {Path(p).stem for p in changed_files if source / p != importer}):
             return argv
     patterns: list[str] = []
     for rel_path in changed_files:

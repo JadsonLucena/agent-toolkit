@@ -853,6 +853,59 @@ class GuardedPRTests(unittest.TestCase):
         head = self.commit_test_module("test_sample.py", content)
         self.assert_selection_fails_like_the_suite(full_argv, base, head)
 
+    def test_case_header_inserted_in_shared_setup_selects_the_cases_it_breaks(self):
+        for inserted in ("test_alpha", "test_gamma"):
+            with self.subTest(inserted=inserted):
+                self.check_case_header_inserted_in_setup(inserted)
+
+    def check_case_header_inserted_in_setup(self, inserted):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "import unittest\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    def setUp(self):\n"
+            "        self.ready = True\n"
+            "        self.value = 1\n\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, self.value)\n\n"
+            "    def test_gamma(self):\n"
+            "        self.assertTrue(self.ready)\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module("test_sample.py", content.replace(
+            "        self.value = 1\n", f"    def {inserted}(self):\n        self.value = 1\n"))
+        self.assert_selection_fails_like_the_suite(full_argv, base, head)
+
+    def test_changed_helper_imported_from_a_nested_package_keeps_the_protected_suite(self):
+        self.check_nested_consumer("test_consumer.py")
+
+    def test_nested_consumer_sharing_the_changed_file_name_keeps_the_protected_suite(self):
+        self.check_nested_consumer("test_sample.py")
+
+    def check_nested_consumer(self, consumer):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "import unittest\n\n"
+            "def example():\n"
+            "    return 1\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(1, example())\n"
+        )
+        (self.repo / "tests" / "nested").mkdir(parents=True)
+        self.commit_test_module("nested/__init__.py", "")
+        self.commit_test_module(f"nested/{consumer}", (
+            "import unittest\n"
+            "from test_sample import example\n\n"
+            "class ConsumerTests(unittest.TestCase):\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, example())\n"))
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py", content.replace("return 1", "return 2").replace("(1, example", "(2, example"))
+        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
+        self.assertEqual(full_argv, argv)
+
     def test_line_removed_inside_a_case_selects_only_that_case(self):
         full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
         content = (
