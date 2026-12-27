@@ -469,7 +469,7 @@ def select_check_argv(name: str, argv: list[str], state: dict[str, Any], source:
     if any(not re.fullmatch(r"tests/test_[A-Za-z0-9_]+\.py", p) for p in changed_files):
         return argv
     stems = {Path(p).stem for p in changed_files}
-    for importer in sorted((source / "tests").glob("test_*.py")):
+    for importer in sorted((source / "tests").glob("*.py")):
         if _imports_any(importer, stems - {importer.stem}):
             return argv
     patterns: list[str] = []

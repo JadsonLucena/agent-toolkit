@@ -880,6 +880,36 @@ class GuardedPRTests(unittest.TestCase):
         self.assertEqual(
             full_argv, gate.select_check_argv("tests", full_argv, {"base": base, "head": head}, self.repo))
 
+    def test_changed_module_imported_through_helper_falls_back_to_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        self.commit_test_module("test_a.py", (
+            "import unittest\n\n"
+            "def example():\n"
+            "    return 1\n\n"
+            "class ATests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(1, example())\n"))
+        self.commit_test_module("helper.py", (
+            "from test_a import example\n\n"
+            "def via_helper():\n"
+            "    return example()\n"))
+        self.commit_test_module("test_b.py", (
+            "import unittest\n"
+            "from helper import via_helper\n\n"
+            "class BTests(unittest.TestCase):\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, via_helper())\n"))
+        base = git(self.repo, "rev-parse", "HEAD")
+        head = self.commit_test_module("test_a.py", (
+            "import unittest\n\n"
+            "def example():\n"
+            "    return 2\n\n"
+            "class ATests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(2, example())\n"))
+        self.assertEqual(
+            full_argv, gate.select_check_argv("tests", full_argv, {"base": base, "head": head}, self.repo))
+
     def test_renamed_helper_path_falls_back_to_protected_suite(self):
         full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
         self.commit_test_module("sample_fixture.py", "VALUE = 1\n")
