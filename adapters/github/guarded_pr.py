@@ -486,7 +486,7 @@ def _select_unittest_patterns(source: Path, base: str, head: str, rel_path: str)
         return None
     module = Path(rel_path).stem
     affected = _affected_tests(source, base, head, rel_path, tree)
-    return [f"*{module}.{name}" for name in sorted(affected)] or [f"{module}.*"]
+    return [f"*{module}.{name}" for name in sorted(affected)] or [f"*{module}.*"]
 
 
 def select_check_argv(name: str, argv: list[str], state: dict[str, Any], source: Path) -> list[str]:

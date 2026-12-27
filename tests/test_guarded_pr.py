@@ -786,7 +786,7 @@ class GuardedPRTests(unittest.TestCase):
         git(self.repo, "commit", "-q", "-m", "edit module helper")
         mod_head = git(self.repo, "rev-parse", "HEAD")
         self.assertEqual(
-            [*full_argv, "-k", "test_sample.*"],
+            [*full_argv, "-k", "*test_sample.*"],
             gate.select_check_argv("tests", full_argv, {"base": case_head, "head": mod_head}, self.repo),
         )
 
@@ -906,8 +906,22 @@ class GuardedPRTests(unittest.TestCase):
         base = self.commit_test_module("test_sample.py", content)
         head = self.commit_test_module("test_sample.py", content.replace("(1, 1)", "(2, 2)"))
         self.assertEqual(
-            [*full_argv, "-k", "test_sample.*"],
+            [*full_argv, "-k", "*test_sample.*"],
             gate.select_check_argv("tests", full_argv, {"base": base, "head": head}, self.repo))
+
+    def test_module_selection_matches_under_an_explicit_top_level_directory(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-t", ".", "-v"]
+        self.commit_test_module("__init__.py", "")
+        content = (
+            "import unittest\n\n"
+            "HELPER = 1\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, HELPER)\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module("test_sample.py", content.replace("HELPER = 1", "HELPER = 2"))
+        self.assert_selection_fails_like_the_suite(full_argv, base, head)
 
     def test_changed_helper_imported_by_another_test_module_falls_back_to_protected_suite(self):
         full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
