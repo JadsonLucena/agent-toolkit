@@ -1201,6 +1201,36 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([], result["pending_relay_requests"])
         self.assertEqual([], result["unresolved_questions"])
 
+    async def test_pending_floor_relay_can_be_resumed(self):
+        plan = self.plan(
+            risk="R2",
+            concerns=["correctness", "security"],
+            round_risk="R1",
+            round_concerns=["correctness"],
+        )
+        host = self.host()
+        original = host.task_batch
+
+        async def batch(requests):
+            replies = await original(requests)
+            for reply in replies:
+                if reply["role"] == "security-reviewer":
+                    reply["relay_requests"] = [{
+                        "recipient_role": "correctness-reviewer", "kind": "challenge",
+                        "subject": f"Floor question {i}",
+                        "requested_action": "Trace the authorization guard",
+                        "evidence_refs": ["payments.py:1"],
+                    } for i in range(2)]
+            return replies
+
+        host.task_batch = batch
+        paused = await team.execute(plan, host, relay_budget=1)
+        self.assertEqual(1, len(paused["pending_relay_requests"]))
+        resumed = await team.resume_relay(plan, paused, host, relay_budget=5)
+        self.assertEqual([], resumed["pending_relay_requests"])
+        self.assertEqual([], resumed["unresolved_questions"])
+        self.assertEqual(6, len(resumed["peer_threads"]))
+
     async def test_floor_critical_candidate_in_r0_round_reaches_isolated_verifier(self):
         plan = self.plan(
             risk="R2",

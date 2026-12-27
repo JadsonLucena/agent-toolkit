@@ -1014,7 +1014,10 @@ async def resume_relay(plan: dict[str, Any], result: dict[str, Any], host: TaskR
     if not pending:
         return result
     grouped = {member["role"]: member for member in result["team_members"]}
-    if set(grouped) != set(plan["selected_roles"]):
+    grouped.update({item["role"]: item for item in result.get("floor_activations") or []})
+    expected = set(plan["selected_roles"]) | {
+        item["role"] for item in result.get("floor_activations") or []}
+    if set(grouped) != expected:
         raise TeamPlanningError("continuation specialist allocation changed")
     relayed, unresolved = await _relay(plan, grouped, host, pending[:relay_budget])
     _assert_checkpoint_target(plan, result)
