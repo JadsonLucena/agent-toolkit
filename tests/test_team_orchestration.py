@@ -1272,6 +1272,54 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([], resumed["unresolved_questions"])
         self.assertEqual(6, len(resumed["peer_threads"]))
 
+    async def test_round_specialist_can_challenge_a_floor_specialist(self):
+        plan = self.plan(
+            risk="R2", concerns=["correctness", "reliability"],
+            round_risk="R1", round_concerns=["correctness"],
+        )
+        result = await team.execute(plan, self.host(requests=True))
+        self.assertEqual(["reliability-reviewer"], [item["role"] for item in result["floor_activations"]])
+        self.assertEqual(["challenge", "response", "resolution"],
+                         [message["kind"] for message in result["peer_threads"]])
+        self.assertEqual("reliability-reviewer", result["peer_threads"][0]["recipient_role"])
+        self.assertEqual([], result["unresolved_questions"])
+
+    async def test_round_and_floor_requests_share_one_relay_budget(self):
+        plan = self.plan(
+            risk="R2", concerns=["correctness", "reliability"],
+            round_risk="R1", round_concerns=["correctness"],
+        )
+        host = self.host(requests=True)
+        original = host.task_batch
+
+        async def batch(requests):
+            replies = await original(requests)
+            for reply in replies:
+                if reply["role"] == "reliability-reviewer":
+                    reply["relay_requests"] = [{
+                        "recipient_role": "correctness-reviewer", "kind": "challenge",
+                        "subject": "Is the retry idempotent?",
+                        "requested_action": "Trace the retry path",
+                        "evidence_refs": ["payments.py:1"],
+                    }]
+            return replies
+
+        host.task_batch = batch
+        paused = await team.execute(plan, host, relay_budget=1)
+        self.assertEqual(3, len(paused["peer_threads"]))
+        self.assertEqual(["reliability-reviewer"],
+                         [sender for sender, _ in paused["pending_relay_requests"]])
+
+    async def test_direct_exchange_with_a_floor_specialist_is_not_relayed_again(self):
+        plan = self.plan(
+            risk="R2", concerns=["correctness", "reliability"], direct=True,
+            round_risk="R1", round_concerns=["correctness"],
+        )
+        host = self.host(requests=True, observe_direct=True, audit_subject="Can two charges race?")
+        result = await team.execute(plan, host)
+        self.assertEqual("team-live", result["execution_mode"])
+        self.assertEqual([], host.resumed)
+
     async def test_floor_critical_candidate_in_r0_round_reaches_isolated_verifier(self):
         plan = self.plan(
             risk="R2",

@@ -837,8 +837,6 @@ async def execute(
     _positive_budget(relay_budget, "relay_budget")
     _positive_budget(batch_size, "batch_size")
     _positive_budget(verification_budget, "verification_budget")
-    pending_relay: list[tuple[str, Any]] = []
-    relay_spent = 0
     roles = plan["selected_roles"]
     grouped: dict[str, dict] = {}
     ledger: list[dict] = []
@@ -853,28 +851,6 @@ async def execute(
             for role in roles
         ]
         grouped = _validate_first_pass(await host.task_batch(asks), plan)
-        observed: Any = []
-        if plan["capabilities"]["direct_peer_supported"]:
-            try:
-                observed = await host.direct_message_audit(plan["review_id"])
-            except (OSError, AttributeError, NotImplementedError):
-                observed = []
-            # Select the mode from the retained, host-observed audit witness;
-            # never copy entire model transcripts or secret-bearing bodies.
-            ledger = _direct_audit(observed, grouped, plan["review_id"])
-            if ledger:
-                execution_mode = "team-live"
-        outstanding = [
-            (role, request)
-            for role, reply in grouped.items()
-            for request in reply["relay_requests"]
-            if not _audit_covers_request(role, request, grouped, observed, plan["review_id"])
-        ]
-        if outstanding or execution_mode != "team-live":
-            relayed, unresolved = await _relay(plan, grouped, host, outstanding[:relay_budget])
-            relay_spent = min(len(outstanding), relay_budget)
-            ledger = [*ledger, *relayed]
-            pending_relay = outstanding[relay_budget:]
     floor_roles = _floor_roles(plan)
     floor_grouped: dict[str, dict] = {}
     if floor_roles and plan["capabilities"].get("isolated_tasks"):
@@ -891,18 +867,28 @@ async def execute(
         first_pass_ids = {reply["task_id"] for reply in grouped.values()}
         if any(reply["task_id"] in first_pass_ids for reply in floor_grouped.values()):
             raise TeamPlanningError("floor activation reused a first-pass Task ID")
-        floor_outstanding = [
-            (role, request)
-            for role, reply in floor_grouped.items()
-            for request in reply["relay_requests"]
-        ]
-        if floor_outstanding:
-            remaining = max(0, relay_budget - relay_spent)
-            relayed, floor_unresolved = await _relay(
-                plan, {**grouped, **floor_grouped}, host, floor_outstanding[:remaining])
-            ledger = [*ledger, *relayed]
-            unresolved = [*unresolved, *floor_unresolved]
-            pending_relay = [*pending_relay, *floor_outstanding[remaining:]]
+    participants = {**grouped, **floor_grouped}
+    observed: Any = []
+    if execution_mode == "team-relayed" and plan["capabilities"]["direct_peer_supported"]:
+        try:
+            observed = await host.direct_message_audit(plan["review_id"])
+        except (OSError, AttributeError, NotImplementedError):
+            observed = []
+        # Select the mode from the retained, host-observed audit witness;
+        # never copy entire model transcripts or secret-bearing bodies.
+        ledger = _direct_audit(observed, participants, plan["review_id"])
+        if ledger:
+            execution_mode = "team-live"
+    outstanding = [
+        (role, request)
+        for role, reply in participants.items()
+        for request in reply["relay_requests"]
+        if not _audit_covers_request(role, request, participants, observed, plan["review_id"])
+    ]
+    pending_relay = outstanding[relay_budget:]
+    if outstanding:
+        relayed, unresolved = await _relay(plan, participants, host, outstanding[:relay_budget])
+        ledger = [*ledger, *relayed]
     candidates = [
         f for item in (*grouped.values(), *floor_grouped.values()) for f in item["candidate_findings"]
     ]
