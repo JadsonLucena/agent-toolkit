@@ -1052,6 +1052,121 @@ class GuardedPRTests(unittest.TestCase):
         self.assertEqual(
             full_argv, gate.select_check_argv("tests", full_argv, {"base": base, "head": head}, self.repo))
 
+    def test_class_decorator_generating_case_names_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "import unittest\n\n"
+            "def expand(cls):\n"
+            "    fn = cls.test_beta\n"
+            "    delattr(cls, 'test_beta')\n"
+            "    setattr(cls, 'test_beta_1', fn)\n"
+            "    return cls\n\n"
+            "@expand\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, 1)\n\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(2, 2)\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py",
+            content.replace("self.assertEqual(1, 1)", "self.assertEqual(1, 2)")
+            .replace("self.assertEqual(2, 2)", "self.assertEqual(2, 1 + 1)"),
+        )
+        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
+        self.assertEqual(full_argv, argv)
+
+    def test_cross_module_class_decorator_alongside_plain_class_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        self.commit_test_module("wrap_fixture.py", (
+            "def wrap(cls):\n"
+            "    class Wrapped(cls):\n"
+            "        pass\n"
+            "    return Wrapped\n"))
+        content = (
+            "import unittest\n"
+            "from wrap_fixture import wrap\n\n"
+            "@wrap\n"
+            "class WrappedTests(unittest.TestCase):\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, 1)\n\n"
+            "class PlainTests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(2, 2)\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py", content.replace("self.assertEqual(1, 1)", "self.assertEqual(1, 2)"))
+        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
+        self.assertEqual(full_argv, argv)
+
+    def test_metaclass_generating_case_names_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "import unittest\n\n"
+            "class ExpandMeta(type):\n"
+            "    def __new__(mcls, name, bases, namespace):\n"
+            "        namespace['test_beta_1'] = namespace.pop('test_beta')\n"
+            "        return super().__new__(mcls, name, bases, namespace)\n\n"
+            "class SampleTests(unittest.TestCase, metaclass=ExpandMeta):\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, 1)\n\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(2, 2)\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py",
+            content.replace("self.assertEqual(1, 1)", "self.assertEqual(1, 2)")
+            .replace("self.assertEqual(2, 2)", "self.assertEqual(2, 1 + 1)"),
+        )
+        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
+        self.assertEqual(full_argv, argv)
+
+    def test_method_decorator_generating_case_names_broadens_to_the_module(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "import sys\n"
+            "import unittest\n\n"
+            "def expand(fn):\n"
+            "    sys._getframe(1).f_locals[fn.__name__ + '_1'] = fn\n"
+            "    return None\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    @expand\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, 1)\n\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(2, 2)\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py",
+            content.replace("self.assertEqual(1, 1)", "self.assertEqual(1, 2)")
+            .replace("self.assertEqual(2, 2)", "self.assertEqual(2, 1 + 1)"),
+        )
+        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
+        self.assertEqual([*full_argv, "-k", "*test_sample.*"], argv)
+
+    def test_module_with_only_decorated_test_methods_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "import sys\n"
+            "import unittest\n\n"
+            "def expand(fn):\n"
+            "    sys._getframe(1).f_locals[fn.__name__ + '_1'] = fn\n"
+            "    return None\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    @expand\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, 1)\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py", content.replace("self.assertEqual(1, 1)", "self.assertEqual(1, 2)"))
+        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
+        self.assertEqual(full_argv, argv)
+
 
 if __name__ == "__main__":
     unittest.main()

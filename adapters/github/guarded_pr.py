@@ -398,13 +398,27 @@ def _base_names(node: ast.ClassDef) -> set[str]:
             for base in node.bases if isinstance(base, (ast.Attribute, ast.Name))}
 
 
+def _module_classes(tree: ast.Module) -> list[ast.ClassDef]:
+    """Return module-scope classes, including conditional blocks, without descending into callables."""
+    classes: list[ast.ClassDef] = []
+    stack = list(tree.body)
+    while stack:
+        node = stack.pop()
+        if isinstance(node, ast.ClassDef):
+            classes.append(node)
+        elif not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            stack.extend(ast.iter_child_nodes(node))
+    return classes
+
+
 def _test_method_spans(node: ast.ClassDef) -> list[tuple[int, int, str]]:
-    """Return (first line, last line, qualified name) for each test method in the class."""
+    """Return (first line, last line, qualified name) for each undecorated test method in the class."""
     return [
-        (min([item.lineno, *(d.lineno for d in item.decorator_list)]), item.end_lineno, f"{node.name}.{item.name}")
+        (item.lineno, item.end_lineno, f"{node.name}.{item.name}")
         for item in node.body
         if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))
         and item.name.startswith("test_")
+        and not item.decorator_list
         and item.end_lineno is not None
     ]
 
@@ -429,14 +443,15 @@ def _imports_any(path: Path, stems: set[str]) -> bool:
 
 
 def _runnable_classes(tree: ast.Module) -> list[ast.ClassDef]:
-    """Return direct TestCase subclasses with tests; other shapes are not certain to run."""
+    """Return direct, undecorated TestCase subclasses with tests; other shapes are not certain to run."""
     return [node for node in tree.body if isinstance(node, ast.ClassDef)
+            and not node.decorator_list and not node.keywords
             and any(name.endswith("TestCase") for name in _base_names(node)) and _test_method_spans(node)]
 
 
 def _isolated_test_spans(tree: ast.Module) -> list[tuple[int, int, str]]:
     """Return spans of tests that no other class in the module inherits."""
-    inherited = set().union(*(_base_names(node) for node in tree.body if isinstance(node, ast.ClassDef)))
+    inherited = set().union(*(_base_names(node) for node in _module_classes(tree)))
     return [span for node in _runnable_classes(tree) if node.name not in inherited
             for span in _test_method_spans(node)]
 
@@ -485,11 +500,14 @@ def _select_unittest_patterns(source: Path, base: str, head: str, rel_path: str)
     """Return `-k` patterns for the affected case(s), or None when a match is not certain.
 
     A pattern that matches no test exits successfully on Python versions before
-    3.12, so a module without runnable classes is never narrowed.
+    3.12, so a module without runnable classes, or with class decorators or
+    class keywords that can alter runtime test identities, is never narrowed.
     """
     try:
         tree = ast.parse((source / rel_path).read_text(encoding="utf-8"), filename=rel_path)
     except (OSError, SyntaxError, UnicodeDecodeError):
+        return None
+    if any(node.decorator_list or node.keywords for node in _module_classes(tree)):
         return None
     if not _runnable_classes(tree):
         return None
