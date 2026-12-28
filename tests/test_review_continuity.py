@@ -337,7 +337,7 @@ class ReviewContinuityTests(unittest.TestCase):
             asyncio.run(team.execute(frozen_team, None)), context, self.repo, plan=frozen_team,
             lead_reviewed_files=record["reviewed_files"], lead_independent=True,
             normalized_findings=record["findings"], verified_blockers=record["blocking_findings"],
-            unresolved_material=[], investigations=record["investigations"],
+            unresolved_material=record["unresolved_questions"], investigations=record["investigations"],
             review_rationale="Fixture later round", continuity=record["continuity"],
             reuse_basis=record["reuse_basis"])
 
@@ -351,6 +351,113 @@ class ReviewContinuityTests(unittest.TestCase):
                 rec, frozen = self.later_round_with_blocker(round_eligibility=eligibility)
                 with self.assertRaisesRegex(team.TeamPlanningError, message):
                     self.finalize(rec, frozen)
+
+    def test_finalize_rejects_unsupported_supersession_of_prior_blocker(self):
+        original = self.failing_prior()
+        valid = {"disposition": "superseded", "rationale": "same root cause, restated",
+                 "source_refs": ["b.py"], "successor_id": "finding:F2"}
+        for fields, omit, message in (
+                ({}, ("rationale",), "lacks rationale"),
+                ({"rationale": " "}, (), "lacks rationale"),
+                ({}, ("source_refs",), "source_refs"),
+                ({"source_refs": "b.py"}, (), "source_refs"),
+                ({"source_refs": ["a.py"]}, (), "current source evidence"),
+                ({"source_refs": ["c.py"]}, (), "original source anchor"),
+                ({"successor_id": "finding:F1"}, (), "attributable"),
+                ({"successor_id": "finding:unknown"}, (), "attributable")):
+            with self.subTest(fields=fields, omit=omit):
+                rec, frozen = self.later_round_with_blocker(severity="medium")
+                disposition = {**valid, **fields}
+                for field in omit:
+                    del disposition[field]
+                rec["continuity"]["finding_reconciliation"] = {"finding:F1": disposition}
+                with self.assertRaisesRegex(ContinuityError, message):
+                    self.check(rec, frozen)
+                with self.assertRaisesRegex(team.TeamPlanningError, "round_eligibility"):
+                    self.finalize(rec, frozen)
+
+        rec, frozen = self.later_round_with_blocker(severity="medium")
+        rec["continuity"]["finding_reconciliation"] = {"finding:F1": valid}
+        rec["findings"].append(original)
+        rec["blocking_findings"].append(original)
+        with self.assertRaisesRegex(ContinuityError, "contradicts current material finding"):
+            self.check(rec, frozen)
+        with self.assertRaisesRegex(team.TeamPlanningError, "round_eligibility"):
+            self.finalize(rec, frozen)
+
+    def test_finalize_valid_supersession_keeps_fail_despite_unrelated_reconciliation_error(self):
+        self.failing_prior()
+        rec, frozen = self.later_round_with_blocker(severity="medium")
+        rec["continuity"]["finding_reconciliation"] = {"finding:F1": {
+            "disposition": "superseded", "rationale": "same root cause, restated",
+            "source_refs": ["b.py"], "successor_id": "finding:F2"}}
+        self.assertEqual(set(rec["changed_files"]), self.check(rec, frozen))
+        self.assertEqual("FAIL", self.finalize(rec, frozen)["review_status"])
+        rec["continuity"]["reused_obligations"] = {}
+        with self.assertRaisesRegex(ContinuityError, "reuse lacks explicit current applicability"):
+            self.check(rec, frozen)
+        self.assertEqual("FAIL", self.finalize(rec, frozen)["review_status"])
+
+    def test_finalize_invalid_supersession_does_not_hide_independently_eligible_blocker(self):
+        self.failing_prior()
+        rec, frozen = self.later_round_with_blocker(round_eligibility={
+            "basis": "delta", "rationale": "new impact of b.py", "source_refs": ["b.py"]})
+        rec["continuity"]["finding_reconciliation"] = {"finding:F1": {
+            "disposition": "superseded", "successor_id": "finding:F2"}}
+        self.assertEqual("FAIL", self.finalize(rec, frozen)["review_status"])
+
+    def test_finalize_supersession_of_prior_material_question_requires_current_evidence(self):
+        self.prior.update(review_status="INCOMPLETE", unresolved_questions=[
+            {"id": "Q1", "question": "Could b.py break a.py?", "material": True}])
+        rec, frozen = self.later_round_with_blocker(severity="medium")
+        disposition = {"disposition": "superseded", "rationale": "question confirmed as finding",
+                       "source_refs": ["b.py"], "successor_id": "finding:F2"}
+        rec["continuity"]["finding_reconciliation"] = {"question:Q1": disposition}
+        self.assertEqual(set(rec["changed_files"]), self.check(rec, frozen))
+        self.assertEqual("FAIL", self.finalize(rec, frozen)["review_status"])
+        disposition["source_refs"] = ["a.py"]
+        with self.assertRaisesRegex(team.TeamPlanningError, "round_eligibility"):
+            self.finalize(rec, frozen)
+
+    def test_finalize_supersession_needs_current_local_inspection_not_historical_refs(self):
+        self.failing_prior()
+        for qualifiers in ({"revision": self.h1}, {"repository": "other/repo"},
+                           {"source_kind": "external-context"}):
+            with self.subTest(qualifiers=qualifiers):
+                rec, frozen = self.later_round_with_blocker(severity="medium")
+                rec["reviewed_files"] = [path for path in rec["reviewed_files"] if path != "b.py"]
+                rec["investigations"] = [{"source_refs": [{"path": "b.py", **qualifiers}]}]
+                rec["continuity"]["finding_reconciliation"] = {"finding:F1": {
+                    "disposition": "superseded", "rationale": "same root cause, restated",
+                    "source_refs": ["b.py"], "successor_id": "finding:F2"}}
+                with self.assertRaisesRegex(team.TeamPlanningError, "round_eligibility"):
+                    self.finalize(rec, frozen)
+                rec["investigations"] = [{"source_refs": [{"path": "b.py", "revision": self.h3}]}]
+                self.assertEqual("FAIL", self.finalize(rec, frozen)["review_status"])
+
+    def test_finalize_valid_supersession_ignores_unrelated_malformed_investigations_for_eligibility(self):
+        self.failing_prior()
+        rec, frozen = self.later_round_with_blocker(severity="medium")
+        rec["continuity"]["finding_reconciliation"] = {"finding:F1": {
+            "disposition": "superseded", "rationale": "same root cause, restated",
+            "source_refs": ["b.py"], "successor_id": "finding:F2"}}
+        rec["investigations"].append({"source_refs": "invalid"})
+        with self.assertRaisesRegex(ContinuityError, "invalid investigation source refs"):
+            self.check(rec, frozen)
+        self.assertEqual("FAIL", self.finalize(rec, frozen)["review_status"])
+
+    def test_finalize_material_question_cannot_remain_open_and_grant_successor_eligibility(self):
+        question = {"id": "Q1", "question": "Could b.py break a.py?", "material": True}
+        self.prior.update(review_status="INCOMPLETE", unresolved_questions=[question])
+        rec, frozen = self.later_round_with_blocker(severity="medium")
+        rec["continuity"]["finding_reconciliation"] = {"question:Q1": {
+            "disposition": "superseded", "rationale": "question confirmed as finding",
+            "source_refs": ["b.py"], "successor_id": "finding:F2"}}
+        rec["unresolved_questions"] = [question]
+        with self.assertRaisesRegex(ContinuityError, "contradicts current material finding"):
+            self.check(rec, frozen)
+        with self.assertRaisesRegex(team.TeamPlanningError, "round_eligibility"):
+            self.finalize(rec, frozen)
 
     def test_finalize_checks_coverage_gap_when_the_prior_round_has_no_investigations(self):
         eligibility = {"basis": "coverage-gap", "rationale": "Round 1 never inspected this path"}

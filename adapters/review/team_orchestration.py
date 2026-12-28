@@ -1137,14 +1137,14 @@ async def _process_candidate_verification(
 
 
 def _reject_ineligible_blockers(
-    findings: list[dict[str, Any]], verified_blockers: list[Any],
-    prior: dict[str, Any], frozen: dict[str, Any], continuity: Any,
+    candidate: dict[str, Any], prior: dict[str, Any],
+    frozen: dict[str, Any], continuity: Any,
 ) -> None:
     """Refuse to issue a verdict for a blocker the later-round policy excludes."""
-    blocking_ids = {blocker["id"] for blocker in verified_blockers}
+    blocking_ids = {blocker["id"] for blocker in candidate["blocking_findings"]}
     try:
-        require_eligible_blockers([finding for finding in findings if finding["id"] in blocking_ids],
-                                  prior, frozen, continuity)
+        require_eligible_blockers([finding for finding in candidate["findings"] if finding["id"] in blocking_ids],
+                                  candidate, prior, frozen, continuity)
     except ContinuityError as exc:
         raise TeamPlanningError(f"ineligible later-round blocker: {exc}") from exc
 
@@ -1256,7 +1256,9 @@ def finalize(
                 source_sha256=source_basis, prior=prior, prior_sha256=frozen["prior_evidence_ref"])
             if actual_plan != frozen:
                 raise ContinuityError("missing or stale frozen continuity reconciliation")
-            _reject_ineligible_blockers(normalized_findings, verified_blockers, prior, frozen, continuity)
+            _reject_ineligible_blockers(
+                {**candidate, "review_status": "FAIL" if verified_blockers else "INCOMPLETE"},
+                prior, frozen, continuity)
             if not isinstance(continuity, dict):
                 raise ContinuityError("missing or stale frozen continuity reconciliation")
             proposed = inspected | path_set(continuity.get("reused_files"), "reused_files")

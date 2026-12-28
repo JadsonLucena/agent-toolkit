@@ -162,7 +162,7 @@ def basis(record: dict[str, Any], actual: set[str], repo: Path) -> dict[str, set
     return result
 
 
-def prior_items(record: dict[str, Any]) -> dict[str, tuple[Any, bool, str]]:
+def prior_items(record: dict[str, Any], *, strict_questions: bool = True) -> dict[str, tuple[Any, bool, str]]:
     """Use normalized finding IDs; questions may use IDs or exact-payload digests."""
     try:
         validate_finding_integrity(record)
@@ -173,14 +173,22 @@ def prior_items(record: dict[str, Any]) -> dict[str, tuple[Any, bool, str]]:
         for item in record["findings"]
     }
     questions = record.get("unresolved_questions", [])
-    require(isinstance(questions, list), "invalid unresolved_questions")
+    if not isinstance(questions, list):
+        require(not strict_questions, "invalid unresolved_questions")
+        return result
     for item in questions:
-        require(isinstance(item, dict) or text(item), "invalid unresolved_questions item")
+        if not (isinstance(item, dict) or text(item)):
+            require(not strict_questions, "invalid unresolved_questions item")
+            continue
         payload = item if isinstance(item, dict) else {"question": item}
         identity = payload.get("id") or payload.get("finding_id") or payload.get("question_id")
         key = "question:" + (identity if text(identity) else digest(payload))
-        require(key not in result or result[key][0] == item, "duplicate prior item identity")
-        result[key] = (item, payload.get("material") is not False, "question")
+        require(not strict_questions or key not in result or result[key][0] == item,
+                "duplicate prior item identity")
+        material = payload.get("material") is not False
+        # In the early eligibility check, retain any material occurrence; full
+        # reconciliation still rejects conflicting duplicate identities.
+        result[key] = (item, material or (key in result and result[key][1]), "question")
     return result
 
 
@@ -312,26 +320,76 @@ def require_round_eligibility(finding: dict[str, Any], prior: dict[str, Any], de
         raise ContinuityError("unknown round_eligibility basis")
 
 
+def current_inspection_refs(record: dict[str, Any], *, strict: bool = True) -> set[str]:
+    """Collect actual current inspection; reused coverage alone is not inspection."""
+    refs = path_set(record.get("reviewed_files"), "reviewed_files")
+    investigations = record.get("investigations", [])
+    if not isinstance(investigations, list):
+        require(not strict, "invalid current investigations")
+        return refs
+    for investigation in investigations:
+        if isinstance(investigation, dict):
+            try:
+                refs.update(current_source_paths(record, investigation))
+            except ContinuityError:
+                if strict:
+                    raise
+                # An unrelated malformed investigation cannot erase valid inspection.
+    return refs
+
+
+def require_resolution(key: str, previous: tuple[Any, bool, str], disposition: dict[str, Any],
+                       current_items: dict[str, tuple[Any, bool, str]], current_refs: set[str]) -> None:
+    """Validate a single non-open disposition, independent of other reconciliation."""
+    item, material, kind = previous
+    require(text(disposition.get("rationale")), "prior finding disposition lacks rationale")
+    refs = path_set(disposition.get("source_refs"), "finding resolution source_refs")
+    require(bool(refs) and refs <= current_refs, "finding resolution lacks current source evidence")
+    if material and kind == "finding" and isinstance(item, dict):
+        anchor = source_anchor(item)
+        require(text(anchor) and anchor in refs,
+                "material finding resolution must revisit its original source anchor")
+    require(not (key in current_items and current_items[key][1]),
+            "resolved finding contradicts current material finding")
+    if disposition.get("disposition") == "superseded":
+        successor = disposition.get("successor_id")
+        require(text(successor) and successor != key and successor in current_items,
+                "supersession lacks attributable current finding/question")
+        require(not material or current_items[successor][1], "supersession hides a material blocker")
+
+
 def carried_blockers(previous_items: dict[str, tuple[Any, bool, str]],
-                     dispositions: dict[str, Any]) -> set[str]:
+                     dispositions: dict[str, Any],
+                     current_items: dict[str, tuple[Any, bool, str]],
+                     current_refs: set[str]) -> set[str]:
     """Identify current items that continue a prior material finding or question."""
     carried = set()
-    for key, (_, material, _) in previous_items.items():
-        if not material:
+    for key, previous in previous_items.items():
+        if not previous[1]:
             continue
         carried.add(key)
         disposition = dispositions.get(key)
-        if (isinstance(disposition, dict) and disposition.get("disposition") == "superseded"
-                and text(disposition.get("successor_id"))):
+        if isinstance(disposition, dict) and disposition.get("disposition") == "superseded":
+            try:
+                require_resolution(key, previous, disposition, current_items, current_refs)
+            except ContinuityError:
+                # An unsupported successor inherits nothing; ordinary eligibility
+                # still applies, and full reconciliation diagnoses the disposition.
+                continue
             carried.add(disposition["successor_id"])
     return carried
 
 
-def require_eligible_blockers(blockers: list[dict[str, Any]], prior: dict[str, Any],
-                              frozen: dict[str, Any], continuity: Any) -> None:
+def require_eligible_blockers(blockers: list[dict[str, Any]], record: dict[str, Any],
+                              prior: dict[str, Any], frozen: dict[str, Any], continuity: Any) -> None:
     """Reject new later-round blockers without a valid basis, even if other reconciliation is incomplete."""
+    if not blockers:
+        return
     dispositions = continuity.get("finding_reconciliation") if isinstance(continuity, dict) else None
-    carried = carried_blockers(prior_items(prior), dispositions if isinstance(dispositions, dict) else {})
+    current_items = prior_items(record, strict_questions=False)
+    carried = carried_blockers(prior_items(prior),
+                               dispositions if isinstance(dispositions, dict) else {},
+                               current_items, current_inspection_refs(record, strict=False))
     delta = set(frozen["investigation_target"]["delta_files"])
     for blocker in blockers:
         if "finding:" + blocker["id"] not in carried:
@@ -356,12 +414,7 @@ def reconcile(repo: Path, record: dict[str, Any], actual: set[str], prior: dict[
     require(reused <= set(frozen["eligible_reuse"]), "reused file is changed, affected or unsupported")
     if record.get("review_status") == "PASS":
         require(set(frozen["required_files"]) <= reviewed, "unexamined affected or uncovered scope")
-    current_refs = set(reviewed)
-    investigations = record.get("investigations", [])
-    require(isinstance(investigations, list), "invalid current investigations")
-    for investigation in investigations:
-        if isinstance(investigation, dict):
-            current_refs.update(current_source_paths(record, investigation))
+    current_refs = current_inspection_refs(record)
     if record.get("review_status") == "PASS":
         require(set(frozen["investigation_target"]["delta_files"]) <= current_refs,
                 "delta outside final diff lacks current inspection")
@@ -432,19 +485,7 @@ def reconcile(repo: Path, record: dict[str, Any], actual: set[str], prior: dict[
             if material and kind == "question":
                 require(record.get("review_status") != "PASS", "open material question blocks PASS")
         else:
-            refs = path_set(disposition.get("source_refs"), "finding resolution source_refs")
-            require(bool(refs) and refs <= current_refs, "finding resolution lacks current source evidence")
-            if material and kind == "finding" and isinstance(item, dict):
-                anchor = source_anchor(item)
-                require(text(anchor) and anchor in refs,
-                        "material finding resolution must revisit its original source anchor")
-            require(not (key in current_items and current_items[key][1]),
-                    "resolved finding contradicts current material finding")
-            if status == "superseded":
-                successor = disposition.get("successor_id")
-                require(text(successor) and successor != key and successor in current_items,
-                        "supersession lacks attributable current finding/question")
-                require(not material or current_items[successor][1], "supersession hides a material blocker")
+            require_resolution(key, (item, material, kind), disposition, current_items, current_refs)
     require_eligible_blockers([item for item, blocks, kind in current_items.values() if kind == "finding" and blocks],
-                              prior, frozen, continuity)
+                              record, prior, frozen, continuity)
     return covered
