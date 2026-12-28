@@ -30,7 +30,8 @@ Before any potentially sensitive read, including initial reconnaissance, apply t
 
 Before any spawn, freeze `review_id`, repository identity, resolved base/head
 SHA (or a read-only workspace fingerprint), complete Git changed-file inventory,
-`risk_profile` R0–R3, separable concerns, selected/omitted specialist roles,
+cumulative `risk_profile` R0–R3, `round_risk_profile`, `round_concerns`,
+separable concerns, selected/omitted specialist roles,
 and applicable acceptance/risk questions. Record the source-backed risk rationale,
 actual host capability evidence and activation plan before investigation.
 Reconcile new material risk against the same target before continuing; activate
@@ -66,6 +67,8 @@ investigation roles plus one `finding-verifier`. R2 with fewer than two
 distinct concerns needs scope/risk reconsideration. **R3 with only one or two
 genuine concerns is valid:** activate those lenses, record the below-ideal N
 and keep the source-inspecting isolated verifier. Never invent concerns.
+
+Round 1 sizes first-pass specialists by the cumulative identity. Round 2+ first-pass specialists follow `round_risk_profile` and `round_concerns`. Do not size later-round first-pass dispatch by cumulative risk. The cumulative R3 PASS still requires the isolated verifier when subagents exist, with Round 2+ inspection scoped to open blocker anchors, the delta, and invalidated paths. If a still-reachable cumulative concern is missing from the round team, activate that lens before PASS. Judge this by the specialists actually dispatched: repeating a concern in `round_concerns` does not cover it when a lower `round_risk_profile` left its specialist out. A ranked cap omission at equal risk needs no activation. When isolated tasks exist, activation means dispatching that specialist; Lead investigation alone is not activation. Without isolated tasks, Lead investigation covers the concern.
 
 Concern mapping:
 

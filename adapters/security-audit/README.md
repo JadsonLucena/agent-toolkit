@@ -38,7 +38,7 @@ For material secrets/history analysis, the explicit `secrets-delivery` topic als
 
 ## Validation
 
-Run `python3 -m unittest discover -s tests -v`, `python3 scripts/toolkit_lint.py`, and `python3 scripts/claude_plugin_lint.py`. These checks verify static packaging and local integrity; they do not establish actual host activation or the security value of model-generated investigations. Real Cursor and Claude plugin pilots remain necessary.
+Run `python3 -m unittest tests.test_security_audit_adapter -v` (or only the affected test cases within it), `python3 scripts/toolkit_lint.py`, and `python3 scripts/claude_plugin_lint.py` locally; CI runs the full `python3 -m unittest discover -s tests -v` suite. These checks verify static packaging and local integrity; they do not establish actual host activation or the security value of model-generated investigations. Real Cursor and Claude plugin pilots remain necessary.
 
 ### Cross-context Security consumer (guidance only)
 

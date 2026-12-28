@@ -94,7 +94,7 @@ Rules may include an optional `## Foundational Guidance` section when establishe
 
 ## Verify the change
 
-Run the checks relevant to the affected scope and the required publication checks. For a defect, demonstrate that the regression would detect the original failure where practical. Inspect the final diff for unintended scope, stale references, duplicated authority, and incompatible contracts.
+Run the checks relevant to the affected scope—selecting the smallest necessary test cases (individual cases before whole files or suites)—and the required publication checks; reserve the full test suite for CI or fail-closed fallback when impact is unbounded. For a defect, demonstrate that the regression would detect the original failure where practical. Inspect the final diff for unintended scope, stale references, duplicated authority, and incompatible contracts.
 
 For documentation or metadata changes, verify that mandatory guidance remains discoverable and reachable at the applicable decision point. A smaller file is not necessarily a better file if it hides a material obligation. Do not claim compatibility or token savings that have not been measured.
 

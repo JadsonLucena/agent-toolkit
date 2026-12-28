@@ -7,7 +7,7 @@ description: "Review a bounded diff read-only with evidence-backed findings and 
 
 ## Purpose
 
-This is the sole verdict-producing workflow under `contexts/review/rules/code-review.md`. Perform a complete read-only review in `advisory` or `gate` profile with portable findings under `contracts/review-evidence.md`. For PR-purpose publication, complete this workflow and record the verdict against the exact final head/base and full diff before any push or PR creation. The author session may execute the advisory profile without independent reviewer identity or gate signature; all other Review obligations remain. The ready review record consumes a frozen advisory result. A gate claim consumes only externally attested gate evidence. Optional helper preparation can accelerate investigation but never defines scope, correctness or review completeness.
+This is the sole verdict-producing workflow under `contexts/review/rules/code-review.md`. Perform a complete read-only review in `advisory` or `gate` profile with portable findings under `contracts/review-evidence.md`. For PR-purpose publication, complete this workflow and record the verdict against the exact final head/base and requested-change inventory before any push or PR creation. Investigation stays scoped to that round's modified impact under Review Continuity. The author session may execute the advisory profile without independent reviewer identity or gate signature; all other Review obligations remain. The ready review record consumes a frozen advisory result. A gate claim consumes only externally attested gate evidence. Optional helper preparation can accelerate investigation but never defines scope, correctness or review completeness.
 
 Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/code-review.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
 
@@ -28,7 +28,7 @@ Before any potentially sensitive read, including initial reconnaissance, apply t
 
 When technical decisions or diagnoses are supplied, reconcile their accepted authority, source revision, scope and applicability to the frozen target. Inspect independently before relying on them; route unresolved technical decisions to Design and business semantics to Requirements. Do not invoke a design or debugging workflow merely to fill a missing review source.
 
-Apply Review Continuity in `contexts/review/rules/code-review.md` before selecting investigation or dispatch. Preserve the full verdict target and attributable prior evidence; at CoverageAndEvidence reconcile every final required path and material obligation, open findings and invalidated conclusions under the Review Evidence Contract. Delta inspection alone never establishes a cumulative PASS. Unsupported continuity falls back to full investigation of the requested change.
+Apply Review Continuity in `contexts/review/rules/code-review.md` before selecting investigation or dispatch. Preserve the full verdict target and attributable prior evidence; at CoverageAndEvidence reconcile every final required path and material obligation, open findings and invalidated conclusions under the Review Evidence Contract. Delta inspection alone never establishes a cumulative PASS. Unsupported continuity falls back to investigation of the requested change's modified impact, not the untouched repository.
 
 ## Working State
 
@@ -51,8 +51,10 @@ flowchart TD
     NeutralGit --> Scope
     Scope --> Continuity{"Review Continuity: trusted prior record and exact delta?"}
     Continuity -->|verified| Affected["Freeze delta, dependencies, invalidations and prior findings"]
-    Continuity -->|unavailable or explicit full| Full["Full current change investigation"]
+    Continuity -->|unavailable| Fallback["Requested-change modified-impact investigation"]
+    Continuity -->|explicit full or unbounded impact| Full["Complete requested-change investigation"]
     Affected --> Risk
+    Fallback --> Risk
     Full --> Risk
     Risk --> Mode{"Apply coordinate-review-team: frozen risk, concerns and observed capabilities"}
     Mode -->|team required and available| TeamCoordination
@@ -72,7 +74,7 @@ flowchart TD
 The diagram is the procedure. Mandatory host-neutral preparation is Preflight. Before any potentially sensitive OCR or native context read, apply SafeRead. Withhold reads lacking a verified safe return boundary and reconcile material gaps under the existing Review verdict rules.
 Apply `contexts/review/rules/code-review.md` for findings, Specification-Driven Conformance, documentation drift, local checks, and the verdict.
 Before any mode decision, load and apply `contexts/review/skills/coordinate-review-team/SKILL.md` in both profiles, even when native review is expected. Freeze the risk rationale, concerns, capability evidence and activation plan. Reconcile risk changes before continuing; cost preference is not a mode-selection criterion.
-Apply `contexts/review/skills/verify-findings/SKILL.md` before a candidate becomes a blocker.
+Apply `contexts/review/skills/verify-findings/SKILL.md` before a candidate becomes a blocker. In Round 2+, apply the Rule's Later-Round Blocking Eligibility before the verdict and report ineligible late findings as follow-ups.
 Apply `contexts/review/rules/high-risk-patterns.md` as falsification prompts. Do not restate those sources.
 
 - For a change that affects an HTTP API's contract, behavior or consumers, consult only relevant concerns in [HTTP API review investigation](references/http-api-review.md). Its probes are falsification aids, not independent blockers, a mandatory REST level, or a substitute for project/standard source authority.
@@ -110,7 +112,7 @@ not six mandatory checks or additional gates.
 
 ## Output
 
-Record `PASS`, `FAIL` or `INCOMPLETE` and the frozen profile in a `contracts/review-evidence.md`-conforming record bound to the exact target and full diff. Tests, lint, coverage, the author's implementation-time reread and a chat summary are not substitutes. Prioritize actionable verified findings and clear coverage/status over cosmetic commentary. A native result is equally valid whether OCR or another helper was present, provided mode selection and required verification comply with the team policy. A PASS needs actual source-backed material investigations, not a list of planned probes or opened files.
+Record `PASS`, `FAIL` or `INCOMPLETE` and the frozen profile in a `contracts/review-evidence.md`-conforming record bound to the exact target and requested-change inventory. Tests, lint, coverage, the author's implementation-time reread and a chat summary are not substitutes. Prioritize actionable verified findings and clear coverage/status over cosmetic commentary. A native result is equally valid whether OCR or another helper was present, provided mode selection and required verification comply with the team policy. A PASS needs actual source-backed material investigations, not a list of planned probes or opened files.
 
 Include the individual acceptance conformance and post-review handoff required by the Review Evidence Contract when applicable. Apply the Specification-Driven Conformance investigation and relevant lens methods in the existing workflow; reconcile any specialist observations through the Lead. On return after the verdict, give the invoking workflow the scoped synchronization input and gaps, including valid partial evidence when the verdict is FAIL or INCOMPLETE. Do not invoke tracker mutation from Review or infer satisfaction of pending later obligations.
 

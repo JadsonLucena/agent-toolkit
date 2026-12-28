@@ -11,7 +11,10 @@ defaults. Native-only OCR selection does not disable required subagents.
 `prepare_context.py` remains available for read-only inventory without a verdict.
 `finalize` consumes the original frozen plan, actual material investigations and
 review rationale. Older PASS records missing mandatory execution evidence are
-not eligible for publication. The shared validator checks consistency, not
+not eligible for publication. With a verified prior round, `finalize` raises
+`TeamPlanningError` instead of issuing a verdict when a new blocker lacks a valid
+`round_eligibility`. Declare the basis that applies, or report the finding as
+nonblocking when none does. The shared validator checks consistency, not
 authentication of model/tool claims.
 
 ## Configure the host runtime
@@ -67,6 +70,19 @@ python3 /path/to/agent-toolkit/adapters/review/run_review.py \
   --task-capable \
   -- /path/to/host-reviewer-with-task-api
 ```
+
+Round 2+ dispatch may pass `--review-round 2` (or later), `--round-risk-profile`,
+`--round-risk-rationale` and `--round-concern` so first-pass specialists follow
+the current round. Later rounds require verified continuity; a first review
+cannot declare `--review-round 2` to undersize the team. Later-round PASS requires successful prior reconciliation at finalization, evidence validation and the signed gate, even when every path is freshly inspected. Round 1 keeps
+`--review-round 1` (the default) and requires round identity to equal the
+cumulative identity. `--risk-profile` remains the cumulative floor and still
+requires the isolated R3 verifier when that floor is R3. PASS material
+investigations cover `cumulative_concerns`. When isolated tasks exist, a
+still-reachable concern omitted from the first-pass round team is activated
+before PASS and recorded in `floor_activations`. This includes a round concern
+whose specialist was not dispatched because the round risk is below the
+cumulative risk; a ranked cap omission at equal risk stays valid.
 
 `--task-capable` asserts that the runtime supplies *isolated* subagents. Do
 not set it for in-process function calls or ordinary subprocesses; doing so
@@ -175,7 +191,7 @@ The host reviewer receives a single `review-context` JSON object on stdin with `
 
 For a full first review, supply `--source-basis-sha256` from the trusted host's actual authoritative source/policy/environment identities, and optionally `--evidence-repository` for the verified portable repository identity. The Lead may record `reuse_basis` for supported inspected paths as specified by the Review Evidence Contract. Store the returned `review_evidence` and its `review_evidence_sha256` receipt in the existing trusted host evidence handoff/checkpoint (separate from the reviewed repository and untrusted reviewer output). The latter is a canonical content commitment, not authentication by itself.
 
-For the next committed round, pass `--prior-evidence /protected/record.json --expected-prior-sha256 <trusted-receipt> --source-basis-sha256 <current-basis>` together with the same repository identity and the full requested base/current head. Preparation retrieves and checks the record, exact Git comparison and linear ancestry; it supplies `continuity_plan`, `prior_evidence`, and `review_required_files` (minimum current investigation, not a coverage cap). The Lead expands scope for affected dependencies and cross-round risks, reconciles all prior findings and emits the full final verdict plus `continuity`. Reused paths are not newly inspected. The validator recomputes the plan and checks coverage, source basis, findings and risk before applying the existing execution/verdict validation. Unavailable/incompatible records, workspace snapshots, rebase or merge fall back to full investigation; omit the prior inputs for an explicit full review. A protected host must authenticate the prior receipt, source basis and reviewer observations. The reference runner does not independently attest gate identity; the signed gate still verifies that separately. Do not use a fresh hash of an untrusted record as the expected receipt.
+For the next committed round, pass `--prior-evidence /protected/record.json --expected-prior-sha256 <trusted-receipt> --source-basis-sha256 <current-basis>` together with the same repository identity and the full requested base/current head. Preparation retrieves and checks the record, exact Git comparison and linear ancestry; it supplies `continuity_plan`, `prior_evidence`, and `review_required_files` (minimum current investigation, not a coverage cap). The Lead expands scope for affected dependencies and cross-round risks, reconciles all prior findings and emits the full final verdict plus `continuity`. Reused paths are not newly inspected. The validator recomputes the plan and checks coverage, source basis, findings and risk before applying the existing execution/verdict validation. It also rejects a new blocker without a consistent `round_eligibility` as defined by the Review Evidence Contract; it checks the declared basis, not whether the Lead's classification is true. Unavailable/incompatible records, workspace snapshots, rebase or merge fall back to requested-change investigation of modified impact; omit the prior inputs and use Round 1 identity and cumulative sizing for a full review without verified continuity. A protected host must authenticate the prior receipt, source basis and reviewer observations. The reference runner does not independently attest gate identity; the signed gate still verifies that separately. Do not use a fresh hash of an untrusted record as the expected receipt.
 
 The runner compares the returned target/inventory against the preparer's original values. It rejects an unjustified `PASS` with partial native coverage, overwrites any forged helper-execution metadata with bootstrap data, and returns `INCOMPLETE` when dispatch or validation fails. It **does not authenticate the identity or independence of the host reviewer**; the separate signed Git pre-PR gate is responsible for that check. Only run an explicitly authorized reviewer command with permissible source-code access. No shell expansion, software installation, code edits, Git commits or PR operations are performed by the runner.
 

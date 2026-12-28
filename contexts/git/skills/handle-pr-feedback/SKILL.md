@@ -88,7 +88,7 @@ Route only confirmed in-scope defects or diagnosed regressions for correction. L
 
 Identify the workflow, run and attempt, job, failing step, tested revision and relevant redacted logs. Distinguish the PR head from a provider's synthetic merge revision. Compare the failing behavior against the base or a known good run under equivalent inputs when available. Use Debugging for an unexplained failure. Distinguish a regression from a pre-existing failure, an environment problem, a transient failure or an unknown cause. Flaky behavior needs evidence. Pending, skipped, canceled, stale or inaccessible checks cannot prove success.
 
-After authorized correction, Testing verifies the regression and affected scope. For publication restore full applicable checks and obtain current Review evidence under the PR Rule, reusing eligible cumulative evidence only for the final target. A requested remote rerun must match the intended revision and attempt. Report the observed launch separately from its result. Leave unfinished runs pending without polling.
+After authorized correction, Testing verifies the regression and smallest necessary affected test cases (individual cases before whole files or suites). For publication restore current affected-scope checks and obtain current Review evidence under the PR Rule, reusing eligible cumulative evidence only for the final target. Broaden only an invalidated check after a closed trigger or unbounded impact. A requested remote rerun must match the intended revision and attempt. Report the observed launch separately from its result. Leave unfinished runs pending without polling.
 
 ## Output
 

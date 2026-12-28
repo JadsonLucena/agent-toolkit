@@ -67,7 +67,7 @@ Where a protected property is material, use accepted requirements/design and app
 
 After observed GREEN, inspect the **current authorized intention**, not the whole codebase. Apply the canonical [Refactoring Rule](../../../refactoring/rules/refactoring.md); prefer a verified no-op when no structural benefit is supported. Re-execute focused and affected regression checks after each transformation. A newly uncovered behavior change returns to its responsible owner and is not silently included in REFACTOR. Standalone refactoring with no new testable behavior belongs to the outer implement-slice lifecycle, not an artificial RED cycle. An independently authorized new transformation algorithm may have its own testable behavior and TDD, not a fabricated product RED.
 
-Apply the parent Implementation Rule's Verification and Feedback policy across RED/GREEN/REFACTOR. Preserve the focused expected RED, then verify affected behavior and other applicable checks at the narrowest justified scope. A required full check or uncertain impact still requires broader verification; a focused result is not full pre-PR evidence.
+Apply the parent Implementation Rule's Verification and Feedback policy across RED/GREEN/REFACTOR. Preserve the focused expected RED, then verify affected behavior and other applicable checks at the smallest necessary executable unit (individual test cases before whole files or suites). A required full check or uncertain impact still requires broader verification; a focused result is not full pre-PR evidence.
 
 ## Composes
 

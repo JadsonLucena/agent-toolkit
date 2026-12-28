@@ -80,6 +80,7 @@ class PrPrepublicationReviewTests(unittest.TestCase):
         self.assertIn("including Draft", git_rule)
         self.assertIn("remote Draft PR", delivery_rule)
         self.assertIn("same mandatory pre-publication tests/lint and Code Review", delivery_rule)
+        self.assertIn("explicit user-only Draft waiver", delivery_rule)
         self.assertIn("stop before any PR-purpose push", delivery_skill)
         self.assertIn("before remote PR creation (including Draft)", delivery_skill)
         self.assertIn("before the push", git_rule)

@@ -249,6 +249,7 @@ def verify_evidence(
     recorded = paths(evidence.get("changed_files"), "changed_files")
     reviewed = paths(evidence.get("reviewed_files"), "reviewed_files")
     covered = reviewed
+    continuity_verified = False
     try:
         if "continuity" in evidence:
             continuity = evidence["continuity"]
@@ -259,6 +260,7 @@ def verify_evidence(
             frozen = continuity_plan(repo, target=target, actual=actual, repository=repository,
                 profile="gate", source_sha256=source_basis_sha256, prior=prior, prior_sha256=refs[0])
             covered = reconcile(repo, evidence, actual, prior, frozen, source_basis_sha256)
+            continuity_verified = True
         elif "reuse_basis" in evidence:
             if not sha256(source_basis_sha256) or evidence.get("source_basis_sha256") != source_basis_sha256:
                 raise ContinuityError("reuse basis is not bound to protected source authority")
@@ -278,7 +280,7 @@ def verify_evidence(
     if evidence.get("limitations") and not evidence.get("limitations_accepted_by_policy"):
         raise GateError("material review limitations have no explicit policy disposition")
     try:
-        validate_execution(evidence)
+        validate_execution(evidence, continuity_verified=continuity_verified)
     except ExecutionEvidenceError as exc:
         raise GateError(f"invalid Review execution evidence: {exc}") from exc
     return reviewer
@@ -349,7 +351,7 @@ def recheck_checkout(
 
 
 def run_checks(state: dict[str, Any], timeout: int) -> list[str]:
-    """Execute trusted check commands without inheriting credential-bearing host env."""
+    """Execute every protected command verbatim within an isolated source checkout."""
     safe_names = ("PATH", "LANG", "LC_ALL", "LC_CTYPE", "TZ", "CI", "SYSTEMROOT", "SystemRoot", "WINDIR")
     with tempfile.TemporaryDirectory(prefix="agent-toolkit-check-home-") as home:
         env = {name: os.environ[name] for name in safe_names if name in os.environ}
@@ -373,6 +375,8 @@ def run_checks(state: dict[str, Any], timeout: int) -> list[str]:
                 require_safe_index(source)
                 if commit(source, "HEAD") != state["head"] or git(source, "status", "--porcelain=v1", "--untracked-files=no"):
                     raise GateError("isolated tracked source changed before checks")
+                # Do not infer isolation from a diff: even a test-only change can
+                # affect unchanged cases through shared state or dynamic dependencies.
                 invoke(argv, source, timeout, env=env)
                 completed.append(name)
             require_safe_index(source)

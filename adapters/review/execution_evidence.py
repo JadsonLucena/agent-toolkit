@@ -23,6 +23,22 @@ CONCERN_CHOICES = frozenset(CONCERN_ROLES) | frozenset(CONCERN_ALIASES)
 BOUNDS = {"R0": (0, 0), "R1": (0, 1), "R2": (2, 4), "R3": (3, 5)}
 
 
+def required_floor_roles(identity: dict[str, Any], dispatched_roles: set[str]) -> list[str]:
+    """Return the cumulative lenses a reduced round still owes before PASS.
+
+    A concern omitted by the cap at the cumulative risk itself is a ranked,
+    accepted omission; the same omission in a lower-risk round is not.
+    """
+    round_concerns = set(identity.get("round_concerns") or [])
+    reduced_round = identity.get("round_risk_profile", identity["risk_profile"]) != identity["risk_profile"]
+    return [
+        CONCERN_ROLES[concern]
+        for concern in identity.get("cumulative_concerns") or []
+        if concern not in round_concerns
+        or (reduced_round and CONCERN_ROLES[concern] not in dispatched_roles)
+    ]
+
+
 class ExecutionEvidenceError(ValueError):
     """Missing or incompatible execution evidence."""
 
@@ -225,8 +241,9 @@ def validate_finding_integrity(evidence: dict[str, Any], *, verdict: str | None 
             raise ExecutionEvidenceError("refuted raw candidate contradicts confirmed normalized finding")
 
 
-def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = None) -> None:
-    """Validate a complete PASS record; optional trusted plan binds preparation."""
+def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = None, *,
+                       continuity_verified: bool = False) -> None:
+    """Validate a complete PASS; only the caller's successful reconciliation establishes continuity."""
     def require(condition: bool, message: str) -> None:
         if not condition:
             raise ExecutionEvidenceError(message)
@@ -234,6 +251,26 @@ def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = N
     validate_finding_integrity(evidence, verdict="PASS")
     risk = evidence.get("risk_profile")
     require(isinstance(risk, str) and risk in BOUNDS, "missing or invalid risk_profile")
+    require("round_risk_profile" in evidence, "missing round_risk_profile")
+    sizing_risk = evidence.get("round_risk_profile")
+    require(isinstance(sizing_risk, str) and sizing_risk in BOUNDS, "missing or invalid round_risk_profile")
+    require(("R0", "R1", "R2", "R3").index(sizing_risk) <= ("R0", "R1", "R2", "R3").index(risk),
+            "round risk cannot exceed cumulative risk")
+    require(_text(evidence.get("round_risk_rationale")), "missing round_risk_rationale")
+    round_concerns = evidence.get("round_concerns")
+    require(isinstance(round_concerns, list) and all(isinstance(x, str) and x in CONCERN_ROLES for x in round_concerns),
+            "missing or invalid round_concerns")
+    cumulative_concerns = evidence.get("cumulative_concerns")
+    require(isinstance(cumulative_concerns, list) and all(isinstance(x, str) and x in CONCERN_ROLES for x in cumulative_concerns),
+            "missing or invalid cumulative_concerns")
+    require(set(round_concerns) <= set(cumulative_concerns), "round concerns must be declared cumulative concerns")
+    review_round = evidence.get("review_round")
+    require(type(review_round) is int and review_round >= 1, "missing or invalid review_round")
+    if review_round == 1:
+        require(sizing_risk == risk and set(round_concerns) == set(cumulative_concerns),
+                "Round 1 round identity must equal the cumulative identity")
+    else:
+        require(continuity_verified is True, "later review rounds require verified continuity")
     for key in ("review_id", "risk_rationale", "capability_evidence", "review_rationale"):
         require(_text(evidence.get(key)), f"missing {key}")
     caps = evidence.get("capabilities")
@@ -248,15 +285,20 @@ def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = N
     require(isinstance(concerns, list) and all(isinstance(x, str) and x in CONCERN_ROLES for x in concerns),
             "missing or invalid distinct concerns")
     require(len(set(concerns)) == len(concerns), "duplicate distinct concerns")
-    minimum, maximum = BOUNDS[risk]
+    require(set(concerns) == set(round_concerns), "distinct_concerns must match round_concerns")
+    minimum, maximum = BOUNDS[sizing_risk]
     require(type(sizing.get("minimum")) is int and type(sizing.get("maximum")) is int
             and (sizing["minimum"], sizing["maximum"]) == (minimum, maximum), "risk sizing bounds mismatch")
     available = caps["task_available"] and caps["isolated_tasks"]
-    use_team = available and risk != "R0" and (risk in ("R2", "R3") or bool(concerns))
-    if risk == "R2" and available:
+    use_team = available and sizing_risk != "R0" and (sizing_risk in ("R2", "R3") or bool(concerns))
+    if sizing_risk == "R2" and available:
         require(len(concerns) >= minimum, "R2 requires at least two distinct concerns")
-    if risk == "R3":
+    if sizing_risk == "R3":
         require(bool(concerns), "R3 requires genuine distinct concerns")
+    if risk == "R2" and available:
+        require(len(set(cumulative_concerns)) >= BOUNDS[risk][0], "R2 requires at least two distinct cumulative concerns")
+    if risk == "R3":
+        require(bool(cumulative_concerns), "R3 requires genuine cumulative concerns")
     ranked = concerns
     if use_team and len(concerns) > maximum:
         ranking = sizing.get("priority_ranking")
@@ -278,10 +320,26 @@ def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = N
     require(roles == expected_roles, "specialist allocation conflicts with frozen risk/capabilities")
     require(type(sizing.get("selected")) is int and sizing["selected"] == len(members),
             "specialist N mismatch")
+    floor_needed = set(required_floor_roles(evidence, roles))
+    activations = evidence.get("floor_activations", [])
+    require(isinstance(activations, list) and all(
+        isinstance(item, dict) and _text(item.get("role")) and _text(item.get("reason"))
+        and _text(item.get("task_id")) for item in activations
+    ), "invalid still-reachable floor activations")
+    activated = {item["role"] for item in activations}
+    activation_ids = {item["task_id"] for item in activations}
+    require(len(activated) == len(activation_ids) == len(activations),
+            "duplicate still-reachable floor activation")
+    require(activation_ids.isdisjoint(ids), "floor activation reused a first-pass Task ID")
+    if available and floor_needed:
+        require(activated == floor_needed, "still-reachable cumulative lens not activated")
+    else:
+        require(not activations, "unexpected still-reachable floor activation")
+    ids |= activation_ids
     omissions = sizing.get("omitted_roles")
     require(isinstance(omissions, dict) and set(omissions) == set(CONCERN_ROLES.values()) - roles
             and all(_text(x) for x in omissions.values()), "missing omitted-role rationale")
-    if use_team and risk == "R3" and len(members) < minimum:
+    if use_team and sizing_risk == "R3" and len(members) < minimum:
         require(sizing.get("below_ideal_range") is True and _text(sizing.get("below_ideal_reason")),
                 "narrow R3 requires explicit below-ideal rationale")
     mode = evidence.get("execution_mode")
@@ -310,6 +368,9 @@ def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = N
         require(isinstance(plan, dict), "missing frozen team plan")
         for key in ("review_id", "review_profile", "risk_profile", "risk_rationale", "capabilities", "capability_evidence"):
             require(evidence.get(key) == plan.get(key), f"review evidence mismatches frozen {key}")
+        for key in ("round_risk_profile", "round_concerns", "round_risk_rationale", "cumulative_concerns", "review_round"):
+            if key in plan:
+                require(evidence.get(key) == plan.get(key), f"review evidence mismatches frozen {key}")
         require(roles == set(plan.get("selected_roles", [])), "specialists mismatch frozen team plan")
         require(evidence.get("target") == plan.get("target"), "execution target mismatches frozen plan")
         if "lead_implemented_change" in evidence:
@@ -332,12 +393,15 @@ def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = N
                 and set(dispositions) == candidate_ids
                 and all(v in ("confirmed", "refuted", "deferred") for v in dispositions.values()),
                 "candidate finding disposition coverage incomplete")
-    needs_verifier = risk == "R3" or (use_team and risk == "R2" and bool(raw)) or (
-        use_team and risk == "R1" and any(f.get("blocking") is True
-        or f.get("severity") in ("critical", "high") for f in raw)
-    )
+    material_candidate = any(f.get("blocking") is True
+                               or f.get("severity") in ("critical", "high") for f in raw)
+    needs_verifier = risk == "R3" or (use_team and sizing_risk == "R2" and bool(raw)) or (
+        use_team and sizing_risk == "R1" and material_candidate
+    ) or (bool(activations) and (
+        (risk == "R2" and bool(raw)) or (risk in ("R1", "R2") and material_candidate)))
+    isolated_required = available and (use_team or risk == "R3" or bool(activations))
     if needs_verifier or method != "not-required":
-        if use_team:
+        if isolated_required:
             require(method == "isolated-agent" and verification.get("independent") is True and _text(verification.get("task_id"))
                     and verification["task_id"] not in ids
                     and _strings(verification.get("inspected_files")),
@@ -360,7 +424,8 @@ def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = N
     for entry in investigations:
         require(isinstance(entry, dict), "invalid material investigation")
         concern = entry.get("concern")
-        require(isinstance(concern, str) and concern in set(concerns or ["scope"]), "unknown investigation concern")
+        allowed_concerns = set(concerns or ["scope"]) | set(cumulative_concerns)
+        require(isinstance(concern, str) and concern in allowed_concerns, "unknown investigation concern")
         for key in ("scenario", "expected_behavior", "observed_behavior", "counterevidence"):
             require(_text(entry.get(key)), f"investigation lacks {key}")
         refs = entry.get("source_refs")
@@ -371,4 +436,5 @@ def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = N
                 "material investigation not resolved")
         require(isinstance(entry.get("limitations"), list), "investigation lacks explicit limitations")
         observed.add(concern)
-    require(observed == set(concerns or ["scope"]), "material investigation coverage incomplete")
+    required_concerns = set(cumulative_concerns or concerns or ["scope"])
+    require(required_concerns <= observed, "material investigation coverage incomplete")

@@ -35,9 +35,9 @@ flowchart TD
     Disposition --> Evidence["Return location, trigger, consequence, and discarded reasons"]
 ```
 
-The diagram is the procedure. Apply `contexts/review/rules/code-review.md` for severity, external context, and amplified pre-existing risk. Record the result in `contracts/review-evidence.md`.
+The diagram is the procedure. Apply `contexts/review/rules/code-review.md` for severity, external context, amplified pre-existing risk, and Later-Round Blocking Eligibility in Round 2+. Record the result in `contracts/review-evidence.md`.
 
-For late or materially revised candidates, apply the same verification procedure and retain the original raw candidate identities and dispositions. Verify the exact current candidate payload; reuse an earlier verification only if its target, claim, evidence and applicability remain valid. The team coordination Skill owns bounded re-dispatch and the sole Lead owns final reconciliation.
+For late or materially revised candidates, apply the same verification procedure and retain the original raw candidate identities and dispositions. Verify the exact current candidate payload; reuse an earlier verification only if its target, claim, evidence and applicability remain valid. The team coordination Skill owns bounded re-dispatch and the sole Lead owns final reconciliation. On Round 2+, scope verifier inspection to open blocker anchors, the current delta, and invalidated paths while retaining the cumulative verifier floor.
 
 ## Output
 

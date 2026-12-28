@@ -21,7 +21,7 @@ TRANSITION_BASELINE = {
     "pre-plan": (RULE, ("before the first implementation mutation", "read-only", "PR Boundary")),
     "commit": (RULE, ("create-semantic-commits/SKILL.md", "verified commit SHA or blocker")),
     "review": (RULE, ("single Code Review verdict", "review_profile=advisory", "PASS")),
-    "draft": (RULE, ("remote Draft PR", "same mandatory pre-publication tests/lint and Code Review", "local `draft` preparation")),
+    "draft": (RULE, ("remote Draft PR", "same mandatory pre-publication tests/lint and Code Review", "explicit user-only Draft waiver", "local `draft` preparation")),
     "publication": (RULE, ("terminal", "pr-created", "Do not monitor", "association handoff")),
     "slice-completeness": (RULE, ("candidate revision", "cross-PR", "Product Slice still incomplete")),
     "recovery": (RULE, ("Checkpoints cannot undo", "no material progress")),
@@ -123,9 +123,9 @@ class DeliveryContextTests(unittest.TestCase):
     def test_review_publication_and_draft_gates_survive(self):
         skill = doc(SKILL)
         for marker in ("collect missing authorized checks", "including applicable build",
-                       "contexts/git/rules/git.md", "affected scope for intermediate rounds",
-                       "full applicable pipeline for PR readiness/publication", "review-change/SKILL.md",
-                       "contracts/review-evidence.md", "exact final head/base and full diff",
+                       "contexts/git/rules/git.md", "affected scope for every round, including Round 1 and publication",
+                       "full-pipeline fallback only after a closed invalidation trigger", "review-change/SKILL.md",
+                       "contracts/review-evidence.md", "exact final head/base and requested-change inventory",
                        "stop before any PR-purpose push", "before remote PR creation (including Draft)",
                        "pr-prepared", "pr-created", "stop after verification"):
             self.assertIn(marker, skill)
