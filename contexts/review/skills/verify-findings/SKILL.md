@@ -17,6 +17,22 @@ Before any potentially sensitive read, including initial reconnaissance, apply t
 * Output contract: `contracts/review-evidence.md`
 * Optional technical diagnosis input: `contracts/debugging-evidence.md`
 
+## Parent Handoff Preflight
+
+Before normalizing or independently falsifying candidates, require a verified,
+active `review-change` parent handoff from the owning Lead workflow, directly or
+through its authorized team coordination. Reconcile actual invocation/authority
+provenance with the current execution and review identity, repository, frozen
+base/head (or workspace fingerprint), requested-change scope, review profile
+and read-only boundary. Verify that the supplied existing candidate inventory
+and its discovery provenance belong to that Review and current target. Valid
+candidate payloads and target alone, caller-supplied matching IDs or a model
+choice do not verify an active parent. If the parent or candidate binding is
+missing, stale, mismatched, closed or unverified, stop before normalization,
+source falsification or Task dispatch. Return a blocked/`unverified` or
+`INCOMPLETE` handoff status to the invoker, without creating a root, parent
+authority, findings or standalone Review verdict.
+
 ## Working State
 
 Preserve each raw candidate's identity and originating specialist(s), peer challenge thread IDs and evidence status; inspected file and code location; alleged trigger and consequence; confirming and contradicting evidence; verification status; severity; confidence; deduplication mapping; and remediation disposition.
@@ -25,6 +41,9 @@ Preserve each raw candidate's identity and originating specialist(s), peer chall
 
 ```mermaid
 flowchart TD
+    Handoff{"Verified active review-change parent, frozen target and candidates?"}
+    Handoff -->|no| Blocked["Return unverified / INCOMPLETE handoff status; no standalone verdict"]
+    Handoff -->|yes| Normalize
     Normalize --> Falsify["Independent source inspection, not agreement"]
     Falsify --> Tests["Assertions and a realistic escaped regression"]
     Tests --> Lenses["Challenge through the team runtime when another lens owns the evidence"]
@@ -56,6 +75,14 @@ of blocking candidates. Use `contexts/review/rules/high-risk-patterns.md`
 only as falsification prompts, never automatic blocking criteria. Specialist
 and verifier outputs must be self-contained and anchored to inspected source;
 unavailable referenced messages are not evidence.
+
+## Stop Conditions
+
+If Parent Handoff Preflight fails, return only the scoped blocked/unverified or
+INCOMPLETE handoff status; do not begin investigation or dispatch. If the target,
+parent authority or candidate binding becomes stale during verification, stop
+affected work and reconcile with the outer Lead before resuming. Only the
+owning `review-change` workflow may reconcile a final Review verdict.
 
 ## Boundaries
 

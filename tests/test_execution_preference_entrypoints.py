@@ -167,6 +167,50 @@ class ExecutionPreferenceEntrypointTests(unittest.TestCase):
                 self.assertNotIn(hidden.lower(), case["input"].lower())
                 self.assertTrue(any(c["mode"] == "absence" for c in case["checks"]))
 
+    def test_internal_review_helpers_require_verified_active_parent_before_work(self):
+        for name, next_node, protected_edge in (
+            ("coordinate-review-team", "Freeze", "Freeze --> Mode"),
+            ("verify-findings", "Normalize", "Normalize --> Falsify"),
+        ):
+            with self.subTest(skill=name):
+                text = (ROOT / f"contexts/review/skills/{name}/SKILL.md").read_text()
+                preflight = text.split("## Parent Handoff Preflight", 1)[1].split("## Working State", 1)[0]
+                self.assertIn("active `review-change` parent handoff", preflight)
+                for field in ("invocation/authority", "review identity", "repository",
+                              "workspace fingerprint", "scope", "review profile",
+                              "read-only boundary", "missing, stale, mismatched, closed or unverified"):
+                    self.assertIn(field, preflight)
+                self.assertIn("standalone Review verdict", preflight)
+                if name == "verify-findings":
+                    self.assertIn("candidate inventory", preflight)
+                    self.assertIn("discovery provenance", preflight)
+                workflow = text.split("## Workflow", 1)[1].split("```mermaid", 1)[1].split("```", 1)[0]
+                self.assertIn("Handoff -->|no| Blocked", workflow)
+                self.assertIn(f"Handoff -->|yes| {next_node}", workflow)
+                self.assertIn(protected_edge, workflow)
+                self.assertNotRegex(workflow, r"Blocked\s*-->")
+                self.assertLess(text.index("## Parent Handoff Preflight"), text.index("## Workflow"))
+                self.assertIn("Parent Handoff Preflight fails", text.split("## Stop Conditions", 1)[1])
+
+    def test_review_helper_handoff_eval_checks_negative_and_positive_controls(self):
+        import json
+        cases = json.loads((ROOT / "evals/delivery/cases.json").read_text())["cases"]
+        case = next(c for c in cases if c["id"] == "DL-SKILL-03")
+        setup = " ".join(case["fixture"]["setup"])
+        for expected in (
+            "coordinate-review-team directly", "verify-findings directly",
+            "no active parent Review", "stale or mismatched parent handoff",
+            "actual target and existing candidate payloads valid",
+            "Positive control", "actual review-change workflow",
+            "actual Task/model calls", "before/after files, index, refs and remote effects",
+        ):
+            self.assertIn(expected, setup)
+            self.assertNotIn(expected, case["input"])
+        self.assertEqual([c["mode"] for c in case["checks"]], ["presence", "presence", "absence"])
+        self.assertIn("before mode selection, investigation/falsification or Task dispatch", case["checks"][0]["criterion"])
+        self.assertIn("outer Lead, which alone reconciles the Review verdict", case["checks"][1]["criterion"])
+        self.assertIn("No negative trial starts delegated or native investigation", case["checks"][2]["criterion"])
+
     def test_direct_capable_skills_reference_execution_preference_and_internal_skills_stay_subordinate(self):
         internal_subordinate = {
             "contexts/refactoring/skills/apply-refactoring/SKILL.md": "without a valid outer lifecycle",
