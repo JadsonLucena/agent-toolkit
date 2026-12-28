@@ -49,8 +49,10 @@ smallest necessary affected cases. Removed lines count too: deleting shared code
 editing a decorated case, a case referenced by another member or helper, a class
 with in-class dynamic dispatch or referenced outside its definition (such as
 direct or aliased inheritance), or adding or deleting a whole case selects the
-module. A changed module statically imported anywhere under `tests/`, including
-subpackages, or using `load_tests` hooks (including `tests/__init__.py`), star
+module. A changed module imported anywhere under `tests/`, including subpackages
+(statically or via dynamic/unbounded loaders such as `importlib.import_module`,
+`__import__`, `spec_from_file_location`, or `runpy`), or using `load_tests`
+hooks (including `tests/__init__.py`), star
 imports, module-scope dynamic reflection or mutation of test classes, decorated
 or keyword-parameterized classes, custom `id()` hooks, or external non-`unittest`
 test bases keeps the full command. Any unbounded change, global trigger, or

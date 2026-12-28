@@ -1484,6 +1484,111 @@ class GuardedPRTests(unittest.TestCase):
         argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
         self.assertEqual([*full_argv, "-k", "*test_sample.*"], argv)
 
+    def test_dynamic_import_module_consumer_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        test_a = (
+            "import unittest\n\n"
+            "def helper():\n"
+            "    return 1\n\n"
+            "class ATests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(1, helper())\n"
+        )
+        self.commit_test_module("test_a.py", test_a)
+        base = self.commit_test_module("test_b.py", (
+            "import importlib\n"
+            "import unittest\n\n"
+            "class BTests(unittest.TestCase):\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, importlib.import_module('test_a').helper())\n"
+        ))
+        head = self.commit_test_module(
+            "test_a.py", test_a.replace("return 1", "return 2").replace("(1, helper", "(2, helper"))
+        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
+        self.assertEqual(full_argv, argv)
+
+    def test_unbounded_dynamic_import_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        test_a = (
+            "import unittest\n\n"
+            "def helper():\n"
+            "    return 1\n\n"
+            "class ATests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(1, helper())\n"
+        )
+        self.commit_test_module("test_a.py", test_a)
+        base = self.commit_test_module("test_b.py", (
+            "from importlib import import_module as load_mod\n"
+            "import unittest\n\n"
+            "class BTests(unittest.TestCase):\n"
+            "    def test_beta(self):\n"
+            "        suffix = 'a'\n"
+            "        self.assertEqual(1, load_mod('test_' + suffix).helper())\n"
+        ))
+        head = self.commit_test_module(
+            "test_a.py", test_a.replace("return 1", "return 2").replace("(1, helper", "(2, helper"))
+        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
+        self.assertEqual(full_argv, argv)
+
+    def test_spec_from_file_location_consumer_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        test_a = (
+            "import unittest\n\n"
+            "def helper():\n"
+            "    return 1\n\n"
+            "class ATests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(1, helper())\n"
+        )
+        self.commit_test_module("test_a.py", test_a)
+        base = self.commit_test_module("test_b.py", (
+            "import importlib.util\n"
+            "import unittest\n"
+            "from pathlib import Path\n\n"
+            "class BTests(unittest.TestCase):\n"
+            "    def test_beta(self):\n"
+            "        target = Path(__file__).with_name('test_a.py')\n"
+            "        spec = importlib.util.spec_from_file_location('loaded_mod', target)\n"
+            "        mod = importlib.util.module_from_spec(spec)\n"
+            "        spec.loader.exec_module(mod)\n"
+            "        self.assertEqual(1, mod.helper())\n"
+        ))
+        head = self.commit_test_module(
+            "test_a.py", test_a.replace("return 1", "return 2").replace("(1, helper", "(2, helper"))
+        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
+        self.assertEqual(full_argv, argv)
+
+    def test_unrelated_static_spec_from_file_location_still_narrows(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        self.commit_test_module("helper_script.py", "VALUE = 1\n")
+        self.commit_test_module("test_other.py", (
+            "import importlib.util\n"
+            "import unittest\n"
+            "from pathlib import Path\n\n"
+            "class OtherTests(unittest.TestCase):\n"
+            "    def test_other(self):\n"
+            "        target = Path(__file__).with_name('helper_script.py')\n"
+            "        spec = importlib.util.spec_from_file_location('helper_script', target)\n"
+            "        mod = importlib.util.module_from_spec(spec)\n"
+            "        spec.loader.exec_module(mod)\n"
+            "        self.assertEqual(1, mod.VALUE)\n"
+        ))
+        sample = (
+            "import unittest\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(1, 1)\n\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(2, 2)\n"
+        )
+        base = self.commit_test_module("test_sample.py", sample)
+        head = self.commit_test_module("test_sample.py", sample.replace("(2, 2)", "(2, 1 + 1)"))
+        self.assertEqual(
+            [*full_argv, "-k", "*test_sample.SampleTests.test_beta"],
+            gate.select_check_argv("tests", full_argv, {"base": base, "head": head}, self.repo),
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

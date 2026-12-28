@@ -545,12 +545,73 @@ def _test_method_spans(node: ast.ClassDef) -> list[tuple[int, int, str]]:
     return [(item.lineno, item.end_lineno, f"{node.name}.{item.name}") for item in _test_methods(node)]
 
 
+_DYNAMIC_MODULE_LOADERS = frozenset({"import_module", "__import__", "run_module"})
+_DYNAMIC_PATH_LOADERS = frozenset({"spec_from_file_location", "SourceFileLoader", "run_path"})
+_ALL_DYNAMIC_LOADERS = _DYNAMIC_MODULE_LOADERS | _DYNAMIC_PATH_LOADERS
+
+
+def _stem_matches(name: str, stems: set[str]) -> bool:
+    cleaned = name.lstrip(".")
+    return any(cleaned == stem or cleaned.endswith("." + stem) for stem in stems)
+
+
+def _call_target_name(node: ast.AST) -> str | None:
+    if isinstance(node, ast.Name):
+        return node.id
+    if isinstance(node, ast.Attribute):
+        return node.attr
+    return None
+
+
+def _literal_paths_in_expr(
+    expr: ast.AST, assigned: dict[str, list[ast.AST]], seen: set[str] | None = None,
+) -> list[str] | None:
+    """Return literal path strings referenced by expr, or None when expr cannot be bounded statically."""
+    seen = seen or set()
+    if isinstance(expr, ast.Constant) and isinstance(expr.value, str):
+        return [expr.value]
+    if isinstance(expr, ast.Name):
+        if expr.id in seen or expr.id not in assigned:
+            return None
+        resolved: list[str] = []
+        for rhs in assigned[expr.id]:
+            part = _literal_paths_in_expr(rhs, assigned, seen | {expr.id})
+            if part is None:
+                return None
+            resolved.extend(part)
+        return resolved or None
+    if isinstance(expr, ast.BinOp) and isinstance(expr.op, ast.Div):
+        right = _literal_paths_in_expr(expr.right, assigned, seen)
+        if right is None:
+            return None
+        left = _literal_paths_in_expr(expr.left, assigned, seen)
+        return [*(left or []), *right]
+    if isinstance(expr, ast.Call):
+        fn = expr.func
+        if (
+            (isinstance(fn, ast.Attribute) and fn.attr in {"with_name", "joinpath"} and expr.args)
+            or (isinstance(fn, ast.Name) and fn.id == "Path" and expr.args)
+        ):
+            parts: list[str] = []
+            for arg in expr.args:
+                part = _literal_paths_in_expr(arg, assigned, seen)
+                if part is None:
+                    return None
+                parts.extend(part)
+            return parts
+    return None
+
+
 def _imports_any(path: Path, stems: set[str]) -> bool:
-    """Return True when path statically imports any stem; uncertain parses fail closed."""
+    """Return True when path imports any stem statically or via dynamic/unbounded loaders."""
     try:
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
     except (OSError, SyntaxError, UnicodeDecodeError):
         return True
+    module_loaders = set(_DYNAMIC_MODULE_LOADERS)
+    path_loaders = set(_DYNAMIC_PATH_LOADERS)
+    assigned: dict[str, list[ast.AST]] = {}
+    assign_values: set[ast.AST] = set()
     for node in ast.walk(tree):
         names: set[str] = set()
         if isinstance(node, ast.Import):
@@ -559,7 +620,76 @@ def _imports_any(path: Path, stems: set[str]) -> bool:
             names = {alias.name for alias in node.names}
             if node.module:
                 names.add(node.module)
-        if any(name == stem or name.endswith("." + stem) for name in names for stem in stems):
+            for alias in node.names:
+                bound = alias.asname or alias.name
+                if alias.name in _DYNAMIC_MODULE_LOADERS:
+                    module_loaders.add(bound)
+                elif alias.name in _DYNAMIC_PATH_LOADERS:
+                    path_loaders.add(bound)
+        elif isinstance(node, ast.Assign):
+            rhs_name = _call_target_name(node.value)
+            for target in node.targets:
+                if isinstance(target, ast.Name):
+                    assigned.setdefault(target.id, []).append(node.value)
+                    assign_values.add(node.value)
+                    if rhs_name in module_loaders:
+                        module_loaders.add(target.id)
+                    elif rhs_name in path_loaders:
+                        path_loaders.add(target.id)
+        if any(_stem_matches(name, stems) for name in names):
+            return True
+    call_funcs = {node.func for node in ast.walk(tree) if isinstance(node, ast.Call)}
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Call):
+            loader = _call_target_name(node.func)
+            if loader == "getattr" and node.args and isinstance(node.args[0], ast.Name) and node.args[0].id in {
+                "importlib", "runpy", "builtins",
+            }:
+                return True
+            if loader in module_loaders:
+                arg = node.args[0] if node.args else next((kw.value for kw in node.keywords if kw.arg == "name"), None)
+                if not isinstance(arg, ast.Constant) or not isinstance(arg.value, str) or _stem_matches(arg.value, stems):
+                    return True
+                fromlist = next(
+                    (kw.value for kw in node.keywords if kw.arg == "fromlist"),
+                    node.args[3] if len(node.args) > 3 else None,
+                )
+                if fromlist is not None and not (isinstance(fromlist, ast.Constant) and fromlist.value is None):
+                    if not isinstance(fromlist, (ast.List, ast.Tuple)):
+                        return True
+                    for elt in fromlist.elts:
+                        if not isinstance(elt, ast.Constant) or not isinstance(elt.value, str) or _stem_matches(elt.value, stems):
+                            return True
+            elif loader in path_loaders:
+                name_arg = node.args[0] if node.args and loader != "run_path" else None
+                if isinstance(name_arg, ast.Constant) and isinstance(name_arg.value, str) and _stem_matches(name_arg.value, stems):
+                    return True
+                loc_arg = (
+                    node.args[0] if loader == "run_path" and node.args
+                    else (
+                        node.args[1] if len(node.args) > 1
+                        else next((kw.value for kw in node.keywords if kw.arg in {"location", "path", "path_name"}), None)
+                    )
+                )
+                if loc_arg is None:
+                    return True
+                paths = _literal_paths_in_expr(loc_arg, assigned)
+                if not paths or not any(p.endswith(".py") for p in paths):
+                    return True
+                if any(Path(p).stem in stems for p in paths):
+                    return True
+        elif (
+            (
+                (isinstance(node, ast.Attribute) and node.attr in _ALL_DYNAMIC_LOADERS)
+                or (
+                    isinstance(node, ast.Name)
+                    and isinstance(node.ctx, ast.Load)
+                    and node.id in module_loaders | path_loaders
+                )
+            )
+            and node not in call_funcs
+            and node not in assign_values
+        ):
             return True
     return False
 
