@@ -111,6 +111,17 @@ class CrossProcessReviewBindingTests(unittest.TestCase):
         self.assertNotEqual(0, result.returncode)
         self.assertIn("full current review required", result.stdout + result.stderr)
 
+    def test_frozen_context_cannot_accept_unverified_later_round(self):
+        context, receipt = self.prepare()
+        self.evidence(context)
+        evidence = json.loads(self.evidence_file.read_text())
+        evidence["review_round"] = 2
+        evidence["continuity_verified"] = True
+        self.evidence_file.write_text(json.dumps(evidence))
+        result = self.validate(receipt)
+        self.assertNotEqual(0, result.returncode)
+        self.assertIn("verified continuity", result.stdout + result.stderr)
+
     def test_trusted_prior_receipt_enables_cumulative_review_across_processes(self):
         source = "a" * 64
         def prepare(head, *extra):
@@ -134,7 +145,7 @@ class CrossProcessReviewBindingTests(unittest.TestCase):
         git(self.repo, "commit", "-qm", "next round")
         head = git(self.repo, "rev-parse", "HEAD")
         args = ("--prior-evidence", str(prior_file), "--expected-prior-sha256", first["review_evidence_sha256"])
-        context, receipt = prepare(head, *args)
+        context, receipt = prepare(head, *args, "--review-round", "2")
         self.assertTrue(context["continuity_supported"])
         self.assertEqual(["extra.py"], context["review_required_files"])
         self.evidence(context)

@@ -217,6 +217,15 @@ class GuardedPRTests(unittest.TestCase):
         with self.assertRaisesRegex(gate.GateError, "full current review required"):
             self.preflight()
 
+    def test_signed_later_round_without_verified_continuity_is_rejected(self):
+        from review_execution_fixture import unverified_later_round_record
+        proof = unverified_later_round_record(self.review_paths, "gate")
+        for extra in ({}, {"continuity_verified": True}):
+            with self.subTest(extra=extra):
+                self.write_evidence(**{**proof, **extra})
+                with self.assertRaisesRegex(gate.GateError, "verified continuity"):
+                    self.preflight()
+
     def test_signed_prior_pass_supports_cumulative_gate_and_rejects_tampering(self):
         source = "a" * 64
         prior = self.write_evidence(source_basis_sha256=source,
@@ -235,7 +244,7 @@ class GuardedPRTests(unittest.TestCase):
         self.head = git(self.repo, "rev-parse", "HEAD")
         investigations = [{**item, "source_refs": [{"path": "test_app.py", "location": "line 1"}]}
                           for item in prior["investigations"]]
-        self.write_evidence(review_id="signed-fixture-next", source_basis_sha256=source,
+        self.write_evidence(review_id="signed-fixture-next", review_round=2, source_basis_sha256=source,
             reviewed_files=["test_app.py"], investigations=investigations,
             reuse_basis={"app.py": {"dependencies": ["app.py", "test_app.py"],
                                     "rationale": "source and new test inspected"}},
@@ -249,6 +258,12 @@ class GuardedPRTests(unittest.TestCase):
         outcome = self.preflight()
         self.assertEqual(self.head, outcome["head_sha"])
         self.assertTrue(outcome["signed_review_verified"])
+        # A verified later round is legitimate even when all paths are freshly inspected.
+        current = json.loads(self.evidence.read_text())
+        full = {**current, "reviewed_files": self.review_paths, "reuse_basis": {},
+                "continuity": {**current["continuity"], "reused_files": [], "reused_obligations": {}}}
+        self.write_evidence(**full)
+        self.assertTrue(self.preflight()["signed_review_verified"])
         original_signature = signature.read_bytes()
         signature.write_bytes(b"invalid signature")
         with self.assertRaisesRegex(gate.GateError, "signature"):

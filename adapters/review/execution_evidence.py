@@ -241,8 +241,9 @@ def validate_finding_integrity(evidence: dict[str, Any], *, verdict: str | None 
             raise ExecutionEvidenceError("refuted raw candidate contradicts confirmed normalized finding")
 
 
-def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = None) -> None:
-    """Validate a complete PASS record; optional trusted plan binds preparation."""
+def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = None, *,
+                       continuity_verified: bool = False) -> None:
+    """Validate a complete PASS; only the caller's successful reconciliation establishes continuity."""
     def require(condition: bool, message: str) -> None:
         if not condition:
             raise ExecutionEvidenceError(message)
@@ -268,6 +269,8 @@ def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = N
     if review_round == 1:
         require(sizing_risk == risk and set(round_concerns) == set(cumulative_concerns),
                 "Round 1 round identity must equal the cumulative identity")
+    else:
+        require(continuity_verified is True, "later review rounds require verified continuity")
     for key in ("review_id", "risk_rationale", "capability_evidence", "review_rationale"):
         require(_text(evidence.get(key)), f"missing {key}")
     caps = evidence.get("capabilities")
@@ -292,6 +295,10 @@ def validate_execution(evidence: dict[str, Any], plan: dict[str, Any] | None = N
         require(len(concerns) >= minimum, "R2 requires at least two distinct concerns")
     if sizing_risk == "R3":
         require(bool(concerns), "R3 requires genuine distinct concerns")
+    if risk == "R2" and available:
+        require(len(set(cumulative_concerns)) >= BOUNDS[risk][0], "R2 requires at least two distinct cumulative concerns")
+    if risk == "R3":
+        require(bool(cumulative_concerns), "R3 requires genuine cumulative concerns")
     ranked = concerns
     if use_team and len(concerns) > maximum:
         ranking = sizing.get("priority_ranking")

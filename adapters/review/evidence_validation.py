@@ -119,6 +119,7 @@ def validate_evidence(
     if not reviewed <= expected or not unreviewed <= expected:
         raise EvidenceError("reviewer declared out-of-scope files")
     covered = reviewed
+    continuity_verified = False
     source_basis = context.get("source_basis_sha256")
     frozen = context.get("continuity_plan")
     prior = context.get("prior_evidence")
@@ -139,6 +140,7 @@ def validate_evidence(
             if actual_plan != frozen:
                 raise ContinuityError("frozen continuity plan no longer matches Git")
             covered = reconcile(repo, evidence, expected, prior, frozen, source_basis)
+            continuity_verified = True
         elif "continuity" in evidence:
             raise ContinuityError("cross-round continuity is not verified; full current review required")
         elif "reuse_basis" in evidence:
@@ -225,7 +227,7 @@ def validate_evidence(
             if profile == "gate" and plan.get("lead_implemented_change"):
                 raise EvidenceError("implementer/self-review cannot claim an independent PASS")
             try:
-                validate_execution(evidence, plan)
+                validate_execution(evidence, plan, continuity_verified=continuity_verified)
             except ExecutionEvidenceError as exc:
                 raise EvidenceError(str(exc)) from exc
     # Reviewer-supplied helper metadata is never trusted as execution history.

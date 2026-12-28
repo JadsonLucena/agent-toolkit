@@ -162,6 +162,10 @@ def freeze(
         raise TeamPlanningError(f"R2 needs {minimum}-{maximum} distinct concerns, not one all-purpose Task")
     if sizing_risk == "R3" and not sizing_concerns:
         raise TeamPlanningError("R3 requires at least one genuine distinct concern")
+    if risk_profile == "R2" and task_available and isolated_tasks and len(concerns) < BOUNDS[risk_profile][0]:
+        raise TeamPlanningError("R2 needs at least two distinct cumulative concerns")
+    if risk_profile == "R3" and not concerns:
+        raise TeamPlanningError("R3 requires at least one genuine cumulative concern")
     below_ideal = sizing_risk == "R3" and 0 < len(selected) < minimum
     if sizing_risk == "R1" and not sizing_concerns:
         selected = []
@@ -1239,6 +1243,7 @@ def finalize(
     except ExecutionEvidenceError as exc:
         raise TeamPlanningError(str(exc)) from exc
     inspected = set(covered)
+    continuity_verified = False
     source_basis = context.get("source_basis_sha256")
     frozen = context.get("continuity_plan")
     try:
@@ -1267,6 +1272,7 @@ def finalize(
                 coverage_status="complete" if proposed == required else "partial",
                 unreviewed_files=sorted(required - proposed))
             covered = reconcile(repo, candidate, required, prior, frozen, source_basis)
+            continuity_verified = True
         elif continuity is not None:
             raise ContinuityError("cross-round continuity is not verified; full current review required")
         elif reuse_basis is not None:
@@ -1290,7 +1296,8 @@ def finalize(
         if (plan.get("target") != context["target"] or plan.get("changed_files") != context["changed_files"]
                 or plan.get("repository") != context["repository"] or plan.get("review_profile") != context.get("review_profile", "advisory")):
             raise ExecutionEvidenceError("frozen team plan does not match reviewed target")
-        validate_execution({**result, "blocking_findings": list(verified_blockers)}, plan)
+        validate_execution({**result, "blocking_findings": list(verified_blockers)}, plan,
+                           continuity_verified=continuity_verified)
     except ExecutionEvidenceError as exc:
         reasons.append(str(exc))
     if verified_blockers:

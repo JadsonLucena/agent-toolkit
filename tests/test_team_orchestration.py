@@ -128,12 +128,36 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
             context, self.repo, risk_profile=risk, concerns=concerns,
             task_available=tasks, isolated_tasks=tasks,
             direct_peer_supported=direct, lead_implemented_change=implementer,
-            review_id="review-a", concern_priorities=priorities,
+            review_id="review-b" if self.ctx.get("continuity_plan") else "review-a", concern_priorities=priorities,
             risk_rationale="Fixture risk", capability_evidence="Fixture Task host",
             round_risk_profile=round_risk, round_concerns=round_concerns,
             round_risk_rationale="Fixture round risk" if round_risk else None,
             review_round=review_round,
         )
+
+    async def full_current_continuity(self):
+        """Create a validated Round 1 receipt and a real committed correction."""
+        import json
+        from continuity import digest
+
+        source = "a" * 64
+        self.ctx = prepare_context(self.repo, base=self.base, head=self.head, allow_ocr=False,
+                                   source_basis_sha256=source)
+        prior = await self._native_pass()
+        prior_file = self.repo.parent / (self.repo.name + "-prior.json")
+        self.addCleanup(prior_file.unlink, missing_ok=True)
+        prior_file.write_text(json.dumps(prior))
+        (self.repo / "tests.py").write_text("assert True  # correction\n")
+        git(self.repo, "add", "tests.py")
+        git(self.repo, "commit", "-qm", "correction")
+        self.head = git(self.repo, "rev-parse", "HEAD")
+        self.ctx = prepare_context(self.repo, base=self.base, head=self.head, allow_ocr=False,
+            source_basis_sha256=source, prior_evidence_path=prior_file, expected_prior_sha256=digest(prior))
+        self.assertTrue(self.ctx["continuity_supported"], self.ctx.get("warnings"))
+        frozen = self.ctx["continuity_plan"]
+        return {"prior_evidence_refs": [frozen["prior_evidence_ref"]],
+                "investigation_target": frozen["investigation_target"], "reused_files": [],
+                "reused_obligations": {}, "invalidated_evidence": {}, "finding_reconciliation": {}}
 
     def test_round_two_sizes_specialists_by_round_risk_and_keeps_cumulative_r3_verifier(self):
         frozen = self.plan(
@@ -189,6 +213,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertIn("cumulative", frozen["omitted_roles"]["security-reviewer"])
 
     async def test_round_two_pass_requires_still_reachable_cumulative_concerns(self):
+        continuity = await self.full_current_continuity()
         plan = self.plan(
             risk="R2",
             concerns=["correctness", "security"],
@@ -198,7 +223,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         )
         result = await team.execute(plan, None)
         omitted = team.finalize(
-            result, self.ctx, self.repo, plan=plan,
+            result, self.ctx, self.repo, plan=plan, continuity=continuity,
             investigations=investigations(["correctness"], self.ctx["changed_files"][0]),
             review_rationale="Round-only investigations omit a still-reachable concern",
             lead_reviewed_files=list(self.ctx["changed_files"]),
@@ -206,7 +231,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertNotEqual("PASS", omitted["review_status"])
         covered = team.finalize(
-            result, self.ctx, self.repo, plan=plan,
+            result, self.ctx, self.repo, plan=plan, continuity=continuity,
             investigations=investigations(["correctness", "security"], self.ctx["changed_files"][0]),
             review_rationale="Still-reachable cumulative security concern investigated before PASS",
             lead_reviewed_files=list(self.ctx["changed_files"]),
@@ -1110,7 +1135,25 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(ExecutionEvidenceError, "Round 1"):
             validate_execution(undersized)
 
+    def test_no_plan_rejects_later_round_without_verified_continuity(self):
+        from execution_evidence import validate_execution, ExecutionEvidenceError
+        from review_execution_fixture import unverified_later_round_record
+        proof = unverified_later_round_record(self.ctx["changed_files"])
+        for extra in ({}, {"continuity_verified": True}, {"continuity": {"prior_evidence_refs": ["forged"]}}):
+            with self.subTest(extra=extra), self.assertRaisesRegex(ExecutionEvidenceError, "verified continuity"):
+                validate_execution({**proof, **extra})
+
+    def test_verified_later_round_cannot_declare_empty_cumulative_r2_floor(self):
+        from execution_evidence import validate_execution, ExecutionEvidenceError
+        from review_execution_fixture import unverified_later_round_record
+        proof = unverified_later_round_record(self.ctx["changed_files"])
+        with self.assertRaisesRegex(ExecutionEvidenceError, "distinct cumulative concerns"):
+            validate_execution(proof, continuity_verified=True)
+        with self.assertRaisesRegex(team.TeamPlanningError, "distinct cumulative concerns"):
+            self.plan(risk="R2", concerns=[], round_risk="R0", round_concerns=[])
+
     async def test_no_plan_pass_binds_distinct_concerns_to_round_concerns(self):
+        continuity = await self.full_current_continuity()
         from copy import deepcopy
         from execution_evidence import validate_execution, ExecutionEvidenceError
         plan = self.plan(
@@ -1119,7 +1162,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         )
         result = await team.execute(plan, None)
         proof = team.finalize(
-            result, self.ctx, self.repo, plan=plan,
+            result, self.ctx, self.repo, plan=plan, continuity=continuity,
             investigations=investigations(plan["cumulative_concerns"], "payments.py"),
             review_rationale="Native Round 2 fixture review",
             lead_reviewed_files=list(self.ctx["changed_files"]),
@@ -1130,7 +1173,21 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         mismatched["n_justification"] = dict(mismatched["n_justification"])
         mismatched["n_justification"]["distinct_concerns"] = ["security"]
         with self.assertRaisesRegex(ExecutionEvidenceError, "round_concerns"):
-            validate_execution(mismatched)
+            validate_execution(mismatched, continuity_verified=True)
+
+    async def test_finalizer_rejects_later_round_plan_without_reconciliation(self):
+        plan = self.plan(risk="R2", concerns=["correctness", "security"], tasks=False,
+                         round_risk="R1", round_concerns=["correctness"])
+        result = await team.execute(plan, None)
+        proof = team.finalize(
+            result, self.ctx, self.repo, plan=plan,
+            investigations=investigations(plan["cumulative_concerns"], "payments.py"),
+            review_rationale="Plan alone cannot authorize later-round execution",
+            lead_reviewed_files=list(self.ctx["changed_files"]),
+            lead_independent=True, normalized_findings=[], verified_blockers=[], unresolved_material=[],
+        )
+        self.assertEqual("INCOMPLETE", proof["review_status"])
+        self.assertIn("later review rounds require verified continuity", proof["unresolved_questions"])
 
     def test_later_round_freeze_requires_continuity(self):
         with self.assertRaisesRegex(team.TeamPlanningError, "continuity"):
@@ -1145,6 +1202,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
             )
 
     async def test_round_two_activates_still_reachable_lens_when_tasks_exist(self):
+        continuity = await self.full_current_continuity()
         plan = self.plan(
             risk="R2",
             concerns=["correctness", "security"],
@@ -1159,7 +1217,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         activated = [item["role"] for item in result.get("floor_activations", [])]
         self.assertIn("security-reviewer", activated)
         proof = team.finalize(
-            result, self.ctx, self.repo, plan=plan,
+            result, self.ctx, self.repo, plan=plan, continuity=continuity,
             investigations=investigations(["correctness", "security"], "payments.py"),
             review_rationale="Still-reachable security lens activated before PASS",
             lead_reviewed_files=list(self.ctx["changed_files"]),
@@ -1171,9 +1229,10 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         missing = deepcopy(proof)
         missing["floor_activations"] = []
         with self.assertRaisesRegex(ExecutionEvidenceError, "still-reachable"):
-            validate_execution(missing)
+            validate_execution(missing, continuity_verified=True)
 
     async def test_native_round_repeating_cumulative_concerns_still_activates_their_lenses(self):
+        continuity = await self.full_current_continuity()
         from execution_evidence import validate_execution, ExecutionEvidenceError
         concerns = ["correctness", "security"]
         plan = self.plan(risk="R2", concerns=concerns, round_risk="R0", round_concerns=concerns)
@@ -1182,7 +1241,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(["correctness-reviewer", "security-reviewer"],
                          [item["role"] for item in result["floor_activations"]])
         proof = team.finalize(
-            result, self.ctx, self.repo, plan=plan,
+            result, self.ctx, self.repo, plan=plan, continuity=continuity,
             investigations=investigations(concerns, "payments.py"),
             review_rationale="Cumulative lenses activated for a native round",
             lead_reviewed_files=list(self.ctx["changed_files"]),
@@ -1190,7 +1249,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual("PASS", proof["review_status"], proof.get("unresolved_questions"))
         with self.assertRaisesRegex(ExecutionEvidenceError, "still-reachable"):
-            validate_execution({**proof, "floor_activations": []})
+            validate_execution({**proof, "floor_activations": []}, continuity_verified=True)
 
     async def test_lower_round_risk_activates_the_concern_its_cap_left_out(self):
         concerns = ["correctness", "security"]
@@ -1321,6 +1380,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([], host.resumed)
 
     async def test_floor_critical_candidate_in_r0_round_reaches_isolated_verifier(self):
+        continuity = await self.full_current_continuity()
         plan = self.plan(
             risk="R2",
             concerns=["correctness", "security"],
@@ -1352,7 +1412,7 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual("isolated-agent", result["independent_verification"]["mode"])
         self.assertEqual([], result["candidate_verification_pending"])
         proof = team.finalize(
-            result, self.ctx, self.repo, plan=plan,
+            result, self.ctx, self.repo, plan=plan, continuity=continuity,
             investigations=investigations(["correctness", "security"], "payments.py"),
             review_rationale="Floor critical candidate independently refuted",
             lead_reviewed_files=list(self.ctx["changed_files"]),

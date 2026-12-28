@@ -451,7 +451,7 @@ def reconcile(repo: Path, record: dict[str, Any], actual: set[str], prior: dict[
         round_concerns = record.get("round_concerns")
         require(isinstance(round_concerns, list) and all(text(x) for x in round_concerns),
                 "invalid round concerns")
-    if reused:
+    if reused or (type(record.get("review_round")) is int and record["review_round"] > 1):
         def concerns(value):
             sizing = value.get("n_justification", {})
             items = sizing.get("distinct_concerns", []) if isinstance(sizing, dict) else None
@@ -459,13 +459,13 @@ def reconcile(repo: Path, record: dict[str, Any], actual: set[str], prior: dict[
             return set(items)
         if record.get("round_risk_profile") is not None or prior.get("round_risk_profile") is not None:
             require(isinstance(prior.get("cumulative_concerns"), list) and isinstance(record.get("cumulative_concerns"), list),
-                    "reuse requires cumulative_concerns when round identity is present")
+                    "continuity requires cumulative_concerns when round identity is present")
             prior_concerns = set(prior["cumulative_concerns"])
             current_concerns = set(record["cumulative_concerns"])
         else:
             prior_concerns = set(prior.get("cumulative_concerns") or concerns(prior))
             current_concerns = set(record.get("cumulative_concerns") or concerns(record))
-        require(prior_concerns <= current_concerns, "reused evidence loses prior risk concerns")
+        require(prior_concerns <= current_concerns, "continuity loses prior risk concerns")
     previous_items, current_items = prior_items(prior), prior_items(record)
     dispositions = continuity.get("finding_reconciliation")
     require(isinstance(dispositions, dict) and set(dispositions) == set(previous_items),

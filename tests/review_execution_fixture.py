@@ -55,3 +55,20 @@ def native_record(plan):
             "source_evidence": ["Fixture: independently re-read source and changed assertion"],
         }
     return proof
+
+
+def unverified_later_round_record(changed_files, profile="advisory"):
+    """Complete-looking R2 record attempting to skip the specialist floor."""
+    from execution_evidence import CONCERN_ROLES
+
+    return native_record({
+        "review_id": "unverified-later-round", "review_profile": profile,
+        "risk_profile": "R2", "risk_rationale": "Cumulative fixture risk",
+        "capabilities": {"task_available": True, "isolated_tasks": True, "direct_peer_supported": False},
+        "capability_evidence": "Fixture isolated Tasks available",
+        "changed_files": changed_files, "review_round": 2,
+        "round_risk_profile": "R0", "round_risk_rationale": "Claimed correction only",
+        "round_concerns": [], "cumulative_concerns": [],
+        "n_justification": {"distinct_concerns": [], "selected": 0, "minimum": 0, "maximum": 0},
+        "omitted_roles": {role: "No declared concern" for role in CONCERN_ROLES.values()},
+    })

@@ -249,6 +249,7 @@ def verify_evidence(
     recorded = paths(evidence.get("changed_files"), "changed_files")
     reviewed = paths(evidence.get("reviewed_files"), "reviewed_files")
     covered = reviewed
+    continuity_verified = False
     try:
         if "continuity" in evidence:
             continuity = evidence["continuity"]
@@ -259,6 +260,7 @@ def verify_evidence(
             frozen = continuity_plan(repo, target=target, actual=actual, repository=repository,
                 profile="gate", source_sha256=source_basis_sha256, prior=prior, prior_sha256=refs[0])
             covered = reconcile(repo, evidence, actual, prior, frozen, source_basis_sha256)
+            continuity_verified = True
         elif "reuse_basis" in evidence:
             if not sha256(source_basis_sha256) or evidence.get("source_basis_sha256") != source_basis_sha256:
                 raise ContinuityError("reuse basis is not bound to protected source authority")
@@ -278,7 +280,7 @@ def verify_evidence(
     if evidence.get("limitations") and not evidence.get("limitations_accepted_by_policy"):
         raise GateError("material review limitations have no explicit policy disposition")
     try:
-        validate_execution(evidence)
+        validate_execution(evidence, continuity_verified=continuity_verified)
     except ExecutionEvidenceError as exc:
         raise GateError(f"invalid Review execution evidence: {exc}") from exc
     return reviewer

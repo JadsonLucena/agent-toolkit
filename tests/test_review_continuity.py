@@ -213,6 +213,17 @@ class ReviewContinuityTests(unittest.TestCase):
         with self.assertRaisesRegex(ContinuityError, "cumulative"):
             self.check(rec, frozen)
 
+    def test_later_round_full_current_inspection_cannot_erase_prior_concerns(self):
+        self.prior["cumulative_concerns"] = ["correctness", "security"]
+        rec, frozen = self.current()
+        rec.update(review_round=2, reviewed_files=rec["changed_files"], reuse_basis={})
+        rec["continuity"].update(reused_files=[], reused_obligations={})
+        rec.update(round_risk_profile="R0", round_risk_rationale="Small correction", round_concerns=[])
+        with self.assertRaisesRegex(ContinuityError, "prior risk concerns"):
+            self.check(rec, frozen)
+        rec["cumulative_concerns"] = ["correctness", "security"]
+        self.assertEqual(set(rec["changed_files"]), self.check(rec, frozen))
+
     def failing_prior(self):
         self.prior["review_status"] = "FAIL"
         blocker = {"id": "F1", "location": "b.py:1", "blocks_review": True, "lead_confirmed": True}
