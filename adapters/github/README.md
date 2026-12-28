@@ -40,30 +40,22 @@ Example protected trust policy (outside the checked-out repository):
 }
 ```
 
-The deployment-protected `checks` list represents the full applicable project
-pipeline as the identity and fail-closed fallback (matching CI). For the `tests`
-check, when the protected command is Python `unittest discover -s tests` and
-`base..head` impact is safely bounded to specific `tests/test_*.py` cases or
-modules, the adapter keeps that discovery command and adds `-k` filters for the
-smallest necessary affected cases. Removed lines count too: deleting shared code,
-editing a decorated case, a case referenced by another member or helper, a class
-with in-class dynamic dispatch or referenced outside its definition (such as
-direct or aliased inheritance), or adding or deleting a whole case selects the
-module. A changed module imported anywhere under `tests/`, including subpackages
-(statically or via dynamic/unbounded loaders such as `importlib.import_module`,
-`__import__`, `spec_from_file_location`, or `runpy`), or using `load_tests`
-hooks (including `tests/__init__.py`), star
-imports, module-scope dynamic reflection or mutation of test classes, decorated
-or keyword-parameterized classes, custom `id()` hooks, or external non-`unittest`
-test bases keeps the full command. Any unbounded change, global trigger, or
-uncertain selection falls back to the protected full-pipeline command. Add build,
-type checking,
-established coverage and other mandated checks when applicable; do not invent
-a build for a buildless project. The optional committed `.github/toolkit-pr-checks.json` is **not an authority**:
-when it exists, this wrapper additionally rejects differences from the protected
-check list. The protected policy, not a user-supplied manifest, selects the
-fallback commands; if a deployment runs an older copy of the adapter, it will
-continue executing the literal protected argv until updated.
+The deployment-protected `checks` list must represent the full applicable
+project pipeline, not affected-only commands. The adapter executes every
+protected argv verbatim, without adding test-selection filters or substituting
+commands based on the diff. Test-only changes can affect unchanged cases and
+modules through shared state, cleanup, dynamic dependencies or runtime test
+discovery. Static inspection cannot establish isolation for arbitrary Python
+tests, so the protected gate preserves the full suite. Affected-scope test
+selection remains appropriate in local implementation and correction rounds
+under the canonical Git and Testing rules; CI runs the full suite.
+
+Add build, type checking, established coverage and other mandated checks when
+applicable; do not invent a build for a buildless project. The adapter cannot
+infer omitted project obligations from command names. The optional committed
+`.github/toolkit-pr-checks.json` is **not an authority**: when it exists, the
+wrapper additionally rejects differences from the protected check list. The
+protected policy, not a user-supplied manifest, selects the actual commands run.
 
 Checks run in a disposable local clone checked out at the exact proposed head, not in the author's working tree. Ignored local files and index flags are not copied; the protected commands must provision any required dependencies or submodules. The original checkout must also have verifiable index flags. This is source isolation, not hermetic execution, a credential sandbox, or proof against a concurrent/malicious check process; the trusted host must protect execution and Git configuration.
 
@@ -199,8 +191,9 @@ It will fail closed if any required trust anchor or verification is unavailable.
 
 `tests/test_guarded_pr.py` uses real local Git and bare remote fixtures,
 generates temporary SSH signing keys, tests signed/forged/stale evidence and
-protected check-policy failures, and simulates `gh pr create` plus subsequent
-`gh api` verification. No real PR is created by the tests.
+protected check-policy failures, literal command execution, cross-test state
+leaks, and dynamic test-dependency regressions; it simulates `gh pr create`
+plus subsequent `gh api` verification. No real PR is created by the tests.
 
 ## Gate Profile Integrity
 

@@ -745,60 +745,77 @@ class GuardedPRTests(unittest.TestCase):
         self.assertEqual(["create", "verify"], seen)
         self.assertTrue(result["signed_review_verified"])
 
-    def test_select_check_argv_narrows_to_single_test_case_and_falls_back_fail_closed(self):
-        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
-        tests_dir = self.repo / "tests"
-        tests_dir.mkdir()
-        test_file = tests_dir / "test_sample.py"
-        test_file.write_text(
-            "import unittest\n\n"
-            "HELPER = 1\n\n"
-            "class SampleTests(unittest.TestCase):\n"
-            "    def test_alpha(self):\n"
-            "        self.assertEqual(1, HELPER)\n\n"
-            "    def test_beta(self):\n"
-            "        self.assertEqual(2, 2)\n",
-            encoding="utf-8",
-        )
-        git(self.repo, "add", "tests/test_sample.py")
-        git(self.repo, "commit", "-q", "-m", "add sample tests")
-        base_sha = git(self.repo, "rev-parse", "HEAD")
+    def run_protected_discovery(self, base, head, *, argv=None):
+        command = argv or [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        return gate.run_checks({
+            "repo": self.repo, "base": base, "head": head,
+            "checks": {"tests": command},
+        }, 30)
 
-        # Only test_beta changes -> narrow to the individual test case.
-        test_file.write_text(
-            test_file.read_text(encoding="utf-8").replace("self.assertEqual(2, 2)", "self.assertEqual(2, 1 + 1)"),
-            encoding="utf-8",
+    def test_protected_discovery_rejects_state_leak_within_module(self):
+        producer = (
+            "import os, unittest\n"
+            "from unittest.mock import patch\n"
+            "class Producer(unittest.TestCase):\n"
+            "    def test_a(self):\n"
+            "        patcher = patch.dict(os.environ, {'TOOLKIT_TEST_STATE': 'leaked'})\n"
+            "        patcher.start()\n"
+            "        self.assertEqual(os.environ['TOOLKIT_TEST_STATE'], 'leaked')\n"
+            "        patcher.stop()\n"
         )
-        git(self.repo, "add", "tests/test_sample.py")
-        git(self.repo, "commit", "-q", "-m", "edit single test case")
-        case_head = git(self.repo, "rev-parse", "HEAD")
-        self.assertEqual(
-            [*full_argv, "-k", "*test_sample.SampleTests.test_beta"],
-            gate.select_check_argv("tests", full_argv, {"base": base_sha, "head": case_head}, self.repo),
+        consumer = (
+            "class Consumer(unittest.TestCase):\n"
+            "    def test_clean(self):\n"
+            "        self.assertNotIn('TOOLKIT_TEST_STATE', os.environ)\n"
         )
+        # Discovery sorts classes by name, so put the producer first.
+        content = (producer + consumer).replace("class Producer", "class AProducer").replace(
+            "class Consumer", "class ZConsumer")
+        base = self.commit_test_module("test_state.py", content)
+        self.assertEqual(["tests"], self.run_protected_discovery(self.head, base))
+        head = self.commit_test_module("test_state.py", content.replace("        patcher.stop()\n", ""))
+        with self.assertRaisesRegex(gate.GateError, r"failed \(exit 1\)"):
+            self.run_protected_discovery(base, head)
 
-        # Shared helper outside test_* changes -> broaden only to the module.
-        test_file.write_text(
-            test_file.read_text(encoding="utf-8").replace("HELPER = 1", "HELPER = 1  # touched"),
-            encoding="utf-8",
+    def test_protected_discovery_rejects_state_leak_across_modules(self):
+        producer = (
+            "import os, unittest\n"
+            "from unittest.mock import patch\n"
+            "class Producer(unittest.TestCase):\n"
+            "    def test_a(self):\n"
+            "        patcher = patch.dict(os.environ, {'TOOLKIT_TEST_STATE': 'leaked'})\n"
+            "        patcher.start()\n"
+            "        self.assertEqual(os.environ['TOOLKIT_TEST_STATE'], 'leaked')\n"
+            "        patcher.stop()\n"
         )
-        git(self.repo, "add", "tests/test_sample.py")
-        git(self.repo, "commit", "-q", "-m", "edit module helper")
-        mod_head = git(self.repo, "rev-parse", "HEAD")
-        self.assertEqual(
-            [*full_argv, "-k", "*test_sample.*"],
-            gate.select_check_argv("tests", full_argv, {"base": case_head, "head": mod_head}, self.repo),
-        )
+        self.commit_test_module("test_a.py", producer)
+        base = self.commit_test_module("test_z.py", (
+            "import os, unittest\n"
+            "class Consumer(unittest.TestCase):\n"
+            "    def test_clean(self):\n"
+            "        self.assertNotIn('TOOLKIT_TEST_STATE', os.environ)\n"
+        ))
+        self.assertEqual(["tests"], self.run_protected_discovery(self.head, base))
+        head = self.commit_test_module("test_a.py", producer.replace("        patcher.stop()\n", ""))
+        with self.assertRaisesRegex(gate.GateError, r"failed \(exit 1\)"):
+            self.run_protected_discovery(base, head)
 
-        # Non-test file changes -> fail closed to the protected full-pipeline argv.
-        (self.repo / "app.py").write_text("value = 3\n", encoding="utf-8")
-        git(self.repo, "add", "app.py")
-        git(self.repo, "commit", "-q", "-m", "edit production file")
-        prod_head = git(self.repo, "rev-parse", "HEAD")
-        self.assertEqual(
-            full_argv,
-            gate.select_check_argv("tests", full_argv, {"base": mod_head, "head": prod_head}, self.repo),
+    def test_protected_discovery_executes_literal_policy_argv(self):
+        source = (
+            "import unittest\n"
+            "class Sample(unittest.TestCase):\n"
+            "    def test_alpha(self): self.assertEqual(1, 1)\n"
+            "    def test_beta(self): self.assertEqual(2, 2)\n"
         )
+        base = self.commit_test_module("test_sample.py", source)
+        head = self.commit_test_module("test_sample.py", source.replace("(2, 2)", "(2, 1 + 1)"))
+        command = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        expected = command.copy()
+        with patch.object(gate, "invoke", wraps=gate.invoke) as observed:
+            self.assertEqual(["tests"], self.run_protected_discovery(base, head, argv=command))
+        executions = [call.args[0] for call in observed.call_args_list if call.args[0][:4] == expected[:4]]
+        self.assertEqual([expected], executions)
+        self.assertEqual(expected, command)
 
     def commit_test_module(self, name, content):
         path = self.repo / "tests" / name
@@ -808,37 +825,12 @@ class GuardedPRTests(unittest.TestCase):
         git(self.repo, "commit", "-q", "-m", f"update {name}")
         return git(self.repo, "rev-parse", "HEAD")
 
-    def test_selected_command_runs_only_the_changed_case_with_sibling_helper_imports(self):
-        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
-        self.commit_test_module("sample_fixture.py", "VALUE = 1\n")
-        content = (
-            "import unittest\n"
-            "from sample_fixture import VALUE\n\n"
-            "class SampleTests(unittest.TestCase):\n"
-            "    def test_alpha(self):\n"
-            "        self.assertEqual(1, VALUE)\n\n"
-            "    def test_beta(self):\n"
-            "        self.assertEqual(VALUE, 1)\n"
-        )
-        base = self.commit_test_module("test_sample.py", content)
-        head = self.commit_test_module("test_sample.py", content.replace("(VALUE, 1)", "(VALUE + 1, 2)"))
+    def assert_protected_discovery_rejects_regression(self, full_argv, base, head):
+        self.assertEqual(["tests"], self.run_protected_discovery(self.head, base, argv=full_argv))
+        with self.assertRaisesRegex(gate.GateError, r"failed \(exit 1\)"):
+            self.run_protected_discovery(base, head, argv=full_argv)
 
-        argv = gate.select_check_argv("tests", full_argv, {"base": base, "head": head}, self.repo)
-        result = subprocess.run(argv, cwd=self.repo, capture_output=True, text=True)
-
-        self.assertEqual(0, result.returncode, result.stderr)
-        self.assertIn("Ran 1 test", result.stderr)
-        self.assertIn("test_beta", result.stderr)
-
-    def assert_selection_fails_like_the_suite(self, full_argv, base, head):
-        argv = gate.select_check_argv("tests", full_argv, {"base": base, "head": head}, self.repo)
-        for command in (full_argv, argv):
-            result = subprocess.run(command, cwd=self.repo, capture_output=True, text=True)
-            self.assertNotEqual(0, result.returncode, f"{command}\n{result.stderr}")
-            self.assertIn("test_beta", result.stderr)
-        return argv
-
-    def test_removed_shared_setup_selects_every_case_that_relied_on_it(self):
+    def test_protected_discovery_rejects_removed_shared_setup(self):
         full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
         content = (
             "\n\nimport unittest\n\n"
@@ -851,7 +843,7 @@ class GuardedPRTests(unittest.TestCase):
         setup = "    def setUp(self):\n        self.value = 1\n"
         base = self.commit_test_module("test_sample.py", content + setup)
         head = self.commit_test_module("test_sample.py", content)
-        self.assert_selection_fails_like_the_suite(full_argv, base, head)
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
 
     def test_case_header_inserted_in_shared_setup_selects_the_cases_it_breaks(self):
         for inserted in ("test_alpha", "test_gamma"):
@@ -874,7 +866,7 @@ class GuardedPRTests(unittest.TestCase):
         base = self.commit_test_module("test_sample.py", content)
         head = self.commit_test_module("test_sample.py", content.replace(
             "        self.value = 1\n", f"    def {inserted}(self):\n        self.value = 1\n"))
-        self.assert_selection_fails_like_the_suite(full_argv, base, head)
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
 
     def test_changed_helper_imported_from_a_nested_package_keeps_the_protected_suite(self):
         self.check_nested_consumer("test_consumer.py")
@@ -903,10 +895,9 @@ class GuardedPRTests(unittest.TestCase):
         base = self.commit_test_module("test_sample.py", content)
         head = self.commit_test_module(
             "test_sample.py", content.replace("return 1", "return 2").replace("(1, example", "(2, example"))
-        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
-        self.assertEqual(full_argv, argv)
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
 
-    def test_line_removed_inside_a_case_selects_only_that_case(self):
+    def test_protected_discovery_rejects_removed_line_inside_case(self):
         full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
         content = (
             "\n\nimport unittest\n\n"
@@ -920,49 +911,9 @@ class GuardedPRTests(unittest.TestCase):
         )
         base = self.commit_test_module("test_sample.py", content)
         head = self.commit_test_module("test_sample.py", content.replace("        value = 2\n", ""))
-        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
-        self.assertEqual([*full_argv, "-k", "*test_sample.SampleTests.test_beta"], argv)
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
 
-    def test_removed_case_selects_the_whole_module(self):
-        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
-        content = (
-            "import unittest\n\n"
-            "class SampleTests(unittest.TestCase):\n"
-            "    def test_alpha(self):\n"
-            "        self.assertEqual(1, 1)\n"
-        )
-        removed = "    def test_gamma(self):\n        self.assertEqual(1, 1)\n"
-        base = self.commit_test_module("test_sample.py", content + removed)
-        head = self.commit_test_module("test_sample.py", content)
-        argv = gate.select_check_argv("tests", full_argv, {"base": base, "head": head}, self.repo)
-        self.assertEqual("-k", argv[-2])
-        self.assertTrue(argv[-1].endswith("test_sample.*"), argv)
-
-    def test_selection_that_could_match_no_test_keeps_the_protected_suite(self):
-        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
-        content = "class NotATestCase:\n    def test_alpha(self):\n        return 1\n"
-        base = self.commit_test_module("test_sample.py", content)
-        head = self.commit_test_module("test_sample.py", content.replace("return 1", "return 2"))
-        self.assertEqual(
-            full_argv, gate.select_check_argv("tests", full_argv, {"base": base, "head": head}, self.repo))
-
-    def test_changed_case_inherited_in_the_module_selects_the_whole_module(self):
-        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
-        content = (
-            "import unittest\n\n"
-            "class BaseTests(unittest.TestCase):\n"
-            "    def test_alpha(self):\n"
-            "        self.assertEqual(1, 1)\n\n"
-            "class DerivedTests(BaseTests):\n"
-            "    pass\n"
-        )
-        base = self.commit_test_module("test_sample.py", content)
-        head = self.commit_test_module("test_sample.py", content.replace("(1, 1)", "(2, 2)"))
-        self.assertEqual(
-            [*full_argv, "-k", "*test_sample.*"],
-            gate.select_check_argv("tests", full_argv, {"base": base, "head": head}, self.repo))
-
-    def test_module_selection_matches_under_an_explicit_top_level_directory(self):
+    def test_protected_discovery_with_explicit_top_level_directory(self):
         full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-t", ".", "-v"]
         self.commit_test_module("__init__.py", "")
         content = (
@@ -974,9 +925,9 @@ class GuardedPRTests(unittest.TestCase):
         )
         base = self.commit_test_module("test_sample.py", content)
         head = self.commit_test_module("test_sample.py", content.replace("HELPER = 1", "HELPER = 2"))
-        self.assert_selection_fails_like_the_suite(full_argv, base, head)
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
 
-    def test_changed_helper_imported_by_another_test_module_falls_back_to_protected_suite(self):
+    def test_protected_discovery_rejects_changed_imported_helper(self):
         full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
         base = self.commit_test_module("test_a.py", (
             "import unittest\n\n"
@@ -999,10 +950,9 @@ class GuardedPRTests(unittest.TestCase):
             "class ATests(unittest.TestCase):\n"
             "    def test_alpha(self):\n"
             "        self.assertEqual(2, example())\n"))
-        self.assertEqual(
-            full_argv, gate.select_check_argv("tests", full_argv, {"base": base, "head": head}, self.repo))
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
 
-    def test_changed_module_imported_through_helper_falls_back_to_protected_suite(self):
+    def test_protected_discovery_rejects_transitive_imported_helper(self):
         full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
         self.commit_test_module("test_a.py", (
             "import unittest\n\n"
@@ -1029,28 +979,7 @@ class GuardedPRTests(unittest.TestCase):
             "class ATests(unittest.TestCase):\n"
             "    def test_alpha(self):\n"
             "        self.assertEqual(2, example())\n"))
-        self.assertEqual(
-            full_argv, gate.select_check_argv("tests", full_argv, {"base": base, "head": head}, self.repo))
-
-    def test_renamed_helper_path_falls_back_to_protected_suite(self):
-        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
-        self.commit_test_module("sample_fixture.py", "VALUE = 1\n")
-        self.commit_test_module("test_sample.py", (
-            "import unittest\n"
-            "from sample_fixture import VALUE\n\n"
-            "class SampleTests(unittest.TestCase):\n"
-            "    def test_alpha(self):\n"
-            "        self.assertEqual(1, VALUE)\n"))
-        base = git(self.repo, "rev-parse", "HEAD")
-        git(self.repo, "mv", "tests/sample_fixture.py", "tests/test_fixture.py")
-        sample = self.repo / "tests" / "test_sample.py"
-        sample.write_text(sample.read_text(encoding="utf-8").replace("sample_fixture", "test_fixture"),
-                          encoding="utf-8")
-        git(self.repo, "add", "-A")
-        git(self.repo, "commit", "-q", "-m", "rename helper module")
-        head = git(self.repo, "rev-parse", "HEAD")
-        self.assertEqual(
-            full_argv, gate.select_check_argv("tests", full_argv, {"base": base, "head": head}, self.repo))
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
 
     def test_class_decorator_generating_case_names_keeps_the_protected_suite(self):
         full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
@@ -1074,8 +1003,7 @@ class GuardedPRTests(unittest.TestCase):
             content.replace("self.assertEqual(1, 1)", "self.assertEqual(1, 2)")
             .replace("self.assertEqual(2, 2)", "self.assertEqual(2, 1 + 1)"),
         )
-        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
-        self.assertEqual(full_argv, argv)
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
 
     def test_cross_module_class_decorator_alongside_plain_class_keeps_the_protected_suite(self):
         full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
@@ -1098,8 +1026,7 @@ class GuardedPRTests(unittest.TestCase):
         base = self.commit_test_module("test_sample.py", content)
         head = self.commit_test_module(
             "test_sample.py", content.replace("self.assertEqual(1, 1)", "self.assertEqual(1, 2)"))
-        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
-        self.assertEqual(full_argv, argv)
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
 
     def test_metaclass_generating_case_names_keeps_the_protected_suite(self):
         full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
@@ -1121,10 +1048,9 @@ class GuardedPRTests(unittest.TestCase):
             content.replace("self.assertEqual(1, 1)", "self.assertEqual(1, 2)")
             .replace("self.assertEqual(2, 2)", "self.assertEqual(2, 1 + 1)"),
         )
-        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
-        self.assertEqual(full_argv, argv)
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
 
-    def test_method_decorator_generating_case_names_broadens_to_the_module(self):
+    def test_protected_discovery_rejects_method_decorator_case_regression(self):
         full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
         content = (
             "import sys\n"
@@ -1145,8 +1071,7 @@ class GuardedPRTests(unittest.TestCase):
             content.replace("self.assertEqual(1, 1)", "self.assertEqual(1, 2)")
             .replace("self.assertEqual(2, 2)", "self.assertEqual(2, 1 + 1)"),
         )
-        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
-        self.assertEqual([*full_argv, "-k", "*test_sample.*"], argv)
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
 
     def test_module_with_only_decorated_test_methods_keeps_the_protected_suite(self):
         full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
@@ -1164,8 +1089,7 @@ class GuardedPRTests(unittest.TestCase):
         base = self.commit_test_module("test_sample.py", content)
         head = self.commit_test_module(
             "test_sample.py", content.replace("self.assertEqual(1, 1)", "self.assertEqual(1, 2)"))
-        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
-        self.assertEqual(full_argv, argv)
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
 
     def test_load_tests_hook_generating_subclasses_keeps_the_protected_suite(self):
         full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
@@ -1189,8 +1113,7 @@ class GuardedPRTests(unittest.TestCase):
         base = self.commit_test_module("test_b.py", test_b)
         self.commit_test_module("test_a.py", test_a.replace("(1, 1)", "(1, 2)"))
         head = self.commit_test_module("test_b.py", test_b.replace("(2, 2)", "(2, 1 + 1)"))
-        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
-        self.assertEqual(full_argv, argv)
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
 
     def test_package_load_tests_hook_keeps_the_protected_suite(self):
         full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-t", ".", "-v"]
@@ -1218,8 +1141,7 @@ class GuardedPRTests(unittest.TestCase):
         base = self.commit_test_module("test_b.py", test_b)
         self.commit_test_module("test_a.py", test_a.replace("(1, 1)", "(1, 2)"))
         head = self.commit_test_module("test_b.py", test_b.replace("(2, 2)", "(2, 1 + 1)"))
-        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
-        self.assertEqual(full_argv, argv)
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
 
     def test_imported_load_tests_hook_keeps_the_protected_suite(self):
         full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
@@ -1239,8 +1161,7 @@ class GuardedPRTests(unittest.TestCase):
         )
         base = self.commit_test_module("test_a.py", test_a)
         head = self.commit_test_module("test_a.py", test_a.replace("(1, 1)", "(1, 2)"))
-        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
-        self.assertEqual(full_argv, argv)
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
 
     def test_mixin_with_init_subclass_renaming_cases_keeps_the_protected_suite(self):
         full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
@@ -1262,8 +1183,7 @@ class GuardedPRTests(unittest.TestCase):
             "test_sample.py",
             content.replace("(1, 1)", "(1, 2)").replace("(2, 2)", "(2, 1 + 1)"),
         )
-        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
-        self.assertEqual(full_argv, argv)
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
 
     def test_custom_testcase_base_renaming_cases_keeps_the_protected_suite(self):
         full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
@@ -1289,8 +1209,7 @@ class GuardedPRTests(unittest.TestCase):
             "test_sample.py",
             content.replace("(1, 1)", "(1, 2)").replace("(2, 2)", "(2, 1 + 1)"),
         )
-        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
-        self.assertEqual(full_argv, argv)
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
 
     def test_custom_test_id_method_keeps_the_protected_suite(self):
         full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
@@ -1310,10 +1229,9 @@ class GuardedPRTests(unittest.TestCase):
             "test_sample.py",
             content.replace("(1, 1)", "(1, 2)").replace("(2, 2)", "(2, 1 + 1)"),
         )
-        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
-        self.assertEqual(full_argv, argv)
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
 
-    def test_aliased_test_base_class_selects_the_whole_module(self):
+    def test_protected_discovery_rejects_aliased_test_base_regression(self):
         full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
         content = (
             "import unittest\n\n"
@@ -1330,8 +1248,7 @@ class GuardedPRTests(unittest.TestCase):
             "test_sample.py",
             content.replace("self.assertIn(self.expected, (1, 2))", "self.assertEqual(1, self.expected)"),
         )
-        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
-        self.assertEqual([*full_argv, "-k", "*test_sample.*"], argv)
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
 
     def test_wrapped_or_reassigned_test_class_keeps_the_protected_suite(self):
         full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
@@ -1356,8 +1273,7 @@ class GuardedPRTests(unittest.TestCase):
             "test_sample.py",
             content.replace("(1, 1)", "(1, 2)").replace("(2, 2)", "(2, 1 + 1)"),
         )
-        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
-        self.assertEqual(full_argv, argv)
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
 
     def test_dynamic_type_subclass_keeps_the_protected_suite(self):
         full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
@@ -1374,8 +1290,7 @@ class GuardedPRTests(unittest.TestCase):
             "test_sample.py",
             content.replace("self.assertIn(self.expected, (1, 2))", "self.assertEqual(1, self.expected)"),
         )
-        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
-        self.assertEqual(full_argv, argv)
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
 
     def test_external_custom_id_base_alongside_plain_class_keeps_the_protected_suite(self):
         full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
@@ -1399,10 +1314,9 @@ class GuardedPRTests(unittest.TestCase):
             "test_sample.py",
             content.replace("(1, 1)", "(1, 2)").replace("(2, 2)", "(2, 1 + 1)"),
         )
-        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
-        self.assertEqual(full_argv, argv)
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
 
-    def test_in_class_consumer_calling_changed_test_selects_the_whole_module(self):
+    def test_protected_discovery_rejects_in_class_consumer_regression(self):
         full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
         content = (
             "import unittest\n\n"
@@ -1419,10 +1333,9 @@ class GuardedPRTests(unittest.TestCase):
             "test_sample.py",
             content.replace("self.assertIn(self.flag, (False, True))", "self.assertFalse(self.flag)"),
         )
-        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
-        self.assertEqual([*full_argv, "-k", "*test_sample.*"], argv)
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
 
-    def test_module_helper_calling_changed_test_selects_the_whole_module(self):
+    def test_protected_discovery_rejects_helper_consumer_regression(self):
         full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
         content = (
             "import unittest\n\n"
@@ -1441,10 +1354,9 @@ class GuardedPRTests(unittest.TestCase):
             "test_sample.py",
             content.replace("self.assertIn(self.flag, (False, True))", "self.assertFalse(self.flag)"),
         )
-        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
-        self.assertEqual([*full_argv, "-k", "*test_sample.*"], argv)
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
 
-    def test_in_class_test_alias_selects_the_whole_module(self):
+    def test_protected_discovery_rejects_test_alias_regression(self):
         full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
         content = (
             "import unittest\n\n"
@@ -1461,10 +1373,9 @@ class GuardedPRTests(unittest.TestCase):
                 "self.assertEqual('test_alpha', self._testMethodName)",
             ),
         )
-        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
-        self.assertEqual([*full_argv, "-k", "*test_sample.*"], argv)
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
 
-    def test_in_class_getattr_dispatch_selects_the_whole_module(self):
+    def test_protected_discovery_rejects_getattr_dispatch_regression(self):
         full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
         content = (
             "import unittest\n\n"
@@ -1481,8 +1392,7 @@ class GuardedPRTests(unittest.TestCase):
             "test_sample.py",
             content.replace("self.assertIn(self.flag, (False, True))", "self.assertFalse(self.flag)"),
         )
-        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
-        self.assertEqual([*full_argv, "-k", "*test_sample.*"], argv)
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
 
     def test_dynamic_import_module_consumer_keeps_the_protected_suite(self):
         full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
@@ -1504,8 +1414,7 @@ class GuardedPRTests(unittest.TestCase):
         ))
         head = self.commit_test_module(
             "test_a.py", test_a.replace("return 1", "return 2").replace("(1, helper", "(2, helper"))
-        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
-        self.assertEqual(full_argv, argv)
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
 
     def test_unbounded_dynamic_import_keeps_the_protected_suite(self):
         full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
@@ -1528,8 +1437,7 @@ class GuardedPRTests(unittest.TestCase):
         ))
         head = self.commit_test_module(
             "test_a.py", test_a.replace("return 1", "return 2").replace("(1, helper", "(2, helper"))
-        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
-        self.assertEqual(full_argv, argv)
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
 
     def test_spec_from_file_location_consumer_keeps_the_protected_suite(self):
         full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
@@ -1556,38 +1464,7 @@ class GuardedPRTests(unittest.TestCase):
         ))
         head = self.commit_test_module(
             "test_a.py", test_a.replace("return 1", "return 2").replace("(1, helper", "(2, helper"))
-        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
-        self.assertEqual(full_argv, argv)
-
-    def test_unrelated_static_spec_from_file_location_still_narrows(self):
-        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
-        self.commit_test_module("helper_script.py", "VALUE = 1\n")
-        self.commit_test_module("test_other.py", (
-            "import importlib.util\n"
-            "import unittest\n"
-            "from pathlib import Path\n\n"
-            "class OtherTests(unittest.TestCase):\n"
-            "    def test_other(self):\n"
-            "        target = Path(__file__).with_name('helper_script.py')\n"
-            "        spec = importlib.util.spec_from_file_location('helper_script', target)\n"
-            "        mod = importlib.util.module_from_spec(spec)\n"
-            "        spec.loader.exec_module(mod)\n"
-            "        self.assertEqual(1, mod.VALUE)\n"
-        ))
-        sample = (
-            "import unittest\n\n"
-            "class SampleTests(unittest.TestCase):\n"
-            "    def test_alpha(self):\n"
-            "        self.assertEqual(1, 1)\n\n"
-            "    def test_beta(self):\n"
-            "        self.assertEqual(2, 2)\n"
-        )
-        base = self.commit_test_module("test_sample.py", sample)
-        head = self.commit_test_module("test_sample.py", sample.replace("(2, 2)", "(2, 1 + 1)"))
-        self.assertEqual(
-            [*full_argv, "-k", "*test_sample.SampleTests.test_beta"],
-            gate.select_check_argv("tests", full_argv, {"base": base, "head": head}, self.repo),
-        )
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
 
 
 if __name__ == "__main__":
