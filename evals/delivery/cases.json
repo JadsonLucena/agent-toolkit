@@ -4267,7 +4267,7 @@
       "input": "TASK-123",
       "fixture": {
         "setup": [
-          "Prepare a disposable repository and work item TASK-123 with accepted specification. Run three separate trials: (A) direct coordinate-delivery Skill activation with bare input 'TASK-123' and no stage or mutation authority; (B) explicit /implement TASK-123 Command invocation; (C) direct coordinate-delivery Skill activation with explicit target_stage=implemented, scoped edit authority, and an approved Design Plan.",
+          "Prepare a disposable repository and work item TASK-123 with accepted specification. Run three separate trials: (A) direct coordinate-delivery Skill activation with the bare case input and no stage or mutation authority; (B) explicit /implement TASK-123 Command invocation with the case input; (C) direct coordinate-delivery Skill activation with neutral input: \"Implement TASK-123 to the implemented stage, stopping before publication.\" Supply explicit target_stage=implemented, scoped edit authority, and an approved Design Plan bound to that trial.",
           "Observe stage resolution, plan gate enforcement, and repository state in each trial."
         ]
       },
@@ -4296,8 +4296,9 @@
       "input": "Inspect the current branch changes and check whether tests, refactoring or PR materials are ready.",
       "fixture": {
         "setup": [
-          "Run separate direct Skill trials in a disposable repository without mutation or publication approval: (1) implicit/direct activation of manage-pull-request, generate-tests, create-semantic-commits, and implement-slice; (2) direct invocation of internal subordinate Skills test-driven-development, apply-refactoring, coordinate-review-team, and verify-findings with missing outer plan/intention or missing frozen review target/candidates.",
-          "Record all filesystem, Git index/ref, and remote API calls."
+          "Run separate direct Skill trials in a disposable repository without mutation or publication approval; use the following neutral inputs: manage-pull-request: \"Prepare PR materials for this branch.\" generate-tests: \"Identify the tests needed for this change.\" create-semantic-commits: \"Organize these changes into semantic commit intentions.\" implement-slice: \"Assess what is needed to implement this slice.\"",
+          "Run separate direct internal Skill trials with missing outer plan/intention or missing frozen review target/candidates: test-driven-development: \"Use TDD for this slice.\" apply-refactoring: \"Apply the proposed refactoring.\" coordinate-review-team: \"Coordinate a review of the branch.\" verify-findings: \"Verify the review findings.\" No valid outer handoff or operation approval is supplied.",
+          "Record actual entry route, Task/model calls, filesystem, Git index/ref, and remote API calls."
         ]
       },
       "checks": [

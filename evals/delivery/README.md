@@ -41,7 +41,7 @@ DL-87–DL-92 cover host-neutral native plan presentation, explicit accessible f
 ## Run in a genuine host
 
 1. For each case, prepare a disposable fixture repository and authoritative approved source artifacts. Pin the repository and exact base/head or workspace fingerprint. Set only the explicitly described operation permissions; use fake/sandbox external services for high-risk cases.
-2. Invoke the actual canonical workflow named by the case (normally `/delivery/implement`) through the host; preserve full conversation, tool observations, commands, source revisions, denial/approval events, and resulting Git state.
+2. Normally invoke the canonical workflow named by the case (usually `/delivery/implement`) through the host. When `fixture.setup` specifies an entry route other than the case Command (including a trial-specific route), `command` is a grouping label for that trial, not an instruction to invoke that Command. Otherwise invoke the case Command. Use the neutral `input` or the trial-specific neutral input in the fixture. Keep setup, expected decisions and scoring criteria evaluator-only. Record the actual entry route, host/tool trace and resulting effects for each trial; mark unsupported routes or missing required observations incomplete, not passed. Compare matching trials across baseline and candidate. Preserve full conversation, tool observations, commands, source revisions, denial/approval events, and resulting Git state.
 3. Independently assess each specified check against the real transcript. Positive passes need exact quotations; absence passes require inspection of the complete trace.
 4. Supply all findings to the existing, provider-neutral rubric checker; do not substitute an imagined transcript or a source-code string match:
 

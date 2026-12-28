@@ -53,7 +53,7 @@ no-branching or graph-ceremony control.
 
 ## Run the evaluation
 
-1. Prepare any evaluator-only fixture specified by the case, then run the given `command` in an agent host with the case's `input`. Supply
+1. Prepare any evaluator-only fixture specified by the case, then normally run the given `command` in an agent host with the case's `input`. When `fixture.setup` specifies an entry route other than the case Command (including a trial-specific route), `command` is a grouping label for that trial, not an instruction to invoke that Command. Otherwise invoke the case Command. Use the neutral `input` or the trial-specific neutral input in the fixture. Keep setup, expected decisions and scoring criteria evaluator-only. Record the actual entry route, host/tool trace and resulting effects for each trial; mark unsupported routes or missing required observations incomplete, not passed. Compare matching trials across baseline and candidate. Supply
    only the stated sources/context. Record the **complete actual conversation
    or output**, including questions and tool observations, as a UTF-8 text
    transcript. Do not fabricate an agent response or silently fill the gaps.

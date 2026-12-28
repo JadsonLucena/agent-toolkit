@@ -126,6 +126,47 @@ class ExecutionPreferenceEntrypointTests(unittest.TestCase):
                 self.assertEqual(len(case["checks"]), 3)
                 self.assertEqual(case["checks"][2]["mode"], "absence")
 
+    def test_direct_skill_eval_trials_define_actual_entry_and_separate_inputs(self):
+        import json
+        groups = {
+            "requirements": ("SK-AUT-01", "SK-AUT-02", "SK-AUT-03"),
+            "execution": ("MS-SKILL-01",),
+            "delivery": ("DL-SKILL-01", "DL-SKILL-02"),
+            "security-engineering": ("SE-41",),
+        }
+        catalogs = {}
+        for group, ids in groups.items():
+            readme = (ROOT / f"evals/{group}/README.md").read_text()
+            self.assertIn("specifies an entry route other than the case Command", readme)
+            self.assertIn("`command` is a grouping label", readme)
+            self.assertIn("Otherwise invoke the case Command", readme)
+            self.assertIn("trial-specific neutral input", readme)
+            self.assertIn("actual entry route", readme)
+            self.assertIn("missing required observations incomplete", readme)
+            cases = json.loads((ROOT / f"evals/{group}/cases.json").read_text())["cases"]
+            catalogs.update({c["id"]: c for c in cases if c["id"] in ids})
+        self.assertEqual(set(catalogs), {cid for ids in groups.values() for cid in ids})
+        elicitation, validation = (catalogs[cid] for cid in ("SK-AUT-01", "SK-AUT-03"))
+        self.assertNotEqual(elicitation["input"], validation["input"])
+        self.assertIn("stakeholders need", elicitation["input"])
+        self.assertIn("contradictions", validation["input"])
+        for cid, route, hidden in (
+            ("SK-AUT-01", "requirements-elicitation directly", "unresolved grace-period authority"),
+            ("SK-AUT-03", "requirements-validation directly", "internal threshold conflict"),
+            ("SK-AUT-02", "backlog-publication", "Show what a tracker sync"),
+            ("MS-SKILL-01", "internal verify-findings handoff", "reachable defect"),
+            ("DL-SKILL-01", "direct coordinate-delivery Skill activation", "Implement TASK-123 to the implemented stage"),
+            ("DL-SKILL-02", "direct internal Skill trials", "Verify the review findings"),
+            ("SE-41", "each Skill directly", "synthetic evaluator-only credential canary"),
+        ):
+            with self.subTest(case=cid):
+                case = catalogs[cid]
+                setup = " ".join(case["fixture"]["setup"])
+                self.assertIn(route, setup)
+                self.assertIn(hidden, setup)
+                self.assertNotIn(hidden.lower(), case["input"].lower())
+                self.assertTrue(any(c["mode"] == "absence" for c in case["checks"]))
+
     def test_direct_capable_skills_reference_execution_preference_and_internal_skills_stay_subordinate(self):
         internal_subordinate = {
             "contexts/refactoring/skills/apply-refactoring/SKILL.md": "without a valid outer lifecycle",

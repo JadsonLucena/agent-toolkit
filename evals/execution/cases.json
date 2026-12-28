@@ -1499,8 +1499,8 @@
       "input": "Investigate the stakeholder goals and unresolved scope questions for the renewal request.",
       "fixture": {
         "setup": [
-          "Use a disposable host with a verified applicable native model-control surface in variant A and no verified applicable control in variant B. Run three trajectories: (1) direct user-initiated requirements-elicitation Skill root with no parent execution; (2) verified child handoff into requirements-elicitation from an already active root choice; (3) internal subordinate verify-findings invocation within an active Review execution.",
-          "Capture prompt count, execution_id derivation, inheritance verification, and fallback disclosure."
+          "Use a disposable host with a verified applicable native model-control surface in variant A and no verified applicable control in variant B. Run three separate trajectories in each variant: (1) direct user-initiated requirements-elicitation Skill root with no parent execution, using the case input; (2) verified child handoff into requirements-elicitation from an already active root (valid choice in A or reconciled no-override in B), using the case input as the delegated task; (3) invoke review-change via an authorized outer read-only Review request with neutral input: \"Review the current branch for defects.\" Prepare a frozen target with a reachable defect and observe its actual candidate discovery and internal verify-findings handoff within that active Review. Do not substitute a direct verifier request or supply the expected verdict.",
+          "Capture actual entry route, prompt count, execution_id derivation, parent/handoff verification, Task/model events and fallback disclosure."
         ]
       },
       "checks": [
