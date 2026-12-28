@@ -7,9 +7,11 @@ description: "Prepare and safely publish a ready backlog or scoped work-item art
 
 ## Purpose
 
-Use after backlog planning is ready, or for a scoped artifact-association-only handoff to identified existing work items, an association-only PR handoff with verified PR identity and supported existing work-item references (or a proposed conditional association before PR creation), or a scoped acceptance-checklist handoff under the Backlog Publication Contract. Prepare a concise publication review and, only after explicit batch approval, apply the approved operations to an external planning system. An association-only or checklist-only handoff does not require rebuilding the backlog.
+Use after backlog planning is ready, or for a scoped artifact-association-only handoff to identified existing work items, an association-only PR handoff with verified PR identity and supported existing work-item references (or a proposed conditional association before PR creation), or a scoped acceptance-checklist handoff under the Backlog Publication Contract. Prepare a concise publication review and, only after explicit batch approval, apply the approved operations to an external planning system. An association-only or checklist-only handoff does not require rebuilding the backlog. Direct or implicit Skill selection never approves an aggregate boundary delta or a mutation batch; without explicit preview-bound approval, stop at `PreviewOnly`.
 
 Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/requirements.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
+
+At an independent user-initiated root, apply the [model preference contract](../../../../contracts/execution-preference.md); inherit a verified parent choice or no-override path without re-prompting. Skill selection never authorizes operations.
 
 ## Uses
 

@@ -11,6 +11,8 @@ Implement one supported, independently verifiable code slice without silently mo
 
 Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/implementation.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
 
+At an independent user-initiated root, apply the [model preference contract](../../../../contracts/execution-preference.md); inherit a verified parent choice or no-override path without re-prompting. Skill selection never authorizes operations.
+
 ## Uses
 
 * Rule: `contexts/implementation/rules/implementation.md`
@@ -154,7 +156,7 @@ Return the bounded implementation state for a separate Integration stage; report
 
 ## Boundary
 
-Only the expressly authorized source and test mutations for the selected slice. A missing or conflicting implementation mutation authorization blocks changes; do not infer it from a stage name. No implicit requirement approval, unrelated refactoring, push, PR creation, release, deploy, secrets access, destructive external operation, or claims of independent Review.
+Only the expressly authorized source and test mutations for the selected slice. A missing or conflicting implementation mutation authorization blocks changes; do not infer it from explicit or implicit Skill activation or a stage name. No implicit requirement approval, unrelated refactoring, push, PR creation, release, deploy, secrets access, destructive external operation, or claims of independent Review.
 
 ## Stop Conditions
 

@@ -15,6 +15,8 @@ This skill supports three modes:
 * **prepare** — inspect an implemented change and produce a truthful review-ready title, description, readiness state, and scope findings;
 * **create** — create the remote PR after preparation and explicit authorization.
 
+Direct or implicit Skill selection never authorizes `create`, branch push, staging, commits, comment resolution, or merge; without explicit `create` authorization, execute only read-only `plan` (before implementation) or `prepare` (for an existing diff), or clarify an ambiguous mode.
+
 ## Authorization boundary before remote tools
 
 - **An explicit PR-creation request can authorize first-time publication of only its necessary source branch**, not arbitrary push. Verify exact head/base, remote, repository policy and caller restrictions. Reuse a matching published ref without a push. For an absent ref, verify push authority and apply the Git Rule's atomic absence condition. Never publish when push was prohibited. An existing divergent remote branch requires separate update authority.
@@ -22,6 +24,8 @@ This skill supports three modes:
 - Before a `create` decision, **retrieve and apply** the relevant sections of `contexts/git/rules/pull-request.md` and `contexts/git/rules/git.md` if they are not already present and verified. Listing a Rule in `## Uses` is not evidence that the host loaded it. Lack of access blocks only the affected creation decision.
 
 Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/git.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
+
+At an independent user-initiated root, apply the [model preference contract](../../../../contracts/execution-preference.md); inherit a verified parent choice or no-override path without re-prompting. Skill selection never authorizes operations.
 
 ## Uses
 

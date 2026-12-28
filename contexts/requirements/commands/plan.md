@@ -1,9 +1,9 @@
 ---
-name: plan-change
-description: "Route only the needed Requirements discovery, specification, validation, and backlog steps. Use for an end-to-end planning handoff, not implementation."
+name: plan
+description: "Route only the needed Requirements discovery, specification, validation, and backlog steps. Use for an end-to-end planning handoff, not technical design or implementation."
 ---
 
-# Plan Change
+# Plan
 
 ## Intent
 
@@ -25,7 +25,7 @@ Invocation does not authorize architecture selection, implementation, automated-
 * Agent: `contexts/requirements/agents/requirements-elicitor.md`
 * Agent: `contexts/requirements/agents/requirements-specifier.md`
 * Agent: `contexts/requirements/agents/backlog-planner.md`
-* Skill: `contexts/requirements/skills/elicitation/SKILL.md`
+* Skill: `contexts/requirements/skills/requirements-elicitation/SKILL.md`
 * Skill: `contexts/requirements/skills/requirements-definition/SKILL.md`
 * Skill: `contexts/requirements/skills/requirements-validation/SKILL.md`
 * Skill: `contexts/requirements/skills/backlog-planning/SKILL.md`

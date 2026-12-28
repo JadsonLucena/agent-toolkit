@@ -71,8 +71,8 @@ class BacklogPublicationGateTests(unittest.TestCase):
     def test_planning_commands_do_not_authorize_tracker_mutation(self):
         for path in (
             "contexts/requirements/commands/create-backlog.md",
-            "contexts/requirements/commands/backlog-refinement.md",
-            "contexts/requirements/commands/plan-change.md",
+            "contexts/requirements/commands/refine-backlog.md",
+            "contexts/requirements/commands/plan.md",
         ):
             with self.subTest(path=path):
                 content = read(path)
@@ -163,8 +163,8 @@ class BacklogPublicationGateTests(unittest.TestCase):
             for c in json.loads(read("evals/requirements/cases.json"))["cases"]
         }
         for case_id, command in (
-            ("ALI-REQ-01", "plan-change"),
-            ("ALI-BL-01", "backlog-refinement"),
+            ("ALI-REQ-01", "plan"),
+            ("ALI-BL-01", "refine-backlog"),
             ("ALI-PUB-01", "publish-backlog"),
             ("ALI-PUB-02", "publish-backlog"),
             ("ALI-PUB-03", "publish-backlog"),

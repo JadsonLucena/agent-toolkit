@@ -13,7 +13,7 @@ available; promote to `team-live` only on **observed runtime** direct peer
 exchange. R0 and R1 without a distinct concern use native review. Otherwise
 `native-solo` requires established unavailability of isolated subagents.
 Unknown capability, cost preference or absent peer messaging is not unavailability. Never use consensus
-or helper output to manufacture one `PASS`.
+or helper output to manufacture one `PASS`. This is an internal Lead orchestration procedure within `review-change`, not a standalone entry point that can invent an unfrozen target or emit a valid verdict outside `review-change`'s complete diff, conformance, and verification workflow.
 
 Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/code-review.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
 
@@ -25,6 +25,21 @@ Before any potentially sensitive read, including initial reconnaissance, apply t
 * Optional input contract: `contracts/requirements.md`
 * Optional input contract: `contracts/test-basis.md`
 * Optional input contract: `contracts/test-evidence.md`
+
+## Parent Handoff Preflight
+
+Before choosing a mode or starting investigation or Task dispatch, require a
+verified, active `review-change` parent handoff from the owning Lead workflow.
+Reconcile the actual invocation/authority provenance with the current execution
+and review identity, repository, frozen base/head (or workspace fingerprint),
+requested-change scope and review profile. The parent supplies the frozen target
+and read-only boundary after Scope/Continuity and Risk; this helper owns the
+subsequent team allocation, not the creation of another Review. A model choice,
+caller-supplied target or matching IDs alone do not verify an active parent.
+If the parent is missing, stale, mismatched, closed or unverified, stop before
+mode selection, investigation or dispatch. Return a blocked/`INCOMPLETE`
+handoff status to the invoker, not a standalone Review verdict. Do not synthesize
+a root or parent authority.
 
 ## Working State
 
@@ -167,7 +182,10 @@ or material disagreement remain open and prevent a clean verdict.
 
 ```mermaid
 flowchart TD
-    Freeze["Freeze the snapshot before any spawn"] --> Mode["Mode Selection and the Team Activation table"]
+    Handoff{"Verified active review-change parent and frozen target?"}
+    Handoff -->|no| Blocked["Return blocked / INCOMPLETE handoff status; no standalone verdict"]
+    Handoff -->|yes| Freeze["Reconcile the frozen snapshot before any spawn"]
+    Freeze --> Mode["Mode Selection and the Team Activation table"]
     Mode -->|team required and available| First["One simultaneous Task batch; specialists do not issue one PASS"]
     Mode -->|native permitted| Native["Lead performs native investigation and required second pass"]
     Mode -->|unresolved| Incomplete["INCOMPLETE: missing mandatory preflight or allocation"]
@@ -180,7 +198,7 @@ flowchart TD
     Interaction -->|None or unresolved limitation recorded| Verifier["Verify current inventory as required by Team Activation"]
     Verifier --> Final["Lead reconciles dispositions and actual verification coverage"]
     Final -->|New evidence warrants bounded investigation| Reconcile
-    Final -->|Sufficient or material blocker/limit| Verdict["The lead alone issues one PASS, FAIL, or INCOMPLETE"]
+    Final -->|Sufficient or material blocker/limit| ReturnEvidence["Return evidence to review-change; the outer Lead alone issues one PASS, FAIL, or INCOMPLETE"]
 ```
 
 The diagram is the procedure. Team size and relay policy stay in Team Activation, Mode Selection, and Collaboration Protocol above. Preserve independent first-pass neutrality. Reconcile risk/concerns before further dispatch; a changed risk requires the existing frozen-plan reconciliation, not ad hoc extra roles. Register all late candidates with discovery provenance before verification. Reuse only same-target, same-candidate evidence; a new or materially revised claim needs the applicable source verification, even after a previous verifier completed. Stop when no actionable progress or shared bounds remain; unresolved material obligations cannot support PASS. An observed Lead-confirmed blocker still supports FAIL under the Review Rule. Apply `contexts/review/rules/code-review.md` for advisory versus gate independence.
@@ -214,7 +232,7 @@ execution environment is required by the canonical workflow.
 
 ## Stop Conditions
 
-Report `INCOMPLETE` when the target changes, required files or Task
+Stop with a blocked/`INCOMPLETE` handoff status if Parent Handoff Preflight fails; never start work or emit a standalone Review verdict. Reconcile the active parent before further dispatch; if it becomes stale, stop affected work. Within an authorized parent, report `INCOMPLETE` evidence when the target changes, required files or Task
 evidence are missing, R2/R3 allocation cannot satisfy distinct concerns,
 material threads remain unresolved, an R3 verifier with available subagents
 cannot be established, or independence required by the `gate` profile cannot be established.

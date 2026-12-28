@@ -7,7 +7,7 @@ description: "Execute RED/GREEN/REFACTOR for authorized testable code changes; p
 
 ## Purpose
 
-Guide implementation through one small executable behavior at a time with verifiable RED, GREEN and REFACTOR evidence when selected by the owning Implementation workflow. Selection and exceptions are decided by `implement-slice` under the Implementation rule, not by this inner loop.
+Guide implementation through one small executable behavior at a time with verifiable RED, GREEN and REFACTOR evidence when selected by the owning Implementation workflow. Selection and exceptions are decided by `implement-slice` under the Implementation rule, not by this inner loop. If invoked directly without an authorized outer `implement-slice` intention, recorded start and approved `contracts/design-plan.md`, remain read-only and return blocked rather than self-authorizing RED/edits or simulating a handoff.
 
 Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/implementation.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
 

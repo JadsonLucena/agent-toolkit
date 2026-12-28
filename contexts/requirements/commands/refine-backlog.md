@@ -1,9 +1,9 @@
 ---
-name: backlog-refinement
+name: refine-backlog
 description: "Improve existing backlog items, slicing, dependencies, and readiness while preserving source requirements. Use for backlog refinement, not new requirements."
 ---
 
-# Backlog Refinement
+# Refine Backlog
 
 ## Intent
 

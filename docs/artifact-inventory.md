@@ -8,18 +8,18 @@ This is the exhaustive declared inventory of canonical Rules, Skills, Commands, 
 | Requirements | `rules/requirements.md` | Rule | Strategic framing, requirement semantics, evidence, ambiguity, quality, acceptance, change impact, and traceability invariants |
 | Requirements | `rules/backlog.md` | Rule | Backlog integrity, planning horizons, decomposition, readiness, dependency, operational and lifecycle work, acceptance checklists, tracker compatibility, refinement, and closure invariants |
 | Requirements | `rules/publication.md` | Rule | External backlog publication preview, aggregate scope reconciliation, batch-bound authorization, and effect-integrity invariants |
-| Requirements | `skills/elicitation/SKILL.md` | Skill | Discover and consolidate supported stakeholder needs and unknowns |
+| Requirements | `skills/requirements-elicitation/SKILL.md` | Skill | Discover and consolidate supported stakeholder needs and unknowns |
 | Requirements | `skills/requirements-definition/SKILL.md` | Skill | Transform supported needs into verifiable requirement definitions at the required rigor |
 | Requirements | `skills/example-discovery/SKILL.md` | Skill | Discover domain examples, counterexamples, boundaries, and questions before test automation |
 | Requirements | `skills/requirements-validation/SKILL.md` | Skill | Read-only, risk-proportional validation and cross-artifact consistency analysis |
 | Requirements | `skills/backlog-planning/SKILL.md` | Skill | Build or refine traceable planning items across horizons, reconcile continuity and dependencies, including operational and lifecycle work, while preserving source semantics |
 | Requirements | `skills/backlog-publication/SKILL.md` | Skill | Consume applicable planning handoffs, reconcile aggregate scope, preview and apply approved tracker batches including work-item artifact/PR relationships, and verify effects |
-| Requirements | `commands/plan-change.md` | Command | Route the minimum necessary Requirements capabilities toward validated planning; specialist orchestration remains with agents |
+| Requirements | `commands/plan.md` | Command | Route the minimum necessary Requirements capabilities toward validated planning; specialist orchestration remains with agents |
 | Requirements | `commands/gather-requirements.md` | Command | Start requirements discovery |
 | Requirements | `commands/define-requirements.md` | Command | Start formal requirement definition |
 | Requirements | `commands/validate-requirements.md` | Command | Start the separate requirement-quality gate |
 | Requirements | `commands/create-backlog.md` | Command | Build a structured backlog from supported sources |
-| Requirements | `commands/backlog-refinement.md` | Command | Refine existing planning items without changing source semantics |
+| Requirements | `commands/refine-backlog.md` | Command | Refine existing planning items without changing source semantics |
 | Requirements | `commands/publish-backlog.md` | Command | Preview and explicitly authorize one coherent external tracker mutation batch after aggregate boundary reconciliation |
 | Requirements | `agents/requirements-elicitor.md` | Agent | Own discovery scope, provenance, clarification, and elicitation handoff |
 | Requirements | `agents/requirements-specifier.md` | Agent | Own formal requirement semantics, evidence discipline, and validation routing |

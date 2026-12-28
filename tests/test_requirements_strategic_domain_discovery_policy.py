@@ -10,7 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RULE = ROOT / "contexts/requirements/rules/requirements.md"
-SKILL = ROOT / "contexts/requirements/skills/elicitation/SKILL.md"
+SKILL = ROOT / "contexts/requirements/skills/requirements-elicitation/SKILL.md"
 CONTRACT = ROOT / "contracts/requirements.md"
 CASES = ROOT / "evals/requirements/cases.json"
 

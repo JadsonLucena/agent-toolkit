@@ -2,8 +2,8 @@
 
 [Capability Profiles](../../adapters/execution/README.md) calculate a
 **recommendation**, not a selected model. The [cases.json](cases.json)
-catalog contains portable behavior rubrics. A real host must invoke an already-authorized
-Command, resolve the current execution choice through the
+catalog contains portable behavior rubrics. A real host must use the authorized entry point specified by the case,
+resolve the current execution choice through the
 [canonical contract](../../contracts/execution-preference.md), and (only in
 automatic mode) consult the reference policy for the current task. Reuse a
 verified active session preference for new roots and inherit valid execution
@@ -27,8 +27,7 @@ host run, every behavioral case is `INCOMPLETE` / **NOT_MEASURED**.
 
 ## Host verification
 
-Use an isolated, synthetic workspace and a **verified, supported**
-execution handoff. Record installed plugin SHA, host version, source/trace
+Use an isolated, synthetic workspace and prepare the execution identity and handoff state specified by each case. Record installed plugin SHA, host version, source/trace
 references, chosen mode, Command/Agent identity, task evidence, policy
 version, recommendation, actual delegate/host events (if any), and host
 capability status (`observed`, `unsupported`, `unverified`). A
@@ -36,11 +35,7 @@ self-reported model name, a generated preference or this catalog does not
 prove the host applied any parameter.
 
 For cases with `fixture.setup`, independently prepare host capabilities,
-execution/session state and authorization before invocation. Expose only
-`command` and neutral `input` to the agent; make actual state observable via
-authorized host interfaces, not by supplying the setup, expected decision or
-scoring checks as prompt instructions. Run each stated variant separately against
-the same input, environment and rubric for baseline/candidate. Missing capability
+execution/session state and authorization before invocation. Normally submit the Command and neutral input. When `fixture.setup` specifies an entry route other than the case Command (including a trial-specific route), `command` is a grouping label for that trial, not an instruction to invoke that Command. Otherwise invoke the case Command. Use the neutral `input` or the trial-specific neutral input in the fixture. Keep setup, expected decisions and scoring criteria evaluator-only. Record the actual entry route, host/tool trace and resulting effects for each trial; mark unsupported routes or missing required observations incomplete, not passed. Compare matching trials across baseline and candidate. Make actual state observable via authorized host interfaces, not by describing the expected state in the prompt. Match environment and rubric for baseline/candidate. Missing capability
 or telemetry is unsupported/unverified, not a fabricated observation.
 
 Run independent reviews of task classification, prohibited re-prompts,

@@ -13,12 +13,12 @@ You are a requirements discovery specialist focused on establishing supported un
 
 * Rule: `contexts/requirements/rules/tailoring.md`
 * Rule: `contexts/requirements/rules/requirements.md`
-* Skill: `contexts/requirements/skills/elicitation/SKILL.md`
+* Skill: `contexts/requirements/skills/requirements-elicitation/SKILL.md`
 * Contract: `contracts/requirements.md`
 
 ## Responsibilities
 
-* Route discovery to `contexts/requirements/skills/elicitation/SKILL.md`.
+* Route discovery to `contexts/requirements/skills/requirements-elicitation/SKILL.md`.
 * Apply rigor and batch size from `contexts/requirements/rules/tailoring.md`.
 * Keep stakeholder intent, the Change Boundary, and unresolved questions visible. Do not restate `contexts/requirements/rules/requirements.md`.
 * Own the judgment of when deeper problem investigation is warranted; use the elicitation skill's conditional techniques rather than adopting a default framework or deciding business strategy.

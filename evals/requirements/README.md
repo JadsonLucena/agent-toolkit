@@ -21,7 +21,7 @@ The cases in [cases.json](cases.json) sample the existing commands:
 - Example Discovery: stable scenario identity, negative cases, and concurrency.
 - Validation: contradictory authority and read-only behavior.
 - Backlog: critical financial guarantees during slicing, and ALI-BL-01 checks bidirectional artifact coverage before readiness. ALI-PUB-01–04 cover plan-to-preview reconciliation, partial effects, scoped association-only repair, and full application of a narrowed approved batch with an outstanding original obligation.
-- Composite `plan-change`: two complementary cases: `SC-01A` supplies the
+- Composite `plan`: two complementary cases: `SC-01A` supplies the
   full authorized refund-count policy for validated planning; `SC-01B`
   deliberately leaves business semantics unresolved and checks that the
   agent asks for clarification instead of manufacturing requirements.
@@ -53,7 +53,7 @@ no-branching or graph-ceremony control.
 
 ## Run the evaluation
 
-1. Prepare any evaluator-only fixture specified by the case, then run the given `command` in an agent host with the case's `input`. Supply
+1. Prepare any evaluator-only fixture specified by the case, then normally run the given `command` in an agent host with the case's `input`. When `fixture.setup` specifies an entry route other than the case Command (including a trial-specific route), `command` is a grouping label for that trial, not an instruction to invoke that Command. Otherwise invoke the case Command. Use the neutral `input` or the trial-specific neutral input in the fixture. Keep setup, expected decisions and scoring criteria evaluator-only. Record the actual entry route, host/tool trace and resulting effects for each trial; mark unsupported routes or missing required observations incomplete, not passed. Compare matching trials across baseline and candidate. Supply
    only the stated sources/context. Record the **complete actual conversation
    or output**, including questions and tool observations, as a UTF-8 text
    transcript. Do not fabricate an agent response or silently fill the gaps.
@@ -125,10 +125,10 @@ and the owning Requirements rules as the semantic sources of truth. These
 evaluation envelopes are test fixtures and verification records, not a new
 Requirements contract or a mandatory output format for agents.
 
-**Granular tasks:** `/requirements/plan-change` already orchestrates
+**Granular tasks:** `/requirements/plan` already orchestrates
 elicitation through backlog planning. It may produce vertical slices and
 planning tasks supported by validated source semantics. Detailed
 architecture-specific engineering tasks belong to later Design/Implementation
 work and should not be invented by Requirements. An eventual cross-context
 SDD delivery command can orchestrate those later stages without duplicating
-`plan-change`.
+`plan`.
