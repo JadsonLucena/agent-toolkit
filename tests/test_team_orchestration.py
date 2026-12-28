@@ -111,16 +111,133 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         self.ctx = prepare_context(self.repo, base=self.base, head=self.head, allow_ocr=False)
 
     def plan(self, risk="R3", concerns=None, tasks=True, direct=False, implementer=False,
-             priorities=None):
+             priorities=None, round_risk=None, round_concerns=None, review_round=None):
         if concerns is None:
             concerns = ["correctness", "reliability", "security"]
+        if review_round is None:
+            review_round = 2 if round_risk is not None or round_concerns is not None else 1
+        context = self.ctx
+        if review_round > 1 and not context.get("continuity_plan"):
+            context = {
+                **self.ctx,
+                "continuity_plan": {
+                    "investigation_target": {"delta_files": list(self.ctx["changed_files"])},
+                },
+            }
         return team.freeze(
-            self.ctx, self.repo, risk_profile=risk, concerns=concerns,
+            context, self.repo, risk_profile=risk, concerns=concerns,
             task_available=tasks, isolated_tasks=tasks,
             direct_peer_supported=direct, lead_implemented_change=implementer,
-            review_id="review-a", concern_priorities=priorities,
+            review_id="review-b" if self.ctx.get("continuity_plan") else "review-a", concern_priorities=priorities,
             risk_rationale="Fixture risk", capability_evidence="Fixture Task host",
+            round_risk_profile=round_risk, round_concerns=round_concerns,
+            round_risk_rationale="Fixture round risk" if round_risk else None,
+            review_round=review_round,
         )
+
+    async def full_current_continuity(self):
+        """Create a validated Round 1 receipt and a real committed correction."""
+        import json
+        from continuity import digest
+
+        source = "a" * 64
+        self.ctx = prepare_context(self.repo, base=self.base, head=self.head, allow_ocr=False,
+                                   source_basis_sha256=source)
+        prior = await self._native_pass()
+        prior_file = self.repo.parent / (self.repo.name + "-prior.json")
+        self.addCleanup(prior_file.unlink, missing_ok=True)
+        prior_file.write_text(json.dumps(prior))
+        (self.repo / "tests.py").write_text("assert True  # correction\n")
+        git(self.repo, "add", "tests.py")
+        git(self.repo, "commit", "-qm", "correction")
+        self.head = git(self.repo, "rev-parse", "HEAD")
+        self.ctx = prepare_context(self.repo, base=self.base, head=self.head, allow_ocr=False,
+            source_basis_sha256=source, prior_evidence_path=prior_file, expected_prior_sha256=digest(prior))
+        self.assertTrue(self.ctx["continuity_supported"], self.ctx.get("warnings"))
+        frozen = self.ctx["continuity_plan"]
+        return {"prior_evidence_refs": [frozen["prior_evidence_ref"]],
+                "investigation_target": frozen["investigation_target"], "reused_files": [],
+                "reused_obligations": {}, "invalidated_evidence": {}, "finding_reconciliation": {}}
+
+    def test_round_two_sizes_specialists_by_round_risk_and_keeps_cumulative_r3_verifier(self):
+        frozen = self.plan(
+            risk="R3",
+            concerns=["correctness", "reliability", "security"],
+            round_risk="R1",
+            round_concerns=["correctness"],
+        )
+        self.assertEqual("R3", frozen["risk_profile"])
+        self.assertEqual("R1", frozen["round_risk_profile"])
+        self.assertEqual(["correctness"], frozen["round_concerns"])
+        self.assertEqual(["correctness-reviewer"], frozen["selected_roles"])
+        self.assertEqual((0, 1), (frozen["n_justification"]["minimum"], frozen["n_justification"]["maximum"]))
+        self.assertTrue(frozen["verifier_required"])
+
+    def test_round_risk_cannot_exceed_cumulative_risk(self):
+        with self.assertRaisesRegex(team.TeamPlanningError, "round risk cannot exceed cumulative"):
+            self.plan(risk="R1", concerns=["correctness"], round_risk="R3",
+                      round_concerns=["correctness"])
+
+    def test_round_concerns_must_be_declared_cumulative_concerns(self):
+        with self.assertRaisesRegex(team.TeamPlanningError, "round concerns"):
+            self.plan(risk="R3", concerns=["correctness", "security"],
+                      round_risk="R1", round_concerns=["testing"])
+
+    async def test_cumulative_r3_keeps_isolated_verifier_when_round_is_native_solo(self):
+        plan = self.plan(risk="R3", concerns=["correctness"], round_risk="R0", round_concerns=[])
+        self.assertEqual("native-solo", plan["execution_mode"])
+        self.assertTrue(plan["verifier_required"])
+        host = self.host()
+        result = await team.execute(plan, host)
+        self.assertEqual("isolated-agent", result["independent_verification"]["mode"])
+
+    def test_round_one_cannot_size_below_cumulative_identity(self):
+        with self.assertRaisesRegex(team.TeamPlanningError, "Round 1"):
+            self.plan(
+                risk="R3",
+                concerns=["correctness", "reliability", "security"],
+                round_risk="R1",
+                round_concerns=["correctness"],
+                review_round=1,
+            )
+
+    def test_omitted_cumulative_roles_are_not_labeled_absent_from_diff(self):
+        frozen = self.plan(
+            risk="R3",
+            concerns=["correctness", "reliability", "security"],
+            round_risk="R1",
+            round_concerns=["correctness"],
+        )
+        self.assertEqual(["correctness-reviewer"], frozen["selected_roles"])
+        self.assertNotEqual("no distinct concern in diff", frozen["omitted_roles"]["security-reviewer"])
+        self.assertIn("cumulative", frozen["omitted_roles"]["security-reviewer"])
+
+    async def test_round_two_pass_requires_still_reachable_cumulative_concerns(self):
+        continuity = await self.full_current_continuity()
+        plan = self.plan(
+            risk="R2",
+            concerns=["correctness", "security"],
+            tasks=False,
+            round_risk="R1",
+            round_concerns=["correctness"],
+        )
+        result = await team.execute(plan, None)
+        omitted = team.finalize(
+            result, self.ctx, self.repo, plan=plan, continuity=continuity,
+            investigations=investigations(["correctness"], self.ctx["changed_files"][0]),
+            review_rationale="Round-only investigations omit a still-reachable concern",
+            lead_reviewed_files=list(self.ctx["changed_files"]),
+            lead_independent=True, normalized_findings=[], verified_blockers=[], unresolved_material=[],
+        )
+        self.assertNotEqual("PASS", omitted["review_status"])
+        covered = team.finalize(
+            result, self.ctx, self.repo, plan=plan, continuity=continuity,
+            investigations=investigations(["correctness", "security"], self.ctx["changed_files"][0]),
+            review_rationale="Still-reachable cumulative security concern investigated before PASS",
+            lead_reviewed_files=list(self.ctx["changed_files"]),
+            lead_independent=True, normalized_findings=[], verified_blockers=[], unresolved_material=[],
+        )
+        self.assertEqual("PASS", covered["review_status"])
 
     def host(self, **kwargs):
         host = FakeTaskHost(**kwargs)
@@ -983,6 +1100,326 @@ class TeamOrchestrationTests(unittest.IsolatedAsyncioTestCase):
         result = await team.execute(plan, host)
         self.assertEqual("README.md:1", result["raw_findings"][0]["location"])
         self.assertNotIn("README.md", result["changed_files"])
+
+    async def _native_pass(self):
+        from execution_evidence import validate_execution
+        plan = self.plan(risk="R2", concerns=["correctness", "security"], tasks=False)
+        result = await team.execute(plan, None)
+        proof = team.finalize(
+            result, self.ctx, self.repo, plan=plan,
+            investigations=investigations(plan["cumulative_concerns"], "payments.py"),
+            review_rationale="Native Round 1 fixture review",
+            lead_reviewed_files=list(self.ctx["changed_files"]),
+            lead_independent=True, normalized_findings=[], verified_blockers=[], unresolved_material=[],
+        )
+        self.assertEqual("PASS", proof["review_status"])
+        validate_execution(proof)
+        return proof
+
+    async def test_no_plan_pass_requires_review_round_and_round_one_identity(self):
+        from copy import deepcopy
+        from execution_evidence import validate_execution, ExecutionEvidenceError
+        proof = await self._native_pass()
+        omitted = deepcopy(proof)
+        omitted.pop("review_round", None)
+        with self.assertRaisesRegex(ExecutionEvidenceError, "review_round"):
+            validate_execution(omitted)
+        undersized = deepcopy(proof)
+        undersized["review_round"] = 1
+        undersized["round_risk_profile"] = "R1"
+        undersized["round_concerns"] = ["correctness"]
+        undersized["n_justification"] = dict(undersized["n_justification"])
+        undersized["n_justification"]["distinct_concerns"] = ["correctness"]
+        undersized["n_justification"]["minimum"] = 0
+        undersized["n_justification"]["maximum"] = 1
+        with self.assertRaisesRegex(ExecutionEvidenceError, "Round 1"):
+            validate_execution(undersized)
+
+    def test_no_plan_rejects_later_round_without_verified_continuity(self):
+        from execution_evidence import validate_execution, ExecutionEvidenceError
+        from review_execution_fixture import unverified_later_round_record
+        proof = unverified_later_round_record(self.ctx["changed_files"])
+        for extra in ({}, {"continuity_verified": True}, {"continuity": {"prior_evidence_refs": ["forged"]}}):
+            with self.subTest(extra=extra), self.assertRaisesRegex(ExecutionEvidenceError, "verified continuity"):
+                validate_execution({**proof, **extra})
+
+    def test_verified_later_round_cannot_declare_empty_cumulative_r2_floor(self):
+        from execution_evidence import validate_execution, ExecutionEvidenceError
+        from review_execution_fixture import unverified_later_round_record
+        proof = unverified_later_round_record(self.ctx["changed_files"])
+        with self.assertRaisesRegex(ExecutionEvidenceError, "distinct cumulative concerns"):
+            validate_execution(proof, continuity_verified=True)
+        with self.assertRaisesRegex(team.TeamPlanningError, "distinct cumulative concerns"):
+            self.plan(risk="R2", concerns=[], round_risk="R0", round_concerns=[])
+
+    async def test_no_plan_pass_binds_distinct_concerns_to_round_concerns(self):
+        continuity = await self.full_current_continuity()
+        from copy import deepcopy
+        from execution_evidence import validate_execution, ExecutionEvidenceError
+        plan = self.plan(
+            risk="R2", concerns=["correctness", "security"], tasks=False,
+            round_risk="R1", round_concerns=["correctness"],
+        )
+        result = await team.execute(plan, None)
+        proof = team.finalize(
+            result, self.ctx, self.repo, plan=plan, continuity=continuity,
+            investigations=investigations(plan["cumulative_concerns"], "payments.py"),
+            review_rationale="Native Round 2 fixture review",
+            lead_reviewed_files=list(self.ctx["changed_files"]),
+            lead_independent=True, normalized_findings=[], verified_blockers=[], unresolved_material=[],
+        )
+        self.assertEqual("PASS", proof["review_status"], proof.get("unresolved_questions"))
+        mismatched = deepcopy(proof)
+        mismatched["n_justification"] = dict(mismatched["n_justification"])
+        mismatched["n_justification"]["distinct_concerns"] = ["security"]
+        with self.assertRaisesRegex(ExecutionEvidenceError, "round_concerns"):
+            validate_execution(mismatched, continuity_verified=True)
+
+    async def test_finalizer_rejects_later_round_plan_without_reconciliation(self):
+        plan = self.plan(risk="R2", concerns=["correctness", "security"], tasks=False,
+                         round_risk="R1", round_concerns=["correctness"])
+        result = await team.execute(plan, None)
+        proof = team.finalize(
+            result, self.ctx, self.repo, plan=plan,
+            investigations=investigations(plan["cumulative_concerns"], "payments.py"),
+            review_rationale="Plan alone cannot authorize later-round execution",
+            lead_reviewed_files=list(self.ctx["changed_files"]),
+            lead_independent=True, normalized_findings=[], verified_blockers=[], unresolved_material=[],
+        )
+        self.assertEqual("INCOMPLETE", proof["review_status"])
+        self.assertIn("later review rounds require verified continuity", proof["unresolved_questions"])
+
+    def test_later_round_freeze_requires_continuity(self):
+        with self.assertRaisesRegex(team.TeamPlanningError, "continuity"):
+            team.freeze(
+                self.ctx, self.repo, risk_profile="R3",
+                concerns=["correctness", "reliability", "security"],
+                task_available=True, isolated_tasks=True,
+                risk_rationale="Fixture risk", capability_evidence="Fixture Task host",
+                round_risk_profile="R1", round_concerns=["correctness"],
+                round_risk_rationale="Declared later round without prior review",
+                review_round=2,
+            )
+
+    async def test_round_two_activates_still_reachable_lens_when_tasks_exist(self):
+        continuity = await self.full_current_continuity()
+        plan = self.plan(
+            risk="R2",
+            concerns=["correctness", "security"],
+            round_risk="R1",
+            round_concerns=["correctness"],
+        )
+        self.assertEqual(["correctness-reviewer"], plan["selected_roles"])
+        host = self.host()
+        result = await team.execute(plan, host)
+        dispatched = [request["role"] for batch in host.batches for request in batch]
+        self.assertIn("security-reviewer", dispatched)
+        activated = [item["role"] for item in result.get("floor_activations", [])]
+        self.assertIn("security-reviewer", activated)
+        proof = team.finalize(
+            result, self.ctx, self.repo, plan=plan, continuity=continuity,
+            investigations=investigations(["correctness", "security"], "payments.py"),
+            review_rationale="Still-reachable security lens activated before PASS",
+            lead_reviewed_files=list(self.ctx["changed_files"]),
+            lead_independent=True, normalized_findings=[], verified_blockers=[], unresolved_material=[],
+        )
+        self.assertEqual("PASS", proof["review_status"], proof.get("unresolved_questions"))
+        from copy import deepcopy
+        from execution_evidence import validate_execution, ExecutionEvidenceError
+        missing = deepcopy(proof)
+        missing["floor_activations"] = []
+        with self.assertRaisesRegex(ExecutionEvidenceError, "still-reachable"):
+            validate_execution(missing, continuity_verified=True)
+
+    async def test_native_round_repeating_cumulative_concerns_still_activates_their_lenses(self):
+        continuity = await self.full_current_continuity()
+        from execution_evidence import validate_execution, ExecutionEvidenceError
+        concerns = ["correctness", "security"]
+        plan = self.plan(risk="R2", concerns=concerns, round_risk="R0", round_concerns=concerns)
+        self.assertEqual([], plan["selected_roles"])
+        result = await team.execute(plan, self.host())
+        self.assertEqual(["correctness-reviewer", "security-reviewer"],
+                         [item["role"] for item in result["floor_activations"]])
+        proof = team.finalize(
+            result, self.ctx, self.repo, plan=plan, continuity=continuity,
+            investigations=investigations(concerns, "payments.py"),
+            review_rationale="Cumulative lenses activated for a native round",
+            lead_reviewed_files=list(self.ctx["changed_files"]),
+            lead_independent=True, normalized_findings=[], verified_blockers=[], unresolved_material=[],
+        )
+        self.assertEqual("PASS", proof["review_status"], proof.get("unresolved_questions"))
+        with self.assertRaisesRegex(ExecutionEvidenceError, "still-reachable"):
+            validate_execution({**proof, "floor_activations": []}, continuity_verified=True)
+
+    async def test_lower_round_risk_activates_the_concern_its_cap_left_out(self):
+        concerns = ["correctness", "security"]
+        plan = self.plan(
+            risk="R2", concerns=concerns, round_risk="R1", round_concerns=concerns,
+            priorities={"correctness": {"rank": 1, "reason": "delta changes the amount"},
+                        "security": {"rank": 2, "reason": "guard is indirectly affected"}},
+        )
+        self.assertEqual(["correctness-reviewer"], plan["selected_roles"])
+        result = await team.execute(plan, self.host())
+        self.assertEqual(["security-reviewer"], [item["role"] for item in result["floor_activations"]])
+
+    async def test_cap_omission_at_equal_risk_activates_no_extra_specialist(self):
+        concerns = ["contract", "correctness", "security", "reliability", "testing"]
+        plan = self.plan(
+            risk="R2", concerns=concerns,
+            priorities={concern: {"rank": rank, "reason": f"fixture evidence for {concern}"}
+                        for rank, concern in enumerate(concerns, 1)},
+        )
+        self.assertEqual(4, len(plan["selected_roles"]))
+        result = await team.execute(plan, self.host())
+        self.assertEqual([], result["floor_activations"])
+
+    async def test_floor_specialist_relay_requests_are_relayed_not_dropped(self):
+        plan = self.plan(
+            risk="R2",
+            concerns=["correctness", "security"],
+            round_risk="R1",
+            round_concerns=["correctness"],
+        )
+        host = self.host()
+        original = host.task_batch
+
+        async def batch(requests):
+            replies = await original(requests)
+            for reply in replies:
+                if reply["role"] == "security-reviewer":
+                    reply["relay_requests"] = [{
+                        "recipient_role": "correctness-reviewer", "kind": "challenge",
+                        "subject": "Can the guard be bypassed?",
+                        "requested_action": "Trace the authorization guard",
+                        "evidence_refs": ["payments.py:1"],
+                    }]
+            return replies
+
+        host.task_batch = batch
+        result = await team.execute(plan, host)
+        self.assertTrue(result["peer_threads"])
+        self.assertEqual([], result["pending_relay_requests"])
+        self.assertEqual([], result["unresolved_questions"])
+
+    async def test_pending_floor_relay_can_be_resumed(self):
+        plan = self.plan(
+            risk="R2",
+            concerns=["correctness", "security"],
+            round_risk="R1",
+            round_concerns=["correctness"],
+        )
+        host = self.host()
+        original = host.task_batch
+
+        async def batch(requests):
+            replies = await original(requests)
+            for reply in replies:
+                if reply["role"] == "security-reviewer":
+                    reply["relay_requests"] = [{
+                        "recipient_role": "correctness-reviewer", "kind": "challenge",
+                        "subject": f"Floor question {i}",
+                        "requested_action": "Trace the authorization guard",
+                        "evidence_refs": ["payments.py:1"],
+                    } for i in range(2)]
+            return replies
+
+        host.task_batch = batch
+        paused = await team.execute(plan, host, relay_budget=1)
+        self.assertEqual(1, len(paused["pending_relay_requests"]))
+        resumed = await team.resume_relay(plan, paused, host, relay_budget=5)
+        self.assertEqual([], resumed["pending_relay_requests"])
+        self.assertEqual([], resumed["unresolved_questions"])
+        self.assertEqual(6, len(resumed["peer_threads"]))
+
+    async def test_round_specialist_can_challenge_a_floor_specialist(self):
+        plan = self.plan(
+            risk="R2", concerns=["correctness", "reliability"],
+            round_risk="R1", round_concerns=["correctness"],
+        )
+        result = await team.execute(plan, self.host(requests=True))
+        self.assertEqual(["reliability-reviewer"], [item["role"] for item in result["floor_activations"]])
+        self.assertEqual(["challenge", "response", "resolution"],
+                         [message["kind"] for message in result["peer_threads"]])
+        self.assertEqual("reliability-reviewer", result["peer_threads"][0]["recipient_role"])
+        self.assertEqual([], result["unresolved_questions"])
+
+    async def test_round_and_floor_requests_share_one_relay_budget(self):
+        plan = self.plan(
+            risk="R2", concerns=["correctness", "reliability"],
+            round_risk="R1", round_concerns=["correctness"],
+        )
+        host = self.host(requests=True)
+        original = host.task_batch
+
+        async def batch(requests):
+            replies = await original(requests)
+            for reply in replies:
+                if reply["role"] == "reliability-reviewer":
+                    reply["relay_requests"] = [{
+                        "recipient_role": "correctness-reviewer", "kind": "challenge",
+                        "subject": "Is the retry idempotent?",
+                        "requested_action": "Trace the retry path",
+                        "evidence_refs": ["payments.py:1"],
+                    }]
+            return replies
+
+        host.task_batch = batch
+        paused = await team.execute(plan, host, relay_budget=1)
+        self.assertEqual(3, len(paused["peer_threads"]))
+        self.assertEqual(["reliability-reviewer"],
+                         [sender for sender, _ in paused["pending_relay_requests"]])
+
+    async def test_direct_exchange_with_a_floor_specialist_is_not_relayed_again(self):
+        plan = self.plan(
+            risk="R2", concerns=["correctness", "reliability"], direct=True,
+            round_risk="R1", round_concerns=["correctness"],
+        )
+        host = self.host(requests=True, observe_direct=True, audit_subject="Can two charges race?")
+        result = await team.execute(plan, host)
+        self.assertEqual("team-live", result["execution_mode"])
+        self.assertEqual([], host.resumed)
+
+    async def test_floor_critical_candidate_in_r0_round_reaches_isolated_verifier(self):
+        continuity = await self.full_current_continuity()
+        plan = self.plan(
+            risk="R2",
+            concerns=["correctness", "security"],
+            round_risk="R0",
+            round_concerns=[],
+        )
+        self.assertEqual("native-solo", plan["execution_mode"])
+        host = self.host()
+        original = host.task_batch
+        candidate = {"finding_id": "F1", "location": "payments.py:1",
+                     "claim": "Authorization bypass", "trigger": "fixture input",
+                     "evidence": "payments.py:1 source guard", "consequence": "material loss",
+                     "severity": "critical", "confidence": "high", "blocking": True}
+
+        async def batch(requests):
+            replies = await original(requests)
+            if requests[0]["role"] == "finding-verifier":
+                replies[0]["verified_findings"] = [{
+                    "finding_id": "F1", "verification_status": "refuted",
+                    "location": "payments.py:1", "source_evidence": "Inspected fixture guard"}]
+            else:
+                for reply in replies:
+                    if reply["role"] == "security-reviewer":
+                        reply["candidate_findings"] = [candidate]
+            return replies
+
+        host.task_batch = batch
+        result = await team.execute(plan, host)
+        self.assertEqual("isolated-agent", result["independent_verification"]["mode"])
+        self.assertEqual([], result["candidate_verification_pending"])
+        proof = team.finalize(
+            result, self.ctx, self.repo, plan=plan, continuity=continuity,
+            investigations=investigations(["correctness", "security"], "payments.py"),
+            review_rationale="Floor critical candidate independently refuted",
+            lead_reviewed_files=list(self.ctx["changed_files"]),
+            lead_independent=True, normalized_findings=[], verified_blockers=[], unresolved_material=[],
+            finding_dispositions={"F1": "refuted"},
+        )
+        self.assertEqual("PASS", proof["review_status"], proof.get("unresolved_questions"))
 
 
 if __name__ == "__main__":

@@ -14,12 +14,14 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from git_scope import GitScopeError, MAX_OUTPUT_BYTES, git as git_bytes, git_inventory
-from continuity import ContinuityError, plan as continuity_plan, reconcile, basis, path_set
+from continuity import (
+    ContinuityError, plan as continuity_plan, reconcile, basis, path_set, require_eligible_blockers,
+)
 
 # Stable semantic concerns, with one specialist per distinct investigation.
 from execution_evidence import (
     CONCERN_ROLES, CONCERN_ALIASES, CONCERN_CHOICES, BOUNDS,
-    ExecutionEvidenceError, validate_execution, find_direct_exchange,
+    ExecutionEvidenceError, required_floor_roles, validate_execution, find_direct_exchange,
     candidate_digest, validate_finding_integrity,
 )
 REQUEST_KINDS = {"question", "challenge", "escalation"}
@@ -60,6 +62,20 @@ class TaskRuntime(Protocol):
     async def direct_message_audit(self, review_id: str) -> list[dict[str, Any]]: ...
 
 
+RISK_ORDER = ("R0", "R1", "R2", "R3")
+
+
+def _normalize_concerns(concerns: list[str], *, label: str) -> tuple[list[str], list[str]]:
+    accepted = ", ".join(sorted(CONCERN_ROLES))
+    if not isinstance(concerns, list) or any(c not in CONCERN_CHOICES for c in concerns):
+        raise TeamPlanningError(f"Unknown {label}; valid canonical concerns: {accepted}; aliases: spec, specification, arch")
+    raw = list(concerns)
+    normalized = [CONCERN_ALIASES.get(c, c) for c in concerns]
+    if len(set(normalized)) != len(normalized):
+        raise TeamPlanningError(f"duplicate normalized {label} cannot justify extra specialists")
+    return raw, normalized
+
+
 def freeze(
     context: dict[str, Any], repo: Path, *, risk_profile: str,
     concerns: list[str], task_available: bool, isolated_tasks: bool,
@@ -67,17 +83,32 @@ def freeze(
     review_id: str | None = None,
     concern_priorities: dict[str, dict[str, Any]] | None = None,
     risk_rationale: str | None = None, capability_evidence: str | None = None,
+    round_risk_profile: str | None = None, round_concerns: list[str] | None = None,
+    round_risk_rationale: str | None = None, review_round: int = 1,
 ) -> dict[str, Any]:
     """Freeze target and assign bounded lenses BEFORE any Task call."""
     if risk_profile not in BOUNDS:
         raise TeamPlanningError("risk_profile must be R0, R1, R2 or R3")
-    accepted = ", ".join(sorted(CONCERN_ROLES))
-    if not isinstance(concerns, list) or any(c not in CONCERN_CHOICES for c in concerns):
-        raise TeamPlanningError(f"Unknown concern; valid canonical concerns: {accepted}; aliases: spec, specification, arch")
-    raw_concerns = list(concerns)
-    concerns = [CONCERN_ALIASES.get(c, c) for c in concerns]
-    if len(set(concerns)) != len(concerns):
-        raise TeamPlanningError("duplicate normalized concerns cannot justify extra specialists")
+    if type(review_round) is not int or review_round < 1:
+        raise TeamPlanningError("review_round must be a positive integer")
+    raw_concerns, concerns = _normalize_concerns(concerns, label="concern")
+    sizing_risk = risk_profile if round_risk_profile is None else round_risk_profile
+    if sizing_risk not in BOUNDS:
+        raise TeamPlanningError("round_risk_profile must be R0, R1, R2 or R3")
+    if RISK_ORDER.index(sizing_risk) > RISK_ORDER.index(risk_profile):
+        raise TeamPlanningError("round risk cannot exceed cumulative risk")
+    if round_concerns is None:
+        raw_round_concerns, sizing_concerns = raw_concerns, list(concerns)
+    else:
+        raw_round_concerns, sizing_concerns = _normalize_concerns(round_concerns, label="round concern")
+        if not set(sizing_concerns) <= set(concerns):
+            raise TeamPlanningError("round concerns must be declared cumulative concerns")
+    if review_round == 1 and (sizing_risk != risk_profile or set(sizing_concerns) != set(concerns)):
+        raise TeamPlanningError("Round 1 round identity must equal the cumulative identity")
+    if review_round > 1 and not context.get("continuity_plan"):
+        raise TeamPlanningError("later review rounds require verified continuity")
+    if round_risk_profile is not None and (not isinstance(round_risk_rationale, str) or not round_risk_rationale.strip()):
+        raise TeamPlanningError("round_risk_rationale required when round_risk_profile is supplied")
     if not isinstance(context.get("changed_files"), list) or not context["changed_files"]:
         raise TeamPlanningError("complete non-empty Git change inventory required")
     if not isinstance(context.get("target"), dict) or not isinstance(context.get("scope"), dict):
@@ -97,7 +128,7 @@ def freeze(
         raise TeamPlanningError("Git target changed between preparation and team planning")
     if context["mode"] == "workspace" and not context["target"].get("workspace_fingerprint_sha256"):
         raise TeamPlanningError("workspace fingerprint missing")
-    minimum, maximum = BOUNDS[risk_profile]
+    minimum, maximum = BOUNDS[sizing_risk]
     # A list of concerns identifies possible lenses; its order is not evidence
     # that an omitted specialist is less relevant. Require explicit, grounded
     # ranking only when capacity forces the Lead to omit a genuine concern.
@@ -115,36 +146,46 @@ def freeze(
                     not isinstance(reason, str) or not reason.strip()):
                 raise TeamPlanningError("each ranked concern requires a positive integer rank and evidence-based reason")
             ranked_evidence[canonical] = {"rank": rank, "reason": reason.strip()}
-        if set(ranked_evidence) != set(concerns):
+        if set(ranked_evidence) != set(sizing_concerns):
             raise TeamPlanningError("concern_priorities must cover exactly the declared distinct concerns")
         if len({entry["rank"] for entry in ranked_evidence.values()}) != len(ranked_evidence):
             raise TeamPlanningError("concern ranks must be unique to avoid arbitrary tie-breaking")
-    if (task_available and isolated_tasks and risk_profile != "R0"
-            and len(concerns) > maximum and not ranked_evidence):
+    if (task_available and isolated_tasks and sizing_risk != "R0"
+            and len(sizing_concerns) > maximum and not ranked_evidence):
         raise TeamPlanningError("over-capacity concerns require explicit ranked priorities and evidence; input order is not a risk ranking")
     ranked_concerns = (
-        sorted(concerns, key=lambda concern: ranked_evidence[concern]["rank"])
-        if ranked_evidence else list(concerns)
+        sorted(sizing_concerns, key=lambda concern: ranked_evidence[concern]["rank"])
+        if ranked_evidence else list(sizing_concerns)
     )
-    selected = ranked_concerns[:maximum] if risk_profile != "R0" else []
-    if risk_profile == "R2" and task_available and isolated_tasks and len(selected) < minimum:
+    selected = ranked_concerns[:maximum] if sizing_risk != "R0" else []
+    if sizing_risk == "R2" and task_available and isolated_tasks and len(selected) < minimum:
         raise TeamPlanningError(f"R2 needs {minimum}-{maximum} distinct concerns, not one all-purpose Task")
-    if risk_profile == "R3" and not concerns:
+    if sizing_risk == "R3" and not sizing_concerns:
         raise TeamPlanningError("R3 requires at least one genuine distinct concern")
-    below_ideal = risk_profile == "R3" and 0 < len(selected) < minimum
-    if risk_profile == "R1" and not concerns:
+    if risk_profile == "R2" and task_available and isolated_tasks and len(concerns) < BOUNDS[risk_profile][0]:
+        raise TeamPlanningError("R2 needs at least two distinct cumulative concerns")
+    if risk_profile == "R3" and not concerns:
+        raise TeamPlanningError("R3 requires at least one genuine cumulative concern")
+    below_ideal = sizing_risk == "R3" and 0 < len(selected) < minimum
+    if sizing_risk == "R1" and not sizing_concerns:
         selected = []
     # R0/R1 without a distinct concern are deliberate native-solo choices.
     use_team = bool(task_available and isolated_tasks and selected)
-    if risk_profile in ("R2", "R3") and task_available and isolated_tasks:
+    if sizing_risk in ("R2", "R3") and task_available and isolated_tasks:
         use_team = True
     if not use_team:
         selected = []
     omitted = {CONCERN_ROLES[k]: (
-        "R0 uses the native Lead" if risk_profile == "R0" else
+        "R0 uses the native Lead" if sizing_risk == "R0" else
         ("Task/isolated subagents unavailable" if not use_team else "outside proportional N cap")
     ) for k in ranked_concerns[len(selected):]}
-    omitted.update({role: "no distinct concern in diff" for k, role in CONCERN_ROLES.items() if k not in concerns})
+    omitted.update({
+        role: (
+            "still-reachable cumulative concern omitted from first-pass round team"
+            if k in concerns else "no distinct concern in diff"
+        )
+        for k, role in CONCERN_ROLES.items() if k not in sizing_concerns
+    })
     if ranked_evidence and use_team:
         for k in ranked_concerns[len(selected):]:
             omitted[CONCERN_ROLES[k]] += (
@@ -156,6 +197,11 @@ def freeze(
         "repository": str(repo.resolve()), "target": dict(fresh["target"]),
         "scope": dict(scope), "mode": context["mode"],
         "changed_files": list(fresh["changed_files"]), "risk_profile": risk_profile,
+        "review_round": review_round,
+        "round_risk_profile": sizing_risk, "round_concerns": list(sizing_concerns),
+        "cumulative_concerns": list(concerns),
+        "round_risk_rationale": (round_risk_rationale.strip() if isinstance(round_risk_rationale, str)
+                                 and round_risk_rationale.strip() else risk_rationale),
         "review_required_files": list(context.get("review_required_files", fresh["changed_files"])),
         "continuity_plan": context.get("continuity_plan"),
         "additional_investigation_files": sorted(set((context.get("continuity_plan") or {})
@@ -181,7 +227,7 @@ def freeze(
         "output_language": context.get("output_language"),
         "verifier_required": risk_profile == "R3",
         "n_justification": {
-            "distinct_concerns": list(ranked_concerns), "input_concerns": raw_concerns,
+            "distinct_concerns": list(ranked_concerns), "input_concerns": raw_round_concerns,
             "priority_ranking": [
                 {"concern": k, **ranked_evidence[k]} for k in ranked_concerns
             ] if ranked_evidence else [],
@@ -290,6 +336,8 @@ def _assignment(plan: dict[str, Any], role: str, *, purpose: str, findings: Any 
         "agent_prompt": _agent_prompt(role), "purpose": purpose,
         "review_id": plan["review_id"], "repository": plan["repository"],
         "target": dict(plan["target"]), "risk_profile": plan["risk_profile"],
+        "round_risk_profile": plan.get("round_risk_profile", plan["risk_profile"]),
+        "round_concerns": list(plan.get("round_concerns", [])),
         "output_language": plan.get("output_language"),
         "changed_files": list(plan["changed_files"]),
         "review_required_files": list(plan.get("review_required_files", plan["changed_files"])),
@@ -510,8 +558,14 @@ def _validate_material_observations(observations: Any, plan: dict[str, Any]) -> 
                 raise TeamPlanningError("material observation line range exceeds source length")
 
 
-def _validate_first_pass(replies: list[dict[str, Any]], plan: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    roles = plan["selected_roles"]
+def _floor_roles(plan: dict[str, Any]) -> list[str]:
+    return required_floor_roles(plan, set(plan["selected_roles"]))
+
+
+def _validate_first_pass(
+    replies: list[dict[str, Any]], plan: dict[str, Any], *, roles: list[str] | None = None,
+) -> dict[str, dict[str, Any]]:
+    roles = list(plan["selected_roles"] if roles is None else roles)
     if not isinstance(replies, list) or len(replies) != len(roles):
         raise TeamPlanningError("first Task batch returned missing/extra specialists")
     grouped = {}
@@ -712,12 +766,19 @@ def _distinct_candidate_ids(candidates: list[dict]) -> set[str]:
 
 
 def _verifier_needed(plan: dict, candidates: list[dict]) -> bool:
-    return bool(plan["verifier_required"] or (
-        plan["execution_mode"] == "team-relayed" and (
-            (plan["risk_profile"] == "R2" and candidates)
-            or (plan["risk_profile"] == "R1" and any(
-                f.get("blocking") is True or f.get("severity") in ("critical", "high")
-                for f in candidates)))))
+    sizing = plan.get("round_risk_profile", plan["risk_profile"])
+    cumulative = plan["risk_profile"]
+    material = any(f.get("blocking") is True or f.get("severity") in ("critical", "high")
+                   for f in candidates)
+    if plan["verifier_required"]:
+        return True
+    if plan["execution_mode"] == "team-relayed" and (
+            (sizing == "R2" and candidates) or (sizing == "R1" and material)):
+        return True
+    # Floor-activated specialists keep the cumulative verifier floor even when
+    # the round itself is sized R0/native-solo.
+    return bool(_floor_roles(plan) and (
+        (cumulative == "R2" and candidates) or (cumulative in ("R1", "R2") and material)))
 
 
 def _verification_summary(rounds: list[dict]) -> dict:
@@ -782,7 +843,6 @@ async def execute(
     _positive_budget(relay_budget, "relay_budget")
     _positive_budget(batch_size, "batch_size")
     _positive_budget(verification_budget, "verification_budget")
-    pending_relay: list[tuple[str, Any]] = []
     roles = plan["selected_roles"]
     grouped: dict[str, dict] = {}
     ledger: list[dict] = []
@@ -797,34 +857,58 @@ async def execute(
             for role in roles
         ]
         grouped = _validate_first_pass(await host.task_batch(asks), plan)
-        observed: Any = []
-        if plan["capabilities"]["direct_peer_supported"]:
-            try:
-                observed = await host.direct_message_audit(plan["review_id"])
-            except (OSError, AttributeError, NotImplementedError):
-                observed = []
-            # Select the mode from the retained, host-observed audit witness;
-            # never copy entire model transcripts or secret-bearing bodies.
-            ledger = _direct_audit(observed, grouped, plan["review_id"])
-            if ledger:
-                execution_mode = "team-live"
-        outstanding = [
-            (role, request)
-            for role, reply in grouped.items()
-            for request in reply["relay_requests"]
-            if not _audit_covers_request(role, request, grouped, observed, plan["review_id"])
+    floor_roles = _floor_roles(plan)
+    floor_grouped: dict[str, dict] = {}
+    if floor_roles and plan["capabilities"].get("isolated_tasks"):
+        if host is None:
+            raise TeamPlanningError("still-reachable cumulative lens requires an isolated Task host")
+        asks = [
+            _assignment(
+                plan, role,
+                purpose="still-reachable cumulative concern omitted from first-pass round team",
+            )
+            for role in floor_roles
         ]
-        if outstanding or execution_mode != "team-live":
-            relayed, unresolved = await _relay(plan, grouped, host, outstanding[:relay_budget])
-            ledger = [*ledger, *relayed]
-            pending_relay = outstanding[relay_budget:]
-    candidates = [f for item in grouped.values() for f in item["candidate_findings"]]
+        floor_grouped = _validate_first_pass(await host.task_batch(asks), plan, roles=floor_roles)
+        first_pass_ids = {reply["task_id"] for reply in grouped.values()}
+        if any(reply["task_id"] in first_pass_ids for reply in floor_grouped.values()):
+            raise TeamPlanningError("floor activation reused a first-pass Task ID")
+    participants = {**grouped, **floor_grouped}
+    observed: Any = []
+    if execution_mode == "team-relayed" and plan["capabilities"]["direct_peer_supported"]:
+        try:
+            observed = await host.direct_message_audit(plan["review_id"])
+        except (OSError, AttributeError, NotImplementedError):
+            observed = []
+        # Select the mode from the retained, host-observed audit witness;
+        # never copy entire model transcripts or secret-bearing bodies.
+        ledger = _direct_audit(observed, participants, plan["review_id"])
+        if ledger:
+            execution_mode = "team-live"
+    outstanding = [
+        (role, request)
+        for role, reply in participants.items()
+        for request in reply["relay_requests"]
+        if not _audit_covers_request(role, request, participants, observed, plan["review_id"])
+    ]
+    pending_relay = outstanding[relay_budget:]
+    if outstanding:
+        relayed, unresolved = await _relay(plan, participants, host, outstanding[:relay_budget])
+        ledger = [*ledger, *relayed]
+    candidates = [
+        f for item in (*grouped.values(), *floor_grouped.values()) for f in item["candidate_findings"]
+    ]
     _distinct_candidate_ids(candidates)
     result = {
         "review_id": plan["review_id"], "repository": plan["repository"],
         "target": plan["target"], "scope": plan["scope"],
         "review_profile": plan.get("review_profile", "advisory"),
         "changed_files": plan["changed_files"], "risk_profile": plan["risk_profile"],
+        "review_round": plan.get("review_round", 1),
+        "round_risk_profile": plan.get("round_risk_profile", plan["risk_profile"]),
+        "round_concerns": list(plan.get("round_concerns", [])),
+        "round_risk_rationale": plan.get("round_risk_rationale", plan.get("risk_rationale")),
+        "cumulative_concerns": list(plan.get("cumulative_concerns", [])),
         "risk_rationale": plan["risk_rationale"], "capability_evidence": plan["capability_evidence"],
         "capabilities": plan["capabilities"],
         "execution_mode": execution_mode,
@@ -848,21 +932,34 @@ async def execute(
         "independent_verification": {"mode": "not-required"},
         "candidate_verification_pending": [],
         "n_justification": {**plan["n_justification"], "omitted_roles": plan["omitted_roles"]},
-        "specialist_coverage": sorted({p for reply in grouped.values() for p in reply["reviewed_files"]}),
-        "specialist_additional_inspection": sorted({p for reply in grouped.values()
-            for p in reply.get("additional_inspected_files", [])}),
-        "raw_findings": [f for reply in grouped.values() for f in reply["candidate_findings"]],
-        "specialist_uncertainties": [u for reply in grouped.values() for u in reply["uncertainties"]],
+        "floor_activations": [
+            {"role": role, "task_id": floor_grouped[role]["task_id"],
+             "reason": "still-reachable cumulative concern omitted from first-pass round team"}
+            for role in floor_roles if role in floor_grouped
+        ],
+        "specialist_coverage": sorted({
+            p for reply in (*grouped.values(), *floor_grouped.values()) for p in reply["reviewed_files"]
+        }),
+        "specialist_additional_inspection": sorted({
+            p for reply in (*grouped.values(), *floor_grouped.values())
+            for p in reply.get("additional_inspected_files", [])
+        }),
+        "raw_findings": [
+            f for reply in (*grouped.values(), *floor_grouped.values()) for f in reply["candidate_findings"]
+        ],
+        "specialist_uncertainties": [
+            u for reply in (*grouped.values(), *floor_grouped.values()) for u in reply["uncertainties"]
+        ],
         # Preserve each specialist's supplied priority order and all accepted
         # observations. The Lead, not this adapter, assesses global relevance.
         "specialist_observations": [
             {"role": role, "task_id": reply["task_id"], "target": dict(plan["target"]),
              "observations": reply["material_observations"]}
-            for role, reply in grouped.items() if "material_observations" in reply
+            for role, reply in (*grouped.items(), *floor_grouped.items()) if "material_observations" in reply
         ],
         "specialist_obligations": [
             {"role": role, "obligations": reply["assessed_obligations"]}
-            for role, reply in grouped.items() if "assessed_obligations" in reply
+            for role, reply in (*grouped.items(), *floor_grouped.items()) if "assessed_obligations" in reply
         ],
         "verifier": None,
         "lead_implemented_change": plan["lead_implemented_change"],
@@ -904,7 +1001,10 @@ async def resume_relay(plan: dict[str, Any], result: dict[str, Any], host: TaskR
     if not pending:
         return result
     grouped = {member["role"]: member for member in result["team_members"]}
-    if set(grouped) != set(plan["selected_roles"]):
+    grouped.update({item["role"]: item for item in result.get("floor_activations") or []})
+    expected = set(plan["selected_roles"]) | {
+        item["role"] for item in result.get("floor_activations") or []}
+    if set(grouped) != expected:
         raise TeamPlanningError("continuation specialist allocation changed")
     relayed, unresolved = await _relay(plan, grouped, host, pending[:relay_budget])
     _assert_checkpoint_target(plan, result)
@@ -984,7 +1084,9 @@ async def _process_candidate_verification(
 
     if not _verifier_needed(plan, candidates):
         return out
-    if plan["execution_mode"] == "native-solo":
+    isolated_available = bool(plan["capabilities"].get("isolated_tasks"))
+    if plan["execution_mode"] == "native-solo" and not (
+            isolated_available and (plan["risk_profile"] == "R3" or out.get("floor_activations"))):
         return {**out, "independent_verification": {
             "mode": "native-second-pass", "independent": False, "completed": False}}
     rounds = deepcopy(out["independent_verification"].get("verification_rounds", []))
@@ -1006,6 +1108,7 @@ async def _process_candidate_verification(
     if host is None or not plan["capabilities"]["isolated_tasks"]:
         return blocked("required isolated verifier unavailable")
     excluded = {m["task_id"] for m in out["team_members"]}
+    excluded.update(item["task_id"] for item in out.get("floor_activations") or [])
     excluded.update(r["task_id"] for r in rounds)
     excluded.update(f["source_task_id"] for f in candidates if f.get("source_task_id"))
     remaining = verification_budget
@@ -1035,6 +1138,19 @@ async def _process_candidate_verification(
         pending = [f for f in pending if f["finding_id"] not in resolved]
     out["candidate_verification_pending"] = []
     return out
+
+
+def _reject_ineligible_blockers(
+    candidate: dict[str, Any], prior: dict[str, Any],
+    frozen: dict[str, Any], continuity: Any,
+) -> None:
+    """Refuse to issue a verdict for a blocker the later-round policy excludes."""
+    blocking_ids = {blocker["id"] for blocker in candidate["blocking_findings"]}
+    try:
+        require_eligible_blockers([finding for finding in candidate["findings"] if finding["id"] in blocking_ids],
+                                  candidate, prior, frozen, continuity)
+    except ContinuityError as exc:
+        raise TeamPlanningError(f"ineligible later-round blocker: {exc}") from exc
 
 
 def finalize(
@@ -1100,8 +1216,9 @@ def finalize(
     profile = result.get("review_profile", "advisory")
     if profile == "gate" and (not lead_independent or result["lead_implemented_change"] or (plan and plan.get("lead_implemented_change"))):
         reasons.append("lead independence from implementation not established")
+    isolated_available = bool((plan or result).get("capabilities", result.get("capabilities", {})).get("isolated_tasks"))
     if result["risk_profile"] == "R3" and result["independent_verification"]["mode"] != "isolated-agent" \
-            and result["team_members"]:
+            and (result["team_members"] or isolated_available):
         reasons.append("R3 requires isolated finding-verifier with subagents available")
     if result["independent_verification"]["mode"] == "native-second-pass":
         if not native_second_pass_evidence:
@@ -1126,6 +1243,7 @@ def finalize(
     except ExecutionEvidenceError as exc:
         raise TeamPlanningError(str(exc)) from exc
     inspected = set(covered)
+    continuity_verified = False
     source_basis = context.get("source_basis_sha256")
     frozen = context.get("continuity_plan")
     try:
@@ -1141,7 +1259,12 @@ def finalize(
             actual_plan = continuity_plan(repo, target=context["target"], actual=required,
                 repository=context["evidence_repository"], profile=context["review_profile"],
                 source_sha256=source_basis, prior=prior, prior_sha256=frozen["prior_evidence_ref"])
-            if actual_plan != frozen or not isinstance(continuity, dict):
+            if actual_plan != frozen:
+                raise ContinuityError("missing or stale frozen continuity reconciliation")
+            _reject_ineligible_blockers(
+                {**candidate, "review_status": "FAIL" if verified_blockers else "INCOMPLETE"},
+                prior, frozen, continuity)
+            if not isinstance(continuity, dict):
                 raise ContinuityError("missing or stale frozen continuity reconciliation")
             proposed = inspected | path_set(continuity.get("reused_files"), "reused_files")
             candidate.update(continuity=deepcopy(continuity),
@@ -1149,6 +1272,7 @@ def finalize(
                 coverage_status="complete" if proposed == required else "partial",
                 unreviewed_files=sorted(required - proposed))
             covered = reconcile(repo, candidate, required, prior, frozen, source_basis)
+            continuity_verified = True
         elif continuity is not None:
             raise ContinuityError("cross-round continuity is not verified; full current review required")
         elif reuse_basis is not None:
@@ -1172,7 +1296,8 @@ def finalize(
         if (plan.get("target") != context["target"] or plan.get("changed_files") != context["changed_files"]
                 or plan.get("repository") != context["repository"] or plan.get("review_profile") != context.get("review_profile", "advisory")):
             raise ExecutionEvidenceError("frozen team plan does not match reviewed target")
-        validate_execution({**result, "blocking_findings": list(verified_blockers)}, plan)
+        validate_execution({**result, "blocking_findings": list(verified_blockers)}, plan,
+                           continuity_verified=continuity_verified)
     except ExecutionEvidenceError as exc:
         reasons.append(str(exc))
     if verified_blockers:

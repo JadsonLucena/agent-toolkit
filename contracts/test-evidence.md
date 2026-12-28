@@ -18,7 +18,7 @@ Test evidence should preserve, when known:
 * `verification_environment` — material environment or configuration facts when they affect the result;
 * `provenance` — enough evidence to distinguish executed verification from assumptions or unverified claims, including the material inspected revision or workspace identity and attributable result for each relevant verification. Planned or unavailable commands remain separate from executed commands.
 
-For each verification used at a Git boundary, preserve its actual semantic scope (incremental affected scope or full project pipeline obligation), selected behavior/modules/tests, applicable command and configuration/dependency/environment identity, observed result and supporting reference. Record selection rationale and uncovered scope for incremental checks. Reuse is governed by `contexts/git/rules/git.md`; a focused result or an aggregation of partial checks is not automatically full verification of the final candidate.
+For each verification used at a Git boundary, preserve its actual semantic scope (affected scope of that round at the smallest necessary executable unit—individual test cases before classes, files, or suites—or a full-pipeline fallback after a closed invalidation trigger or unbounded impact), selected behavior/modules/test cases, applicable command and configuration/dependency/environment identity, observed result and supporting reference. Record selection rationale and uncovered scope for affected-scope checks. Reuse is governed by `contexts/git/rules/git.md`; a focused result or an aggregation of partial checks is not automatically sufficient verification of the final candidate.
 
 ## Scenario Coverage
 

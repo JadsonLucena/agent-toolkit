@@ -32,6 +32,11 @@ def native_record(plan):
         "review_id", "risk_profile", "risk_rationale", "capabilities",
         "capability_evidence", "review_profile",
     )}
+    proof["round_risk_profile"] = deepcopy(plan.get("round_risk_profile", plan["risk_profile"]))
+    proof["round_concerns"] = deepcopy(plan.get("round_concerns", plan["n_justification"]["distinct_concerns"]))
+    proof["round_risk_rationale"] = deepcopy(plan.get("round_risk_rationale", plan["risk_rationale"]))
+    proof["cumulative_concerns"] = deepcopy(plan.get("cumulative_concerns", plan["n_justification"]["distinct_concerns"]))
+    proof["review_round"] = deepcopy(plan.get("review_round", 1))
     proof.update(
         execution_mode="native-solo", team_members=[], raw_findings=[],
         findings=[], blocking_findings=[],
@@ -39,7 +44,8 @@ def native_record(plan):
         n_justification={**deepcopy(plan["n_justification"]),
                          "omitted_roles": deepcopy(plan["omitted_roles"])},
         independent_verification={"mode": "not-required"},
-        investigations=investigations(plan["n_justification"]["distinct_concerns"],
+        floor_activations=[],
+        investigations=investigations(plan.get("cumulative_concerns", plan["n_justification"]["distinct_concerns"]),
                                       plan["changed_files"][0]),
         review_rationale="Synthetic complete fixture review",
     )
@@ -49,3 +55,20 @@ def native_record(plan):
             "source_evidence": ["Fixture: independently re-read source and changed assertion"],
         }
     return proof
+
+
+def unverified_later_round_record(changed_files, profile="advisory"):
+    """Complete-looking R2 record attempting to skip the specialist floor."""
+    from execution_evidence import CONCERN_ROLES
+
+    return native_record({
+        "review_id": "unverified-later-round", "review_profile": profile,
+        "risk_profile": "R2", "risk_rationale": "Cumulative fixture risk",
+        "capabilities": {"task_available": True, "isolated_tasks": True, "direct_peer_supported": False},
+        "capability_evidence": "Fixture isolated Tasks available",
+        "changed_files": changed_files, "review_round": 2,
+        "round_risk_profile": "R0", "round_risk_rationale": "Claimed correction only",
+        "round_concerns": [], "cumulative_concerns": [],
+        "n_justification": {"distinct_concerns": [], "selected": 0, "minimum": 0, "maximum": 0},
+        "omitted_roles": {role: "No declared concern" for role in CONCERN_ROLES.values()},
+    })

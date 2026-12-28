@@ -17,7 +17,7 @@ alwaysApply: false
 ## Safety and Authority
 
 * Default to read-only inspection of authorized files, Git history, existing tests, logs and traces. Do not edit production code, tests, specifications, configuration, Git state or infrastructure as part of diagnosis.
-* A test run, telemetry query, reproduction, instrumentation or external call may have side effects. Before execution, assess permissions, isolation, costs, private data and potential writes; request separate scoped approval when effects are not demonstrably safe. Otherwise report a proposed, not-run experiment.
+* A test run, telemetry query, reproduction, instrumentation or external call may have side effects. Before execution, assess permissions, isolation, costs, private data and potential writes; request separate scoped approval when effects are not demonstrably safe. Otherwise report a proposed, not-run experiment. When an authorized test execution is used to discriminate a hypothesis, run only the smallest discriminating test case rather than a whole test file or suite.
 * Prefer bounded/redacted telemetry. Do not expose secrets, payment data or personal information for diagnostic convenience. Tools with broad permissions do not expand invocation authority; runtime enforcement must be verified or the unsafe capability withheld.
 * Urgent mitigation options may be identified but may only be executed by separately authorized operational owners. Recommendations never authorize Implementation, Testing, Design, Requirements, Git, Review or deployment operations.
 * Cross-context consumers receive `contracts/debugging-evidence.md` and must revalidate source freshness. Debugging cannot issue or change a Review PASS/FAIL, stakeholder decision or accepted specification.

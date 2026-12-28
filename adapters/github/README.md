@@ -41,14 +41,21 @@ Example protected trust policy (outside the checked-out repository):
 ```
 
 The deployment-protected `checks` list must represent the full applicable
-project pipeline, not affected-only commands. Add build, type checking,
-established coverage and other mandated checks when applicable; do not invent
-a build for a buildless project. The adapter runs every protected command and
-cannot infer omitted project obligations or their semantic scope from names.
-The optional committed `.github/toolkit-pr-checks.json` is **not an authority**:
-when it exists, this wrapper additionally rejects differences from the protected
-check list. The protected policy, not a user-supplied manifest, selects the
-actual commands run.
+project pipeline, not affected-only commands. The adapter executes every
+protected argv verbatim, without adding test-selection filters or substituting
+commands based on the diff. Test-only changes can affect unchanged cases and
+modules through shared state, cleanup, dynamic dependencies or runtime test
+discovery. Static inspection cannot establish isolation for arbitrary Python
+tests, so the protected gate preserves the full suite. Affected-scope test
+selection remains appropriate in local implementation and correction rounds
+under the canonical Git and Testing rules; CI runs the full suite.
+
+Add build, type checking, established coverage and other mandated checks when
+applicable; do not invent a build for a buildless project. The adapter cannot
+infer omitted project obligations from command names. The optional committed
+`.github/toolkit-pr-checks.json` is **not an authority**: when it exists, the
+wrapper additionally rejects differences from the protected check list. The
+protected policy, not a user-supplied manifest, selects the actual commands run.
 
 Checks run in a disposable local clone checked out at the exact proposed head, not in the author's working tree. Ignored local files and index flags are not copied; the protected commands must provision any required dependencies or submodules. The original checkout must also have verifiable index flags. This is source isolation, not hermetic execution, a credential sandbox, or proof against a concurrent/malicious check process; the trusted host must protect execution and Git configuration.
 
@@ -184,8 +191,9 @@ It will fail closed if any required trust anchor or verification is unavailable.
 
 `tests/test_guarded_pr.py` uses real local Git and bare remote fixtures,
 generates temporary SSH signing keys, tests signed/forged/stale evidence and
-protected check-policy failures, and simulates `gh pr create` plus subsequent
-`gh api` verification. No real PR is created by the tests.
+protected check-policy failures, literal command execution, cross-test state
+leaks, and dynamic test-dependency regressions; it simulates `gh pr create`
+plus subsequent `gh api` verification. No real PR is created by the tests.
 
 ## Gate Profile Integrity
 

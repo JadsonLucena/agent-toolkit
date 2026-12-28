@@ -46,8 +46,10 @@ An explicitly configured host runtime may invoke the adapter when OCR is locally
 
 ## Tests
 
+For local verification, run only the affected test cases in `tests/test_ocr_adapter.py` (for example, `python3 -m unittest tests.test_ocr_adapter.<TestClass>.<test_case> -v`; CI runs the full suite `python3 -m unittest discover -s tests -v`):
+
 ```bash
-python3 -m unittest discover -s tests -v
+python3 -m unittest tests.test_ocr_adapter -v
 ```
 
 `tests/test_ocr_adapter.py` uses a local Git fixture and a fake OCR executable. It tests native fallback, excluded-test reconciliation, unsupported versions, errors, and result schemas **without depending on OCR installation or a network endpoint**. Real OCR binary integration is not claimed by these tests.

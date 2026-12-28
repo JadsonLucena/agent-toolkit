@@ -46,3 +46,5 @@ For paired experiments and Lead orchestration scenarios, see [Comparative behavi
 ### Review execution integrity
 
 The Lead catalog LEAD-07–LEAD-10 specifies risk-based activation, genuine native fallback, risk escalation with interrupted work, and rejection of unsupported PASS or reused verifier identity. These are behavioral specifications, not executed host observations. Adapter regression tests use synthetic records; they validate consistency, not the truth of agent claims.
+
+Round-loop sizing, cumulative PASS floor and isolated R3 verifier retention are specified in [delivery evaluations](../delivery/README.md) (`DL-LOOP-*`) and adapter tests. Those cases are not added to this rubric catalog because every case here must match a disposable pilot fixture with both polarities.

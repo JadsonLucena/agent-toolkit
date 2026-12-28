@@ -50,10 +50,13 @@ A Cursor `beforeShellExecution` or `beforeMCPExecution` hook can provide **defen
 
 ## Validation
 
+For local verification, run structural lint and the smallest necessary affected test cases (for example, `python3 -m unittest discover -s tests -p '<test_module>.py' -k '<TestClass>.<test_case>' -v`):
+
 ```sh
 python3 scripts/toolkit_lint.py
-python3 -m unittest discover -s tests -v
 ```
+
+CI runs the full test suite (`python3 -m unittest discover -s tests -v`).
 
 References: [Cursor Plugins](https://cursor.com/docs/plugins), [Cursor Plugin Reference](https://cursor.com/docs/reference/plugins), [Cursor Rules](https://cursor.com/docs/rules).
 

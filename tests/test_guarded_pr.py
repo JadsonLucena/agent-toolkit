@@ -99,6 +99,9 @@ class GuardedPRTests(unittest.TestCase):
             "n_justification": {"distinct_concerns": [], "selected": 0, "minimum": 0, "maximum": 1},
             "omitted_roles": {role: "No distinct concern" for role in CONCERN_ROLES.values()},
             "changed_files": self.review_paths,
+            "round_risk_profile": "R1", "round_concerns": [],
+            "round_risk_rationale": "Fixture: local value change",
+            "cumulative_concerns": [],
         }))
         value.update(changes)
         for field in omit:
@@ -177,9 +180,21 @@ class GuardedPRTests(unittest.TestCase):
     def test_signed_pass_with_native_bypass_is_blocked(self):
         self.write_evidence(
             risk_profile="R3",
+            round_risk_profile="R3",
+            round_concerns=["security"],
+            round_risk_rationale="Fixture: isolated R3 review",
+            cumulative_concerns=["security"],
             capabilities={"task_available": True, "isolated_tasks": True, "direct_peer_supported": False},
             n_justification={"distinct_concerns": ["security"], "selected": 0,
                              "minimum": 3, "maximum": 5},
+            investigations=[{
+                "concern": "security", "scenario": "Fixture change and regression",
+                "source_refs": [{"path": "app.py", "location": "line 1"}],
+                "expected_behavior": "Fixture value remains in accepted range",
+                "observed_behavior": "Fixture source changes value from 1 to 2",
+                "counterevidence": "Fixture compares changed assertion with source",
+                "assessment": "supported", "limitations": [],
+            }],
         )
         with self.assertRaisesRegex(gate.GateError, "specialist allocation"):
             self.preflight()
@@ -202,6 +217,15 @@ class GuardedPRTests(unittest.TestCase):
         with self.assertRaisesRegex(gate.GateError, "full current review required"):
             self.preflight()
 
+    def test_signed_later_round_without_verified_continuity_is_rejected(self):
+        from review_execution_fixture import unverified_later_round_record
+        proof = unverified_later_round_record(self.review_paths, "gate")
+        for extra in ({}, {"continuity_verified": True}):
+            with self.subTest(extra=extra):
+                self.write_evidence(**{**proof, **extra})
+                with self.assertRaisesRegex(gate.GateError, "verified continuity"):
+                    self.preflight()
+
     def test_signed_prior_pass_supports_cumulative_gate_and_rejects_tampering(self):
         source = "a" * 64
         prior = self.write_evidence(source_basis_sha256=source,
@@ -220,7 +244,7 @@ class GuardedPRTests(unittest.TestCase):
         self.head = git(self.repo, "rev-parse", "HEAD")
         investigations = [{**item, "source_refs": [{"path": "test_app.py", "location": "line 1"}]}
                           for item in prior["investigations"]]
-        self.write_evidence(review_id="signed-fixture-next", source_basis_sha256=source,
+        self.write_evidence(review_id="signed-fixture-next", review_round=2, source_basis_sha256=source,
             reviewed_files=["test_app.py"], investigations=investigations,
             reuse_basis={"app.py": {"dependencies": ["app.py", "test_app.py"],
                                     "rationale": "source and new test inspected"}},
@@ -234,6 +258,12 @@ class GuardedPRTests(unittest.TestCase):
         outcome = self.preflight()
         self.assertEqual(self.head, outcome["head_sha"])
         self.assertTrue(outcome["signed_review_verified"])
+        # A verified later round is legitimate even when all paths are freshly inspected.
+        current = json.loads(self.evidence.read_text())
+        full = {**current, "reviewed_files": self.review_paths, "reuse_basis": {},
+                "continuity": {**current["continuity"], "reused_files": [], "reused_obligations": {}}}
+        self.write_evidence(**full)
+        self.assertTrue(self.preflight()["signed_review_verified"])
         original_signature = signature.read_bytes()
         signature.write_bytes(b"invalid signature")
         with self.assertRaisesRegex(gate.GateError, "signature"):
@@ -729,6 +759,727 @@ class GuardedPRTests(unittest.TestCase):
         self.assertEqual(0, rc)
         self.assertEqual(["create", "verify"], seen)
         self.assertTrue(result["signed_review_verified"])
+
+    def run_protected_discovery(self, base, head, *, argv=None):
+        command = argv or [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        return gate.run_checks({
+            "repo": self.repo, "base": base, "head": head,
+            "checks": {"tests": command},
+        }, 30)
+
+    def test_protected_discovery_rejects_state_leak_within_module(self):
+        producer = (
+            "import os, unittest\n"
+            "from unittest.mock import patch\n"
+            "class Producer(unittest.TestCase):\n"
+            "    def test_a(self):\n"
+            "        patcher = patch.dict(os.environ, {'TOOLKIT_TEST_STATE': 'leaked'})\n"
+            "        patcher.start()\n"
+            "        self.assertEqual(os.environ['TOOLKIT_TEST_STATE'], 'leaked')\n"
+            "        patcher.stop()\n"
+        )
+        consumer = (
+            "class Consumer(unittest.TestCase):\n"
+            "    def test_clean(self):\n"
+            "        self.assertNotIn('TOOLKIT_TEST_STATE', os.environ)\n"
+        )
+        # Discovery sorts classes by name, so put the producer first.
+        content = (producer + consumer).replace("class Producer", "class AProducer").replace(
+            "class Consumer", "class ZConsumer")
+        base = self.commit_test_module("test_state.py", content)
+        self.assertEqual(["tests"], self.run_protected_discovery(self.head, base))
+        head = self.commit_test_module("test_state.py", content.replace("        patcher.stop()\n", ""))
+        with self.assertRaisesRegex(gate.GateError, r"failed \(exit 1\)"):
+            self.run_protected_discovery(base, head)
+
+    def test_protected_discovery_rejects_state_leak_across_modules(self):
+        producer = (
+            "import os, unittest\n"
+            "from unittest.mock import patch\n"
+            "class Producer(unittest.TestCase):\n"
+            "    def test_a(self):\n"
+            "        patcher = patch.dict(os.environ, {'TOOLKIT_TEST_STATE': 'leaked'})\n"
+            "        patcher.start()\n"
+            "        self.assertEqual(os.environ['TOOLKIT_TEST_STATE'], 'leaked')\n"
+            "        patcher.stop()\n"
+        )
+        self.commit_test_module("test_a.py", producer)
+        base = self.commit_test_module("test_z.py", (
+            "import os, unittest\n"
+            "class Consumer(unittest.TestCase):\n"
+            "    def test_clean(self):\n"
+            "        self.assertNotIn('TOOLKIT_TEST_STATE', os.environ)\n"
+        ))
+        self.assertEqual(["tests"], self.run_protected_discovery(self.head, base))
+        head = self.commit_test_module("test_a.py", producer.replace("        patcher.stop()\n", ""))
+        with self.assertRaisesRegex(gate.GateError, r"failed \(exit 1\)"):
+            self.run_protected_discovery(base, head)
+
+    def test_protected_discovery_executes_literal_policy_argv(self):
+        source = (
+            "import unittest\n"
+            "class Sample(unittest.TestCase):\n"
+            "    def test_alpha(self): self.assertEqual(1, 1)\n"
+            "    def test_beta(self): self.assertEqual(2, 2)\n"
+        )
+        base = self.commit_test_module("test_sample.py", source)
+        head = self.commit_test_module("test_sample.py", source.replace("(2, 2)", "(2, 1 + 1)"))
+        command = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        expected = command.copy()
+        with patch.object(gate, "invoke", wraps=gate.invoke) as observed:
+            self.assertEqual(["tests"], self.run_protected_discovery(base, head, argv=command))
+        executions = [call.args[0] for call in observed.call_args_list if call.args[0][:4] == expected[:4]]
+        self.assertEqual([expected], executions)
+        self.assertEqual(expected, command)
+
+    def commit_test_module(self, name, content):
+        path = self.repo / "tests" / name
+        path.parent.mkdir(exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+        git(self.repo, "add", f"tests/{name}")
+        git(self.repo, "commit", "-q", "-m", f"update {name}")
+        return git(self.repo, "rev-parse", "HEAD")
+
+    def assert_protected_discovery_rejects_regression(self, full_argv, base, head):
+        self.assertEqual(["tests"], self.run_protected_discovery(self.head, base, argv=full_argv))
+        with self.assertRaisesRegex(gate.GateError, r"failed \(exit 1\)"):
+            self.run_protected_discovery(base, head, argv=full_argv)
+
+    def test_protected_discovery_rejects_removed_shared_setup(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "\n\nimport unittest\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, self.value)\n\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(1, 1)\n"
+        )
+        setup = "    def setUp(self):\n        self.value = 1\n"
+        base = self.commit_test_module("test_sample.py", content + setup)
+        head = self.commit_test_module("test_sample.py", content)
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
+
+    def test_case_header_inserted_in_shared_setup_selects_the_cases_it_breaks(self):
+        for inserted in ("test_alpha", "test_gamma"):
+            with self.subTest(inserted=inserted):
+                self.check_case_header_inserted_in_setup(inserted)
+
+    def check_case_header_inserted_in_setup(self, inserted):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "import unittest\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    def setUp(self):\n"
+            "        self.ready = True\n"
+            "        self.value = 1\n\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, self.value)\n\n"
+            "    def test_gamma(self):\n"
+            "        self.assertTrue(self.ready)\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module("test_sample.py", content.replace(
+            "        self.value = 1\n", f"    def {inserted}(self):\n        self.value = 1\n"))
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
+
+    def test_changed_helper_imported_from_a_nested_package_keeps_the_protected_suite(self):
+        self.check_nested_consumer("test_consumer.py")
+
+    def test_nested_consumer_sharing_the_changed_file_name_keeps_the_protected_suite(self):
+        self.check_nested_consumer("test_sample.py")
+
+    def check_nested_consumer(self, consumer):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "import unittest\n\n"
+            "def example():\n"
+            "    return 1\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(1, example())\n"
+        )
+        (self.repo / "tests" / "nested").mkdir(parents=True)
+        self.commit_test_module("nested/__init__.py", "")
+        self.commit_test_module(f"nested/{consumer}", (
+            "import unittest\n"
+            "from test_sample import example\n\n"
+            "class ConsumerTests(unittest.TestCase):\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, example())\n"))
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py", content.replace("return 1", "return 2").replace("(1, example", "(2, example"))
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
+
+    def test_protected_discovery_rejects_removed_line_inside_case(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "\n\nimport unittest\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(1, 1)\n\n"
+            "    def test_beta(self):\n"
+            "        value = 1\n"
+            "        value = 2\n"
+            "        self.assertEqual(2, value)\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module("test_sample.py", content.replace("        value = 2\n", ""))
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
+
+    def test_protected_discovery_with_explicit_top_level_directory(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-t", ".", "-v"]
+        self.commit_test_module("__init__.py", "")
+        content = (
+            "import unittest\n\n"
+            "HELPER = 1\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, HELPER)\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module("test_sample.py", content.replace("HELPER = 1", "HELPER = 2"))
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
+
+    def test_protected_discovery_rejects_changed_imported_helper(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        base = self.commit_test_module("test_a.py", (
+            "import unittest\n\n"
+            "def example():\n"
+            "    return 1\n\n"
+            "class ATests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(1, example())\n"))
+        self.commit_test_module("test_b.py", (
+            "import unittest\n"
+            "from test_a import example\n\n"
+            "class BTests(unittest.TestCase):\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, example())\n"))
+        base = git(self.repo, "rev-parse", "HEAD")
+        head = self.commit_test_module("test_a.py", (
+            "import unittest\n\n"
+            "def example():\n"
+            "    return 2\n\n"
+            "class ATests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(2, example())\n"))
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
+
+    def test_protected_discovery_rejects_transitive_imported_helper(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        self.commit_test_module("test_a.py", (
+            "import unittest\n\n"
+            "def example():\n"
+            "    return 1\n\n"
+            "class ATests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(1, example())\n"))
+        self.commit_test_module("helper.py", (
+            "from test_a import example\n\n"
+            "def via_helper():\n"
+            "    return example()\n"))
+        self.commit_test_module("test_b.py", (
+            "import unittest\n"
+            "from helper import via_helper\n\n"
+            "class BTests(unittest.TestCase):\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, via_helper())\n"))
+        base = git(self.repo, "rev-parse", "HEAD")
+        head = self.commit_test_module("test_a.py", (
+            "import unittest\n\n"
+            "def example():\n"
+            "    return 2\n\n"
+            "class ATests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(2, example())\n"))
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
+
+    def test_class_decorator_generating_case_names_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "import unittest\n\n"
+            "def expand(cls):\n"
+            "    fn = cls.test_beta\n"
+            "    delattr(cls, 'test_beta')\n"
+            "    setattr(cls, 'test_beta_1', fn)\n"
+            "    return cls\n\n"
+            "@expand\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, 1)\n\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(2, 2)\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py",
+            content.replace("self.assertEqual(1, 1)", "self.assertEqual(1, 2)")
+            .replace("self.assertEqual(2, 2)", "self.assertEqual(2, 1 + 1)"),
+        )
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
+
+    def test_cross_module_class_decorator_alongside_plain_class_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        self.commit_test_module("wrap_fixture.py", (
+            "def wrap(cls):\n"
+            "    class Wrapped(cls):\n"
+            "        pass\n"
+            "    return Wrapped\n"))
+        content = (
+            "import unittest\n"
+            "from wrap_fixture import wrap\n\n"
+            "@wrap\n"
+            "class WrappedTests(unittest.TestCase):\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, 1)\n\n"
+            "class PlainTests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(2, 2)\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py", content.replace("self.assertEqual(1, 1)", "self.assertEqual(1, 2)"))
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
+
+    def test_metaclass_generating_case_names_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "import unittest\n\n"
+            "class ExpandMeta(type):\n"
+            "    def __new__(mcls, name, bases, namespace):\n"
+            "        namespace['test_beta_1'] = namespace.pop('test_beta')\n"
+            "        return super().__new__(mcls, name, bases, namespace)\n\n"
+            "class SampleTests(unittest.TestCase, metaclass=ExpandMeta):\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, 1)\n\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(2, 2)\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py",
+            content.replace("self.assertEqual(1, 1)", "self.assertEqual(1, 2)")
+            .replace("self.assertEqual(2, 2)", "self.assertEqual(2, 1 + 1)"),
+        )
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
+
+    def test_protected_discovery_rejects_method_decorator_case_regression(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "import sys\n"
+            "import unittest\n\n"
+            "def expand(fn):\n"
+            "    sys._getframe(1).f_locals[fn.__name__ + '_1'] = fn\n"
+            "    return None\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    @expand\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, 1)\n\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(2, 2)\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py",
+            content.replace("self.assertEqual(1, 1)", "self.assertEqual(1, 2)")
+            .replace("self.assertEqual(2, 2)", "self.assertEqual(2, 1 + 1)"),
+        )
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
+
+    def test_module_with_only_decorated_test_methods_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "import sys\n"
+            "import unittest\n\n"
+            "def expand(fn):\n"
+            "    sys._getframe(1).f_locals[fn.__name__ + '_1'] = fn\n"
+            "    return None\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    @expand\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, 1)\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py", content.replace("self.assertEqual(1, 1)", "self.assertEqual(1, 2)"))
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
+
+    def test_load_tests_hook_generating_subclasses_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        test_a = (
+            "import unittest\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, 1)\n\n"
+            "def load_tests(loader, tests, pattern):\n"
+            "    class GeneratedTests(SampleTests):\n"
+            "        pass\n"
+            "    return loader.loadTestsFromTestCase(GeneratedTests)\n"
+        )
+        test_b = (
+            "import unittest\n\n"
+            "class OtherTests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(2, 2)\n"
+        )
+        self.commit_test_module("test_a.py", test_a)
+        base = self.commit_test_module("test_b.py", test_b)
+        self.commit_test_module("test_a.py", test_a.replace("(1, 1)", "(1, 2)"))
+        head = self.commit_test_module("test_b.py", test_b.replace("(2, 2)", "(2, 1 + 1)"))
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
+
+    def test_package_load_tests_hook_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-t", ".", "-v"]
+        self.commit_test_module("__init__.py", (
+            "import unittest\n\n"
+            "def load_tests(loader, tests, pattern):\n"
+            "    from tests.test_a import SampleTests\n"
+            "    class GeneratedTests(SampleTests):\n"
+            "        pass\n"
+            "    return loader.loadTestsFromTestCase(GeneratedTests)\n"
+        ))
+        test_a = (
+            "import unittest\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, 1)\n"
+        )
+        test_b = (
+            "import unittest\n\n"
+            "class OtherTests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(2, 2)\n"
+        )
+        self.commit_test_module("test_a.py", test_a)
+        base = self.commit_test_module("test_b.py", test_b)
+        self.commit_test_module("test_a.py", test_a.replace("(1, 1)", "(1, 2)"))
+        head = self.commit_test_module("test_b.py", test_b.replace("(2, 2)", "(2, 1 + 1)"))
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
+
+    def test_imported_load_tests_hook_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        self.commit_test_module("loader_fixture.py", (
+            "def make_loader(loader, tests, pattern):\n"
+            "    import test_a\n"
+            "    class GeneratedTests(test_a.SampleTests):\n"
+            "        pass\n"
+            "    return loader.loadTestsFromTestCase(GeneratedTests)\n"
+        ))
+        test_a = (
+            "import unittest\n"
+            "from loader_fixture import make_loader as load_tests\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, 1)\n"
+        )
+        base = self.commit_test_module("test_a.py", test_a)
+        head = self.commit_test_module("test_a.py", test_a.replace("(1, 1)", "(1, 2)"))
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
+
+    def test_mixin_with_init_subclass_renaming_cases_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "import unittest\n\n"
+            "class ExpandingMixin:\n"
+            "    def __init_subclass__(cls, **kwargs):\n"
+            "        super().__init_subclass__(**kwargs)\n"
+            "        cls.test_beta_1 = cls.test_beta\n"
+            "        delattr(cls, 'test_beta')\n\n"
+            "class SampleTests(ExpandingMixin, unittest.TestCase):\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, 1)\n\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(2, 2)\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py",
+            content.replace("(1, 1)", "(1, 2)").replace("(2, 2)", "(2, 1 + 1)"),
+        )
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
+
+    def test_custom_testcase_base_renaming_cases_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        self.commit_test_module("base_fixture.py", (
+            "import unittest\n\n"
+            "class ExpandingTestCase(unittest.TestCase):\n"
+            "    def __init_subclass__(cls, **kwargs):\n"
+            "        super().__init_subclass__(**kwargs)\n"
+            "        if hasattr(cls, 'test_beta'):\n"
+            "            cls.test_beta_1 = cls.test_beta\n"
+            "            delattr(cls, 'test_beta')\n"
+        ))
+        content = (
+            "from base_fixture import ExpandingTestCase\n\n"
+            "class SampleTests(ExpandingTestCase):\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, 1)\n\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(2, 2)\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py",
+            content.replace("(1, 1)", "(1, 2)").replace("(2, 2)", "(2, 1 + 1)"),
+        )
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
+
+    def test_custom_test_id_method_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "import unittest\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    def id(self):\n"
+            "        return 'custom.' + self._testMethodName\n\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, 1)\n\n"
+            "class PlainTests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(2, 2)\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py",
+            content.replace("(1, 1)", "(1, 2)").replace("(2, 2)", "(2, 1 + 1)"),
+        )
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
+
+    def test_protected_discovery_rejects_aliased_test_base_regression(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "import unittest\n\n"
+            "class BaseTests(unittest.TestCase):\n"
+            "    expected = 1\n\n"
+            "    def test_beta(self):\n"
+            "        self.assertIn(self.expected, (1, 2))\n\n"
+            "Alias = BaseTests\n\n"
+            "class DerivedTests(Alias):\n"
+            "    expected = 2\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py",
+            content.replace("self.assertIn(self.expected, (1, 2))", "self.assertEqual(1, self.expected)"),
+        )
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
+
+    def test_wrapped_or_reassigned_test_class_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        self.commit_test_module("wrap_fixture.py", (
+            "def wrap(cls):\n"
+            "    class Wrapped(cls):\n"
+            "        pass\n"
+            "    return Wrapped\n"))
+        content = (
+            "import unittest\n"
+            "from wrap_fixture import wrap\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, 1)\n\n"
+            "SampleTests = wrap(SampleTests)\n\n"
+            "class PlainTests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(2, 2)\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py",
+            content.replace("(1, 1)", "(1, 2)").replace("(2, 2)", "(2, 1 + 1)"),
+        )
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
+
+    def test_dynamic_type_subclass_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "import unittest\n\n"
+            "class BaseTests(unittest.TestCase):\n"
+            "    expected = 1\n\n"
+            "    def test_beta(self):\n"
+            "        self.assertIn(self.expected, (1, 2))\n\n"
+            "DerivedTests = type('DerivedTests', (BaseTests,), {'expected': 2})\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py",
+            content.replace("self.assertIn(self.expected, (1, 2))", "self.assertEqual(1, self.expected)"),
+        )
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
+
+    def test_external_custom_id_base_alongside_plain_class_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        self.commit_test_module("custom_id_fixture.py", (
+            "import unittest\n\n"
+            "class CustomIdTestCase(unittest.TestCase):\n"
+            "    def id(self):\n"
+            "        return 'custom.' + self._testMethodName\n"))
+        content = (
+            "import unittest\n"
+            "from custom_id_fixture import CustomIdTestCase\n\n"
+            "class CustomTests(CustomIdTestCase):\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, 1)\n\n"
+            "class PlainTests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(2, 2)\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py",
+            content.replace("(1, 1)", "(1, 2)").replace("(2, 2)", "(2, 1 + 1)"),
+        )
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
+
+    def test_protected_discovery_rejects_in_class_consumer_regression(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "import unittest\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    flag = False\n\n"
+            "    def test_alpha(self):\n"
+            "        self.assertIn(self.flag, (False, True))\n\n"
+            "    def test_beta(self):\n"
+            "        self.flag = True\n"
+            "        self.test_alpha()\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py",
+            content.replace("self.assertIn(self.flag, (False, True))", "self.assertFalse(self.flag)"),
+        )
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
+
+    def test_protected_discovery_rejects_helper_consumer_regression(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "import unittest\n\n"
+            "def invoke(case):\n"
+            "    case.test_alpha()\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    flag = False\n\n"
+            "    def test_alpha(self):\n"
+            "        self.assertIn(self.flag, (False, True))\n\n"
+            "    def test_beta(self):\n"
+            "        self.flag = True\n"
+            "        invoke(self)\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py",
+            content.replace("self.assertIn(self.flag, (False, True))", "self.assertFalse(self.flag)"),
+        )
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
+
+    def test_protected_discovery_rejects_test_alias_regression(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "import unittest\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertIn(self._testMethodName, ('test_alpha', 'test_beta'))\n\n"
+            "    test_beta = test_alpha\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py",
+            content.replace(
+                "self.assertIn(self._testMethodName, ('test_alpha', 'test_beta'))",
+                "self.assertEqual('test_alpha', self._testMethodName)",
+            ),
+        )
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
+
+    def test_protected_discovery_rejects_getattr_dispatch_regression(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "import unittest\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    flag = False\n\n"
+            "    def test_alpha(self):\n"
+            "        self.assertIn(self.flag, (False, True))\n\n"
+            "    def test_beta(self):\n"
+            "        self.flag = True\n"
+            "        getattr(self, 'test_' + 'alpha')()\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py",
+            content.replace("self.assertIn(self.flag, (False, True))", "self.assertFalse(self.flag)"),
+        )
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
+
+    def test_dynamic_import_module_consumer_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        test_a = (
+            "import unittest\n\n"
+            "def helper():\n"
+            "    return 1\n\n"
+            "class ATests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(1, helper())\n"
+        )
+        self.commit_test_module("test_a.py", test_a)
+        base = self.commit_test_module("test_b.py", (
+            "import importlib\n"
+            "import unittest\n\n"
+            "class BTests(unittest.TestCase):\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, importlib.import_module('test_a').helper())\n"
+        ))
+        head = self.commit_test_module(
+            "test_a.py", test_a.replace("return 1", "return 2").replace("(1, helper", "(2, helper"))
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
+
+    def test_unbounded_dynamic_import_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        test_a = (
+            "import unittest\n\n"
+            "def helper():\n"
+            "    return 1\n\n"
+            "class ATests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(1, helper())\n"
+        )
+        self.commit_test_module("test_a.py", test_a)
+        base = self.commit_test_module("test_b.py", (
+            "from importlib import import_module as load_mod\n"
+            "import unittest\n\n"
+            "class BTests(unittest.TestCase):\n"
+            "    def test_beta(self):\n"
+            "        suffix = 'a'\n"
+            "        self.assertEqual(1, load_mod('test_' + suffix).helper())\n"
+        ))
+        head = self.commit_test_module(
+            "test_a.py", test_a.replace("return 1", "return 2").replace("(1, helper", "(2, helper"))
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
+
+    def test_spec_from_file_location_consumer_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        test_a = (
+            "import unittest\n\n"
+            "def helper():\n"
+            "    return 1\n\n"
+            "class ATests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(1, helper())\n"
+        )
+        self.commit_test_module("test_a.py", test_a)
+        base = self.commit_test_module("test_b.py", (
+            "import importlib.util\n"
+            "import unittest\n"
+            "from pathlib import Path\n\n"
+            "class BTests(unittest.TestCase):\n"
+            "    def test_beta(self):\n"
+            "        target = Path(__file__).with_name('test_a.py')\n"
+            "        spec = importlib.util.spec_from_file_location('loaded_mod', target)\n"
+            "        mod = importlib.util.module_from_spec(spec)\n"
+            "        spec.loader.exec_module(mod)\n"
+            "        self.assertEqual(1, mod.helper())\n"
+        ))
+        head = self.commit_test_module(
+            "test_a.py", test_a.replace("return 1", "return 2").replace("(1, helper", "(2, helper"))
+        self.assert_protected_discovery_rejects_regression(full_argv, base, head)
 
 
 if __name__ == "__main__":
