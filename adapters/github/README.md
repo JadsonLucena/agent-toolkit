@@ -46,7 +46,8 @@ check, when the protected command is Python `unittest discover -s tests` and
 `base..head` impact is safely bounded to specific `tests/test_*.py` cases or
 modules, the adapter keeps that discovery command and adds `-k` filters for the
 smallest necessary affected cases. Removed lines count too: deleting shared code,
-editing a decorated case or a class referenced outside its definition (such as
+editing a decorated case, a case referenced by another member or helper, a class
+with in-class dynamic dispatch or referenced outside its definition (such as
 direct or aliased inheritance), or adding or deleting a whole case selects the
 module. A changed module statically imported anywhere under `tests/`, including
 subpackages, or using `load_tests` hooks (including `tests/__init__.py`), star

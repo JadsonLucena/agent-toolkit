@@ -1402,6 +1402,88 @@ class GuardedPRTests(unittest.TestCase):
         argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
         self.assertEqual(full_argv, argv)
 
+    def test_in_class_consumer_calling_changed_test_selects_the_whole_module(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "import unittest\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    flag = False\n\n"
+            "    def test_alpha(self):\n"
+            "        self.assertIn(self.flag, (False, True))\n\n"
+            "    def test_beta(self):\n"
+            "        self.flag = True\n"
+            "        self.test_alpha()\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py",
+            content.replace("self.assertIn(self.flag, (False, True))", "self.assertFalse(self.flag)"),
+        )
+        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
+        self.assertEqual([*full_argv, "-k", "*test_sample.*"], argv)
+
+    def test_module_helper_calling_changed_test_selects_the_whole_module(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "import unittest\n\n"
+            "def invoke(case):\n"
+            "    case.test_alpha()\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    flag = False\n\n"
+            "    def test_alpha(self):\n"
+            "        self.assertIn(self.flag, (False, True))\n\n"
+            "    def test_beta(self):\n"
+            "        self.flag = True\n"
+            "        invoke(self)\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py",
+            content.replace("self.assertIn(self.flag, (False, True))", "self.assertFalse(self.flag)"),
+        )
+        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
+        self.assertEqual([*full_argv, "-k", "*test_sample.*"], argv)
+
+    def test_in_class_test_alias_selects_the_whole_module(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "import unittest\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertIn(self._testMethodName, ('test_alpha', 'test_beta'))\n\n"
+            "    test_beta = test_alpha\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py",
+            content.replace(
+                "self.assertIn(self._testMethodName, ('test_alpha', 'test_beta'))",
+                "self.assertEqual('test_alpha', self._testMethodName)",
+            ),
+        )
+        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
+        self.assertEqual([*full_argv, "-k", "*test_sample.*"], argv)
+
+    def test_in_class_getattr_dispatch_selects_the_whole_module(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "import unittest\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    flag = False\n\n"
+            "    def test_alpha(self):\n"
+            "        self.assertIn(self.flag, (False, True))\n\n"
+            "    def test_beta(self):\n"
+            "        self.flag = True\n"
+            "        getattr(self, 'test_' + 'alpha')()\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py",
+            content.replace("self.assertIn(self.flag, (False, True))", "self.assertFalse(self.flag)"),
+        )
+        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
+        self.assertEqual([*full_argv, "-k", "*test_sample.*"], argv)
+
 
 if __name__ == "__main__":
     unittest.main()

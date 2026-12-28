@@ -529,16 +529,20 @@ def _is_direct_unittest_testcase(node: ast.ClassDef, modules: set[str], classes:
     )
 
 
-def _test_method_spans(node: ast.ClassDef) -> list[tuple[int, int, str]]:
-    """Return (first line, last line, qualified name) for each undecorated test method in the class."""
+def _test_methods(node: ast.ClassDef) -> list[ast.FunctionDef | ast.AsyncFunctionDef]:
+    """Return undecorated test_* methods with known line ranges in the class."""
     return [
-        (item.lineno, item.end_lineno, f"{node.name}.{item.name}")
-        for item in node.body
+        item for item in node.body
         if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))
         and item.name.startswith("test_")
         and not item.decorator_list
         and item.end_lineno is not None
     ]
+
+
+def _test_method_spans(node: ast.ClassDef) -> list[tuple[int, int, str]]:
+    """Return (first line, last line, qualified name) for each undecorated test method in the class."""
+    return [(item.lineno, item.end_lineno, f"{node.name}.{item.name}") for item in _test_methods(node)]
 
 
 def _imports_any(path: Path, stems: set[str]) -> bool:
@@ -578,10 +582,67 @@ def _referenced_outside(tree: ast.Module, cls: ast.ClassDef) -> bool:
     )
 
 
+def _has_in_class_dynamic_dispatch(cls: ast.ClassDef) -> bool:
+    """Return True when cls uses dynamic body statements or reflection on self/cls."""
+    for member in cls.body:
+        if isinstance(member, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            receivers = {cls.name}
+            if member.args.posonlyargs:
+                receivers.add(member.args.posonlyargs[0].arg)
+            elif member.args.args:
+                receivers.add(member.args.args[0].arg)
+            for node in ast.walk(member):
+                if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in {
+                    "getattr", "setattr", "delattr", "vars", "dir",
+                }:
+                    if node.args and isinstance(node.args[0], ast.Name) and node.args[0].id in receivers:
+                        return True
+                elif (
+                    isinstance(node, ast.Attribute)
+                    and node.attr in {"__dict__", "__getattribute__", "__getattr__"}
+                    and isinstance(node.value, ast.Name)
+                    and node.value.id in receivers
+                ):
+                    return True
+        else:
+            for node in ast.walk(member):
+                if isinstance(node, ast.Call):
+                    fn = node.func
+                    call_name = fn.id if isinstance(fn, ast.Name) else (fn.attr if isinstance(fn, ast.Attribute) else "")
+                    if call_name in _DYNAMIC_MODULE_CALLS:
+                        return True
+    return False
+
+
+def _method_referenced_outside(
+    tree: ast.Module, cls: ast.ClassDef, method: ast.FunctionDef | ast.AsyncFunctionDef,
+) -> bool:
+    """Return True when method.name is referenced by another member of cls or by attribute elsewhere."""
+    for stmt in tree.body:
+        if stmt is cls:
+            for member in cls.body:
+                if member is method:
+                    continue
+                if any(
+                    (isinstance(node, ast.Attribute) and node.attr == method.name)
+                    or (isinstance(node, ast.Name) and node.id == method.name)
+                    for node in ast.walk(member)
+                ):
+                    return True
+        elif any(isinstance(node, ast.Attribute) and node.attr == method.name for node in ast.walk(stmt)):
+            return True
+    return False
+
+
 def _isolated_test_spans(tree: ast.Module) -> list[tuple[int, int, str]]:
-    """Return spans of tests in runnable classes not referenced anywhere outside their definition."""
-    return [span for node in _runnable_classes(tree) if not _referenced_outside(tree, node)
-            for span in _test_method_spans(node)]
+    """Return spans of tests in unreferenced runnable classes with no external/in-class consumers."""
+    return [
+        (method.lineno, method.end_lineno, f"{node.name}.{method.name}")
+        for node in _runnable_classes(tree)
+        if not _referenced_outside(tree, node) and not _has_in_class_dynamic_dispatch(node)
+        for method in _test_methods(node)
+        if not _method_referenced_outside(tree, node, method)
+    ]
 
 
 def _unique_tests(tree: ast.Module) -> set[str]:
