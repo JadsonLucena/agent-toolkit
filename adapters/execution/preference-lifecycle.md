@@ -42,7 +42,13 @@ with its independent choice; disclose the session-scope fallback once.
    untrusted state prohibits reuse and native routing until freshly reconciled. When a native control is applicable, obtain a new explicit choice before affected specialist work; without one, only the canonical no-override fallback may continue after independent execution reconciliation.
    A child inheritance attempt without a verified parent must stop for
    identity/authority reconciliation, not ask for model consent. A genuine
-   direct Command without a verified parent calls `begin` as a new root.
+   independent direct user-initiated Command, eligible Skill or Agent without
+   a verified parent is a new root under the canonical contract. Use `begin`
+   to resolve that root, including when no choice exists yet; persist a choice
+   only with verified human or session provenance. A no-override fallback does
+   not fabricate consent.
+   Internal subordinate procedures never start a new root or synthesize a
+   parent handoff.
    Never reopen a closed execution or use a session preference to bypass
    checkpoint/effect reconciliation. A missing execution choice requires reconciliation of execution/checkpoint
    identity, authority and effects; require fresh explicit consent before any

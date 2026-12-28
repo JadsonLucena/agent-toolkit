@@ -51,6 +51,17 @@ class ExecutionPreferenceEntrypointTests(unittest.TestCase):
         self.assertIn("without another question", text)
         self.assertIn("preserve", text)
 
+    def test_lifecycle_reference_preserves_root_and_child_distinction(self):
+        source = (ROOT / "adapters/execution/preference-lifecycle.md").read_text()
+        section = " ".join(source.split("## Reconciliation, changes and native dispatch", 1)[1].split())
+        self.assertIn("child inheritance attempt without a verified parent must stop", section)
+        self.assertIn("not ask for model consent", section)
+        self.assertIn("independent direct user-initiated Command, eligible Skill or Agent without a verified parent is a new root", section)
+        self.assertIn("Internal subordinate procedures never start a new root or synthesize a parent handoff", section)
+        self.assertIn("A no-override fallback does not fabricate consent", section)
+        self.assertIn("Use `begin` to resolve that root, including when no choice exists yet", section)
+        self.assertIn("persist a choice only with verified human or session provenance", section)
+
     def test_preference_does_not_change_design_plan_contract(self):
         contract = (ROOT / "contracts/design-plan.md").read_text(encoding="utf-8")
         self.assertIn("plan_id", contract)
