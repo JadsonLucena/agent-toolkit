@@ -395,12 +395,10 @@ def _changed_lines_in_file(
     return removed, added
 
 
-def _base_names(node: ast.ClassDef) -> set[str]:
-    return {base.attr if isinstance(base, ast.Attribute) else base.id
-            for base in node.bases if isinstance(base, (ast.Attribute, ast.Name))}
-
-
 _UNITTEST_TESTCASE_NAMES = frozenset({"TestCase", "IsolatedAsyncioTestCase"})
+_DYNAMIC_MODULE_CALLS = frozenset({
+    "globals", "locals", "vars", "exec", "eval", "setattr", "delattr", "__import__",
+})
 
 
 def _module_nodes(tree: ast.Module) -> list[ast.AST]:
@@ -437,11 +435,49 @@ def _has_load_tests_or_star_import(tree: ast.Module) -> bool:
 
 
 def _has_dynamic_class(tree: ast.Module) -> bool:
-    """Return True when module-scope classes use decorators, keywords, or custom id() hooks."""
-    for node in _module_classes(tree):
+    """Return True when module-scope classes use decorators, keywords, custom id(), or external test bases."""
+    modules, classes = _unittest_testcase_bindings(tree)
+    module_classes = _module_classes(tree)
+    local_names = {node.name for node in module_classes}
+    for node in module_classes:
         if node.decorator_list or node.keywords:
             return True
         if any(isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and item.name == "id" for item in node.body):
+            return True
+        has_tests = any(
+            isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and item.name.startswith("test_")
+            for item in node.body
+        )
+        if has_tests and not _is_direct_unittest_testcase(node, modules, classes):
+            if not node.bases or not all(isinstance(base, ast.Name) and base.id in local_names for base in node.bases):
+                return True
+    return False
+
+
+def _has_dynamic_module_state(tree: ast.Module, runnable_names: set[str]) -> bool:
+    """Return True when module scope uses dynamic reflection/mutation or alters runnable classes."""
+    for node in _module_nodes(tree):
+        if isinstance(node, ast.Call):
+            fn = node.func
+            call_name = fn.id if isinstance(fn, ast.Name) else (fn.attr if isinstance(fn, ast.Attribute) else "")
+            if call_name in _DYNAMIC_MODULE_CALLS or (call_name == "type" and len(node.args) == 3):
+                return True
+            if runnable_names and any(
+                isinstance(arg, ast.Name) and arg.id in runnable_names
+                for sub in (*node.args, *(kw.value for kw in node.keywords))
+                for arg in ast.walk(sub)
+            ):
+                return True
+        elif isinstance(node, ast.Attribute):
+            if isinstance(node.value, ast.Name) and node.value.id == "sys" and node.attr == "modules":
+                return True
+            if (
+                isinstance(node.ctx, (ast.Store, ast.Del))
+                and isinstance(node.value, ast.Name)
+                and node.value.id in runnable_names
+            ):
+                return True
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, (ast.Store, ast.Del)) and node.id in runnable_names:
             return True
     return False
 
@@ -532,10 +568,19 @@ def _runnable_classes(tree: ast.Module) -> list[ast.ClassDef]:
             and _is_direct_unittest_testcase(node, modules, classes) and _test_method_spans(node)]
 
 
+def _referenced_outside(tree: ast.Module, cls: ast.ClassDef) -> bool:
+    """Return True when cls.name appears anywhere in the module outside cls itself."""
+    return any(
+        isinstance(node, ast.Name) and node.id == cls.name
+        for stmt in tree.body
+        if stmt is not cls
+        for node in ast.walk(stmt)
+    )
+
+
 def _isolated_test_spans(tree: ast.Module) -> list[tuple[int, int, str]]:
-    """Return spans of tests that no other class in the module inherits."""
-    inherited = set().union(*(_base_names(node) for node in _module_classes(tree)))
-    return [span for node in _runnable_classes(tree) if node.name not in inherited
+    """Return spans of tests in runnable classes not referenced anywhere outside their definition."""
+    return [span for node in _runnable_classes(tree) if not _referenced_outside(tree, node)
             for span in _test_method_spans(node)]
 
 
@@ -584,8 +629,8 @@ def _select_unittest_patterns(source: Path, base: str, head: str, rel_path: str)
 
     A pattern that matches no test exits successfully on Python versions before
     3.12, so a module without direct runnable unittest classes, or with
-    load_tests/star imports/class decorators/class keywords/custom id() hooks
-    that can alter runtime test identities, is never narrowed.
+    load_tests/star imports/dynamic reflection or class hooks that can alter
+    runtime test identities, is never narrowed.
     """
     try:
         tree = ast.parse((source / rel_path).read_text(encoding="utf-8"), filename=rel_path)
@@ -593,7 +638,8 @@ def _select_unittest_patterns(source: Path, base: str, head: str, rel_path: str)
         return None
     if _has_load_tests_or_star_import(tree) or _has_dynamic_class(tree):
         return None
-    if not _runnable_classes(tree):
+    runnable = _runnable_classes(tree)
+    if not runnable or _has_dynamic_module_state(tree, {node.name for node in runnable}):
         return None
     module = Path(rel_path).stem
     affected = _affected_tests(source, base, head, rel_path, tree)

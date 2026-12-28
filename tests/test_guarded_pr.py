@@ -1313,6 +1313,95 @@ class GuardedPRTests(unittest.TestCase):
         argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
         self.assertEqual(full_argv, argv)
 
+    def test_aliased_test_base_class_selects_the_whole_module(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "import unittest\n\n"
+            "class BaseTests(unittest.TestCase):\n"
+            "    expected = 1\n\n"
+            "    def test_beta(self):\n"
+            "        self.assertIn(self.expected, (1, 2))\n\n"
+            "Alias = BaseTests\n\n"
+            "class DerivedTests(Alias):\n"
+            "    expected = 2\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py",
+            content.replace("self.assertIn(self.expected, (1, 2))", "self.assertEqual(1, self.expected)"),
+        )
+        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
+        self.assertEqual([*full_argv, "-k", "*test_sample.*"], argv)
+
+    def test_wrapped_or_reassigned_test_class_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        self.commit_test_module("wrap_fixture.py", (
+            "def wrap(cls):\n"
+            "    class Wrapped(cls):\n"
+            "        pass\n"
+            "    return Wrapped\n"))
+        content = (
+            "import unittest\n"
+            "from wrap_fixture import wrap\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, 1)\n\n"
+            "SampleTests = wrap(SampleTests)\n\n"
+            "class PlainTests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(2, 2)\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py",
+            content.replace("(1, 1)", "(1, 2)").replace("(2, 2)", "(2, 1 + 1)"),
+        )
+        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
+        self.assertEqual(full_argv, argv)
+
+    def test_dynamic_type_subclass_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "import unittest\n\n"
+            "class BaseTests(unittest.TestCase):\n"
+            "    expected = 1\n\n"
+            "    def test_beta(self):\n"
+            "        self.assertIn(self.expected, (1, 2))\n\n"
+            "DerivedTests = type('DerivedTests', (BaseTests,), {'expected': 2})\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py",
+            content.replace("self.assertIn(self.expected, (1, 2))", "self.assertEqual(1, self.expected)"),
+        )
+        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
+        self.assertEqual(full_argv, argv)
+
+    def test_external_custom_id_base_alongside_plain_class_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        self.commit_test_module("custom_id_fixture.py", (
+            "import unittest\n\n"
+            "class CustomIdTestCase(unittest.TestCase):\n"
+            "    def id(self):\n"
+            "        return 'custom.' + self._testMethodName\n"))
+        content = (
+            "import unittest\n"
+            "from custom_id_fixture import CustomIdTestCase\n\n"
+            "class CustomTests(CustomIdTestCase):\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, 1)\n\n"
+            "class PlainTests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(2, 2)\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py",
+            content.replace("(1, 1)", "(1, 2)").replace("(2, 2)", "(2, 1 + 1)"),
+        )
+        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
+        self.assertEqual(full_argv, argv)
+
 
 if __name__ == "__main__":
     unittest.main()
