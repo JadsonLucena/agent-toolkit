@@ -48,8 +48,10 @@ modules, the adapter keeps that discovery command and adds `-k` filters for the
 smallest necessary affected cases. Removed lines count too: deleting shared code,
 editing a decorated case, or adding or deleting a whole case selects the module.
 A changed module statically imported anywhere under `tests/`, including
-subpackages, or declaring decorated or keyword-parameterized classes keeps the
-full command. Any unbounded change, global trigger, or uncertain selection falls back
+subpackages, or using `load_tests` hooks (including `tests/__init__.py`), star
+imports, decorated or keyword-parameterized classes, custom `id()` hooks, or
+non-direct `unittest` `TestCase` inheritance keeps the full command. Any
+unbounded change, global trigger, or uncertain selection falls back
 to the protected full-pipeline command. Add build, type checking,
 established coverage and other mandated checks when applicable; do not invent
 a build for a buildless project. The optional committed `.github/toolkit-pr-checks.json` is **not an authority**:

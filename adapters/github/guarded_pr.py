@@ -358,13 +358,15 @@ def recheck_checkout(
 
 def _is_unittest_discover_tests(argv: list[str]) -> bool:
     """Return True when argv is a Python unittest discovery command over tests/."""
-    if len(argv) < 6:
+    if len(argv) < 6 or argv[1:4] != ["-m", "unittest", "discover"] or "-s" not in argv:
         return False
-    return (
-        argv[1:4] == ["-m", "unittest", "discover"]
-        and "-s" in argv
-        and argv[argv.index("-s") + 1] == "tests"
-        and "-p" not in argv
+    start_idx = argv.index("-s")
+    if start_idx + 1 >= len(argv) or argv[start_idx + 1] != "tests":
+        return False
+    return not any(
+        arg == flag or arg.startswith(flag + "=")
+        for arg in argv[4:]
+        for flag in ("-p", "--pattern", "-k")
     )
 
 
@@ -398,17 +400,97 @@ def _base_names(node: ast.ClassDef) -> set[str]:
             for base in node.bases if isinstance(base, (ast.Attribute, ast.Name))}
 
 
-def _module_classes(tree: ast.Module) -> list[ast.ClassDef]:
-    """Return module-scope classes, including conditional blocks, without descending into callables."""
-    classes: list[ast.ClassDef] = []
-    stack = list(tree.body)
+_UNITTEST_TESTCASE_NAMES = frozenset({"TestCase", "IsolatedAsyncioTestCase"})
+
+
+def _module_nodes(tree: ast.Module) -> list[ast.AST]:
+    """Return AST nodes at module scope without descending into function or class bodies."""
+    nodes: list[ast.AST] = []
+    stack: list[ast.AST] = list(tree.body)
     while stack:
         node = stack.pop()
-        if isinstance(node, ast.ClassDef):
-            classes.append(node)
-        elif not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        nodes.append(node)
+        if not isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
             stack.extend(ast.iter_child_nodes(node))
-    return classes
+    return nodes
+
+
+def _module_classes(tree: ast.Module) -> list[ast.ClassDef]:
+    """Return module-scope classes, including conditional blocks, without descending into callables."""
+    return [node for node in _module_nodes(tree) if isinstance(node, ast.ClassDef)]
+
+
+def _has_load_tests_or_star_import(tree: ast.Module) -> bool:
+    """Return True when module scope defines/imports load_tests or uses a star import."""
+    for node in _module_nodes(tree):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and node.name == "load_tests":
+            return True
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store) and node.id == "load_tests":
+            return True
+        if isinstance(node, ast.Import) and any((a.asname or a.name.split(".")[0]) == "load_tests" for a in node.names):
+            return True
+        if isinstance(node, ast.ImportFrom) and any(
+            a.name == "*" or (a.asname or a.name) == "load_tests" for a in node.names
+        ):
+            return True
+    return any(isinstance(node, ast.Global) and "load_tests" in node.names for node in ast.walk(tree))
+
+
+def _has_dynamic_class(tree: ast.Module) -> bool:
+    """Return True when module-scope classes use decorators, keywords, or custom id() hooks."""
+    for node in _module_classes(tree):
+        if node.decorator_list or node.keywords:
+            return True
+        if any(isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef)) and item.name == "id" for item in node.body):
+            return True
+    return False
+
+
+def _unittest_testcase_bindings(tree: ast.Module) -> tuple[set[str], set[str]]:
+    """Return (unittest module names, direct TestCase names) cleanly imported at module scope."""
+    modules: set[str] = set()
+    classes: set[str] = set()
+    rebound: set[str] = set()
+    for node in _module_nodes(tree):
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                bound = alias.asname or alias.name.split(".")[0]
+                if alias.name == "unittest" or (alias.asname is None and alias.name.startswith("unittest.")):
+                    modules.add(bound)
+                else:
+                    rebound.add(bound)
+        elif isinstance(node, ast.ImportFrom):
+            for alias in node.names:
+                bound = alias.asname or alias.name
+                if (
+                    node.level == 0
+                    and node.module in {"unittest", "unittest.case", "unittest.async_case"}
+                    and alias.name in _UNITTEST_TESTCASE_NAMES
+                ):
+                    classes.add(bound)
+                else:
+                    rebound.add(bound)
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            rebound.add(node.name)
+        elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+            rebound.add(node.id)
+        elif isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store) and isinstance(node.value, ast.Name):
+            rebound.add(node.value.id)
+    return modules - rebound, classes - rebound
+
+
+def _is_direct_unittest_testcase(node: ast.ClassDef, modules: set[str], classes: set[str]) -> bool:
+    if len(node.bases) != 1:
+        return False
+    base = node.bases[0]
+    if isinstance(base, ast.Name):
+        return base.id in classes
+    return (
+        isinstance(base, ast.Attribute)
+        and isinstance(base.value, ast.Name)
+        and base.value.id in modules
+        and base.attr in _UNITTEST_TESTCASE_NAMES
+    )
 
 
 def _test_method_spans(node: ast.ClassDef) -> list[tuple[int, int, str]]:
@@ -443,10 +525,11 @@ def _imports_any(path: Path, stems: set[str]) -> bool:
 
 
 def _runnable_classes(tree: ast.Module) -> list[ast.ClassDef]:
-    """Return direct, undecorated TestCase subclasses with tests; other shapes are not certain to run."""
+    """Return direct, undecorated unittest TestCase subclasses with tests; other shapes are not certain to run."""
+    modules, classes = _unittest_testcase_bindings(tree)
     return [node for node in tree.body if isinstance(node, ast.ClassDef)
             and not node.decorator_list and not node.keywords
-            and any(name.endswith("TestCase") for name in _base_names(node)) and _test_method_spans(node)]
+            and _is_direct_unittest_testcase(node, modules, classes) and _test_method_spans(node)]
 
 
 def _isolated_test_spans(tree: ast.Module) -> list[tuple[int, int, str]]:
@@ -500,14 +583,15 @@ def _select_unittest_patterns(source: Path, base: str, head: str, rel_path: str)
     """Return `-k` patterns for the affected case(s), or None when a match is not certain.
 
     A pattern that matches no test exits successfully on Python versions before
-    3.12, so a module without runnable classes, or with class decorators or
-    class keywords that can alter runtime test identities, is never narrowed.
+    3.12, so a module without direct runnable unittest classes, or with
+    load_tests/star imports/class decorators/class keywords/custom id() hooks
+    that can alter runtime test identities, is never narrowed.
     """
     try:
         tree = ast.parse((source / rel_path).read_text(encoding="utf-8"), filename=rel_path)
     except (OSError, SyntaxError, UnicodeDecodeError):
         return None
-    if any(node.decorator_list or node.keywords for node in _module_classes(tree)):
+    if _has_load_tests_or_star_import(tree) or _has_dynamic_class(tree):
         return None
     if not _runnable_classes(tree):
         return None
@@ -537,6 +621,14 @@ def select_check_argv(name: str, argv: list[str], state: dict[str, Any], source:
         return argv
     if any(not re.fullmatch(r"tests/test_[A-Za-z0-9_]+\.py", p) for p in changed_files):
         return argv
+    tests_init = source / "tests" / "__init__.py"
+    if tests_init.exists():
+        try:
+            init_tree = ast.parse(tests_init.read_text(encoding="utf-8"), filename=str(tests_init))
+        except (OSError, SyntaxError, UnicodeDecodeError):
+            return argv
+        if _has_load_tests_or_star_import(init_tree):
+            return argv
     for importer in sorted((source / "tests").rglob("*.py")):
         if _imports_any(importer, {Path(p).stem for p in changed_files if source / p != importer}):
             return argv

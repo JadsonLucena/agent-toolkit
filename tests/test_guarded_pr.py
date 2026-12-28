@@ -1167,6 +1167,152 @@ class GuardedPRTests(unittest.TestCase):
         argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
         self.assertEqual(full_argv, argv)
 
+    def test_load_tests_hook_generating_subclasses_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        test_a = (
+            "import unittest\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, 1)\n\n"
+            "def load_tests(loader, tests, pattern):\n"
+            "    class GeneratedTests(SampleTests):\n"
+            "        pass\n"
+            "    return loader.loadTestsFromTestCase(GeneratedTests)\n"
+        )
+        test_b = (
+            "import unittest\n\n"
+            "class OtherTests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(2, 2)\n"
+        )
+        self.commit_test_module("test_a.py", test_a)
+        base = self.commit_test_module("test_b.py", test_b)
+        self.commit_test_module("test_a.py", test_a.replace("(1, 1)", "(1, 2)"))
+        head = self.commit_test_module("test_b.py", test_b.replace("(2, 2)", "(2, 1 + 1)"))
+        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
+        self.assertEqual(full_argv, argv)
+
+    def test_package_load_tests_hook_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-t", ".", "-v"]
+        self.commit_test_module("__init__.py", (
+            "import unittest\n\n"
+            "def load_tests(loader, tests, pattern):\n"
+            "    from tests.test_a import SampleTests\n"
+            "    class GeneratedTests(SampleTests):\n"
+            "        pass\n"
+            "    return loader.loadTestsFromTestCase(GeneratedTests)\n"
+        ))
+        test_a = (
+            "import unittest\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, 1)\n"
+        )
+        test_b = (
+            "import unittest\n\n"
+            "class OtherTests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(2, 2)\n"
+        )
+        self.commit_test_module("test_a.py", test_a)
+        base = self.commit_test_module("test_b.py", test_b)
+        self.commit_test_module("test_a.py", test_a.replace("(1, 1)", "(1, 2)"))
+        head = self.commit_test_module("test_b.py", test_b.replace("(2, 2)", "(2, 1 + 1)"))
+        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
+        self.assertEqual(full_argv, argv)
+
+    def test_imported_load_tests_hook_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        self.commit_test_module("loader_fixture.py", (
+            "def make_loader(loader, tests, pattern):\n"
+            "    import test_a\n"
+            "    class GeneratedTests(test_a.SampleTests):\n"
+            "        pass\n"
+            "    return loader.loadTestsFromTestCase(GeneratedTests)\n"
+        ))
+        test_a = (
+            "import unittest\n"
+            "from loader_fixture import make_loader as load_tests\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, 1)\n"
+        )
+        base = self.commit_test_module("test_a.py", test_a)
+        head = self.commit_test_module("test_a.py", test_a.replace("(1, 1)", "(1, 2)"))
+        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
+        self.assertEqual(full_argv, argv)
+
+    def test_mixin_with_init_subclass_renaming_cases_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "import unittest\n\n"
+            "class ExpandingMixin:\n"
+            "    def __init_subclass__(cls, **kwargs):\n"
+            "        super().__init_subclass__(**kwargs)\n"
+            "        cls.test_beta_1 = cls.test_beta\n"
+            "        delattr(cls, 'test_beta')\n\n"
+            "class SampleTests(ExpandingMixin, unittest.TestCase):\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, 1)\n\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(2, 2)\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py",
+            content.replace("(1, 1)", "(1, 2)").replace("(2, 2)", "(2, 1 + 1)"),
+        )
+        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
+        self.assertEqual(full_argv, argv)
+
+    def test_custom_testcase_base_renaming_cases_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        self.commit_test_module("base_fixture.py", (
+            "import unittest\n\n"
+            "class ExpandingTestCase(unittest.TestCase):\n"
+            "    def __init_subclass__(cls, **kwargs):\n"
+            "        super().__init_subclass__(**kwargs)\n"
+            "        if hasattr(cls, 'test_beta'):\n"
+            "            cls.test_beta_1 = cls.test_beta\n"
+            "            delattr(cls, 'test_beta')\n"
+        ))
+        content = (
+            "from base_fixture import ExpandingTestCase\n\n"
+            "class SampleTests(ExpandingTestCase):\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, 1)\n\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(2, 2)\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py",
+            content.replace("(1, 1)", "(1, 2)").replace("(2, 2)", "(2, 1 + 1)"),
+        )
+        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
+        self.assertEqual(full_argv, argv)
+
+    def test_custom_test_id_method_keeps_the_protected_suite(self):
+        full_argv = [sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"]
+        content = (
+            "import unittest\n\n"
+            "class SampleTests(unittest.TestCase):\n"
+            "    def id(self):\n"
+            "        return 'custom.' + self._testMethodName\n\n"
+            "    def test_beta(self):\n"
+            "        self.assertEqual(1, 1)\n\n"
+            "class PlainTests(unittest.TestCase):\n"
+            "    def test_alpha(self):\n"
+            "        self.assertEqual(2, 2)\n"
+        )
+        base = self.commit_test_module("test_sample.py", content)
+        head = self.commit_test_module(
+            "test_sample.py",
+            content.replace("(1, 1)", "(1, 2)").replace("(2, 2)", "(2, 1 + 1)"),
+        )
+        argv = self.assert_selection_fails_like_the_suite(full_argv, base, head)
+        self.assertEqual(full_argv, argv)
+
 
 if __name__ == "__main__":
     unittest.main()
