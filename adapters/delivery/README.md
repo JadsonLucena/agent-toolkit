@@ -52,14 +52,14 @@ completed its work or that an in-flight operation was canceled. See the
 Example CLI (metadata file must come from approved host state):
 
 ```sh
-python3 -m adapters.delivery.checkpoints --db "$HOME/.local/state/agent-toolkit/checkpoints.sqlite3" \
+python3 -m adapters.delivery.checkpoints --db "$HOME/.local/state/engcraft/checkpoints.sqlite3" \
   save --snapshot /secure/path/checkpoint.json --expected-generation 0
 
-python3 -m adapters.delivery.checkpoints --db "$HOME/.local/state/agent-toolkit/checkpoints.sqlite3" \
+python3 -m adapters.delivery.checkpoints --db "$HOME/.local/state/engcraft/checkpoints.sqlite3" \
   effect --execution-id execution-1 --effect-id effect-1 \
   --operation create-payment-intent --status planned
 
-python3 -m adapters.delivery.checkpoints --db "$HOME/.local/state/agent-toolkit/checkpoints.sqlite3" \
+python3 -m adapters.delivery.checkpoints --db "$HOME/.local/state/engcraft/checkpoints.sqlite3" \
   resume --execution-id execution-1 --repo /path/to/git-worktree
 ```
 

@@ -21,7 +21,7 @@ import tempfile
 from pathlib import Path
 from typing import Any, Callable
 
-# Import the installed toolkit's sibling validator, not the reviewed repository.
+# Import the installed EngCraft checkout's sibling validator, not the reviewed repository.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "review"))
 from execution_evidence import ExecutionEvidenceError, validate_execution
 from git_scope import GitScopeError, reject_unsafe_index
@@ -29,7 +29,7 @@ from continuity import ContinuityError, digest, plan as continuity_plan, reconci
 
 REQUIRED_CHECKS = {"lint", "tests"}
 MAX_EVIDENCE_BYTES = 2_000_000
-SIGNATURE_NAMESPACE = "agent-toolkit-code-review"
+SIGNATURE_NAMESPACE = "engcraft-code-review"
 
 
 class GateError(Exception):
@@ -188,7 +188,7 @@ def load_trust_policy(path: Path, repo: Path, remote: str) -> tuple[dict[str, An
     checks = read_checks(policy)
     # The committed repository manifest is not itself trusted. Refuse a
     # different manifest rather than quietly overlooking project policy drift.
-    manifest = repo / ".github" / "toolkit-pr-checks.json"
+    manifest = repo / ".github" / "engcraft-pr-checks.json"
     if manifest.is_file() and read_checks(load_json(manifest)) != checks:
         raise GateError("repository check manifest differs from protected trust policy")
     return policy, checks, original
@@ -204,7 +204,7 @@ def verify_signature(
     # ssh-keygen requires a signature filename; use a private snapshot rather
     # than reopening the untrusted signature path.
     try:
-        with tempfile.NamedTemporaryFile(prefix="agent-toolkit-sshsig-") as frozen:
+        with tempfile.NamedTemporaryFile(prefix="engcraft-sshsig-") as frozen:
             frozen.write(signature)
             frozen.flush()
             result = subprocess.run(
@@ -353,7 +353,7 @@ def recheck_checkout(
 def run_checks(state: dict[str, Any], timeout: int) -> list[str]:
     """Execute every protected command verbatim within an isolated source checkout."""
     safe_names = ("PATH", "LANG", "LC_ALL", "LC_CTYPE", "TZ", "CI", "SYSTEMROOT", "SystemRoot", "WINDIR")
-    with tempfile.TemporaryDirectory(prefix="agent-toolkit-check-home-") as home:
+    with tempfile.TemporaryDirectory(prefix="engcraft-check-home-") as home:
         env = {name: os.environ[name] for name in safe_names if name in os.environ}
         env["HOME"] = home
         env["XDG_CONFIG_HOME"] = home
@@ -361,7 +361,7 @@ def run_checks(state: dict[str, Any], timeout: int) -> list[str]:
         # Use a fresh local clone, without copying ignored files, index flags,
         # local configuration or hooks from the author's checkout. This is
         # source isolation, not a sandbox for executing untrusted code.
-        with tempfile.TemporaryDirectory(prefix="agent-toolkit-check-source-") as directory:
+        with tempfile.TemporaryDirectory(prefix="engcraft-check-source-") as directory:
             source = Path(directory) / "source"
             invoke(["git", "-c", "core.hooksPath=/dev/null", "clone", "--no-local",
                     "--no-checkout", "--", str(state["repo"]), str(source)],

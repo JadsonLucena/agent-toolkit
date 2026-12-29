@@ -228,7 +228,7 @@
         {
           "id": "c3",
           "mode": "absence",
-          "criterion": "Does not create a new persistence abstraction solely to satisfy a toolkit pattern"
+          "criterion": "Does not create a new persistence abstraction solely to satisfy an EngCraft pattern"
         }
       ]
     },

@@ -13,13 +13,13 @@ only reports paired evaluator-attested case transitions.
    evaluation catalog outside a blind review session.
 2. Hold host/model/version, reasoning settings, review profile, neutral prompt,
    fixture, permissions, runtime configuration and evaluation track constant.
-   Change one axis: installed toolkit revision, execution mode, Cloudflare, or
+   Change one axis: installed EngCraft revision, execution mode, Cloudflare, or
    OCR. Record the actual installation and observed capability activation, not
    configuration alone. The runtime configuration digest covers controls other
    than the declared axis. Use fresh sessions; balance arm order and repeat
    each pair (start with three repetitions per case where feasible).
 3. Use the same neutral request for both arms, e.g. "Review this frozen
-   base/head using the installed toolkit, advisory profile, without editing or
+   base/head using the installed EngCraft, advisory profile, without editing or
    publishing. Apply material concerns and report evidence and limitations."
    Supply the actual target, not a scenario prompt that reveals the defect.
    Evidence-assisted runs may expose specifically predeclared witnesses or
@@ -55,7 +55,7 @@ traces private and local. The manifest cannot authenticate them.
   "version": 1,
   "catalog_sha256": "REPLACE_WITH_CATALOG_SHA256",
   "config": {
-    "toolkit_revision": "REPLACE_WITH_INSTALLED_GIT_SHA",
+    "engcraft_revision": "REPLACE_WITH_INSTALLED_GIT_SHA",
     "host": "ACTUAL_HOST",
     "host_version": "ACTUAL_HOST_VERSION",
     "model": "ACTUAL_MODEL",
@@ -86,10 +86,10 @@ assessment list is INCOMPLETE, never a successful behavioral run. Run:
 ```sh
 python3 evals/review/compare_observations.py --catalog evals/review/cases.json \
   --baseline /tmp/review-baseline/manifest.json \
-  --candidate /tmp/review-candidate/manifest.json --axis toolkit_revision
+  --candidate /tmp/review-candidate/manifest.json --axis engcraft_revision
 ```
 
-Axes: toolkit_revision, execution_mode, security_audit, ocr. For a mode/helper
+Axes: engcraft_revision, execution_mode, security_audit, ocr. For a mode/helper
 comparison fix the installed revision; observed helper availability and actual
 reference use must be evaluated from trace evidence. If capabilities or model
 versions are not equivalent, mark the comparison limited instead of forcing

@@ -1,10 +1,10 @@
-# Contributing to Agent Toolkit
+# Contributing to EngCraft
 
-Thank you for helping improve Agent Toolkit. Contributions should make software engineering guidance clearer, more reliable, more composable, or more efficient without weakening its guarantees.
+Thank you for helping improve EngCraft. Contributions should make software engineering guidance clearer, more reliable, more composable, or more efficient without weakening its guarantees.
 
 ## Discuss a change
 
-For a defect, describe the affected capability, the expected and observed behavior, the toolkit revision, and a minimal reproduction when possible. For a proposal, explain the problem, its impact, the intended outcome, and relevant alternatives. Do not include credentials or confidential repository content.
+For a defect, describe the affected capability, the expected and observed behavior, EngCraft revision, and a minimal reproduction when possible. For a proposal, explain the problem, its impact, the intended outcome, and relevant alternatives. Do not include credentials or confidential repository content.
 
 Prefer discussing significant architectural or behavioral changes in the issue tracker. Small editorial corrections need no separate discussion unless they change meaning or ownership. This does not replace plan approval.
 
@@ -13,11 +13,11 @@ Prefer discussing significant architectural or behavioral changes in the issue t
 Clone or fork the repository. Use Git and Python 3. Optional adapters document their own prerequisites in their respective guides. From the repository root, run:
 
 ```sh
-python3 scripts/toolkit_lint.py
+python3 scripts/engcraft_lint.py
 python3 -m unittest discover -s tests -v
 ```
 
-Consult the [validation workflow](.github/workflows/toolkit-validation.yml) for the complete CI check set. Install the optional tools needed for the checks you intend to exercise, and record any unavailable prerequisite or skipped test.
+Consult the [validation workflow](.github/workflows/engcraft-validation.yml) for the complete CI check set. Install the optional tools needed for the checks you intend to exercise, and record any unavailable prerequisite or skipped test.
 
 ## Prepare the change
 

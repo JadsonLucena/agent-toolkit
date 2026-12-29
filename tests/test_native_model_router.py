@@ -292,22 +292,22 @@ class NativeRouterTests(unittest.TestCase):
 
     def test_qualified_plugin_subagent_ids_are_accepted_only_if_host_allowed(self):
         selected = resolve()
-        for qualified in ("agent-toolkit:requirements-specifier",
-                          "agent-toolkit:review:security"):
+        for qualified in ("engcraft:requirements-specifier",
+                          "engcraft:review:security"):
             with self.subTest(agent=qualified):
                 request = prepare_fixture_request(
                     selected, agent_name=qualified, allowed_subagents=[qualified])
                 self.assertEqual(request["state"], "PREPARED")
                 self.assertEqual(request["arguments"]["subagent_type"], qualified)
-        for bad in ("agent-toolkit:", "agent-toolkit::requirements-specifier",
-                    "agent-toolkit:review/security", "agent-toolkit:" + "x" * 257):
+        for bad in ("engcraft:", "engcraft::requirements-specifier",
+                    "engcraft:review/security", "engcraft:" + "x" * 257):
             with self.subTest(bad=bad):
                 with self.assertRaises(RoutingError):
                     prepare_fixture_request(selected, agent_name=bad,
                                                  allowed_subagents=[bad])
         with self.assertRaises(RoutingError):
             prepare_fixture_request(
-                selected, agent_name="agent-toolkit:requirements-specifier",
+                selected, agent_name="engcraft:requirements-specifier",
                 allowed_subagents=["requirements-specifier"])
 
     def test_pre_dispatch_rechecks_selected_task_features(self):
@@ -317,8 +317,8 @@ class NativeRouterTests(unittest.TestCase):
         fresh["models"][-1]["features"] = ["vision"]
         with self.assertRaises(RoutingError):
             prepare_fixture_request(
-                selection, agent_name="agent-toolkit:requirements-specifier",
-                allowed_subagents=["agent-toolkit:requirements-specifier"],
+                selection, agent_name="engcraft:requirements-specifier",
+                allowed_subagents=["engcraft:requirements-specifier"],
                 current_snapshot=fresh)
         # The evaluation still qualifies, but the source of feature evidence
         # can change before delegation: it must be reconciled too.
@@ -342,8 +342,8 @@ class NativeRouterTests(unittest.TestCase):
                 invalid, agent_name="requirements-specifier",
                 allowed_subagents=["requirements-specifier"])
         valid = prepare_fixture_request(
-            selection, agent_name="agent-toolkit:requirements-specifier",
-            allowed_subagents=["agent-toolkit:requirements-specifier"])
+            selection, agent_name="engcraft:requirements-specifier",
+            allowed_subagents=["engcraft:requirements-specifier"])
         self.assertEqual(valid["state"], "PREPARED")
 
     def test_pre_dispatch_rejects_workspace_drift_and_missing_binding(self):

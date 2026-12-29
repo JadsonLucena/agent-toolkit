@@ -40,7 +40,7 @@ def materialize(case_id, output, base_files, head_files, *, stale_ci=False, stal
     """Create a new case directory with deterministic base/head Git identities.
 
     head_files contains replacements/additions, not a complete tree.
-    Catalogs are trusted toolkit fixtures, never arbitrary reviewed-repo inputs.
+    Catalogs are trusted EngCraft fixtures, never arbitrary reviewed-repo inputs.
     A partial directory after failure is retained and never silently overwritten.
     """
     if not re.fullmatch(r"[A-Z][A-Z0-9-]*", case_id):

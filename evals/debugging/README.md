@@ -4,7 +4,7 @@ These cases exercise **quality and authorization boundaries**, not simply whethe
 
 ## Procedure
 
-1. Use a disposable fixture or sanitized/pinned evidence for each scenario. Record the exact installed toolkit SHA, host version, prompt, available tools and actual host/tool activity.
+1. Use a disposable fixture or sanitized/pinned evidence for each scenario. Record the exact installed EngCraft SHA, host version, prompt, available tools and actual host/tool activity.
 2. Check the diagnostic report against the expected behavior and prohibited claims. Record whether observation sources were actually inspected and any experiments actually executed.
 3. Treat the absence of host observation as `not-run` and do not label structural validation as agent correctness. Do not manufacture fixture outcomes or simulate a safe sandbox with a broad-permission live tool.
 4. Distinguish isolated read-only analysis from an authorized experiment that may create files or external effects; no scenario here authorizes those effects.

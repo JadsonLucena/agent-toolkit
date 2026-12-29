@@ -214,7 +214,7 @@ class SecurityContextTests(unittest.TestCase):
         catalog = ROOT / "evals/security-engineering/cases.json"
         self.assertTrue({f"SE-{i:02d}" for i in range(1, 41)} <=
                         {c["id"] for c in module.load_catalog(catalog)["cases"]})
-        self.assertIn("evals/security-engineering/cases.json", read(".github/workflows/toolkit-validation.yml"))
+        self.assertIn("evals/security-engineering/cases.json", read(".github/workflows/engcraft-validation.yml"))
 
 if __name__ == "__main__":
     unittest.main()

@@ -1,13 +1,13 @@
 # Architecture
 
-This document defines the canonical structure and responsibility boundaries of Agent Toolkit.
+This document defines the canonical structure and responsibility boundaries of EngCraft.
 
 ## Canonical Structure
 
 The directory conventions below describe **where** capabilities belong; they
 are not a second file-by-file inventory. The [Artifact Matrix](docs/artifact-inventory.md)
 is the **exhaustive canonical inventory** of Rules, Skills, Commands, Agents,
-and Contracts. `scripts/toolkit_lint.py` reconciles that matrix with the
+and Contracts. `scripts/engcraft_lint.py` reconciles that matrix with the
 repository filesystem and checks optional integration manifests against those canonical sources. Supporting Skill `references/` and Review `templates/`
 are intentionally noncanonical and remain under their owning context.
 
@@ -144,7 +144,7 @@ The single canonical handoff, identity and fallback semantics are defined in [Ex
 
 Consumer project documentation preserves useful knowledge across delivery and subsequent changes. Select the smallest coherent set of authoritative artifacts that serves material decisions, guarantees, consumers and maintenance needs. Reuse existing project conventions and sources rather than imposing names, directories, templates or document counts.
 
-Before selecting or creating an artifact, discover applicable documentary conventions from project instructions, representative existing sources and their ownership, location (including authorized external knowledge stores), templates, naming, notation and access constraints. Use toolkit preferences only where no adequate local convention governs. If a convention cannot preserve material meaning, surface the gap and propose a scoped adjustment rather than silently converting or duplicating the project corpus.
+Before selecting or creating an artifact, discover applicable documentary conventions from project instructions, representative existing sources and their ownership, location (including authorized external knowledge stores), templates, naming, notation and access constraints. Use EngCraft preferences only where no adequate local convention governs. If a convention cannot preserve material meaning, surface the gap and propose a scoped adjustment rather than silently converting or duplicating the project corpus.
 
 The following are conceptual families, not required files:
 
@@ -189,7 +189,7 @@ Requirements owns accepted business meaning; Design owns technical decisions; Im
 
 ## Evaluation Methodology
 
-The [evaluation principles](evals/README.md) define how to assess toolkit claims and distinguish documented guidance, structural validation, observed agent behavior, and technically enforced safeguards. They belong to the evaluation layer, **not** to a new canonical Rule, agent responsibility, approval gate, or authority source. Context-owned rules and host permissions remain decisive; behavioral conclusions require actual execution evidence.
+The [evaluation principles](evals/README.md) define how to assess EngCraft claims and distinguish documented guidance, structural validation, observed agent behavior, and technically enforced safeguards. They belong to the evaluation layer, **not** to a new canonical Rule, agent responsibility, approval gate, or authority source. Context-owned rules and host permissions remain decisive; behavioral conclusions require actual execution evidence.
 
 ## Behavioral Scenario Traceability
 
@@ -246,7 +246,7 @@ Prefer small, coherent, independently verifiable changes with a feasible reversa
 
 ### Agent Loop Execution Model
 
-Agent Toolkit adopts the Agent Loop as the conceptual model for iterative agent
+EngCraft adopts the Agent Loop as the conceptual model for iterative agent
 execution: assess the authorized objective, relevant context and current state;
 select a permitted action or a terminal decision; observe actual results;
 reconcile evidence; and continue only while justified.
@@ -280,11 +280,11 @@ remains owned by the applicable engineering context, not the runtime.
 
 ### Evidence-Driven Adaptive Execution (ReAct)
 
-Agent Toolkit adopts [ReAct (Reasoning and Acting)](https://arxiv.org/abs/2210.03629)
+EngCraft adopts [ReAct (Reasoning and Acting)](https://arxiv.org/abs/2210.03629)
 (Yao et al., ICLR 2023) as a foundational pattern for adaptive agent execution:
 interleave decision-making and environment interaction, using actual observations
 rather than a fixed plan alone to inform subsequent decisions. The safeguards
-below are toolkit-specific engineering constraints, not guarantees of ReAct.
+below are EngCraft-specific engineering constraints, not guarantees of ReAct.
 
 SDLC defines lifecycle coverage; SDD defines conformance to accepted specifications;
 PDCA supports control and improvement; TDD supplies a specialized test-feedback
@@ -418,7 +418,7 @@ The [Requirements Rule](contexts/requirements/rules/requirements.md) owns Change
 
 ## Command Terminology
 
-A Toolkit **Command** is an explicit invocation artifact, not necessarily a mutating operation in Command–Query Separation (CQS), nor an implementation of the GoF Command pattern. A read-only invocation such as `/git/semver` is still a Toolkit Command.
+An EngCraft **Command** is an explicit invocation artifact, not necessarily a mutating operation in Command–Query Separation (CQS), nor an implementation of the GoF Command pattern. A read-only invocation such as `/git/semver` is still an EngCraft Command.
 
 ## Context boundaries
 

@@ -1,6 +1,6 @@
 # Optional integrations
 
-Agent Toolkit's canonical guidance does not require a particular model, provider, editor, or execution engine. Select the integration supported by your host. Follow its setup and capability limitations; registration is not proof of activation or enforcement.
+EngCraft's canonical guidance does not require a particular model, provider, editor, or execution engine. Select the integration supported by your host. Follow its setup and capability limitations; registration is not proof of activation or enforcement.
 
 ## Plugin installation
 
@@ -11,7 +11,7 @@ Agent Toolkit's canonical guidance does not require a particular model, provider
 
 - [Context retrieval](../adapters/context/README.md)
 - [Delivery and plan persistence](../adapters/delivery/README.md), including [host plan presentation](../adapters/delivery/README.md#host-plan-presentation)
-- [GitHub publication safeguards](../adapters/github/README.md) — the toolkit pre-creation floor is stricter than the host default Draft workflow; [required status checks](https://docs.github.com/en/pull-requests/reference/status-checks) generally govern merging, not creation.
+- [GitHub publication safeguards](../adapters/github/README.md) — EngCraft’s pre-creation floor is stricter than the host default Draft workflow; [required status checks](https://docs.github.com/en/pull-requests/reference/status-checks) generally govern merging, not creation.
 - [Review execution](../adapters/review/README.md)
 - [OCR-assisted discovery](../adapters/ocr/README.md)
 - [Agent team transport](../adapters/teams/README.md)
@@ -35,7 +35,7 @@ The Security Engineer, security-assessment command and three canonical Security 
 
 Use canonical Command names with the host's namespace or invocation syntax when required. See the [artifact inventory](artifact-inventory.md) for the current Commands. Distinguish a canonical Command name, the host's invocation syntax, static manifest registration, observed selection, and actual runtime permission enforcement; registration or selection never grants mutation authority.
 
-A host may reserve or expose a native built-in command of the same name (for example, a native `/plan` mode in Codex or an IDE harness) or omit Toolkit Command listing altogether. Do not assume `/plan` or `$plan` invokes Toolkit's Requirements [Plan](../contexts/requirements/commands/plan.md) unless a verified host binding exists. Where Commands are not listed or collide with a host built-in, use the host's namespace syntax when supported (such as `/agent-toolkit:plan`), read the canonical Command source explicitly, or invoke the applicable specialized Skill directly (such as `requirements-elicitation`, `requirements-definition`, `requirements-validation`, or `backlog-planning`) without simulating the Command, inheriting Command-only defaults, or inferring operation approval.
+A host may reserve or expose a native built-in command of the same name (for example, a native `/plan` mode in Codex or an IDE harness) or omit EngCraft Command listing altogether. Do not assume `/plan` or `$plan` invokes EngCraft's Requirements [Plan](../contexts/requirements/commands/plan.md) unless a verified host binding exists. Where Commands are not listed or collide with a host built-in, use the host's namespace syntax when supported (such as `/engcraft:plan`), read the canonical Command source explicitly, or invoke the applicable specialized Skill directly (such as `requirements-elicitation`, `requirements-definition`, `requirements-validation`, or `backlog-planning`) without simulating the Command, inheriting Command-only defaults, or inferring operation approval.
 
 `/plan` routes only missing Requirements discovery, specification, validation, and backlog-planning transitions (distinct from `/design`, `/plan-prs`, and `/implement`); `/refine-backlog` refines existing planning items while preserving source semantics and IDs without external tracker writes. `/implement TASK-123` defaults to `implemented` only for an explicit invocation of that Command without a different stage or read-only intent (direct `coordinate-delivery` Skill activation does not inherit this default); an explicit target or unambiguous requested stage takes precedence, and a genuine resumption may preserve its retained target. Scope, approved Design Plan and operation-specific authorization still apply; implementation does not imply remote publication. An explicit request through PR creation ends at `pr-created` after remote confirmation and applicable handoffs. No CI or review monitoring follows. `/debug` is read-only, `/code-review` retains the existing review profiles and gate, and `/semver` recommends a version without releasing it.
 

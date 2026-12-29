@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Structural fitness checks for Agent Toolkit canonical artifacts.
+"""Structural fitness checks for EngCraft canonical artifacts.
 
 No external dependencies. This checks observable structure, not semantic truth
 or the safety of a real agent runtime.
@@ -84,7 +84,7 @@ def lint_cursor_plugin(root: Path, discovered: dict[str, tuple[str, str]]) -> li
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     except (ValueError, OSError) as exc:
         return [f".cursor-plugin/plugin.json: invalid JSON: {exc}"]
-    if not isinstance(manifest, dict) or manifest.get("name") != "agent-toolkit":
+    if not isinstance(manifest, dict) or manifest.get("name") != "engcraft":
         return [".cursor-plugin/plugin.json: invalid plugin name or structure"]
 
     # Import from Disk reads a marketplace; source "." resolves to this
@@ -100,7 +100,7 @@ def lint_cursor_plugin(root: Path, discovered: dict[str, tuple[str, str]]) -> li
             errors.append(f".cursor-plugin/marketplace.json: invalid JSON: {exc}")
         else:
             if (not isinstance(marketplace, dict)
-                    or marketplace.get("name") != "agent-toolkit"
+                    or marketplace.get("name") != "engcraft"
                     or not isinstance(marketplace.get("plugins"), list)
                     or len(marketplace["plugins"]) != 1
                     or not isinstance(marketplace["plugins"][0], dict)
@@ -267,7 +267,7 @@ INLINE_COMMAND = r"\x60(/[a-z][a-z0-9-]*(?:/[a-z][a-z0-9-]*)?)\x60"
 COMMAND_PREFIX = re.compile(
     r"(?i:\b(?:invoke|command|route to|delegate to)\s+(?:the\s+)?)" + INLINE_COMMAND
 )
-COMMAND_SUFFIX = re.compile(INLINE_COMMAND + r"(?i:\s+(?:Toolkit\s+)?Command\b)")
+COMMAND_SUFFIX = re.compile(INLINE_COMMAND + r"(?i:\s+(?:EngCraft\s+)?Command\b)")
 NAMESPACED_COMMAND = re.compile(
     r"(?<![A-Za-z0-9_./-])/[a-z][a-z0-9-]*/[a-z][a-z0-9-]*(?![A-Za-z0-9_./-])"
 )
@@ -295,7 +295,7 @@ def lint_catalog_command_references(root: Path, aliases: set[str]) -> list[str]:
     return errors
 
 
-def lint_toolkit(root: Path) -> list[str]:
+def lint_engcraft(root: Path) -> list[str]:
     root = root.resolve()
     errors: list[str] = []
     if not (root / "AGENTS.md").is_file():
@@ -627,12 +627,12 @@ def lint_toolkit(root: Path) -> list[str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=ROOT, help="toolkit repository root")
+    parser.add_argument("--root", type=Path, default=ROOT, help="EngCraft repository root")
     args = parser.parse_args()
-    errors = lint_toolkit(args.root)
+    errors = lint_engcraft(args.root)
     for error in errors:
         print("ERROR:", error)
-    print(f"Toolkit lint: {len(errors)} error(s)")
+    print(f"EngCraft lint: {len(errors)} error(s)")
     return 1 if errors else 0
 
 

@@ -249,7 +249,7 @@ class DeliveryContextTests(unittest.TestCase):
 
     def test_context_is_registered(self):
         self.assertIn("| Delivery | "+chr(96)+"rules/delivery.md"+chr(96)+" | Rule |", doc("docs/artifact-inventory.md"))
-        self.assertIn('"Delivery"', doc("scripts/toolkit_lint.py"))
+        self.assertIn('"Delivery"', doc("scripts/engcraft_lint.py"))
 
     def test_direct_skill_entry_does_not_inherit_command_default_or_authority(self):
         self.assertIn("never inheriting a Command-only invocation default by inference", doc(RULE))

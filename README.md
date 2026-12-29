@@ -1,12 +1,12 @@
-# Agent Toolkit
+# EngCraft
 
 **Engineering discipline for AI-assisted software development.**
 
-Generating code is only part of delivering the right software. Agent Toolkit helps AI agents turn change requests into well-defined, reviewable increments, with evidence that the implementation satisfies the intended behavior.
+Generating code is only part of delivering the right software. EngCraft helps AI agents turn change requests into well-defined, reviewable increments, with evidence that the implementation satisfies the intended behavior.
 
 It brings vendor-neutral, reusable software engineering guidance to existing agent runtimes, from requirements and technical design to implementation, testing, review, and delivery.
 
-## Why Agent Toolkit?
+## Why EngCraft?
 
 - **Build the right thing:** clarify scope, requirements, and acceptance criteria before implementation.
 - **Make decisions explicit:** preserve approved design and implementation intent across handoffs.
@@ -31,13 +31,13 @@ It brings vendor-neutral, reusable software engineering guidance to existing age
 
 ## Getting started
 
-1. Make the toolkit available to your existing agent using the [integration guide](docs/integrations.md) or your host's supported instruction mechanism.
+1. Make EngCraft available to your existing agent using the [integration guide](docs/integrations.md) or your host's supported instruction mechanism.
 2. Choose a focused capability, such as [gather requirements](contexts/requirements/commands/gather-requirements.md), [design](contexts/design/commands/design.md), or [code review](contexts/review/commands/code-review.md). For coordinated delivery, use [implement](contexts/delivery/commands/implement.md).
-3. Provide the task, relevant sources, and the required authorization. Command names are logical toolkit entry points, not universally registered slash commands.
+3. Provide the task, relevant sources, and the required authorization. Command names are logical EngCraft entry points, not universally registered slash commands.
 
 For example, ask your agent to review the changes between two specified commits, report source-backed findings, and make no edits.
 
-Agent Toolkit is not a standalone executable agent or a universal CLI. Its portable [Agent Skills](https://agentskills.io/specification), Rules, Commands, Agents, and Contracts guide the host. Actual discovery, execution, isolation, and permission enforcement depend on the host and configured safeguards.
+EngCraft is not a standalone executable agent or a universal CLI. Its portable [Agent Skills](https://agentskills.io/specification), Rules, Commands, Agents, and Contracts guide the host. Actual discovery, execution, isolation, and permission enforcement depend on the host and configured safeguards.
 
 ## Command names
 

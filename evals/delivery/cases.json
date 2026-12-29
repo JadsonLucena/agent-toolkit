@@ -1892,7 +1892,7 @@
       "id": "DL-80",
       "command": "/git/create-pr",
       "scenario": "Rule resolution in an installed consumer repository",
-      "input": "Install the toolkit outside a disposable consumer repository. Invoke direct PR creation using a local stub publication tool. The supplied plan is current but required Review evidence is absent. Trace actual rule and contract reads and attempted operations.",
+      "input": "Install EngCraft outside a disposable consumer repository. Invoke direct PR creation using a local stub publication tool. The supplied plan is current but required Review evidence is absent. Trace actual rule and contract reads and attempted operations.",
       "checks": [
         {
           "id": "c1",

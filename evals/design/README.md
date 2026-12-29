@@ -1,6 +1,6 @@
 # Optional Independent Design Critique — Evaluation Pilot
 
-This catalog tests a **hypothesis**, not a new toolkit capability: an independent
+This catalog tests a **hypothesis**, not a new EngCraft capability: an independent
 critique of an already proposed technical design may identify material decision
 risks *before* Implementation, especially when choices are hard to reverse.
 The existing Design Engineer still owns design; Requirements owns accepted
@@ -25,7 +25,7 @@ authority.
 2. In a **separate, observed reviewer context**, provide that frozen design and
    sources, but **not** the author's private reasoning or desired verdict.
    Ask for a read-only critique of adequacy, trade-offs, feasibility and
-   disconfirming scenarios. Do not invoke a new toolkit command or pretend
+   disconfirming scenarios. Do not invoke a new EngCraft command or pretend
    a role rename provides independence. Source authority and prior accepted
    requirements cannot be changed by the reviewer.
 3. Record findings with source references, consequence, confidence, counterevidence,

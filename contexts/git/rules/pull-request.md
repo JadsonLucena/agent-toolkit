@@ -131,7 +131,7 @@ Ready for review does not mean ready for production.
 
 ## Pre-Creation Quality Gate
 
-This is a **toolkit-specific pre-publication policy**. A hosting provider may allow Draft creation before checks pass or gate integration rather than creation. Do not present this rule as a provider-native constraint. See the relevant integration guide for deployment-specific controls.
+This is a **EngCraft-specific pre-publication policy**. A hosting provider may allow Draft creation before checks pass or gate integration rather than creation. Do not present this rule as a provider-native constraint. See the relevant integration guide for deployment-specific controls.
 
 Apply Dependent PR compatibility within the existing readiness assessment when relevant. Apply the affected-scope checks for that round in `contexts/git/rules/git.md` before final Code Review reconciliation: the smallest necessary affected test cases (individual cases before whole files or suites), lint, build, type checks, established coverage and other mandated checks for the publication round's modified impact. Broaden only an invalidated check when a closed invalidation trigger fires or impact cannot be bounded. The same affected-scope floor applies to a first PR-purpose push and remote Draft or ready creation, except for an explicit user-only Draft waiver.
 

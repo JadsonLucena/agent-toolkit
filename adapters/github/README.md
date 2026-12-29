@@ -34,7 +34,7 @@ Example protected trust policy (outside the checked-out repository):
   "allowed_signers_file": "/protected/review-allowed-signers",
   "reviewers": ["reviewer@example.com"],
   "checks": {
-    "lint": ["python3", "scripts/toolkit_lint.py"],
+    "lint": ["python3", "scripts/engcraft_lint.py"],
     "tests": ["python3", "-m", "unittest", "discover", "-s", "tests", "-v"]
   }
 }
@@ -53,7 +53,7 @@ under the canonical Git and Testing rules; CI runs the full suite.
 Add build, type checking, established coverage and other mandated checks when
 applicable; do not invent a build for a buildless project. The adapter cannot
 infer omitted project obligations from command names. The optional committed
-`.github/toolkit-pr-checks.json` is **not an authority**: when it exists, the
+`.github/engcraft-pr-checks.json` is **not an authority**: when it exists, the
 wrapper additionally rejects differences from the protected check list. The
 protected policy, not a user-supplied manifest, selects the actual commands run.
 
@@ -105,7 +105,7 @@ to the implementation workspace, or handed to the code author):
 
 ```bash
 ssh-keygen -Y sign -f /protected/reviewer_key \
-  -n agent-toolkit-code-review /protected/review-evidence.json
+  -n engcraft-code-review /protected/review-evidence.json
 # produces /protected/review-evidence.json.sig
 ```
 
@@ -139,7 +139,7 @@ signing keys or invocation can defeat the gate.
 
 ```bash
 # Non-mutating preflight:
-python3 /path/to/agent-toolkit/adapters/github/guarded_pr.py \
+python3 /path/to/engcraft/adapters/github/guarded_pr.py \
   --repo . --base main --head feature/example \
   --evidence /protected/review-evidence.json \
   --signature /protected/review-evidence.json.sig \
@@ -147,7 +147,7 @@ python3 /path/to/agent-toolkit/adapters/github/guarded_pr.py \
 
 # Only the explicit --create authorizes remote PR creation.
 # A ready PR requires the signed gate evidence:
-python3 /path/to/agent-toolkit/adapters/github/guarded_pr.py \
+python3 /path/to/engcraft/adapters/github/guarded_pr.py \
   --repo . --base main --head feature/example \
   --evidence /protected/review-evidence.json \
   --signature /protected/review-evidence.json.sig \
@@ -156,7 +156,7 @@ python3 /path/to/agent-toolkit/adapters/github/guarded_pr.py \
 
 # Draft also requires a completed signed Code Review and passing checks.
 # It can remain Draft for other pending work or reviewer discussion:
-python3 /path/to/agent-toolkit/adapters/github/guarded_pr.py \
+python3 /path/to/engcraft/adapters/github/guarded_pr.py \
   --repo . --base main --head feature/example \
   --evidence /protected/review-evidence.json \
   --signature /protected/review-evidence.json.sig \

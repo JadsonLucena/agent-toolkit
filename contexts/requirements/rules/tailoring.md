@@ -96,7 +96,7 @@ When an applicable local template, schema, notation, or documentation convention
 
 * preserve it when doing so does not compromise semantic integrity;
 * distinguish representation requirements from requirements meaning;
-* do not require a canonical artifact shape merely because the toolkit can produce one;
+* do not require a canonical artifact shape merely because EngCraft can produce one;
 * do not fill unsupported fields or invent semantics to satisfy a template;
 * surface material ambiguity when more than one local representation could apply and no selection rule is available.
 

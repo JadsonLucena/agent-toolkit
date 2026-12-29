@@ -36,9 +36,9 @@ retention and local access controls. Automatic and background indexing are
 not supported.
 
 ```sh
-mkdir -p -m 700 "$HOME/.local/state/agent-toolkit"
+mkdir -p -m 700 "$HOME/.local/state/engcraft"
 python3 -m adapters.context.fts5 --repo . \
-  --db "$HOME/.local/state/agent-toolkit/index.sqlite3" \
+  --db "$HOME/.local/state/engcraft/index.sqlite3" \
   --scope contexts --scope contracts --build --approve-cache
 ```
 
@@ -56,7 +56,7 @@ Native first, with fallback to an already built index **only if needed**:
 ```sh
 python3 -m adapters.context.fts5 --repo . \
   --search "Change Boundary" --scope contexts --scope contracts \
-  --db "$HOME/.local/state/agent-toolkit/index.sqlite3" --enable-optional
+  --db "$HOME/.local/state/engcraft/index.sqlite3" --enable-optional
 ```
 
 Explicitly inspect an existing index without making it mandatory:
@@ -64,7 +64,7 @@ Explicitly inspect an existing index without making it mandatory:
 ```sh
 python3 -m adapters.context.fts5 --repo . \
   --search "Change Boundary" --scope contexts \
-  --db "$HOME/.local/state/agent-toolkit/index.sqlite3" --mode indexed
+  --db "$HOME/.local/state/engcraft/index.sqlite3" --mode indexed
 ```
 
 When available, SQLite FTS5 indexes a casefold-normalized copy of the text

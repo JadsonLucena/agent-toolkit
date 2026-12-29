@@ -1,4 +1,4 @@
-name: Toolkit validation
+name: EngCraft validation
 
 on:
   pull_request:
@@ -13,7 +13,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Structural architecture lint
-        run: python3 scripts/toolkit_lint.py
+        run: python3 scripts/engcraft_lint.py
       - name: Requirements evaluation catalog
         run: python3 scripts/requirements_evals.py
       - name: Review SDD evaluation catalog

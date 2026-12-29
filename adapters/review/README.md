@@ -22,7 +22,7 @@ authentication of model/tool claims.
 An authorized host may map its Review entry point to the reference runner below (the executable after `--` must be an approved reviewer that reads JSON context from stdin and returns review-evidence JSON on stdout). This integration does not, by itself, establish reviewer independence:
 
 ```bash
-python3 /path/to/agent-toolkit/adapters/review/run_review.py \
+python3 /path/to/engcraft/adapters/review/run_review.py \
   --repo . --from main --to HEAD \
   --risk-profile "$RISK" --risk-rationale "$RISK_REASON" \
   --no-isolated-subagents --capability-evidence "$CAPABILITY_EVIDENCE" \
@@ -32,7 +32,7 @@ python3 /path/to/agent-toolkit/adapters/review/run_review.py \
 For single-commit review use `--commit HEAD`; for workspace changes omit `--from`, `--to`, and `--commit`. Both `run_review.py` and `prepare_context.py` also accept `--no-ocr`. An optional native-only review:
 
 ```bash
-python3 /path/to/agent-toolkit/adapters/review/run_review.py \
+python3 /path/to/engcraft/adapters/review/run_review.py \
   --repo . --from main --to HEAD --no-ocr \
   --risk-profile "$RISK" --risk-rationale "$RISK_REASON" \
   --no-isolated-subagents --capability-evidence "$CAPABILITY_EVIDENCE" \
@@ -62,7 +62,7 @@ workspace fingerprint when reviewing uncommitted changes.
 Example for an R3 payment/authorization change with Cursor-like isolated Tasks:
 
 ```bash
-python3 /path/to/agent-toolkit/adapters/review/run_review.py \
+python3 /path/to/engcraft/adapters/review/run_review.py \
   --repo . --from main --to HEAD \
   --risk-profile R3 --risk-rationale "$RISK_REASON" \
   --capability-evidence "$CAPABILITY_EVIDENCE" \

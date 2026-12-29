@@ -31,7 +31,7 @@ def prepare_native_agent_request(selection, *, agent_name, allowed_subagents,
     """Build only the official Agent call fragment, never a hosted tool call.
 
     `allowed_subagents` must come from verified host discovery, not
-    self-reported Agent definitions or the Toolkit repository alone.
+    self-reported Agent definitions or the EngCraft repository alone.
     The caller supplies the independently authenticated latest execution choice,
     current session state if derived, and actual prompt/description. The caller
     must reconcile again at actual invocation; this builder cannot enforce host
