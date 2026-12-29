@@ -1,6 +1,6 @@
 # Cursor Plugin Integration
 
-This optional Cursor Plugin exposes Agent Toolkit's engineering guidance across requirements, design, implementation, testing, review, delivery, and Git. It helps AI coding agents work toward reviewable changes with explicit responsibilities and traceable evidence.
+This optional Cursor Plugin exposes EngCraft's engineering guidance across requirements, design, implementation, testing, review, delivery, and Git. It helps AI coding agents work toward reviewable changes with explicit responsibilities and traceable evidence.
 
 The plugin references the **original canonical sources** under `contexts/` and `contracts/`; the repository root is the plugin root. `.cursor-plugin/plugin.json` declares paths only. No generated bundles, duplicated sources, symlinks, hooks, MCP servers, or additional runtimes are needed.
 
@@ -18,7 +18,7 @@ The plugin and marketplace manifests reference the [shared compact logo](../asse
 
 - **Skills, Commands, Agents:** all canonical contexts are covered without copying canonical files. Skills keep directory paths, which Cursor discovers as Skill directories. **Commands and Agents are declared as individual `.md` file paths** because Cursor 3.29.15 silently ignores directory entries inside manifest arrays for these two component types. Agents contain only portable `name` and `description` metadata. A host-discovered command is not proof of invocation, authorization or enforcement.
 - **Rules:** all canonical `.md` Rules are declared individually, with a descriptive `description` and `alwaysApply: false` so they remain requestable rather than globally applied; automatic contextual activation is not assumed. `code-review.md` has already been observed in Cursor 3.29.15 as a requestable Rule; other Rule discovery and **actual automatic activation/non-activation remain to be tested in Cursor**. Cursor's plugin discovery accepts `.md`, while its separate Project Rules documentation recommends `.mdc`. Rules remain normative in their original context paths.
-- **Contracts and references:** stay at their canonical paths. References to `contexts/...` and `contracts/...` must resolve against the **installed toolkit root**, not an unrelated consuming repository.
+- **Contracts and references:** stay at their canonical paths. References to `contexts/...` and `contracts/...` must resolve against the **installed EngCraft root**, not an unrelated consuming repository.
 - **Runtime behavior:** the manifest does not enforce permission boundaries, provide independent subagent isolation or attest `gate` review. Missing evidence means no claim of independent `gate` or completed review.
 
 ## Importing through Cursor UI
@@ -26,19 +26,19 @@ The plugin and marketplace manifests reference the [shared compact logo](../asse
 **Import from Disk** or **Add Plugins from Folder** expects a *marketplace*
 manifest (`.cursor-plugin/marketplace.json`), not only a single-plugin
 `.cursor-plugin/plugin.json`. Select the **repository root** as the marketplace
-folder (for example, `~/Documents/GitHub/agent-toolkit`). The marketplace
+folder (for example, `~/Documents/GitHub/engcraft`). The marketplace
 contains exactly one entry, `source: "."`, which points to the same repository
 root and existing canonical plugin manifest. This adds **no copied artifacts**.
 
 Make sure the checkout includes the branch carrying this change before importing.
-Then install `agent-toolkit` from that local marketplace. If your Cursor build
+Then install `engcraft` from that local marketplace. If your Cursor build
 does not support a root-source marketplace entry, use the documented direct
 local plugin discovery below instead; the UI import remains unverified until
 observed in Cursor.
 
 ## Verify locally with Cursor
 
-1. Clone the **entire repository** as one checkout to `~/.cursor/plugins/local/agent-toolkit`, preserving `.cursor-plugin/`, `contexts/`, and `contracts/` together. This is the ordinary installed checkout, not copied/maintained canonical artifacts inside the source repository. Do not use an external symlink: local plugin symlinks are restricted to targets inside the local plugin folder.
+1. Clone the **entire repository** as one checkout to `~/.cursor/plugins/local/engcraft`, preserving `.cursor-plugin/`, `contexts/`, and `contracts/` together. This is the ordinary installed checkout, not copied/maintained canonical artifacts inside the source repository. Do not use an external symlink: local plugin symlinks are restricted to targets inside the local plugin folder.
 2. Update/reimport the local marketplace plugin so the installed cache points to the **new Git revision**, then restart Cursor or choose **Developer: Reload Window**. In **Customize**, confirm the plugin and its Skills, Commands, Agents and all canonical Rules are discovered. Verify Commands in the `/` menu and Agents by direct delegation with observable subagent identity; a catalog listing alone does not prove invocation. Enterprise administrators may need to allow local plugin imports.
 3. In a **different consuming repository**, invoke `code-review` with an explicit diff and confirm that `code-reviewer`, `review-change`, `code-review.md` and `contracts/review-evidence.md` can be read from the plugin checkout. Verify that Review remains read-only and does not claim independent `gate` without actual attestation.
 4. Verify contextual activation with **separate fresh sessions**, for example `code-review.md` during a Review-only task versus a Requirements-only task, and `gitflow.md` only in a repository explicitly using Gitflow. Appearance in Customize alone is not sufficient; non-global `alwaysApply: false` does not itself prove correct selection.
@@ -55,7 +55,7 @@ A Cursor `beforeShellExecution` or `beforeMCPExecution` hook can provide **defen
 For local verification, run structural lint and the smallest necessary affected test cases (for example, `python3 -m unittest discover -s tests -p '<test_module>.py' -k '<TestClass>.<test_case>' -v`):
 
 ```sh
-python3 scripts/toolkit_lint.py
+python3 scripts/engcraft_lint.py
 ```
 
 CI runs the full test suite (`python3 -m unittest discover -s tests -v`).

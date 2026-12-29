@@ -1,6 +1,6 @@
 # Claude-format plugin integration
 
-Agent Toolkit is a portable engineering guidance repository. This **optional** Claude-format package registers the **existing canonical** Skills, Commands, and Agents in the root checkout, without copying or rewriting their source content. Claude Code supports custom component paths in `.claude-plugin/plugin.json`; VS Code's Copilot harness recognizes that manifest format, but **format recognition alone does not prove all three component types work**.
+EngCraft is a portable engineering guidance repository. This **optional** Claude-format package registers the **existing canonical** Skills, Commands, and Agents in the root checkout, without copying or rewriting their source content. Claude Code supports custom component paths in `.claude-plugin/plugin.json`; VS Code's Copilot harness recognizes that manifest format, but **format recognition alone does not prove all three component types work**.
 
 ## Package contents and limits
 
@@ -12,7 +12,7 @@ Agent Toolkit is a portable engineering guidance repository. This **optional** C
 | Rules | **Not registered by this manifest** | Claude format has no equivalent top-level Rule paths field; Cursor Rule metadata does not make Claude or Copilot inject them |
 | Contracts | Remain in `contracts/` inside the same checkout | Loading just because a canonical Markdown document mentions a contract |
 
-Rules remain the **normative sources** for toolkit procedures, but this first integration does not claim implicit injection or route them automatically. Skills, Commands and Agents reference those files using repository-relative canonical paths. Whether the host can resolve those references from an **unrelated consumer workspace** must be tested. When it cannot, report the unresolved dependency rather than claiming the Rule or Contract was applied.
+Rules remain the **normative sources** for EngCraft procedures, but this first integration does not claim implicit injection or route them automatically. Skills, Commands and Agents reference those files using repository-relative canonical paths. Whether the host can resolve those references from an **unrelated consumer workspace** must be tested. When it cannot, report the unresolved dependency rather than claiming the Rule or Contract was applied.
 
 This plugin adds **no** hooks, MCP servers, binaries, installation scripts, file copies, symlinks or provider-specific mutations to the canonical `contexts/` and `contracts/` trees. Names and permission boundaries in canonical Commands remain unchanged; the manifest is discoverability metadata, **not authorization**.
 
@@ -24,7 +24,7 @@ The manifest references the [shared 512 px icon](../assets/branding/README.md) w
 
 The repository root serves **both** as the Claude plugin root (`.claude-plugin/plugin.json`) and as a one-plugin marketplace root (`.claude-plugin/marketplace.json`). The marketplace entry uses `"source": "./"`, resolving to the root of the checkout — **not** to `.claude-plugin/`. No generated `plugins/` copy or symlink is needed.
 
-The marketplace name is `agent-toolkit-marketplace`, the plugin name remains `agent-toolkit`, and the install identifier is `agent-toolkit@agent-toolkit-marketplace`.
+The marketplace name is `engcraft-marketplace`, the plugin name is `engcraft`, and the install identifier is `engcraft@engcraft-marketplace`.
 
 From a checkout on this branch, verify:
 
@@ -32,12 +32,12 @@ From a checkout on this branch, verify:
 python3 scripts/claude_plugin_lint.py
 claude plugin validate . --strict
 claude plugin marketplace add .
-claude plugin install agent-toolkit@agent-toolkit-marketplace
+claude plugin install engcraft@engcraft-marketplace
 claude plugin list
-claude plugin details agent-toolkit
+claude plugin details engcraft
 ```
 
-After merging, users may add the GitHub-hosted catalog using `claude plugin marketplace add JadsonLucena/agent-toolkit` before installing. The GitHub install uses the available remote revision; the locally checked-out branch is for development verification. `claude plugin validate` is the authoritative native validation and installation is a separate runtime check. Structural CI cannot attest that Claude Code actually installed or activated the plugin.
+After merging and renaming the GitHub repository to `engcraft`, users may add the GitHub-hosted catalog using `claude plugin marketplace add JadsonLucena/engcraft` before installing. The GitHub install uses the available remote revision; the locally checked-out branch is for development verification. `claude plugin validate` is the authoritative native validation and installation is a separate runtime check. Structural CI cannot attest that Claude Code actually installed or activated the plugin.
 
 ## Claude Code: verify locally
 
@@ -49,7 +49,7 @@ claude plugin validate . --strict
 claude --plugin-dir .
 ```
 
-The Python check validates manifest structure and exact canonical coverage; it cannot emulate Claude Code's parser or runtime. The Claude CLI validation is the **host's** manifest check. In a fresh Claude session, inspect the installed plugin name, the Skills/Commands/Agents list, and use a **disposable** task to verify invocation. For Claude Code, commands are namespaced under the plugin, for example `/agent-toolkit:code-review`; discovery is not proof that review-read-only or `gate` semantics are enforced.
+The Python check validates manifest structure and exact canonical coverage; it cannot emulate Claude Code's parser or runtime. The Claude CLI validation is the **host's** manifest check. In a fresh Claude session, inspect the installed plugin name, the Skills/Commands/Agents list, and use a **disposable** task to verify invocation. For Claude Code, commands are namespaced under the plugin, for example `/engcraft:code-review`; discovery is not proof that review-read-only or `gate` semantics are enforced.
 
 ## VS Code with GitHub Copilot: verify locally
 
@@ -68,7 +68,7 @@ Increment `version` when publishing subsequent Claude-format plugin updates; Cla
 ```sh
 python3 scripts/claude_plugin_lint.py
 python3 -m unittest tests.test_claude_plugin -v
-python3 scripts/toolkit_lint.py
+python3 scripts/engcraft_lint.py
 ```
 
 CI can attest manifest paths, identity, and coverage. It **cannot** attest native installation, actual selection, delegated isolation, tool permissions, canonical path resolution, or Review gate independence. Until those are observed in both hosts, describe this as a **statically validated, runtime-unverified** integration.

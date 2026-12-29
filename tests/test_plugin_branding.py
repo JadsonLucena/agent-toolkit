@@ -21,6 +21,9 @@ class PluginBrandingTests(unittest.TestCase):
             with self.subTest(name=name):
                 svg = ET.parse(BRANDING / name).getroot()
                 self.assertEqual("{http://www.w3.org/2000/svg}svg", svg.tag)
+                title = svg.find("{http://www.w3.org/2000/svg}title")
+                self.assertIsNotNone(title)
+                self.assertTrue(title.text.startswith("EngCraft "))
                 _, _, width, height = map(float, svg.get("viewBox").split())
                 self.assertGreater(width, 0)
                 self.assertEqual(width, height)

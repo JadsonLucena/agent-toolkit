@@ -1,6 +1,6 @@
 # Evaluation Principles
 
-This is the **single reference for evaluating claims about Agent Toolkit**: its documented guidance, agent behavior, integration adapters, and runtime safeguards. It guides audits and evaluation design; it is **not** a fifth canonical artifact, an additional specialist Rule, a new approval gate, or a grant of permission. The owning context remains authoritative for each operational decision.
+This is the **single reference for evaluating claims about EngCraft**: its documented guidance, agent behavior, integration adapters, and runtime safeguards. It guides audits and evaluation design; it is **not** a fifth canonical artifact, an additional specialist Rule, a new approval gate, or a grant of permission. The owning context remains authoritative for each operational decision.
 
 ## Mandatory principles
 
@@ -133,7 +133,7 @@ Treat straightforward cases (e.g. DS-01 and Debugging `observed-local-defect`) a
 ### Cross-host comparison protocol
 
 For Cursor, Claude Code, VS Code/Copilot and Codex, test the pinned prior and
-candidate toolkit revisions in disposable fixtures where the host supports
+candidate EngCraft revisions in disposable fixtures where the host supports
 actual invocation. Keep the model, task, authority, fixture, available tools,
 and applicable execution budget comparable within each host; record differences
 rather than pooling incomparable runs. Use repeated independent sessions with
@@ -196,16 +196,16 @@ Assess [ReAct-based adaptive execution](../ARCHITECTURE.md#controlled-iteration-
 
 ## Foundations and interpretation
 
-These are **toolkit evaluation principles informed by** established research and practices, not literal requirements imposed by all of the sources below:
+These are **EngCraft evaluation principles informed by** established research and practices, not literal requirements imposed by all of the sources below:
 
-- [Yao et al., ReAct (ICLR 2023)](https://arxiv.org/abs/2210.03629) — interleaved reasoning and action informed by environmental observations; toolkit safety and verification constraints are additional.
+- [Yao et al., ReAct (ICLR 2023)](https://arxiv.org/abs/2210.03629) — interleaved reasoning and action informed by environmental observations; EngCraft safety and verification constraints are additional.
 - [NIST AI Risk Management Framework](https://airc.nist.gov/airmf-resources/airmf/) — risk-proportionate governance, measurement, and documented limitations; the framework is voluntary.
 - [NIST least privilege](https://csrc.nist.gov/glossary/term/least_privilege) — limiting actual capabilities and permissions.
 - [OWASP GenAI security risks](https://genai.owasp.org/top-10-for-llm-applications-2026/) — prompt injection and excessive agency as relevant threats to agent workflows.
 - [W3C PROV](https://www.w3.org/TR/prov-overview/) — provenance relationships between evidence, activities, and responsible agents.
 - [AWS Builders' Library: idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/) — safe retry and effects that code rollback cannot necessarily undo.
 
-Never present a toolkit-specific policy (such as requiring review before remote PR creation, or independent gate attestation in a protected adapter) as an external standard's universal mandate.
+Never present an EngCraft-specific policy (such as requiring review before remote PR creation, or independent gate attestation in a protected adapter) as an external standard's universal mandate.
 
 ### Audit follow-up: installed-host and scope evidence
 

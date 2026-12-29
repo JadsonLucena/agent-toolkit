@@ -46,7 +46,7 @@ def lint_claude_marketplace(root: Path, plugin: dict) -> list[str]:
     prefix = ".claude-plugin/marketplace.json"
     if set(catalog) - {"name", "description", "owner", "plugins"}:
         errors.append(f"{prefix}: unsupported marketplace fields")
-    if catalog.get("name") != "agent-toolkit-marketplace":
+    if catalog.get("name") != "engcraft-marketplace":
         errors.append(f"{prefix}: unexpected marketplace name")
     if not isinstance(catalog.get("description"), str) or not catalog["description"].strip():
         errors.append(f"{prefix}: missing description")
@@ -89,8 +89,12 @@ def lint_claude_plugin(root: Path) -> list[str]:
         return [".claude-plugin/plugin.json: expected an object"]
 
     errors: list[str] = []
-    if manifest.get("name") != "agent-toolkit":
+    if manifest.get("name") != "engcraft":
         errors.append(".claude-plugin/plugin.json: unexpected plugin name")
+    if manifest.get("displayName") != "EngCraft":
+        errors.append(".claude-plugin/plugin.json: displayName must be EngCraft")
+    if manifest.get("repository") != "https://github.com/JadsonLucena/engcraft":
+        errors.append(".claude-plugin/plugin.json: unexpected repository URL")
     if not isinstance(manifest.get("version"), str) or not SEMVER.fullmatch(manifest["version"]):
         errors.append(".claude-plugin/plugin.json: version must be explicit SemVer for strict validation")
     if set(manifest) - ALLOWED_KEYS:

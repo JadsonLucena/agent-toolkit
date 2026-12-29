@@ -1,12 +1,12 @@
 {
-  "name": "agent-toolkit",
-  "displayName": "Agent Toolkit",
+  "name": "engcraft",
+  "displayName": "EngCraft",
   "version": "0.1.1",
   "description": "Guide AI coding agents through disciplined software engineering, from requirements to reviewable changes, with traceable evidence and risk-aware verification.",
   "author": {
     "name": "Jadson Lucena"
   },
-  "repository": "https://github.com/JadsonLucena/agent-toolkit",
+  "repository": "https://github.com/JadsonLucena/engcraft",
   "license": "MIT",
   "keywords": [
     "software-engineering",

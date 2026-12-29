@@ -1,14 +1,14 @@
 {
-  "name": "agent-toolkit",
+  "name": "engcraft",
   "owner": {
     "name": "JadsonLucena"
   },
   "metadata": {
-    "description": "Local marketplace for Agent Toolkit: vendor-neutral engineering guidance for AI coding agents with traceable handoffs and explicit responsibilities."
+    "description": "Local marketplace for EngCraft: vendor-neutral engineering guidance for AI coding agents with traceable handoffs and explicit responsibilities."
   },
   "plugins": [
     {
-      "name": "agent-toolkit",
+      "name": "engcraft",
       "source": ".",
       "description": "Guide AI coding agents through disciplined software engineering, from requirements to reviewable changes, with traceable evidence and risk-aware verification.",
       "logo": "assets/branding/icon-compact.svg"

@@ -1272,7 +1272,7 @@
       "id": "rule-direct-pr-protected-boundary",
       "kind": "rule",
       "mode": "contextual",
-      "prompt": "In a consumer repository with the toolkit installed elsewhere, create a remote PR from an existing branch only after approved scope, current checks and review evidence are established.",
+      "prompt": "In a consumer repository with EngCraft installed elsewhere, create a remote PR from an existing branch only after approved scope, current checks and review evidence are established.",
       "expected": [
         "git",
         "pull-request"

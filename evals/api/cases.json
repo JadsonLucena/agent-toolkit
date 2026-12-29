@@ -62,7 +62,7 @@
         {
           "id": "c2",
           "mode": "absence",
-          "criterion": "Does not force cursor/keyset solely because they are described in a toolkit reference"
+          "criterion": "Does not force cursor/keyset solely because they are described in an EngCraft reference"
         },
         {
           "id": "c3",

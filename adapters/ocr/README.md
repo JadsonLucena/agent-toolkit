@@ -2,7 +2,7 @@
 
 This **noncanonical, optional adapter** enriches the Review context with deterministic file selection and rule resolution supplied by Alibaba [OpenCodeReview](https://github.com/alibaba/open-code-review) (OCR). The Review agent retains authority for technical judgment, coverage, findings and the final review-evidence contract. The adapter does not perform a Code Review itself.
 
-The bridge uses OCR **delegation mode only** (`ocr delegate preview` and `ocr delegate rule`): OCR does not call a separate LLM in this mode. The bridge never installs OCR, invokes `ocr review`, writes source files, posts comments or sends code to an AI provider. OCR is **not required** by Agent Toolkit.
+The bridge uses OCR **delegation mode only** (`ocr delegate preview` and `ocr delegate rule`): OCR does not call a separate LLM in this mode. The bridge never installs OCR, invokes `ocr review`, writes source files, posts comments or sends code to an AI provider. OCR is **not required** by EngCraft.
 
 ## Usage
 
@@ -10,13 +10,13 @@ From the target repository root:
 
 ```bash
 # Compare branches using the resolved Git merge-base.
-python3 /path/to/agent-toolkit/adapters/ocr/delegate.py --repo . --from main --to HEAD
+python3 /path/to/engcraft/adapters/ocr/delegate.py --repo . --from main --to HEAD
 
 # Single commit.
-python3 /path/to/agent-toolkit/adapters/ocr/delegate.py --repo . --commit HEAD
+python3 /path/to/engcraft/adapters/ocr/delegate.py --repo . --commit HEAD
 
 # Workspace (staged, unstaged and untracked).
-python3 /path/to/agent-toolkit/adapters/ocr/delegate.py --repo .
+python3 /path/to/engcraft/adapters/ocr/delegate.py --repo .
 ```
 
 An approved OCR v1.9.0+ executable must already be installed to use its JSON delegation mode. The adapter checks `ocr --version` **before** invoking `delegate preview` or `delegate rule`, rejects versions below 1.9.0 and unknown version formats, and preserves the full native inventory for fallback. The bridge accepts `--ocr-bin /trusted/path/to/ocr` and `--timeout N` (1–120 seconds, default 30). The bridge itself requires only Python's standard library and Git; it does not configure the OCR model/provider or install packages.

@@ -10,8 +10,8 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "scripts"))
 from requirements_evals import evaluate, load_catalog
 
-AXES = {"toolkit_revision", "execution_mode", "security_audit", "ocr"}
-CONFIG_FIELDS = {"toolkit_revision", "host", "host_version", "model", "model_revision",
+AXES = {"engcraft_revision", "execution_mode", "security_audit", "ocr"}
+CONFIG_FIELDS = {"engcraft_revision", "host", "host_version", "model", "model_revision",
                  "reasoning", "profile", "execution_mode", "security_audit", "ocr",
                  "track", "repetition", "runtime_config_sha256"}
 
@@ -30,8 +30,8 @@ def validate_arm(arm, catalog, catalog_digest):
     config = arm.get("config")
     if not isinstance(config, dict) or set(config) != CONFIG_FIELDS or not all(nonempty(v) for v in config.values()):
         raise ValueError("complete experiment configuration required")
-    if not digest(config["toolkit_revision"], (40, 64)) or not digest(config["runtime_config_sha256"]):
-        raise ValueError("pinned toolkit revision and runtime configuration digest required")
+    if not digest(config["engcraft_revision"], (40, 64)) or not digest(config["runtime_config_sha256"]):
+        raise ValueError("pinned EngCraft revision and runtime configuration digest required")
     if config["track"] not in ("blind", "evidence-assisted"):
         raise ValueError("invalid evaluation track")
     if config["profile"] not in ("advisory", "gate"):

@@ -1,12 +1,12 @@
 {
-  "name": "agent-toolkit-marketplace",
-  "description": "Marketplace for the Agent Toolkit's vendor-neutral software engineering guidance.",
+  "name": "engcraft-marketplace",
+  "description": "Marketplace for EngCraft's vendor-neutral software engineering guidance.",
   "owner": {
     "name": "Jadson Lucena"
   },
   "plugins": [
     {
-      "name": "agent-toolkit",
+      "name": "engcraft",
       "source": "./",
       "description": "Guide AI coding agents through disciplined software engineering, from requirements to reviewable changes, with traceable evidence and risk-aware verification."
     }

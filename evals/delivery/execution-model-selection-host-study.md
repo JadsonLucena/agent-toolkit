@@ -11,7 +11,7 @@ a host-enforced runtime hook or working model switch.
 
 ## Isolated Cursor pilot (manual, evidence required)
 
-1. Install the exact PR revision of Agent Toolkit in a disposable consumer
+1. Install the exact PR revision of EngCraft in a disposable consumer
    workspace. Confirm that the correct canonical Command is discovered.
 2. Start independent new `/code-review` invocations (read-only direct Command)
    **without** a choice or active session preference. Prepare the environment

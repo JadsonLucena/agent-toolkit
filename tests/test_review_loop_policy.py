@@ -109,7 +109,7 @@ class ReviewLoopPolicyTests(unittest.TestCase):
         git_rule = read("contexts/git/rules/git.md")
         testing_rule = read("contexts/testing/rules/testing.md")
         agents_md = read("AGENTS.md")
-        ci = read(".github/workflows/toolkit-validation.yml")
+        ci = read(".github/workflows/engcraft-validation.yml")
         self.assertIn("smallest necessary executable test unit", git_rule)
         self.assertIn("A whole test file is not the default", git_rule)
         self.assertIn("smallest necessary set of affected test cases", testing_rule)

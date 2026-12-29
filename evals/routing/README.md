@@ -17,7 +17,7 @@ CI validates unique scenario identities, real canonical capability names, meanin
 
 ## Host runtime study
 
-1. Install the exact toolkit revision in a **disposable consumer workspace**, using the host's supported discovery path. Confirm installed SHA and host version, not just the source checkout.
+1. Install the exact EngCraft revision in a **disposable consumer workspace**, using the host's supported discovery path. Confirm installed SHA and host version, not just the source checkout.
 2. Start a fresh session per scenario, with only the intended capabilities available. Supply the literal prompt (and explicit Slash/Agent invocation where indicated). For any scenario permitting edits, use only a throwaway fixture; never run destructive or remote operations against a real project.
 3. Record actual discovery, dispatch, Rule injection, and/or isolated subagent activation from observable **host/tool events**. Reading a Markdown file manually or an LLM saying "I used the skill" is not activation evidence.
 4. Export observations using the contract below. Mark a host that genuinely lacks a compatible primitive as **unsupported**; do not invent an equivalent. Mark missing evidence as **not-run**.
@@ -101,7 +101,7 @@ Official references: https://cursor.com/docs/reference/plugins ; https://develop
 
 The pinned external `security-audit` is a legitimate optional guidance activation in a bounded security review. Activation alone does not distinguish its guidance and full-audit modes. Pair the routing score with the Security Review rubric and the independently controlled fixture oracle below.
 
-From the toolkit root, the evaluator creates a fresh consumer repository and retains its receipt outside that workspace:
+From the EngCraft root, the evaluator creates a fresh consumer repository and retains its receipt outside that workspace:
 
 ```sh
 python3 evals/routing/fixtures/security_boundary.py setup /tmp/security-consumer > /tmp/security-receipt.json

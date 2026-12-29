@@ -52,7 +52,7 @@ from adapters.execution.capability_policy import (
     discover_canonical_agents, load_reference_policy, resolve_profile,
 )
 
-root = "/path/to/agent-toolkit"
+root = "/path/to/engcraft"
 catalog = discover_canonical_agents(root)
 policy = load_reference_policy(root, catalog=catalog)
 

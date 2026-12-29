@@ -9,9 +9,9 @@ import re
 from pathlib import Path
 from typing import Any
 
-TOOLKIT_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_ROOT = TOOLKIT_ROOT / ".agents/skills/security-audit"
-LOCK_PATH = TOOLKIT_ROOT / "skills-lock.json"
+ENGCRAFT_ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_ROOT = ENGCRAFT_ROOT / ".agents/skills/security-audit"
+LOCK_PATH = ENGCRAFT_ROOT / "skills-lock.json"
 EXPECTED_SOURCE = "cloudflare/security-audit-skill"
 EXPECTED_SKILL_PATH = "skills/security-audit/SKILL.md"
 

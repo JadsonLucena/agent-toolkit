@@ -1,6 +1,6 @@
 {
   "checks": {
-    "lint": ["python3", "scripts/toolkit_lint.py"],
+    "lint": ["python3", "scripts/engcraft_lint.py"],
     "eval-requirements": ["python3", "scripts/requirements_evals.py"],
     "eval-review": ["python3", "scripts/requirements_evals.py", "--catalog", "evals/review/cases.json"],
     "eval-review-correctness": ["python3", "scripts/requirements_evals.py", "--catalog", "evals/review/correctness-cases.json"],

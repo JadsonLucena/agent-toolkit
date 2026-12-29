@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG_PATH = ROOT / "evals/security/cases.json"
 README = ROOT / "evals/security/README.md"
-WORKFLOW = ROOT / ".github/workflows/toolkit-validation.yml"
+WORKFLOW = ROOT / ".github/workflows/engcraft-validation.yml"
 
 
 class SecurityReviewEvalCatalogTests(unittest.TestCase):

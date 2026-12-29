@@ -11,7 +11,7 @@ This catalog is a **benchmark specification**, not evidence that an LLM/agent pa
 ```sh
 python3 scripts/requirements_evals.py --catalog evals/review/testing-cases.json
 python3 -m unittest discover -s tests -p 'test_review_testing_evals.py' -v
-python3 evals/review/build_testing_fixtures.py --case TR-02 --out /tmp/agent-toolkit-testing-evals
+python3 evals/review/build_testing_fixtures.py --case TR-02 --out /tmp/engcraft-testing-evals
 ```
 
 Each witness run uses Python's `-B` mode to avoid timestamp-based bytecode cache reuse when switching rapidly between similarly sized Git revisions. The builder returns the exact `base_sha`, `head_sha` and repository path. Run `/review/code-review` against that frozen diff in an authorized host. Assess the specialist's actual evidence and the Lead's output, not just the test name or terminal exit code.

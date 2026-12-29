@@ -17,7 +17,7 @@ Resolve target, scope, available evidence and authorized read access; unknowns r
 
 Select the Security Engineer role (native or delegated as permitted) and procedure by intent; no mandatory Delivery Coordinator. Examples: `/security-assessment` (scoped assessment), `/security-assessment assess the whole repository` (broader source inventory), `/security-assessment model threats for this design`, `/security-assessment investigate this suspected authorization flaw`. Combine procedures only when useful; these are natural-language intents, not new commands or fixed flags.
 
-A request for Code Review uses its existing entry point; remediation needs separate authorized Implementation. Full repository scope or a report does not authorize Cloudflare's full audit workflow, active probes, target execution, history fetches or external data transfer. Approved external audit references are guidance-only; if the user explicitly requests full external audit, distinguish it from native assessment and surface required separate authority/capability and remaining Toolkit bounds. Apply the Security Rule before reads and output.
+A request for Code Review uses its existing entry point; remediation needs separate authorized Implementation. Full repository scope or a report does not authorize Cloudflare's full audit workflow, active probes, target execution, history fetches or external data transfer. Approved external audit references are guidance-only; if the user explicitly requests full external audit, distinguish it from native assessment and surface required separate authority/capability and remaining EngCraft bounds. Apply the Security Rule before reads and output.
 
 ## Uses
 

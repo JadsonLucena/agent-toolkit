@@ -75,7 +75,7 @@ class ImplementationContextTests(unittest.TestCase):
 
     def test_context_registered_in_linter_and_matrix(self):
         self.assertIn("| Implementation | `rules/implementation.md` | Rule |", doc("docs/artifact-inventory.md"))
-        self.assertIn('"Implementation"', doc("scripts/toolkit_lint.py"))
+        self.assertIn('"Implementation"', doc("scripts/engcraft_lint.py"))
 
 
 if __name__ == "__main__":

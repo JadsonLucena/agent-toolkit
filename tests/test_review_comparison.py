@@ -19,7 +19,7 @@ class ReviewComparisonTests(unittest.TestCase):
         }]}
         self.digest = "d" * 64
         self.a = {"version": 1, "catalog_sha256": self.digest,
-                  "config": {"toolkit_revision": "a" * 40, "host": "test",
+                  "config": {"engcraft_revision": "a" * 40, "host": "test",
                              "host_version": "1", "model": "test", "model_revision": "1",
                              "reasoning": "fixed", "profile": "advisory",
                              "execution_mode": "native-solo", "security_audit": "off", "ocr": "off",
@@ -28,7 +28,7 @@ class ReviewComparisonTests(unittest.TestCase):
                                         "prompt_sha256": "3" * 64}},
                   "observations": {"version": 1, "assessments": []}}
         self.b = deepcopy(self.a)
-        self.b["config"]["toolkit_revision"] = "b" * 40
+        self.b["config"]["engcraft_revision"] = "b" * 40
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
@@ -36,7 +36,7 @@ class ReviewComparisonTests(unittest.TestCase):
 
     def result(self):
         return compare(self.catalog, self.digest, self.a, self.b, self.root,
-                       self.root, "toolkit_revision")
+                       self.root, "engcraft_revision")
 
     def record(self, arm, run_id, verdict):
         arm["observations"]["assessments"] = [{
@@ -78,6 +78,14 @@ class ReviewComparisonTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "identical"):
                     self.result()
                 self.b["fixtures"]["CASE"][field] = old
+
+    def test_unrecognized_revision_axis_and_key_are_rejected(self):
+        with self.assertRaisesRegex(ValueError, "unsupported comparison axis"):
+            compare(self.catalog, self.digest, self.a, self.b, self.root,
+                    self.root, "unexpected_revision")
+        self.b["config"]["unexpected_revision"] = self.b["config"].pop("engcraft_revision")
+        with self.assertRaisesRegex(ValueError, "complete experiment configuration required"):
+            self.result()
 
     def test_confounding_configuration_and_catalog_drift_rejected(self):
         self.b["config"]["track"] = "evidence-assisted"

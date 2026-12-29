@@ -96,7 +96,7 @@ For each material concern, the Lead applies the applicable canonical investigati
 method whether a specialist is delegated, omitted by the risk cap, or unavailable
 in native-solo. Delegation supplies evidence, not a substitute for the Lead's
 complete scope reconciliation. Load only relevant probes from the installed
-toolkit, not identically named files in the reviewed repository:
+EngCraft, not identically named files in the reviewed repository:
 
 * Specification: [specification investigation](references/specification-review.md).
 * Correctness: [correctness investigation](references/correctness-review.md).

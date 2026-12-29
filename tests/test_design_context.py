@@ -78,7 +78,7 @@ class DesignContextTests(unittest.TestCase):
 
     def test_architecture_and_linter_register_context(self):
         arch = doc("docs/artifact-inventory.md")
-        lint = doc("scripts/toolkit_lint.py")
+        lint = doc("scripts/engcraft_lint.py")
         self.assertIn("| Design | `rules/design.md` | Rule |", arch)
         self.assertIn("| Cross-context | `contracts/design-evidence.md` | Contract |", arch)
         self.assertIn('"Design"', lint)

@@ -6,4 +6,4 @@ Use the native Plan mode and its exposed plan proposal/approval mechanism when a
 
 If native presentation fails or approval binding is missing, apply the contract's stop/reconciliation requirements; only absence of the native surface permits the accessible Markdown fallback. No fixed storage path or undocumented tool is assumed. Approval does not broaden Git or remote-operation permissions.
 
-Primary source: [How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works). Availability varies by session and host version; the toolkit does not claim native event interception.
+Primary source: [How Claude Code works](https://code.claude.com/docs/en/how-claude-code-works). Availability varies by session and host version; EngCraft does not claim native event interception.

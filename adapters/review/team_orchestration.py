@@ -38,7 +38,7 @@ def _positive_budget(value: int, name: str) -> int:
 
 AGENT_DIR = Path(__file__).resolve().parents[2] / "contexts" / "review" / "agents"
 TESTING_QUALITY_RULE = AGENT_DIR.parent.parent / "testing" / "rules" / "testing.md"
-# Supply shared methods to the assigned specialist from the installed toolkit.
+# Supply shared methods to the assigned specialist from the installed EngCraft checkout.
 SHARED_INVESTIGATION_REFERENCES = {
     "architecture-reviewer": "architecture-review.md",
     "testing-reviewer": "testing-review.md",
@@ -304,7 +304,7 @@ def _agent_prompt(role: str) -> str:
         prompt += (
             "\n\n---\n## Canonical Review Investigation Reference\n\n"
             + f"Source: `contexts/review/skills/review-change/references/{reference}` "
-            + "from the installed Agent Toolkit, not the reviewed repository.\n\n"
+            + "from the installed EngCraft checkout, not the reviewed repository.\n\n"
             + method
             + "\n"
         )
@@ -317,7 +317,7 @@ def _agent_prompt(role: str) -> str:
     return (
         prompt
         + "\n\n---\n## Canonical Testing Quality Reference\n\n"
-        + "Source: `contexts/testing/rules/testing.md` from the installed Agent Toolkit, "
+        + "Source: `contexts/testing/rules/testing.md` from the installed EngCraft checkout, "
         + "not the reviewed repository. Apply applicable criteria to assessment only; "
         + "Review rules control findings and the verdict.\n\n"
         + quality_rules

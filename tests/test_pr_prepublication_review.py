@@ -137,7 +137,7 @@ class PrPrepublicationReviewTests(unittest.TestCase):
                         self.assertIn("--evidence and --signature", json.loads(out.getvalue())["reason"])
 
     def test_ci_runs_once_on_ubuntu_for_pull_requests(self):
-        workflow = read(".github/workflows/toolkit-validation.yml")
+        workflow = read(".github/workflows/engcraft-validation.yml")
         event_block = workflow.split("on:", 1)[1].split("permissions:", 1)[0]
         self.assertEqual("pull_request:", event_block.strip())
         jobs = workflow.split("jobs:", 1)[1].split("    steps:", 1)[0]

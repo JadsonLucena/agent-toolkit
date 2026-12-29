@@ -8,10 +8,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from toolkit_lint import lint_toolkit  # noqa: E402
+from engcraft_lint import lint_engcraft  # noqa: E402
 
 
-class ToolkitLintTests(unittest.TestCase):
+class EngCraftLintTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
@@ -33,7 +33,7 @@ class ToolkitLintTests(unittest.TestCase):
         for name in ("ARCHITECTURE.md", "README.md", "AGENTS.md", "CONTRIBUTING.md"):
             shutil.copy2(ROOT / name, self.root / name)
         # Mirror the CI workflow referenced by AGENTS.md in the test repository.
-        workflow = Path(".github/workflows/toolkit-validation.yml")
+        workflow = Path(".github/workflows/engcraft-validation.yml")
         (self.root / workflow).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(ROOT / workflow, self.root / workflow)
 
@@ -57,14 +57,14 @@ class ToolkitLintTests(unittest.TestCase):
                           + next_heading + after, encoding="utf-8")
 
     def assert_error(self, needle):
-        errors = lint_toolkit(self.root)
+        errors = lint_engcraft(self.root)
         self.assertTrue(any(needle in error for error in errors), errors)
 
     def test_current_canonical_repository_passes(self):
-        self.assertEqual([], lint_toolkit(self.root))
+        self.assertEqual([], lint_engcraft(self.root))
 
     def test_only_approved_vendor_skill_is_exposed_by_cursor(self):
-        self.assertEqual([], lint_toolkit(self.root))
+        self.assertEqual([], lint_engcraft(self.root))
         vendor = self.root / ".agents/skills/unapproved"
         vendor.mkdir(parents=True)
         (vendor / "SKILL.md").write_text("---\nname: unapproved\n---\n", encoding="utf-8")
@@ -91,7 +91,7 @@ class ToolkitLintTests(unittest.TestCase):
                 target.write_text(original + "\n" + link + "\n", encoding="utf-8")
                 self.assert_error("forbidden outer lifecycle dependency")
         target.write_text(original, encoding="utf-8")
-        self.assertEqual([], lint_toolkit(self.root))
+        self.assertEqual([], lint_engcraft(self.root))
 
     def test_refactoring_missing_declared_composition_is_rejected(self):
         self.change("contexts/implementation/skills/implement-slice/SKILL.md",
@@ -101,7 +101,7 @@ class ToolkitLintTests(unittest.TestCase):
     def test_debugging_is_canonical_and_covered_by_cursor(self):
         # The new context must be recognized by both matrix ownership
         # and optional plugin discovery, not treated as an unknown directory.
-        self.assertEqual([], lint_toolkit(self.root))
+        self.assertEqual([], lint_engcraft(self.root))
         target = self.root / "contexts/debugging/agents/debugging-investigator.md"
         target.unlink()
         self.assert_error("ownership entry points to missing artifact")
@@ -124,14 +124,14 @@ class ToolkitLintTests(unittest.TestCase):
 
     def test_pr_fallback_reference_is_linked_and_lazy(self):
         path = "contexts/git/skills/manage-pull-request/SKILL.md"
-        self.assertEqual([], lint_toolkit(self.root))
+        self.assertEqual([], lint_engcraft(self.root))
         self.change(path, "(references/pull-request-template.md)",
                     "(references/missing-template.md)")
         self.assert_error("unlinked supporting Skill reference")
         self.assert_error("broken Markdown link references/missing-template.md")
 
     def test_delivery_skill_reference_is_linked_and_lazy(self):
-        self.assertEqual([], lint_toolkit(self.root))
+        self.assertEqual([], lint_engcraft(self.root))
         path = "contexts/delivery/skills/coordinate-delivery/references/transition-contract.md"
         self.assertTrue((self.root / path).is_file())
         self.change("contexts/delivery/skills/coordinate-delivery/SKILL.md",
@@ -147,14 +147,14 @@ class ToolkitLintTests(unittest.TestCase):
         self.assert_error("invalid canonical artifact location")
 
     def test_debugging_reference_docs_are_noncanonical_and_linked(self):
-        self.assertEqual([], lint_toolkit(self.root))
+        self.assertEqual([], lint_engcraft(self.root))
         target = self.root / "contexts/debugging/skills/systematic-debugging/references/causal-tracing.md"
         self.assertTrue(target.is_file())
         target.unlink()
         self.assert_error("broken Markdown link references/causal-tracing.md")
 
     def test_reliability_reference_is_lazily_linked(self):
-        self.assertEqual([], lint_toolkit(self.root))
+        self.assertEqual([], lint_engcraft(self.root))
         path = "contexts/review/skills/review-change/references/reliability-review.md"
         self.assertTrue((self.root / path).is_file())
         self.change(
@@ -174,8 +174,8 @@ class ToolkitLintTests(unittest.TestCase):
         self.assert_error("AGENTS.md: missing repository agent instructions")
 
     def test_missing_ci_workflow_reference_is_reported(self):
-        (self.root / ".github/workflows/toolkit-validation.yml").unlink()
-        self.assert_error("broken Markdown link .github/workflows/toolkit-validation.yml")
+        (self.root / ".github/workflows/engcraft-validation.yml").unlink()
+        self.assert_error("broken Markdown link .github/workflows/engcraft-validation.yml")
 
     def test_missing_optional_adapter_documentation_is_reported(self):
         (self.root / "adapters" / "ocr" / "README.md").unlink()
@@ -225,7 +225,7 @@ class ToolkitLintTests(unittest.TestCase):
         self.assert_error("planning must remain read-only")
 
     def test_review_context_is_canonical(self):
-        self.assertEqual([], lint_toolkit(self.root))
+        self.assertEqual([], lint_engcraft(self.root))
         self.assertTrue((self.root / "contexts/review/agents/code-reviewer.md").is_file())
 
     def test_review_command_requires_runtime_bootstrap(self):
@@ -388,7 +388,7 @@ class ToolkitLintTests(unittest.TestCase):
         self.assert_error("missing team collaboration, proportional N or relay policy")
 
     def test_team_specialists_are_canonical(self):
-        self.assertEqual([], lint_toolkit(self.root))
+        self.assertEqual([], lint_engcraft(self.root))
         specialist_paths = (
             "specification-reviewer", "correctness-reviewer", "security-reviewer",
             "reliability-reviewer", "testing-reviewer", "architecture-reviewer",
@@ -427,7 +427,7 @@ class ToolkitLintTests(unittest.TestCase):
             "## Workflow",
             "## Workflow\n\nReference \x60contexts/review/commands/code-review.md\x60 only as a source.",
         )
-        self.assertEqual([], lint_toolkit(self.root))
+        self.assertEqual([], lint_engcraft(self.root))
 
     def test_stale_qualified_command_reference_is_rejected(self):
         self.change(
@@ -442,6 +442,14 @@ class ToolkitLintTests(unittest.TestCase):
             "contexts/git/skills/manage-pull-request/SKILL.md",
             "## Workflow",
             "## Workflow\n\nInvoke \x60/nonexistent-command\x60 to satisfy the gate.",
+        )
+        self.assert_error("unknown Command reference /nonexistent-command")
+
+    def test_brand_qualified_command_suffix_is_validated(self):
+        self.change(
+            "contexts/git/skills/manage-pull-request/SKILL.md",
+            "## Workflow",
+            "## Workflow\n\nThe \x60/nonexistent-command\x60 EngCraft Command.",
         )
         self.assert_error("unknown Command reference /nonexistent-command")
 
@@ -463,7 +471,7 @@ class ToolkitLintTests(unittest.TestCase):
             "\x60/review/status\x60 is an API route; "
             "\x60generate-tests\x60 is a Skill identifier.",
         )
-        self.assertEqual([], lint_toolkit(self.root))
+        self.assertEqual([], lint_engcraft(self.root))
 
     def test_catalog_command_reference_must_resolve(self):
         path = self.root / "evals/delivery/cases.json"
@@ -490,7 +498,7 @@ class ToolkitLintTests(unittest.TestCase):
 
 
     def test_metadata_names_and_descriptions_are_unique(self):
-        self.assertEqual([], lint_toolkit(self.root))
+        self.assertEqual([], lint_engcraft(self.root))
 
     def test_metadata_description_cannot_be_blank(self):
         path = "contexts/requirements/skills/requirements-definition/SKILL.md"
@@ -506,7 +514,7 @@ class ToolkitLintTests(unittest.TestCase):
                         if line.startswith("description: "))
         (self.root / ".cursor-plugin/plugin.json").unlink()
         self.change(path, original, 'description: "' + 'a' * 1024 + '"')
-        self.assertEqual([], lint_toolkit(self.root))
+        self.assertEqual([], lint_engcraft(self.root))
         self.change(path, 'description: "' + 'a' * 1024 + '"',
                     'description: "' + 'a' * 1025 + '"')
         self.assert_error("Skill description exceeds 1024 characters")
@@ -556,14 +564,14 @@ class ToolkitLintTests(unittest.TestCase):
         description = next(line for line in content.splitlines()
                            if line.startswith("description: "))
         self.change(path, description, 'description: "Create authorized atomic Git commits."')
-        self.assertEqual([], lint_toolkit(self.root))
+        self.assertEqual([], lint_engcraft(self.root))
 
     def test_requirements_skills_have_domain_qualified_public_names(self):
         for name in ("requirements-definition", "requirements-validation"):
             path = self.root / "contexts/requirements/skills" / name / "SKILL.md"
             self.assertTrue(path.is_file())
             self.assertIn(f"name: {name}", path.read_text(encoding="utf-8"))
-        self.assertEqual([], lint_toolkit(self.root))
+        self.assertEqual([], lint_engcraft(self.root))
 
     def test_architecture_has_one_exhaustive_artifact_inventory(self):
         document = (self.root / "ARCHITECTURE.md").read_text(encoding="utf-8")
@@ -578,14 +586,14 @@ class ToolkitLintTests(unittest.TestCase):
         self.assertIn("review/templates/<report>.md", structure)
         # Lint already compares the single matrix with all discovered files,
         # and validates the Cursor manifest; a second hard-coded tree drifts.
-        self.assertEqual([], lint_toolkit(self.root))
+        self.assertEqual([], lint_engcraft(self.root))
 
     def test_cursor_plugin_manifest_covers_canonical_sources(self):
-        self.assertEqual([], lint_toolkit(self.root))
+        self.assertEqual([], lint_engcraft(self.root))
         self.assertTrue((self.root / ".cursor-plugin/plugin.json").is_file())
 
     def test_cursor_marketplace_targets_root_plugin_without_copy(self):
-        self.assertEqual([], lint_toolkit(self.root))
+        self.assertEqual([], lint_engcraft(self.root))
         marketplace = self.root / ".cursor-plugin/marketplace.json"
         self.assertTrue(marketplace.is_file())
 
@@ -594,7 +602,7 @@ class ToolkitLintTests(unittest.TestCase):
         path = self.root / ".cursor-plugin/marketplace.json"
         manifest = json.loads(path.read_text(encoding="utf-8"))
         self.assertEqual("JadsonLucena", manifest["owner"]["name"])
-        self.assertEqual([], lint_toolkit(self.root))
+        self.assertEqual([], lint_engcraft(self.root))
 
     def test_cursor_marketplace_rejects_missing_owner(self):
         import json
@@ -642,7 +650,7 @@ class ToolkitLintTests(unittest.TestCase):
 
     def test_cursor_marketplace_rejects_divergent_source(self):
         self.change(".cursor-plugin/marketplace.json",
-                    '"source": "."', '"source": "./plugins/copied-toolkit"')
+                    '"source": "."', '"source": "./plugins/copied-engcraft"')
         self.assert_error("expected one root plugin with source '.'")
 
     def test_cursor_logo_missing_file_is_rejected(self):
@@ -692,7 +700,7 @@ class ToolkitLintTests(unittest.TestCase):
         self.assert_error("invalid portable Agent name/description frontmatter")
 
     def test_cursor_plugin_lists_every_canonical_rule_once(self):
-        self.assertEqual([], lint_toolkit(self.root))
+        self.assertEqual([], lint_engcraft(self.root))
         import json
         manifest = json.loads(
             (self.root / ".cursor-plugin/plugin.json").read_text(encoding="utf-8")

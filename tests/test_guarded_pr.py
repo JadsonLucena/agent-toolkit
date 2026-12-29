@@ -122,8 +122,8 @@ class GuardedPRTests(unittest.TestCase):
     def test_repository_check_manifest_matches_ci_commands(self):
         import shlex
 
-        checks = gate.read_checks(gate.load_json(ROOT / ".github" / "toolkit-pr-checks.json"))
-        workflow = (ROOT / ".github" / "workflows" / "toolkit-validation.yml").read_text()
+        checks = gate.read_checks(gate.load_json(ROOT / ".github" / "engcraft-pr-checks.json"))
+        workflow = (ROOT / ".github" / "workflows" / "engcraft-validation.yml").read_text()
         # This workflow intentionally uses one plain shell command per run step.
         # Fail closed if the workflow evolves; this is not a general YAML parser.
         expected = []
@@ -294,6 +294,19 @@ class GuardedPRTests(unittest.TestCase):
         with self.assertRaisesRegex(gate.GateError, "signature"):
             self.preflight()
 
+    def test_signature_namespace_is_engcraft_and_rejects_other_namespace(self):
+        self.assertEqual("engcraft-code-review", gate.SIGNATURE_NAMESPACE)
+        self.assertEqual(self.head, self.preflight()["head_sha"])
+        self.signature.unlink()
+        subprocess.run(
+            ["ssh-keygen", "-Y", "sign", "-f", str(self.key), "-n",
+             "unrelated-code-review", str(self.evidence)],
+            check=True, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+        )
+        with self.assertRaisesRegex(gate.GateError, "signature"):
+            self.preflight()
+
     def test_signature_of_different_ssh_key_is_blocked(self):
         other = self.root / "attacker"
         subprocess.run(
@@ -356,7 +369,7 @@ class GuardedPRTests(unittest.TestCase):
 
     def test_changed_repository_manifest_cannot_weaken_checks(self):
         (self.repo / ".github").mkdir()
-        (self.repo / ".github" / "toolkit-pr-checks.json").write_text(
+        (self.repo / ".github" / "engcraft-pr-checks.json").write_text(
             json.dumps({"checks": {"lint": ["true"], "tests": ["true"]}})
         )
         with self.assertRaisesRegex(gate.GateError, "differs from protected"):
@@ -773,15 +786,15 @@ class GuardedPRTests(unittest.TestCase):
             "from unittest.mock import patch\n"
             "class Producer(unittest.TestCase):\n"
             "    def test_a(self):\n"
-            "        patcher = patch.dict(os.environ, {'TOOLKIT_TEST_STATE': 'leaked'})\n"
+            "        patcher = patch.dict(os.environ, {'ENGCRAFT_TEST_STATE': 'leaked'})\n"
             "        patcher.start()\n"
-            "        self.assertEqual(os.environ['TOOLKIT_TEST_STATE'], 'leaked')\n"
+            "        self.assertEqual(os.environ['ENGCRAFT_TEST_STATE'], 'leaked')\n"
             "        patcher.stop()\n"
         )
         consumer = (
             "class Consumer(unittest.TestCase):\n"
             "    def test_clean(self):\n"
-            "        self.assertNotIn('TOOLKIT_TEST_STATE', os.environ)\n"
+            "        self.assertNotIn('ENGCRAFT_TEST_STATE', os.environ)\n"
         )
         # Discovery sorts classes by name, so put the producer first.
         content = (producer + consumer).replace("class Producer", "class AProducer").replace(
@@ -798,9 +811,9 @@ class GuardedPRTests(unittest.TestCase):
             "from unittest.mock import patch\n"
             "class Producer(unittest.TestCase):\n"
             "    def test_a(self):\n"
-            "        patcher = patch.dict(os.environ, {'TOOLKIT_TEST_STATE': 'leaked'})\n"
+            "        patcher = patch.dict(os.environ, {'ENGCRAFT_TEST_STATE': 'leaked'})\n"
             "        patcher.start()\n"
-            "        self.assertEqual(os.environ['TOOLKIT_TEST_STATE'], 'leaked')\n"
+            "        self.assertEqual(os.environ['ENGCRAFT_TEST_STATE'], 'leaked')\n"
             "        patcher.stop()\n"
         )
         self.commit_test_module("test_a.py", producer)
@@ -808,7 +821,7 @@ class GuardedPRTests(unittest.TestCase):
             "import os, unittest\n"
             "class Consumer(unittest.TestCase):\n"
             "    def test_clean(self):\n"
-            "        self.assertNotIn('TOOLKIT_TEST_STATE', os.environ)\n"
+            "        self.assertNotIn('ENGCRAFT_TEST_STATE', os.environ)\n"
         ))
         self.assertEqual(["tests"], self.run_protected_discovery(self.head, base))
         head = self.commit_test_module("test_a.py", producer.replace("        patcher.stop()\n", ""))

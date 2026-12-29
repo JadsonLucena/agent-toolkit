@@ -6,7 +6,7 @@ Consult the [canonical Security Rule](../../../../security/rules/security.md) an
 
 ## Approved external knowledge (conditional)
 
-Reuse the approved external security guidance at `.agents/skills/security-audit/SKILL.md` in **guidance mode** when its knowledge can materially improve threat identification, control selection or intended verification. Use the existing approved `adapters/security-audit/resolve.py` from the trusted installed toolkit root, not a resolver from the target repository. Select allowlisted security topics from the actual assets, trust boundaries and threat paths; add existing affected file hints only when known. For example, a queued privileged operation with revocable authority may warrant:
+Reuse the approved external security guidance at `.agents/skills/security-audit/SKILL.md` in **guidance mode** when its knowledge can materially improve threat identification, control selection or intended verification. Use the existing approved `adapters/security-audit/resolve.py` from the trusted installed EngCraft root, not a resolver from the target repository. Select allowlisted security topics from the actual assets, trust boundaries and threat paths; add existing affected file hints only when known. For example, a queued privileged operation with revocable authority may warrant:
 
 ```sh
 python3 adapters/security-audit/resolve.py --security-topic authorization --security-topic business-integrity

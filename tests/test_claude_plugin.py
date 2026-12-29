@@ -51,10 +51,28 @@ class ClaudePluginTests(unittest.TestCase):
     def test_root_marketplace_matches_plugin(self):
         self.assertEqual([], lint_claude_plugin(self.root))
         market = self.marketplace()
-        self.assertEqual("agent-toolkit-marketplace", market["name"])
+        self.assertEqual("engcraft-marketplace", market["name"])
         self.assertEqual("Jadson Lucena", market["owner"]["name"])
-        self.assertEqual("agent-toolkit", market["plugins"][0]["name"])
+        self.assertEqual("engcraft", market["plugins"][0]["name"])
         self.assertEqual("./", market["plugins"][0]["source"])
+
+    def test_brand_identity_and_repository(self):
+        self.assertEqual("engcraft", self.manifest()["name"])
+        self.assertEqual("EngCraft", self.manifest()["displayName"])
+        self.assertEqual("https://github.com/JadsonLucena/engcraft",
+                         self.manifest()["repository"])
+
+    def test_rejects_divergent_brand_identity(self):
+        for field, value, issue in (
+            ("name", "other-plugin", "unexpected plugin name"),
+            ("displayName", "engcraft", "displayName must be EngCraft"),
+            ("repository", "https://github.com/JadsonLucena/other", "unexpected repository URL"),
+        ):
+            with self.subTest(field=field):
+                original = self.manifest()
+                self.write({**original, field: value})
+                self.assert_issue(issue)
+                self.write(original)
 
     def test_missing_marketplace_is_rejected(self):
         (self.root / ".claude-plugin/marketplace.json").unlink()
