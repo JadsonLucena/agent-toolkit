@@ -10,7 +10,8 @@
     {
       "name": "agent-toolkit",
       "source": ".",
-      "description": "Guide AI coding agents through disciplined software engineering, from requirements to reviewable changes, with traceable evidence and risk-aware verification."
+      "description": "Guide AI coding agents through disciplined software engineering, from requirements to reviewable changes, with traceable evidence and risk-aware verification.",
+      "logo": "assets/branding/icon-compact.svg"
     }
   ]
 }

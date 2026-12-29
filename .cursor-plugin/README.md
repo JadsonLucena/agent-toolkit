@@ -12,6 +12,8 @@ The plugin references the **original canonical sources** under `contexts/` and `
 
 Structural checks guard names, description shape, and canonical coverage; they do not establish routing relevance, Rule activation, Command dispatch, or Agent isolation. The portable routing evaluation catalog and host-evidence protocol are documented in [`evals/routing/README.md`](../evals/routing/README.md).
 
+The plugin and marketplace manifests reference the [shared compact logo](../assets/branding/README.md) using Cursor's documented logo field. This is presentation metadata, not a command or capability registration. Verify whether your Cursor version displays the icon in the slash-command menu; static validation confirms the asset reference, not its rendering.
+
 ## Components and limitations
 
 - **Skills, Commands, Agents:** all canonical contexts are covered without copying canonical files. Skills keep directory paths, which Cursor discovers as Skill directories. **Commands and Agents are declared as individual `.md` file paths** because Cursor 3.29.15 silently ignores directory entries inside manifest arrays for these two component types. Agents contain only portable `name` and `description` metadata. A host-discovered command is not proof of invocation, authorization or enforcement.

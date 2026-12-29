@@ -123,11 +123,23 @@ def lint_cursor_plugin(root: Path, discovered: dict[str, tuple[str, str]]) -> li
             and marketplace["plugins"][0].get("description") != manifest.get("description")):
         errors.append(".cursor-plugin/marketplace.json: plugin description must match plugin.json")
 
-    allowed = {"name", "description", *CURSOR_COMPONENTS}
+    allowed = {"name", "description", "logo", *CURSOR_COMPONENTS}
     if set(manifest) - allowed:
         errors.append(".cursor-plugin/plugin.json: unexpected plugin fields")
     if not isinstance(manifest.get("description"), str) or not manifest["description"].strip():
         errors.append(".cursor-plugin/plugin.json: missing description")
+
+    # The project packages one shared local logo, not a remote dependency.
+    logo = "assets/branding/icon-compact.svg"
+    if (manifest.get("logo") != logo or not (root / logo).is_file()
+            or not (root / logo).resolve().is_relative_to(root.resolve())):
+        errors.append(".cursor-plugin/plugin.json: logo must reference the existing compact branding SVG")
+    if (isinstance(marketplace, dict)
+            and isinstance(marketplace.get("plugins"), list)
+            and len(marketplace["plugins"]) == 1
+            and isinstance(marketplace["plugins"][0], dict)
+            and marketplace["plugins"][0].get("logo") != manifest.get("logo")):
+        errors.append(".cursor-plugin/marketplace.json: plugin logo must match plugin.json")
 
     for component, kind in CURSOR_COMPONENTS.items():
         paths = manifest.get(component)

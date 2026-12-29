@@ -78,5 +78,6 @@
     "./contexts/testing/rules/testing.md",
     "./contexts/refactoring/rules/refactoring.md",
     "./contexts/security/rules/security.md"
-  ]
+  ],
+  "logo": "assets/branding/icon-compact.svg"
 }

@@ -1,7 +1,7 @@
 {
   "name": "agent-toolkit",
   "displayName": "Agent Toolkit",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Guide AI coding agents through disciplined software engineering, from requirements to reviewable changes, with traceable evidence and risk-aware verification.",
   "author": {
     "name": "Jadson Lucena"
@@ -72,5 +72,6 @@
     "./contexts/testing/agents/test-engineer.md",
     "./contexts/refactoring/agents/refactoring-engineer.md",
     "./contexts/security/agents/security-engineer.md"
-  ]
+  ],
+  "icon": "./assets/branding/icon-512.png"
 }
