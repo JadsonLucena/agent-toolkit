@@ -4,7 +4,7 @@ Thank you for helping improve EngCraft. Contributions should make software engin
 
 ## Discuss a change
 
-For a defect, describe the affected capability, the expected and observed behavior, EngCraft revision, and a minimal reproduction when possible. For a proposal, explain the problem, its impact, the intended outcome, and relevant alternatives. Do not include credentials or confidential repository content.
+For a defect, describe the affected capability, the expected and observed behavior, the EngCraft revision, and a minimal reproduction when possible. For a proposal, explain the problem, its impact, the intended outcome, and relevant alternatives. Do not include credentials or confidential repository content.
 
 Prefer discussing significant architectural or behavioral changes in the issue tracker. Small editorial corrections need no separate discussion unless they change meaning or ownership. This does not replace plan approval.
 

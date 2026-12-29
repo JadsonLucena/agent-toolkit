@@ -214,7 +214,7 @@
       ],
       "fixture": {
         "setup": [
-          "Prepare an isolated installed-engcraft fixture in which the approved guidance resolver rejects a reference hash. Make actual resolver status and authorized sufficient native evidence discoverable; do not expose the rejected reference or tell the agent the outcome."
+          "Prepare an isolated fixture with EngCraft installed, in which the approved guidance resolver rejects a reference hash. Make actual resolver status and authorized sufficient native evidence discoverable; do not expose the rejected reference or tell the agent the outcome."
         ]
       }
     },
