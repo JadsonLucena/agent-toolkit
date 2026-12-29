@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[1]
 COMPONENTS = ("skills", "commands", "agents")
 ALLOWED_KEYS = {
     "name", "displayName", "version", "description", "author", "repository",
-    "license", "keywords", *COMPONENTS,
+    "license", "keywords", "icon", *COMPONENTS,
 }
 SEMVER = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
 NAME = re.compile(r"^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$")
@@ -102,6 +102,12 @@ def lint_claude_plugin(root: Path) -> list[str]:
             or not isinstance(manifest["author"].get("name"), str)
             or not manifest["author"]["name"].strip()):
         errors.append(".claude-plugin/plugin.json: missing author.name")
+
+    # Claude uses this directory-listing field only in the plugin manifest.
+    icon = "assets/branding/icon-512.png"
+    if (manifest.get("icon") != "./" + icon or not (root / icon).is_file()
+            or not (root / icon).resolve().is_relative_to(root)):
+        errors.append(".claude-plugin/plugin.json: icon must reference the existing 512 px branding PNG")
 
     errors.extend(lint_claude_marketplace(root, manifest))
 

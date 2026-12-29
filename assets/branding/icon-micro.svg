@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="16" height="16">
+  <title>Agent Toolkit robot with approval check — 16 px</title>
+  <rect width="16" height="16" rx="1" fill="#fff"/>
+  <!-- Pixel-aligned staircase: the four gaps between the segments
+       preserve the hexagonal silhouette and isolate the code chevrons. -->
+  <g fill="#111">
+    <path d="M4 2h8v1H4zM3 3h1v2H3zM12 3h1v2h-1zM4 13h8v1H4zM3 11h1v2H3zM12 11h1v2h-1z"/>
+    <path d="M2 6h1v1H2zM1 7h1v2H1zM2 9h1v1H2zM13 6h1v1h-1zM14 7h1v2h-1zM13 9h1v1h-1z"/>
+    <path d="M5 5h6v1h1v1h1v2h-1v1h-1v1H5v-1H4V9H3V7h1V6h1z"/>
+  </g>
+  <path d="M5 7h2v2H5zM8 8h1v1h1V8h1V7h1v1h-1v1h-1v1H9V9H8z" fill="#fff"/>
+</svg>

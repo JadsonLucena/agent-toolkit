@@ -18,6 +18,8 @@ This plugin adds **no** hooks, MCP servers, binaries, installation scripts, file
 
 The [manifest](plugin.json) is the authoritative registration inventory; the static linter checks its canonical coverage. Counts are intentionally not maintained here.
 
+The manifest references the [shared 512 px icon](../assets/branding/README.md) with Claude's directory-listing icon field. Claude Code ignores this field at load time; it does not guarantee custom icons alongside slash commands. Native strict validation recognizes the field from Claude Code v2.1.281; older versions may warn. The marketplace entry intentionally omits the field.
+
 ## Marketplace installation
 
 The repository root serves **both** as the Claude plugin root (`.claude-plugin/plugin.json`) and as a one-plugin marketplace root (`.claude-plugin/marketplace.json`). The marketplace entry uses `"source": "./"`, resolving to the root of the checkout — **not** to `.claude-plugin/`. No generated `plugins/` copy or symlink is needed.
@@ -59,7 +61,7 @@ The Python check validates manifest structure and exact canonical coverage; it c
 
 Do not configure VS Code as a duplicate Claude agent runtime or assert that `AGENTS.md` from the plugin root is automatically added to the consumer workspace. Add host-specific adapters **only after** a demonstrated incompatibility.
 
-The initial plugin version is `0.1.0`. Increment `version` when publishing subsequent Claude-format plugin updates; Claude Code can pin installed versions to this value.
+Increment `version` when publishing subsequent Claude-format plugin updates; Claude Code can pin installed versions to this value.
 
 ## Regression and release conditions
 

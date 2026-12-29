@@ -18,6 +18,7 @@ class ClaudePluginTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         shutil.copytree(ROOT / "contexts", self.root / "contexts")
         shutil.copytree(ROOT / ".agents", self.root / ".agents")
+        shutil.copytree(ROOT / "assets", self.root / "assets")
         for folder in (".claude-plugin", ".cursor-plugin"):
             (self.root / folder).mkdir(parents=True)
             shutil.copy2(ROOT / folder / "plugin.json",
@@ -219,8 +220,24 @@ class ClaudePluginTests(unittest.TestCase):
         self.write(manifest)
         self.assert_issue("unsupported manifest fields")
 
+    def test_icon_missing_file_is_rejected(self):
+        (self.root / "assets/branding/icon-512.png").unlink()
+        self.assert_issue("icon must reference the existing 512 px branding PNG")
+
+    def test_icon_escape_is_rejected(self):
+        manifest = self.manifest()
+        manifest["icon"] = "../outside.png"
+        self.write(manifest)
+        self.assert_issue("icon must reference the existing 512 px branding PNG")
+
+    def test_marketplace_rejects_icon_field(self):
+        market = self.marketplace()
+        market["plugins"][0]["icon"] = "./assets/branding/icon-512.png"
+        self.write_marketplace(market)
+        self.assert_issue("unexpected or missing plugin entry fields")
+
     def test_manifest_requires_version_for_strict_host_validation(self):
-        self.assertEqual("0.1.0", self.manifest()["version"])
+        self.assertRegex(self.manifest()["version"], r"^\d+\.\d+\.\d+$")
         manifest = self.manifest()
         del manifest["version"]
         self.write(manifest)

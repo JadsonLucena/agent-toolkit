@@ -28,6 +28,7 @@ class ToolkitLintTests(unittest.TestCase):
             if (ROOT / plugin_dir).is_dir():
                 shutil.copytree(ROOT / plugin_dir, self.root / plugin_dir)
         shutil.copytree(ROOT / "docs", self.root / "docs")
+        shutil.copytree(ROOT / "assets", self.root / "assets")
         shutil.copy2(ROOT / "LICENSE", self.root / "LICENSE")
         for name in ("ARCHITECTURE.md", "README.md", "AGENTS.md", "CONTRIBUTING.md"):
             shutil.copy2(ROOT / name, self.root / name)
@@ -643,6 +644,18 @@ class ToolkitLintTests(unittest.TestCase):
         self.change(".cursor-plugin/marketplace.json",
                     '"source": "."', '"source": "./plugins/copied-toolkit"')
         self.assert_error("expected one root plugin with source '.'")
+
+    def test_cursor_logo_missing_file_is_rejected(self):
+        (self.root / "assets/branding/icon-compact.svg").unlink()
+        self.assert_error("logo must reference the existing compact branding SVG")
+
+    def test_cursor_logo_escape_is_rejected(self):
+        self.change(".cursor-plugin/plugin.json", "assets/branding/icon-compact.svg", "../outside.svg")
+        self.assert_error("logo must reference the existing compact branding SVG")
+
+    def test_cursor_marketplace_logo_must_match_plugin(self):
+        self.change(".cursor-plugin/marketplace.json", "assets/branding/icon-compact.svg", "assets/branding/icon.svg")
+        self.assert_error("plugin logo must match plugin.json")
 
     def test_cursor_plugin_rejects_path_escape(self):
         self.change(".cursor-plugin/plugin.json",
