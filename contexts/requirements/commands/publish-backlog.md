@@ -15,7 +15,7 @@ Apply the [model preference](../../../contracts/execution-preference.md) at the 
 
 Invocation authorizes preparation of the publication preview. It does **not** grant standing permission to mutate the tracker.
 
-A mutation may proceed only after the user or authorized decision-maker explicitly approves the presented Change Publication Preview. That approval covers only the presented semantic mutation batch. A later material change to scope, content, hierarchy, affected items, comments, state transitions, cancellation, deletion, or target requires a new preview and approval.
+A mutation may proceed only after the user or authorized decision-maker explicitly approves the presented Change Publication Preview. That approval covers only the presented semantic mutation batch. Resume the same still-valid advance-approved batch, including its explicitly bound eligible subset, under the [Backlog Publication Contract](../../../contracts/backlog-publication.md#conditional-delivery-batches); equivalent observed effects need no write or new approval. A later material change to scope, content, hierarchy, affected items, comments, state transitions, cancellation, deletion, or target requires a new preview and approval.
 
 ## Uses
 
@@ -39,14 +39,14 @@ A mutation may proceed only after the user or authorized decision-maker explicit
 
 ## Output
 
-Return the Change Publication Preview and authorization state. After an explicitly approved mutation, return verified external effects and identifiers, including material association outcomes and excluded, failed or uncertain effects.
+Return the Change Publication Preview and authorization state. After an explicitly approved mutation, return verified external effects and identifiers, including material per-pair association outcomes, individual checklist effects and excluded, failed or uncertain effects. For no-op or pending-only reconciliation, report the observed dispositions without requesting mutation approval.
 
 The preview is concise and aggregate-first: objective, boundary delta, work breakdown, delivery/coordination footprint, external mutation summary, then approval. Complete item payloads are shown only when requested or necessary for a safe decision.
 
 ## Boundary
 
 * Do not mutate the tracker before the presented batch is explicitly approved.
-* Do not reuse authorization from `create-backlog`, `refine-backlog`, `plan`, an earlier publication batch, or a generic request to manage the same issue.
+* Do not infer authorization from `create-backlog`, `refine-backlog`, `plan`, a different earlier publication batch, or a generic request to manage the same issue. The same current explicitly approved conditional batch may be resumed within its original scope and milestone.
 * Do not silently publish material scope that has not survived Original-to-Current Change Boundary reconciliation.
 * Do not turn serialization-only provider mechanics into new requirements or unnecessary approval prompts.
 * Do not retry an ambiguous external effect until the actual tracker state is reconciled.

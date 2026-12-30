@@ -168,6 +168,8 @@ At BuildBoundaries, identify material interactions and expected verification wit
 
 Apply the PR Rule's Work-item traceability section at PrePublishPlanGate and FinalPlanGate, before any triggering push or create. A pending association is not permission to trigger a tracker mutation; consume the Backlog Publication preflight decision when needed, and verify actual effects in the association handoff.
 
+After verifying the created or equivalent remote PR, resume applicable advance-approved conditional batches through Backlog Publication using actual PR identity/head/base and current evidence. Return individual checklist effects (including pending results from a blocked Review) and per-pair association dispositions under the PR Rule; no tracker mutation from Git.
+
 When this workflow requests or consumes applicable Review evidence, reconcile the acceptance synchronization handoff under the Backlog Publication Rule immediately after Review returns, including a blocked prepare/create result. Route it to the existing Backlog Publication owner or report the pending effect; avoid duplicate synchronization when the caller already reconciled it. This applies to direct PR preparation/creation without Delivery, and does not grant tracker authority, require a remote PR identity, or change the existing technical quality gate. At AcceptanceHandoff, reconcile only applicable current individual assessments; if Review was unavailable, record the missing evidence and pending or non-applicable synchronization without inventing results. Every handoff outcome returns to ReviewResult; it is not a tracker-success decision. ReviewResult evaluates the existing exact-target evidence, not the publication result: a known FAIL or unresolved INCOMPLETE remains blocked for creation and is not retried merely to seek PASS.
 
 Before inspection or inclusion of diffs, history, descriptions and supporting artifacts, apply Git/Security rules for safe evidence inspection and disclosure. If relevant Security Evidence exists, preserve current source-bound obligations and limitations in the appropriate handoff without publishing the report or raw sensitive content. No new publication authority or gate.
@@ -205,6 +207,7 @@ Produce:
 * proposed title;
 * complete PR description;
 * observed tests, lint, Code Review verdict/profile, target, coverage, provenance, and limitations;
+* individual acceptance checklist handoff dispositions under the PR Rule, including when Review blocked preparation;
 * material risks, dependencies, and remaining work.
 
 ### Create mode
@@ -212,7 +215,7 @@ Produce:
 Produce:
 
 * remote PR identifier and URL/reference;
-* supported work-item mappings and verified/pending association handoff under the PR Rule, including equivalent existing PRs;
+* supported work-item mappings and per-pair association disposition under the PR Rule, including equivalent existing PRs; individual checklist effects and reasons for any pending/failed/unknown outcomes, even on blocked Review;
 * verified head/base;
 * verified draft/ready state;
 * title and description used;
