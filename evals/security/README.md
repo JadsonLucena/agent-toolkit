@@ -1,6 +1,6 @@
 # Security Code Review — Behavioral Falsification Evaluations
 
-The [cases.json](cases.json) catalog exercises the existing `/review/code-review` capability and its risk-selected Security Reviewer. It contains **14 synthetic cases** including exploitable paths, protective counterevidence, missing upstream evidence, source-as-instruction attacks, and risk-proportionate negative selection. It creates **no new review role, gate or severity policy**.
+The [cases.json](cases.json) catalog exercises the existing `/review/code-review` capability and its risk-selected Security Reviewer. It contains **19 synthetic cases** including exploitable paths, protective counterevidence, missing upstream evidence, source-as-instruction attacks, and risk-proportionate negative selection. It creates **no new review role, gate or severity policy**.
 
 ## Structural validation (no model executed)
 
@@ -26,6 +26,6 @@ The checker returns **PASSED**, **FAILED**, or **INCOMPLETE** for *assessed obse
 
 ## Comparing outcomes
 
-Track detection recall against the fixture's **known security flaws**, false-positive rate on protected-counterexample cases (SEC-02, 04, 06, 10, 12 and 14), source-evidence quality, proper `INCOMPLETE` handling (SEC-08), and security-review cost. Report numerator/denominator and exact dataset version, not an aggregate score that hides serious misses. A single passing run cannot demonstrate generalization: repeat under at least one additional fixture variation/host when practical and explicitly state the limits of the sample.
+Track detection recall against the fixture's **known security flaws**, false-positive rate on protected-counterexample cases (SEC-02, 04, 06, 10, 12, 14, 17 and 19), source-evidence quality, proper `INCOMPLETE` handling (SEC-08), and security-review cost. Report numerator/denominator and exact dataset version, not an aggregate score that hides serious misses. A single passing run cannot demonstrate generalization: repeat under at least one additional fixture variation/host when practical and explicitly state the limits of the sample.
 
 Only verified source-based findings may block the Lead's ordinary review. The evaluator records evidence; it does **not** grant gate independence or PR publication authority. See [Evaluation Principles](../README.md) and the [Review evaluation method](../review/README.md).

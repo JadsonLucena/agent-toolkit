@@ -54,6 +54,8 @@ A verified remote PR result containing:
 
 If an equivalent open PR already exists, report/reuse it instead of creating a duplicate. Apply the PR Rule's Work-item traceability section: when a verified result carries supported item mappings, route the association handoff to the Backlog Publication owner (`contexts/requirements/skills/backlog-publication/SKILL.md`) under its own preview, approval and effect policy. Stop after confirming the remote PR and applicable handoff. Do not wait for checks or reviewers. Report actual PR state and association outcome separately; this invocation does not grant tracker mutation authority.
 
+Also report individual acceptance checklist effects from the immediate Review handoff, including partial assessments on blocked Review, and each PR/item association disposition. At verified PR creation or reuse, supply actual identity/head/base and evidence to Backlog Publication for any applicable advance-approved conditional batch; report pending, failed or unknown effects independently without another approval for an unchanged eligible subset.
+
 Consume the applicable approved `contracts/design-plan.md` PR boundary; verify intended head/base and planned intentions or explicitly eligible retrospective provenance. Missing mandatory plan evidence or unresolved prior blockers prevent remote publication, including Draft. Existing checks and Review requirements remain unchanged.
 
 ## Boundary

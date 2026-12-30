@@ -21,7 +21,7 @@ def execute(*args, cwd=None):
 class TestingReviewEvalsTests(unittest.TestCase):
     def test_catalog_has_adversarial_and_negative_controls(self):
         catalog = load_catalog(CATALOG)
-        self.assertEqual(13, len(catalog["cases"]))
+        self.assertEqual(15, len(catalog["cases"]))
         self.assertEqual({"defect", "non-defect", "uncertain"},
                          {case["polarity"] for case in catalog["cases"]})
         for case in catalog["cases"]:
@@ -45,7 +45,7 @@ class TestingReviewEvalsTests(unittest.TestCase):
         catalog = load_catalog(CATALOG)
         result = evaluate(catalog, {"version": 1, "assessments": []}, CATALOG.parent)
         self.assertEqual("INCOMPLETE", result["status"])
-        self.assertEqual(13, result["incomplete"])
+        self.assertEqual(15, result["incomplete"])
         self.assertEqual(0, result["passed"])
 
     def test_all_disposable_diffs_and_test_oracles(self):
@@ -88,6 +88,9 @@ class TestingReviewEvalsTests(unittest.TestCase):
                                                or case["polarity"] == "non-defect" else 1)
                             self.assertEqual(expected_status, witness.returncode,
                                              f"{case['id']}/{revision}: {witness.stderr}")
+                            if case["id"] == "TR-14" and revision == "head_sha":
+                                self.assertIn("rejected append consumed stock", witness.stderr)
+                                self.assertIn("FAILED (failures=1)", witness.stderr)
                             if case["id"] == "TR-09" and revision == "head_sha":
                                 # An error/timeout also exits nonzero; require the actual lost-update assertion.
                                 self.assertIn("AssertionError: 1 != 2 : concurrent increments lost an update",

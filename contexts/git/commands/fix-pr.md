@@ -15,7 +15,7 @@ Apply the [model preference](../../../contracts/execution-preference.md) at the 
 
 `/fix-pr #123` selects read-only analysis. A narrower question limits the inspection. Additional instructions select only the requested operations under the Existing PR feedback rule.
 
-* “Fix confirmed findings” permits scoped local corrections under the current approved Design Plan and normal Implementation and Git commit rules, without pushing, replying, or resolving threads unless publication or a PR update is also requested. If the plan is absent or stale, reconcile and present the bounded correction plan for approval before edits.
+* “Fix confirmed findings” permits scoped local corrections under the current approved Design Plan and normal Implementation and Git commit rules, without pushing, replying, or resolving threads unless publication or a PR update is also requested. If the plan is absent or stale, reconcile and present the exact bounded correction plan through the Design Plan Contract’s host discovery/native presentation and trusted approval procedure before edits; when applicable, offer an optional separately approved conditional tracker batch in the same presentation.
 * A request to fix review findings and publish or update the existing PR (for example, “Fix confirmed findings and publish the improvements to this PR” or “Fix the review findings and update this PR”) includes the guarded update to that verified source branch, a public reply on each handled review thread (stating what changed, the published head SHA and evidence, or the evidence-backed reason for `invalid`, `obsolete`, or `out-of-scope`), and resolution of each handled thread after the reply is published. Apply the existing publication checks and Review. Clarify ambiguous targets or effects before acting.
 
 ## Uses
@@ -31,7 +31,9 @@ PR number in a known repository, URL or unambiguous existing PR from context. Op
 
 ## Output
 
-Report the inspected revision, findings and check causes with evidence, actual local and remote changes, per-thread reply and resolution states after re-read, threads left open with reasons, unresolved items and any decision needed.
+Report applicable plan identity/version/digest, host presentation and approval disposition; the inspected revision, findings and check causes with evidence, actual local and remote changes, per-thread reply and resolution states after re-read, threads left open with reasons, unresolved items and any decision needed.
+
+Report individual acceptance checklist effects from the immediate Review handoff, plus per PR/item association results after a verified update (actual PR repository/ID/URL, head/base and mapping), including reused, applied, pending, failed or unknown and reasons. Resume any approved conditional batch through Backlog Publication at its specified milestone; do not infer tracker authority from this command.
 
 ## Boundary
 

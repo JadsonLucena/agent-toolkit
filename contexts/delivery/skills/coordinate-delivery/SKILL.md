@@ -98,6 +98,8 @@ Before asking for plan approval, discover how the current host presents a plan t
 
 Apply the Design Plan Contract's discovery order and approval-binding requirements. Do not end the presentation turn with only a chat approval request when a native surface exists. A native action counts only when trusted evidence binds it to the exact presented payload; a failed native presentation or an unbound event is not evidence of absence. Preserve the presentation reference and trusted approval evidence through resumption; direct entry uses the same canonical contract.
 
+When applicable, offer the optional separate advance-approved batch using the Design Plan and Backlog Publication Contracts; preserve plan-only as a valid choice. Pass the original binding and immediate individual Review assessments to Backlog Publication, including FAIL/INCOMPLETE; at the approved milestone supply verified PR identity and evidence or the specifically approved non-PR evidence. Resume only the eligible subset, without a new prompt for unchanged authority; report all association/checklist effects, including pending ones, before stopping.
+
 ## Git Planning and Commit Handoffs
 
 * Before any implementation mutation of a composite initiative, request Git's read-only `plan` via `contexts/git/skills/manage-pull-request/SKILL.md` unless the PR Boundary is already current. Pass the resulting scope, base and dependencies to Implementation without expanding authorization.
@@ -115,7 +117,7 @@ Apply the Design Plan Contract's discovery order and approval-binding requiremen
 
 When reviewing, testing or preparing planned work for publication, pass the exact approved plan reference plus only relevant decisions, critical guarantees, intention/PR and verification-obligation references. Retrieve full sections on demand. Reconcile the Definition of Done against actual test, review, commit and PR evidence, distinguishing technical completion from business acceptance; retain deferred obligations and unknowns.
 
-On every applicable Review return, before continuing or returning the blocked technical result, apply the Delivery Rule's Acceptance evidence coordination section. Route the scoped handoff to Backlog Publication for its preview and separately authorized effects, or retain/report pending synchronization. Reuse verified equivalent effects; do not defer this handoff until merge or require a PR first. Keep the existing Review/Git gates and the technical result unchanged.
+On every applicable Review return, before continuing or returning the blocked technical result, apply the Delivery Rule's Acceptance evidence coordination section. Route the scoped handoff to Backlog Publication for its preview and separately authorized effects, or retain/report pending synchronization. Reuse verified equivalent effects; do not defer this handoff until merge or require a PR first. A conditional write waits for the approved milestone under the Backlog Publication Contract; the evidence handoff does not. Keep the existing Review/Git gates and the technical result unchanged.
 
 For material security decisions, consume applicable Security Evidence with source identity, access bounds, authority and changed assumptions reconciled. Preserve accepted protections, references, design decisions, verification needs and external prerequisites across handoffs and resumption under owning artifacts. Route unresolved material conditions without blocking unrelated work; do not call Security for trivial work or replace Review. Stop at the existing requested milestone.
 
@@ -145,7 +147,7 @@ Reconcile the authorized candidate revisions, accepted scenarios, critical guara
 
 ## Output
 
-Report the actual reached stage, source and PR Boundary, verified commit or no-change/uncommitted/blocked state, observed checks and Review profile/verdict, material gaps, next owner and pending decisions. For PR creation include the verified remote identity and association status. Preserve any supplied `contracts/outcome-evidence.md` handoff separately.
+Report the actual reached stage, source and PR Boundary, verified commit or no-change/uncommitted/blocked state, observed checks and Review profile/verdict, material gaps, next owner and pending decisions. For PR creation include the verified remote identity and per-pair association status. Report individual checklist assessments/effects and pending reasons, including blocked Review, independently from achieved stage. Preserve any supplied `contracts/outcome-evidence.md` handoff separately.
 
 ## Boundary
 

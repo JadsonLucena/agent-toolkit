@@ -79,6 +79,8 @@ For new test files, apply the Testing Rule's Executable Specification File Namin
 
 When applicable, read current source-bound Security Evidence, translate approved properties and design verification obligations into allowed/denied, boundary, negative and relevant temporal/failure scenarios with independently supported expected outcomes. Use synthetic inputs and authorized isolated verification; retain actual Test Evidence, not the assessment’s predicted outcomes as test results.
 
+During test design, apply the [Testing Rule’s property and counterexample derivation](../../rules/testing.md#test-structure-and-design) before selecting techniques. Carry the property, counterexample, independent oracle and prohibited effects into the test basis or evidence as applicable. Record material coverage gaps or justified exclusions; select Security knowledge when the affected decisions warrant it even without existing Security Evidence.
+
 ## Conditional technical evidence
 
 Use accepted design decisions and their verification obligations when material; check their source baseline, readiness and applicability rather than treating a proposal as an oracle. For unexplained test failures distinguish the test artifact, environment and production behavior. Diagnose a simple local failure directly; when causal uncertainty requires more investigation, request an authorized bounded Debugging handoff or consume current `contracts/debugging-evidence.md`. Preserve counterevidence and limitations, report production defects to their owner, and never infer production-edit authority. An expected RED alone is not a reason to invoke Debugging.

@@ -57,8 +57,12 @@ class PRFeedbackTests(unittest.TestCase):
 
     def test_analysis_path_and_remote_checks_remain_distinct(self):
         graph = read(SKILL).split("```mermaid", 1)[1].split("```", 1)[0]
-        for edge in ("Scope -->|read-only| Report", "Gate -->|blocked| Pending",
-                     "Gate -->|passed| Push", "Push -->|accepted| Confirm",
+        for edge in ("Scope -->|read-only| Report", "Gate -->|blocked| AcceptancePending",
+                     "AcceptancePending --> Pending", "Gate -->|passed| AcceptanceReady",
+                     "AcceptanceReady -->|authorized or safely avoided| Push",
+                     "AcceptanceReady -->|unauthorized material effect cannot be avoided| Pending",
+                     "Confirm -->|verified| TrackerHandoff", "TrackerHandoff --> Select",
+                     "Push -->|accepted| Confirm",
                      "Push -->|rejected, unsupported or unknown| Pending",
                      "Confirm -->|drift or unknown| Pending",
                      "Thread -->|ineligible| Pending", "Thread -->|eligible| Resolve",
@@ -66,7 +70,8 @@ class PRFeedbackTests(unittest.TestCase):
             self.assertIn(edge, graph)
         # An extra edge must not open a path around an effect's required decision.
         edges = re.findall(r"(?m)^ +(\w+).*? -->(?:\|([^|]+)\|)? (\w+)", graph)
-        for node, guard in {"Push": ("Gate", "passed"), "Resolve": ("Thread", "eligible"),
+        for node, guard in {"Push": ("AcceptanceReady", "authorized or safely avoided"),
+                            "AcceptanceReady": ("Gate", "passed"), "Resolve": ("Thread", "eligible"),
                             "Act": ("Target", "yes")}.items():
             with self.subTest(node=node):
                 self.assertEqual([(src, label) for src, label, dest in edges if dest == node],

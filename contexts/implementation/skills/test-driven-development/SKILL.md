@@ -83,6 +83,8 @@ For either native RED authoring or the optional Testing handoff, apply the Testi
 * **Implementation owns the loop:** after optional handoff, Implementation inspects the test against authoritative behavior and Testing quality rules, **executes or verifies RED** and diagnoses the failure before any GREEN production edit. Testing does not own GREEN, REFACTOR, production edits, TDD phase advancement, independent Review or Git actions. If routing is unavailable or would conflict with the intentional RED, follow the native rule-driven path without inventing a specialist invocation.
 * Return control to the owning `implement-slice` workflow at each completed atomic intention for integrated verification and atomic Git commit handoff; do not continue merely to satisfy the remaining behaviors of the card. Do not make RED pass by redefining an accepted specification or inventing missing acceptance semantics.
 
+Before RED for a material behavior, apply the [Testing Rule’s property and counterexample derivation](../../../testing/rules/testing.md#test-structure-and-design), including applicable specialist knowledge, independent expected and prohibited effects, and the smallest risk-representative cases. Preserve material coverage gaps.
+
 ## Output
 
 Observed RED cause, GREEN passing tests, REFACTOR verification, code/test changes, related scenario identifiers where available, relevant commands and results, incomplete work or blockers. Preserve `contracts/test-evidence.md` semantics; do not label unrun or failed tests passed.

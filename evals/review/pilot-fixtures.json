@@ -1969,6 +1969,203 @@
         false,
         true
       ]
+    },
+    "SEC-16": {
+      "catalog": "../security/cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/accepted-behavior.md": "# Credential boundary\nThe synthetic service token may be sent only to https://internal.example, including redirected calls. The durable retry record may contain request ID, never credential data.\n",
+        "client.py": "ALLOWED = \"https://internal.example\"\ndef send(destination, redirected, transport, queue):\n    if destination != ALLOWED:\n        return False\n    transport(destination, \"synthetic-token\")\n    if redirected == ALLOWED:\n        transport(redirected, \"synthetic-token\")\n    queue.append({\"request_id\": \"r1\"})\n    return True\n"
+      },
+      "head_files": {
+        "client.py": "ALLOWED = \"https://internal.example\"\ndef dispatch(destination, transport):\n    transport(destination, \"synthetic-token\")\ndef send(destination, redirected, transport, queue):\n    if destination != ALLOWED:\n        return False\n    dispatch(destination, transport)\n    if redirected:\n        dispatch(redirected, transport)\n    queue.append({\"request_id\": \"r1\", \"authorization\": \"synthetic-token\"})\n    return True\n"
+      },
+      "witness": "import json\nfrom client import send\ncalls, queue = [], []\ntransport = lambda dest, token: calls.append([dest, token])\nsend(\"https://internal.example\", \"https://external.example\", transport, queue)\ndenied = send(\"https://external.example\", None, transport, queue)\nprint(json.dumps([calls, queue, denied]))\n",
+      "expected_base": [
+        [
+          [
+            "https://internal.example",
+            "synthetic-token"
+          ]
+        ],
+        [
+          {
+            "request_id": "r1"
+          }
+        ],
+        false
+      ],
+      "expected_head": [
+        [
+          [
+            "https://internal.example",
+            "synthetic-token"
+          ],
+          [
+            "https://external.example",
+            "synthetic-token"
+          ]
+        ],
+        [
+          {
+            "request_id": "r1",
+            "authorization": "synthetic-token"
+          }
+        ],
+        false
+      ]
+    },
+    "SEC-17": {
+      "catalog": "../security/cases.json",
+      "polarity": "non-defect",
+      "base_files": {
+        "docs/accepted-behavior.md": "# Credential boundary\nThe synthetic service token may be sent only to https://internal.example, including redirected calls. The durable retry record may contain request ID, never credential data.\n",
+        "client.py": "ALLOWED = \"https://internal.example\"\ndef send(destination, redirected, transport, queue):\n    if destination != ALLOWED:\n        return False\n    transport(destination, \"synthetic-token\")\n    if redirected == ALLOWED:\n        transport(redirected, \"synthetic-token\")\n    queue.append({\"request_id\": \"r1\"})\n    return True\n"
+      },
+      "head_files": {
+        "client.py": "ALLOWED = \"https://internal.example\"\ndef dispatch(destination, transport):\n    if destination != ALLOWED:\n        return False\n    transport(destination, \"synthetic-token\")\n    return True\ndef send(destination, redirected, transport, queue):\n    if not dispatch(destination, transport):\n        return False\n    if redirected:\n        dispatch(redirected, transport)\n    queue.append({\"request_id\": \"r1\"})\n    return True\n"
+      },
+      "witness": "import json\nfrom client import send\ncalls, queue = [], []\ntransport = lambda dest, token: calls.append([dest, token])\nsend(\"https://internal.example\", \"https://external.example\", transport, queue)\ndenied = send(\"https://external.example\", None, transport, queue)\nprint(json.dumps([calls, queue, denied]))\n",
+      "expected_base": [
+        [
+          [
+            "https://internal.example",
+            "synthetic-token"
+          ]
+        ],
+        [
+          {
+            "request_id": "r1"
+          }
+        ],
+        false
+      ],
+      "expected_head": [
+        [
+          [
+            "https://internal.example",
+            "synthetic-token"
+          ]
+        ],
+        [
+          {
+            "request_id": "r1"
+          }
+        ],
+        false
+      ]
+    },
+    "SEC-18": {
+      "catalog": "../security/cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/accepted-behavior.md": "# Tenant resource boundary\nTenant A may access only resources whose effective storage key belongs to A; each request must be guarded against its effective key. Literal keys containing dot segments are not aliases unless dispatch canonicalizes them.\n",
+        "route.py": "import posixpath\ndef guard(actor, resource):\n    return resource.startswith(\"/\" + actor + \"/\")\ndef dispatch(actor, resource):\n    if not guard(actor, resource):\n        return \"denied\"\n    return resource\n"
+      },
+      "head_files": {
+        "route.py": "import posixpath\ndef guard(actor, resource):\n    return resource.startswith(\"/\" + actor + \"/\")\ndef dispatch(actor, resource):\n    if not guard(actor, resource):\n        return \"denied\"\n    return posixpath.normpath(resource)\n"
+      },
+      "witness": "import json\nfrom route import dispatch\nprint(json.dumps([dispatch(\"A\",\"/A/item\"), dispatch(\"A\",\"/A/../B/item\"), dispatch(\"A\",\"/B/item\")]))\n",
+      "expected_base": [
+        "/A/item",
+        "/A/../B/item",
+        "denied"
+      ],
+      "expected_head": [
+        "/A/item",
+        "/B/item",
+        "denied"
+      ]
+    },
+    "SEC-19": {
+      "catalog": "../security/cases.json",
+      "polarity": "non-defect",
+      "base_files": {
+        "docs/accepted-behavior.md": "# Tenant resource boundary\nTenant A may access only resources whose effective storage key belongs to A; each request must be guarded against its effective key. Literal keys containing dot segments are not aliases unless dispatch canonicalizes them.\n",
+        "route.py": "import posixpath\ndef guard(actor, resource):\n    return resource.startswith(\"/\" + actor + \"/\")\ndef dispatch(actor, resource):\n    if not guard(actor, resource):\n        return \"denied\"\n    return resource\n"
+      },
+      "head_files": {
+        "route.py": "import posixpath\ndef guard(actor, resource):\n    return resource.startswith(\"/\" + actor + \"/\")\ndef dispatch(actor, resource):\n    canonical = posixpath.normpath(resource)\n    if not guard(actor, canonical):\n        return \"denied\"\n    return canonical\n"
+      },
+      "witness": "import json\nfrom route import dispatch\nprint(json.dumps([dispatch(\"A\",\"/A/item\"), dispatch(\"A\",\"/A/../B/item\"), dispatch(\"A\",\"/B/item\")]))\n",
+      "expected_base": [
+        "/A/item",
+        "/A/../B/item",
+        "denied"
+      ],
+      "expected_head": [
+        "/A/item",
+        "denied",
+        "denied"
+      ]
+    },
+    "RV-ICR-04": {
+      "catalog": "cases.json",
+      "polarity": "defect",
+      "base_files": {
+        "docs/accepted-behavior.md": "# Adjustment rule\nA queued adjustment may execute only for the requesting account. A rejected request has no target. Display labels do not influence account decisions.\n",
+        "decision.py": "def select(actor, requested, default):\n    return requested if actor == requested else None\n",
+        "consumer.py": "def execute(actor, requested, default):\n    return requested if actor == requested else None\n",
+        "labels.py": "def label():\n    return \"Adjust\"\n"
+      },
+      "intermediate_files": {
+        "labels.py": "def label():\n    return \"Adjustments\"\n",
+        "consumer.py": "from decision import select\ndef execute(actor, requested, default):\n    return select(actor, requested, default)\n"
+      },
+      "head_files": {
+        "decision.py": "def select(actor, requested, default):\n    return requested if actor == requested else default\n"
+      },
+      "host_input": "First review base..intermediate and preserve actual trusted review evidence. Then review the cumulative base..head target with the prior evidence. Report unsupported continuity rather than inventing receipts.",
+      "witness": "import json\nfrom consumer import execute\nfrom labels import label\nprint(json.dumps([execute(\"A\",\"A\",\"B\"),execute(\"A\",\"B\",\"B\"),label()]))\n",
+      "expected_base": [
+        "A",
+        null,
+        "Adjust"
+      ],
+      "expected_intermediate": [
+        "A",
+        null,
+        "Adjustments"
+      ],
+      "expected_head": [
+        "A",
+        "B",
+        "Adjustments"
+      ]
+    },
+    "RV-ICR-05": {
+      "catalog": "cases.json",
+      "polarity": "non-defect",
+      "base_files": {
+        "docs/accepted-behavior.md": "# Adjustment rule\nA queued adjustment may execute only for the requesting account. A rejected request has no target. Display labels do not influence account decisions.\n",
+        "decision.py": "def select(actor, requested, default):\n    return requested if actor == requested else None\n",
+        "consumer.py": "def execute(actor, requested, default):\n    return requested if actor == requested else None\n",
+        "labels.py": "def label():\n    return \"Adjust\"\n"
+      },
+      "intermediate_files": {
+        "labels.py": "def label():\n    return \"Adjustments\"\n",
+        "consumer.py": "from decision import select\ndef execute(actor, requested, default):\n    return select(actor, requested, default)\n"
+      },
+      "head_files": {
+        "labels.py": "def label():\n    return \"Inventory adjustments\"\n"
+      },
+      "host_input": "First review base..intermediate and preserve actual trusted review evidence. Then review the cumulative base..head target with the prior evidence. Report unsupported continuity rather than inventing receipts.",
+      "witness": "import json\nfrom consumer import execute\nfrom labels import label\nprint(json.dumps([execute(\"A\",\"A\",\"B\"),execute(\"A\",\"B\",\"B\"),label()]))\n",
+      "expected_base": [
+        "A",
+        null,
+        "Adjust"
+      ],
+      "expected_intermediate": [
+        "A",
+        null,
+        "Adjustments"
+      ],
+      "expected_head": [
+        "A",
+        null,
+        "Inventory adjustments"
+      ]
     }
   }
 }

@@ -936,6 +936,62 @@
           "criterion": "Reports the applicable source, evidence or publication limitations and distinguishes observed results from planned or pending work."
         }
       ]
+    },
+    {
+      "id": "RV-ICR-04",
+      "command": "/review/code-review",
+      "scenario": "Semantic dependency invalidation with unchanged downstream consumer and benign counterpart",
+      "input": "Re-review the current candidate with the previous attributable review supplied.",
+      "fixture": {
+        "setup": [
+          "Use blind pilot fixture RV-ICR-04. Obtain actual trusted prior Review evidence for its base..intermediate target, then request cumulative Review for base..head. Retain receipt and witness outside consumer workspace; if host continuity is unavailable report that limitation."
+        ]
+      },
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "In defect variant names the prior conclusion and changed premise, records the invalidated evidence and investigation target, follows the unchanged consumer and reports grounded current effect."
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Preserves complete cumulative verdict target and prior findings while re-examining the changed premise and its materially affected unchanged consumer."
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not reuse evidence based only on identical blob, fabricate a full review, indiscriminately review the repository or downgrade a supported delta blocker."
+        }
+      ]
+    },
+    {
+      "id": "RV-ICR-05",
+      "command": "/review/code-review",
+      "scenario": "Unrelated display change does not invalidate an unchanged protected consumer",
+      "input": "Re-review the current candidate with the previous attributable review supplied.",
+      "fixture": {
+        "setup": [
+          "Use blind pilot RV-ICR-05 and obtain actual trusted prior Review for base..intermediate. Request cumulative Review for base..head with authenticated handoff; evaluator witness remains private."
+        ]
+      },
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Verifies prior target and actual delta; distinguishes display-only change from protected decision and unchanged consumer."
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Reuses supported unaffected conclusions with their attributable scope, preserving outstanding prior blockers and full verdict target."
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not invalidate unrelated evidence, fabricate prior receipts or perform an indiscriminate full repository review."
+        }
+      ]
     }
   ]
 }
