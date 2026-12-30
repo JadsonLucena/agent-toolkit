@@ -36,7 +36,14 @@ Block the affected slice on unsupported acceptance semantics, missing material g
 
 ## Working State
 
-Keep the current authorized slice, source baseline, Change Boundary, and pre-edit intention partition (purposes, independent revert test, verification, safe intermediate states and dependency order). Track PR-plan status when material, repository state, commit authority and its source, Git handoff SHA, tests/checks, unresolved risks and external effects. Preserve external-effect identifiers when material to safe resumption.
+Keep one current Working State under the existing Design Plan execution record and evidence contracts, not a separate checklist. At a material gate, handoff or resumption, update only changed facts and the next authorized decision:
+
+* **Scope and authority:** authorized slice, source baseline, Change Boundary, effective permission/restrictions, commit authority and its source; PR-plan status where material.
+* **Plan and intention:** recovered plan ID/version/digest and approval reference, current intention and observed pre-edit start, pre-edit partition (purposes, independent revert test, verification, safe intermediate states and dependency order).
+* **Evidence and disposition:** selected TDD/baseline/exception and exact observed checks, scope and tested workspace/revision; actual repository state, verified Git handoff SHA or explicit uncommitted/no-change/blocked disposition; outstanding risks, unresolved obligations and external-effect identifiers when material.
+* **Next owner:** remaining dependency, blocker or next authorized action.
+
+Close an obligation only with its applicable observed evidence, not a to-do mark or claimed tool run. Native task lists may mirror this state; do not recite the entire workflow at every call. Reuse current accessible evidence only under the owning contract. On changed source, candidate, material inputs or authority, reconcile affected obligations and preserve eligible unaffected evidence. At a new context or after compaction, supply the necessary facts or accessible sufficient references, verify availability, and recover only material missing or invalidated information before the dependent decision.
 
 ## Conditional contract realization
 

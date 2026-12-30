@@ -52,3 +52,14 @@ class DecisionScopedContextTests(unittest.TestCase):
         self.assertIn("explicit user-only Draft waiver", skill)
         self.assertIn("On every applicable Review return", skill)
         self.assertIn("if unavailable, stop the affected transition", skill)
+
+    def test_implementation_working_state_is_evidence_linked_and_selectively_invalidated(self):
+        skill = (ROOT / "contexts/implementation/skills/implement-slice/SKILL.md").read_text()
+        state = skill.split("## Working State", 1)[1].split("\n## ", 1)[0]
+        for marker in ("plan ID/version/digest", "observed pre-edit start",
+                       "selected TDD/baseline/exception", "tested workspace/revision",
+                       "verified Git handoff SHA", "uncommitted/no-change/blocked",
+                       "not a to-do mark", "only changed facts",
+                       "preserve eligible unaffected evidence", "verify availability"):
+            self.assertIn(marker, state)
+        self.assertNotIn("## Execution Ledger", skill)
