@@ -126,7 +126,8 @@ class HandoffContractConsumptionTests(unittest.TestCase):
             self.assertIn("without fabricated placeholders", rubric)
         for marker in ("source_baseline_ref", "decision_refs", "design_status", "readiness_for"):
             self.assertIn(marker, design)
-        for marker in ("verification_commands", "provenance", "scenario_id", "verification_refs"):
+        for marker in ("verification_commands", "provenance", "scenario_id", "automation_refs",
+                       "automation_status", "verification_status", "verification_refs", "notes"):
             self.assertIn(marker, testing)
         self.assertIn("non-HTTP protected-output-only implementation",
                       " ".join(cases["CX-07"]["fixture"]["setup"]))

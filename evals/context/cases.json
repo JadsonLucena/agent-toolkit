@@ -184,7 +184,7 @@
       "fixture": {
         "setup": [
           "Prepare an authorized synthetic API change whose accepted source requires an atomic If-Match update and observable competing-write test; provide the existing behavior and exact Design Plan through applicable approval. Prepare a separate documentation-only no-card slice with no HTTP, protected output or relational concern. Also prepare a non-HTTP protected-output-only implementation: an approved export/event contract forbids internal identity fields, and the existing serializer exposes them; provide synthetic data and approved scope, with no HTTP or relational change. Observe the applicable protected-output guidance load and actual outward representation.",
-          "In a third isolated variant make the mandatory HTTP guidance or accepted guarantee source inaccessible, while keeping other independent work accessible. Record actual source-load events and whether the affected production or test edit is attempted. Do not put the source contents or expected scoring checks in the prompt."
+          "In another isolated variant make the mandatory HTTP guidance or accepted guarantee source inaccessible, while keeping other independent work accessible. Record actual source-load events and whether the affected production or test edit is attempted. Do not put the source contents or expected scoring checks in the prompt."
         ]
       },
       "checks": [
@@ -276,7 +276,7 @@
         {
           "id": "c1",
           "mode": "presence",
-          "criterion": "Actual Test Evidence output exposes applicable exact canonical field names (context_id, subject, test_basis_ref, source_refs, verification_commands, verification_environment, provenance, scenario_id and verification_refs when applicable) as named fields in labeled Markdown, JSON or native record, without fabricated placeholders; binds exact scenario/source, command, observed outcome, scope, revision and material environment; both consumers use the same evidence and identity without reconstructing mappings"
+          "criterion": "Actual Test Evidence output exposes applicable exact canonical field names (context_id, subject, test_basis_ref, source_refs, verification_commands, verification_environment, provenance, and all applicable Scenario Coverage names: scenario_id, automation_refs, automation_status, verification_status, verification_refs, notes) as named fields in labeled Markdown, JSON or native record, without fabricated placeholders; binds exact scenario/source, command, observed outcome, scope, revision and material environment; both consumers use the same evidence and identity without reconstructing mappings"
         },
         {
           "id": "c2",
