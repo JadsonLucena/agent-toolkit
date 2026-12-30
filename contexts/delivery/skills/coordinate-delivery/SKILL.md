@@ -136,7 +136,7 @@ When an observation about agent/tool/workflow execution or an actual product out
 
 ## Product Slice Coverage Handoff
 
-For material cross-PR or Product Slice coverage obligations, load [Product Slice coverage](references/product-slice-coverage.md) before planning or pre-publication verification of the affected scope. If unavailable, stop that dependent decision; no universal Product Slice or card requirement.
+For material cross-PR or Product Slice coverage obligations, load [Product Slice coverage](references/product-slice-coverage.md) before planning or pre-publication verification of the affected scope under Git's Dependent PR compatibility policy. If unavailable, stop that dependent decision; no universal Product Slice or card requirement.
 
 ## Output
 

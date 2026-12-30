@@ -50,34 +50,27 @@ Where material, carry [artifact references](artifact-reference.md) for the relev
 
 ## Consumer-ready handoff
 
-Return the applicable Context Semantics using their existing field names when
-structured or presented as labeled fields. Keep `readiness_for` and
-`design_status` together; a partial design identifies the unresolved decision,
-affected scope and responsible owner instead of presenting it as sufficient.
-Preserve existing identifiers exactly, including when no work item exists.
+For a material downstream handoff, expose applicable Context Semantics as
+named fields using their existing names (labeled Markdown, JSON or native
+record). Free text may supplement, not replace, these fields. Keep
+`readiness_for` and `design_status` together. Preserve existing identifiers exactly, including when no work item exists.
 
-For every material decision consumed by Implementation, deliver its
-`decision_refs` association (when known) together with the supported choice
-and constraints, affected responsibility/interface/state, concrete mechanism
-and guarantee to preserve, intended verification obligation, accepted source
-identity/revision, and unresolved assumptions or disposition where applicable.
-Use the traceability and evaluation already defined above. The producer
-supplies these facts in the handoff, or by an accessible current reference
-that supplies the **same material information** to the receiving decision.
-Do not require the receiver to infer a choice from an alternatives list,
-derive a guarantee from prose, rename identities or search for information
-the producer already knew and should have supplied.
+Associate each material decision's `decision_refs` (when known) with the
+supported choice, constraints, affected responsibility/interface/state,
+concrete mechanism, guarantee to preserve, intended verification obligation,
+accepted source identity/revision and applicable unresolved assumptions.
+Use the Technical Decision Semantics and evaluation above. Supply the
+material facts, or accessible current references containing the **same material information**; do not leave the consumer to infer an accepted
+choice from alternatives, rename identities or recover already-known facts.
+A partial design names the unresolved decision, scope and owner.
 
-Implementation consumes those same decisions and obligations under the
-approved Design Plan, including on direct entry. It checks the actual
-source/slice, authority and applicability against its current preconditions.
-If a material value or reference is unavailable, stale, partial or
-contradictory, retain unaffected decisions and return the gap to the owning
-context before the dependent edit. A sufficient design is not approval.
-Independent inspection, new discoveries and legitimate source reconciliation
-remain necessary where material; there is no extra mandatory design artifact
-or mandatory design for trivial already-supported work. Do not transfer
-protected source details outside the recipient's authorized scope.
+Implementation, including direct entry, consumes these same decisions and
+obligations under the approved Design Plan. Reconcile source/slice, authority
+and applicability. If material facts are unavailable, stale, partial or
+contradictory, retain unaffected decisions and return the gap to its owner
+before the dependent edit. Design sufficiency is not approval. Independent
+inspection, new discoveries and source reconciliation remain legitimate.
+No new mandatory Design artifact; do not exceed the recipient's authorized scope.
 
 ## Portability
 
