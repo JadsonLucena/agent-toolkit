@@ -33,7 +33,7 @@ class OptimisticConcurrencyTests(unittest.TestCase):
         self.assertNotIn("not lost-update prevention", section)
 
     def test_lifecycle_preserves_atomicity(self):
-        impl = read("contexts/implementation/skills/implement-slice/SKILL.md")
+        impl = read("contexts/implementation/skills/implement-slice/references/http-api-realization.md")
         testing = read("contexts/testing/rules/testing.md")
         review = read("contexts/review/skills/review-change/references/http-api-review.md")
         self.assertIn("an unconditional update", impl)

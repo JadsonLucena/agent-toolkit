@@ -61,6 +61,41 @@ An automated test without a Scenario Set reference is not automatically invalid.
 * When a test exposes an ambiguity or contradiction in the Scenario Set, surface the conflict rather than rewriting the scenario to match the implementation.
 * Missing automation may be acceptable when automation is not justified by risk or cost, but the disposition should remain explicit when traceability is required.
 
+## Consumer-ready handoff
+
+For a material downstream handoff expose applicable existing names as
+explicit fields (labeled Markdown, JSON or native record): `context_id`,
+`subject`, `test_basis_ref`, `source_refs`, `verification_commands`,
+`verification_environment`, `provenance`, and the Scenario Coverage names.
+Free text supplements these fields. Preserve exact upstream `scenario_id`
+and actual automation/evidence references; do not invent a Scenario Set or
+work item.
+
+Bind each executed command/procedure in `verification_commands` to its own
+`provenance`, including actual inspected revision or workspace identity,
+semantic scope, selected behaviors/modules/tests, configuration/environment,
+actual attributable result, supporting reference, selection rationale and
+uncovered scope when material, as required above for Git. Link
+`verification_refs` to the corresponding execution evidence rather than
+correlating lists by position or mapping test names to scenarios. Keep
+planned, skipped, blocked and unrun checks distinct; retain plan linkage
+when applicable.
+
+Supply the material observations to Implementation, Review, Git or Delivery
+in one result: the authorized consumer-relevant data or sufficient accessible
+current reference. A reference alone is not proof of delivery or execution.
+Do not require recovery or remapping of already-known facts, or copy logs.
+
+Review independently investigates the frozen target, behavior and coverage;
+Git consumes the same per-check observations and verifies candidate, scope,
+material inputs and reuse eligibility under its own Rule. Direct entry uses
+the same contract without the Coordinator. Identify stale, conflicting,
+inaccessible or incomplete material results; refresh affected evidence or
+block only the dependent operation. Preserve valid unaffected checks. No
+verified no-change or unrun check is a passing test, and a missing Scenario Set
+does not force one. Evidence grants neither verdict nor authority; preserve
+independent verification and restricted-data boundaries.
+
 ## Portability
 
 The contract defines semantic relationships rather than a required test framework, file layout, tag format, report format, or serialization.

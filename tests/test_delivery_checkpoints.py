@@ -266,9 +266,13 @@ class SQLiteCheckpointTests(unittest.TestCase):
         skill = (Path(__file__).resolve().parents[1] /
                  "contexts/delivery/skills/coordinate-delivery/SKILL.md"
                  ).read_text(encoding="utf-8")
-        self.assertIn("adapters/context/native.py", skill)
-        self.assertIn("adapters/delivery/checkpoints.py", skill)
-        self.assertIn("never grants execution", skill.lower())
+        self.assertIn("(references/optional-runtime-integrations.md)", skill)
+        reference = (Path(__file__).resolve().parents[1] /
+                     "contexts/delivery/skills/coordinate-delivery/references/optional-runtime-integrations.md"
+                     ).read_text(encoding="utf-8")
+        self.assertIn("adapters/context/native.py", reference)
+        self.assertIn("adapters/delivery/checkpoints.py", reference)
+        self.assertIn("never grants execution", reference.lower())
 
 
     def test_empty_or_missing_source_versions_are_rejected_on_save(self):

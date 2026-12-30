@@ -30,6 +30,8 @@ At an independent user-initiated root, apply the [model preference contract](../
 
 When technical decisions or diagnoses are supplied, reconcile their accepted authority, source revision, scope and applicability to the frozen target. Inspect independently before relying on them; route unresolved technical decisions to Design and business semantics to Requirements. Do not invoke a design or debugging workflow merely to fill a missing review source.
 
+When Test Evidence is supplied, consume its [consumer-ready handoff](../../../../contracts/test-evidence.md#consumer-ready-handoff) against the frozen target before relying on any result. Preserve scenario/source identity, actual verification scope/revision, provenance and gaps; investigate independently rather than remapping test names or assuming producer success. Direct Review entry uses the same evidence.
+
 Apply Review Continuity in `contexts/review/rules/code-review.md` before selecting investigation or dispatch. Preserve the full verdict target and attributable prior evidence; at CoverageAndEvidence reconcile every final required path and material obligation, open findings and invalidated conclusions under the Review Evidence Contract. Delta inspection alone never establishes a cumulative PASS. Unsupported continuity falls back to investigation of the requested change's modified impact, not the untouched repository.
 
 At continuity reconciliation, trace semantic dependency changes to affected consumers (including unchanged files); name the specific prior conclusion invalidated and its investigation target under the Review Rule. Reopen only affected or uncertain obligations and preserve source-supported unaffected observations.

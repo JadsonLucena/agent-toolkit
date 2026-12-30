@@ -13,6 +13,8 @@ RULE = "contexts/delivery/rules/delivery.md"
 AGENT = "contexts/delivery/agents/delivery-coordinator.md"
 COMMAND = "contexts/delivery/commands/implement.md"
 TRANSITIONS = "contexts/delivery/skills/coordinate-delivery/references/transition-contract.md"
+PREPUBLICATION = "contexts/delivery/skills/coordinate-delivery/references/pre-publication-handoffs.md"
+PRODUCT_COVERAGE = "contexts/delivery/skills/coordinate-delivery/references/product-slice-coverage.md"
 
 # Invariant -> canonical source -> required evidence/stop semantics.
 TRANSITION_BASELINE = {
@@ -121,7 +123,7 @@ class DeliveryContextTests(unittest.TestCase):
         self.assertIn("create-semantic-commits/SKILL.md", doc(RULE))
 
     def test_review_publication_and_draft_gates_survive(self):
-        skill = doc(SKILL)
+        skill = doc(SKILL) + doc(PREPUBLICATION)
         for marker in ("collect missing authorized checks", "including applicable build",
                        "contexts/git/rules/git.md", "affected scope for every round, including Round 1 and publication",
                        "full-pipeline fallback only after a closed invalidation trigger", "review-change/SKILL.md",
@@ -149,7 +151,8 @@ class DeliveryContextTests(unittest.TestCase):
         self.assertNotIn("independent Review", skill + rule)
 
     def test_remote_branch_and_existing_pr_guards_survive(self):
-        skill = doc(SKILL)
+        skill = doc(PREPUBLICATION)
+        self.assertIn("(references/pre-publication-handoffs.md)", doc(SKILL))
         for marker in ("source branch exists on the correct remote",
                        "If unpublished, Git may perform only",
                        "always reverify remote identity before creation",
@@ -158,7 +161,7 @@ class DeliveryContextTests(unittest.TestCase):
             self.assertIn(marker, skill)
 
     def test_creation_is_terminal_for_new_and_existing_prs(self):
-        for source in (COMMAND, RULE, SKILL, TRANSITIONS):
+        for source in (COMMAND, RULE, SKILL, TRANSITIONS, PREPUBLICATION, PRODUCT_COVERAGE):
             with self.subTest(source=source):
                 self.assertNotRegex(doc(source), r"`integrated`|target_stage=integrated|integrated stage")
         rows = [line.split("|") for line in doc(TRANSITIONS).splitlines()
@@ -170,11 +173,11 @@ class DeliveryContextTests(unittest.TestCase):
             self.assertIn("pr-created", row[5])
             self.assertNotRegex(row[5], r"merge|approve|post-PR")
         self.assertIn("unsupported target", doc(COMMAND))
-        self.assertIn("no polling", doc(SKILL))
+        self.assertIn("no polling", doc(PREPUBLICATION))
         self.assertIn("unknown", rows[0][6])
         for marker in ("Product Slice technical verification", "business/stakeholder acceptance",
                        "outcome observation"):
-            self.assertIn(marker, doc(SKILL))
+            self.assertIn(marker, doc(PRODUCT_COVERAGE))
 
     def test_selective_context_and_recovery_remain_explicit(self):
         skill, agent = doc(SKILL).lower(), doc(AGENT).lower()

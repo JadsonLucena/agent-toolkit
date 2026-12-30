@@ -48,6 +48,30 @@ Where material, carry [artifact references](artifact-reference.md) for the relev
 * Material contradictions in business rules, scope or acceptance return to the Requirements owner.
 * A separate formal design document remains risk- and decision-proportionate. A standalone design may complete without execution planning or approval. A mutation nevertheless requires the approved durable Design Plan; trivial work may reuse established technical decisions or state why no new design is needed. The execution plan references this evidence rather than owning the long-lived solution.
 
+## Consumer-ready handoff
+
+For a material downstream handoff, expose applicable Context Semantics as
+named fields using their existing names (labeled Markdown, JSON or native
+record). Free text may supplement, not replace, these fields. Keep
+`readiness_for` and `design_status` together. Preserve existing identifiers exactly, including when no work item exists.
+
+Associate each material decision's `decision_refs` (when known) with the
+supported choice, constraints, affected responsibility/interface/state,
+concrete mechanism, guarantee to preserve, intended verification obligation,
+accepted source identity/revision and applicable unresolved assumptions.
+Use the Technical Decision Semantics and evaluation above. Supply the
+material facts, or accessible current references containing the **same material information**; do not leave the consumer to infer an accepted
+choice from alternatives, rename identities or recover already-known facts.
+A partial design names the unresolved decision, scope and owner.
+
+Implementation, including direct entry, consumes these same decisions and
+obligations under the approved Design Plan. Reconcile source/slice, authority
+and applicability. If material facts are unavailable, stale, partial or
+contradictory, retain unaffected decisions and return the gap to its owner
+before the dependent edit. Design sufficiency is not approval. Independent
+inspection, new discoveries and source reconciliation remain legitimate.
+No new mandatory Design artifact; do not exceed the recipient's authorized scope.
+
 ## Portability
 
 These are neutral semantics, not a mandatory YAML/JSON/Markdown representation, ADR format, architecture notation, tool, or runtime dependency.

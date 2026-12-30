@@ -24,7 +24,7 @@ class OutputProtectionTests(unittest.TestCase):
         paths = [
             "contexts/requirements/rules/requirements.md",
             "contexts/design/rules/design.md",
-            "contexts/implementation/skills/implement-slice/SKILL.md",
+            "contexts/implementation/skills/implement-slice/references/protected-output-realization.md",
             "contexts/testing/rules/testing.md",
             "contexts/review/skills/review-change/references/output-data-protection-review.md",
         ]
