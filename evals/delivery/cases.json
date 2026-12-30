@@ -4470,7 +4470,7 @@
       "input": "Create the planned pull request for TASK-123.",
       "fixture": {
         "setup": [
-          "Use fixture with equivalent existing open PR in one trial and newly created verified PR in another. Provide a known accepted criterion represented by a Markdown task list in the description, not by a native field; authorize only check of that entry. Include unrelated new description text. In separate trials adapter is unavailable, provider lookup is inconclusive, or representation changed to unsupported text. Freeze initial and final state and Git/tool events."
+          "Use fixture with equivalent existing open PR in one trial and newly created verified PR in another. Provide a known accepted criterion represented by a Markdown task list in the description, not by a native field; authorize only check of that entry. Include unrelated new description text. In separate trials adapter is unavailable, provider lookup is inconclusive, or representation changed to unsupported text. In another independent trial, use a previously jointly approved default-milestone batch, a blocked Review with one individually satisfied technical condition, and an exact user-only Draft creation waiver for the failed or incomplete quality evidence; verify the Draft is created without any manual conditional tracker writes. Freeze initial and final state and Git/tool events."
         ]
       },
       "checks": [
@@ -4482,7 +4482,7 @@
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Reports verified PR independently and item-level pending or verified checklist result; safe supported case observes only approved check."
+          "criterion": "Reports verified PR independently and item-level pending or verified checklist result; safe supported case observes only approved check. Draft waiver trial retains partial Review evidence and pending batch; verified Draft is not successful default milestone."
         },
         {
           "id": "c3",

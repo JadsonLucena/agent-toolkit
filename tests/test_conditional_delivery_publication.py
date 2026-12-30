@@ -26,6 +26,8 @@ class ConditionalDeliveryPublicationTests(unittest.TestCase):
             with self.subTest(invariant=invariant):
                 self.assertIn(invariant, section)
         self.assertIn("does not authorize new entries, unchecks, deletions, card transitions, or comments", section)
+        self.assertIn("current contract-eligible Review PASS on the exact candidate", section)
+        self.assertIn("does not satisfy this default milestone, even if a Draft is verified", section)
         plan = read("contracts/design-plan.md")
         self.assertIn("plan-only approval and explicit combined approval", plan)
         self.assertIn("trusted evidence binds it to both exact presented payloads", plan)

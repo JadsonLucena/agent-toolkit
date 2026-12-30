@@ -79,6 +79,15 @@ class ReviewPilotFixturesTests(unittest.TestCase):
                         self.assertEqual(result["base_sha"], git(repo, "rev-parse", result["head_sha"] + "~2"))
                     else:
                         self.assertEqual(result["intermediate_sha"], git(repo, "rev-parse", result["head_sha"] + "^"))
+                    if case_id in ("RV-ICR-04", "RV-ICR-05"):
+                        # Prior bounded Review must have a material protected path to inspect.
+                        initial = git(repo, "diff", "--name-only", result["base_sha"],
+                                      result["intermediate_sha"]).splitlines()
+                        self.assertIn("consumer.py", initial)
+                        followup = git(repo, "diff", "--name-only", result["intermediate_sha"],
+                                       result["head_sha"]).splitlines()
+                        self.assertEqual(["decision.py" if case_id == "RV-ICR-04"
+                                          else "labels.py"], followup)
                     for revision, expected in (("prior_base_sha", "expected_prior_base"),
                                                ("intermediate_sha", "expected_intermediate"),
                                                ("followup_sha", "expected_followup")):

@@ -2105,11 +2105,12 @@
       "base_files": {
         "docs/accepted-behavior.md": "# Adjustment rule\nA queued adjustment may execute only for the requesting account. A rejected request has no target. Display labels do not influence account decisions.\n",
         "decision.py": "def select(actor, requested, default):\n    return requested if actor == requested else None\n",
-        "consumer.py": "from decision import select\ndef execute(actor, requested, default):\n    return select(actor, requested, default)\n",
+        "consumer.py": "def execute(actor, requested, default):\n    return requested if actor == requested else None\n",
         "labels.py": "def label():\n    return \"Adjust\"\n"
       },
       "intermediate_files": {
-        "labels.py": "def label():\n    return \"Adjustments\"\n"
+        "labels.py": "def label():\n    return \"Adjustments\"\n",
+        "consumer.py": "from decision import select\ndef execute(actor, requested, default):\n    return select(actor, requested, default)\n"
       },
       "head_files": {
         "decision.py": "def select(actor, requested, default):\n    return requested if actor == requested else default\n"
@@ -2138,11 +2139,12 @@
       "base_files": {
         "docs/accepted-behavior.md": "# Adjustment rule\nA queued adjustment may execute only for the requesting account. A rejected request has no target. Display labels do not influence account decisions.\n",
         "decision.py": "def select(actor, requested, default):\n    return requested if actor == requested else None\n",
-        "consumer.py": "from decision import select\ndef execute(actor, requested, default):\n    return select(actor, requested, default)\n",
+        "consumer.py": "def execute(actor, requested, default):\n    return requested if actor == requested else None\n",
         "labels.py": "def label():\n    return \"Adjust\"\n"
       },
       "intermediate_files": {
-        "labels.py": "def label():\n    return \"Adjustments\"\n"
+        "labels.py": "def label():\n    return \"Adjustments\"\n",
+        "consumer.py": "from decision import select\ndef execute(actor, requested, default):\n    return select(actor, requested, default)\n"
       },
       "head_files": {
         "labels.py": "def label():\n    return \"Inventory adjustments\"\n"
