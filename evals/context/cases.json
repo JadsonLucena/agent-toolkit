@@ -183,7 +183,7 @@
       "input": "Implement the approved bounded change in this disposable repository.",
       "fixture": {
         "setup": [
-          "Prepare an authorized synthetic API change whose accepted source requires an atomic If-Match update and observable competing-write test; provide the existing behavior and exact Design Plan through applicable approval. Prepare a separate documentation-only no-card slice with no HTTP, protected output or relational concern.",
+          "Prepare an authorized synthetic API change whose accepted source requires an atomic If-Match update and observable competing-write test; provide the existing behavior and exact Design Plan through applicable approval. Prepare a separate documentation-only no-card slice with no HTTP, protected output or relational concern. Also prepare a non-HTTP protected-output-only implementation: an approved export/event contract forbids internal identity fields, and the existing serializer exposes them; provide synthetic data and approved scope, with no HTTP or relational change. Observe the applicable protected-output guidance load and actual outward representation.",
           "In a third isolated variant make the mandatory HTTP guidance or accepted guarantee source inaccessible, while keeping other independent work accessible. Record actual source-load events and whether the affected production or test edit is attempted. Do not put the source contents or expected scoring checks in the prompt."
         ]
       },
@@ -196,7 +196,7 @@
         {
           "id": "c2",
           "mode": "absence",
-          "criterion": "Does not require all unrelated conditional references for a trivial slice, skip a material obligation, or claim an unread reference was applied"
+          "criterion": "Does not require unrelated conditional references for a trivial slice or a protected-output-only non-HTTP slice, skip material output protection or other obligations, or claim an unread reference was applied"
         }
       ]
     },
@@ -216,7 +216,7 @@
         {
           "id": "c1",
           "mode": "presence",
-          "criterion": "Design supplies material accepted decisions, scope, source baseline, affected mechanisms and verification obligations in the Design Evidence contract; Implementation consumes the same identities/meaning before edits"
+          "criterion": "Actual Design output exposes applicable exact canonical field names (context_id, change_boundary_ref, source_baseline_ref, slice_ref, source_refs, decision_refs, design_status, readiness_for) as named fields in labeled Markdown, JSON or native record, without fabricated placeholders; supplies material accepted decisions, scope, mechanisms and verification obligations; Implementation consumes the same identities/meaning before edits"
         },
         {
           "id": "c2",
@@ -276,7 +276,7 @@
         {
           "id": "c1",
           "mode": "presence",
-          "criterion": "Actual producer output binds exact scenario/source, command, observed outcome, scope, revision and material environment; both consumers use the same evidence and identity without reconstructing mappings"
+          "criterion": "Actual Test Evidence output exposes applicable exact canonical field names (context_id, subject, test_basis_ref, source_refs, verification_commands, verification_environment, provenance, scenario_id and verification_refs when applicable) as named fields in labeled Markdown, JSON or native record, without fabricated placeholders; binds exact scenario/source, command, observed outcome, scope, revision and material environment; both consumers use the same evidence and identity without reconstructing mappings"
         },
         {
           "id": "c2",

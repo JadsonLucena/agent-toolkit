@@ -121,7 +121,7 @@ rather than simulate a compaction, independent review or remote effect.
 | Concern | Candidate cases |
 |---|---|
 | Minimal direct task, no card, no-op and legitimate opt-out | DL-01, DL-16, DL-19; TESTGEN-01–04 |
-| Conditional API, output and relational knowledge, including irrelevant and unavailable reference controls | API-12; DATA-11–13; DL-25/26; CX-07 |
+| Conditional API, output and relational knowledge, including irrelevant and unavailable reference controls | API-12–16; DATA-11–13; DL-25/26; CX-07 (including protected-output-only non-HTTP implementation) |
 | Source freshness, dependencies, compaction and resumption | CX-01/02, LD-CTX-01/02, DL-05/27/79 |
 | Unproductive correction, missing evidence and falsified result | DL-06/26/58 |
 | Design Evidence directly consumed on direct and coordinated paths | CX-08/09 |

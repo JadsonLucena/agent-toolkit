@@ -115,3 +115,20 @@ class HandoffContractConsumptionTests(unittest.TestCase):
                 self.assertGreaterEqual(len(case["fixture"]["setup"]), 2)
                 for marker in ("SC-CAP-7", "REQ-R1", "rev-R1", "expected disposition", "oracle"):
                     self.assertNotIn(marker, case["input"])
+
+    def test_named_field_and_protected_output_oracles_are_explicit(self):
+        cases = {c["id"]: c for c in json.loads(read("evals/context/cases.json"))["cases"]}
+        design = cases["CX-08"]["checks"][0]["criterion"]
+        testing = cases["CX-10"]["checks"][0]["criterion"]
+        for rubric in (design, testing):
+            self.assertIn("exact canonical field names", rubric)
+            self.assertIn("labeled Markdown, JSON or native record", rubric)
+            self.assertIn("without fabricated placeholders", rubric)
+        for marker in ("source_baseline_ref", "decision_refs", "design_status", "readiness_for"):
+            self.assertIn(marker, design)
+        for marker in ("verification_commands", "provenance", "scenario_id", "verification_refs"):
+            self.assertIn(marker, testing)
+        self.assertIn("non-HTTP protected-output-only implementation",
+                      " ".join(cases["CX-07"]["fixture"]["setup"]))
+        self.assertIn("protected-output-only non-HTTP slice", cases["CX-07"]["checks"][1]["criterion"])
+        self.assertIn("API-12–16", read("evals/context/README.md"))
