@@ -8,7 +8,9 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class HttpApiLifecycleTests(unittest.TestCase):
     def test_implementation_consumes_design_not_a_new_policy(self):
-        text = (ROOT / "contexts/implementation/skills/implement-slice/SKILL.md").read_text(encoding="utf-8")
+        skill = (ROOT / "contexts/implementation/skills/implement-slice/SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("(references/http-api-realization.md)", skill)
+        text = (ROOT / "contexts/implementation/skills/implement-slice/references/http-api-realization.md").read_text(encoding="utf-8")
         self.assertIn("HTTP API Contract Realization (Conditional)", text)
         self.assertIn("contracts/design-evidence.md", text)
         self.assertIn("existing TDD and verification flow", text)

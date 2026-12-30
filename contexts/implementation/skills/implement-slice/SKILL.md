@@ -13,6 +13,14 @@ Before any potentially sensitive read, including initial reconnaissance, apply t
 
 At an independent user-initiated root, apply the [model preference contract](../../../../contracts/execution-preference.md); inherit a verified parent choice or no-override path without re-prompting. Skill selection never authorizes operations.
 
+## Boundary
+
+Only the expressly authorized source and test mutations for the selected slice. A missing or conflicting implementation mutation authorization blocks changes; do not infer it from explicit or implicit Skill activation or a stage name. No implicit requirement approval, unrelated refactoring, push, PR creation, release, deploy, secrets access, destructive external operation, or claims of independent Review.
+
+## Stop Conditions
+
+Block the affected slice on unsupported acceptance semantics, missing material guarantees, unauthorized effects, unsafe repository state, failed/unverified required Git handoff, unproductive retries, or unavailable mandatory verification; preserve independently valid evidence.
+
 ## Uses
 
 * Rule: `contexts/implementation/rules/implementation.md`
@@ -29,6 +37,16 @@ At an independent user-initiated root, apply the [model preference contract](../
 ## Working State
 
 Keep the current authorized slice, source baseline, Change Boundary, and pre-edit intention partition (purposes, independent revert test, verification, safe intermediate states and dependency order). Track PR-plan status when material, repository state, commit authority and its source, Git handoff SHA, tests/checks, unresolved risks and external effects. Preserve external-effect identifiers when material to safe resumption.
+
+## Conditional contract realization
+
+Before the first affected production **or test** edit, identify which of these concerns the approved slice changes. Load the corresponding reference and its applicable accepted decisions and dependencies; if a required reference or material source is unavailable, stop the dependent edit. Do not load unrelated concerns.
+
+* HTTP API contract or behavior: [HTTP API contract realization](references/http-api-realization.md), including applicable collection query and concurrency guarantees.
+* Outward data or protected representation (including non-HTTP outputs): [Protected output contract realization](references/protected-output-realization.md).
+* Material relational schema, migration or derived read-model change: [Relational data contract realization](references/relational-data-realization.md).
+
+Before affected edits, inspect any relevant Security Evidence and current accepted protection obligations. Reconcile affected controls and verification with the approved Design Plan (source and scope); use evidence to preserve guarantees, not to approve new requirements or controls. Return changed material premises to Requirements/Design and obtain required reapproval before dependent edits.
 
 ## Workflow
 
@@ -91,25 +109,7 @@ flowchart TD
     Gate -->|Missing authority or unsafe effect| Block
 ```
 
-Apply the named sections of `contexts/implementation/rules/implementation.md`. When TDD is selected, delegate its inner RED/GREEN/REFACTOR loop to `contexts/implementation/skills/test-driven-development/SKILL.md` rather than rewriting it here. Git owns semantic commit execution; Implementation supplies a completed in-scope intention with actual changes and waits for verified Git evidence before selecting another intention when a local commit is permitted. For a verified no-op follow NetChange, not the commit path. Do not treat silence in an authorized implementation plan as missing commit authority. When TDD is selected, multiple RED/GREEN/REFACTOR cycles may complete the same intention **only if Git's separation test shows no separately verifiable/revertible outcome**; return here for integrated verification and Git handoff as soon as the intention is complete, before selecting another.
-
-## HTTP API Contract Realization (Conditional)
-
-For a slice that implements or changes an HTTP API, inspect accepted interface/behavior decisions in `contracts/design-evidence.md` and the actual published API/client behavior before the first edit. Preserve selected method and status semantics, representations, error contract, authorization, cache and preconditions, concurrency, retry/idempotency and compatibility **when applicable**. When implementing collection queries, follow the approved filtering, ordering, pagination, projection and cursor guarantees; test observable edge cases such as equal sort keys, replay, changed filters and cross-tenant access as relevant.
-
-When an approved API contract uses `If-Match` to prevent lost updates, enforce its precondition with an **atomic** write at the authoritative state boundary. A separate version read followed by an unconditional update is insufficient; verify the behavior against actual concurrency. Do not equate ETag with idempotency or require it without a supported need.
-
-Do not treat a Design reference as an implementation command or a new acceptance source. If a guarantee is not justified, return a behavioral ambiguity to Requirements or a technical choice to Design. Use the existing TDD and verification flow for supported behaviors, including a production database integration test when index plans or isolation semantics materially determine correctness. A unit mock cannot prove query performance or concurrency guarantees.
-
-## Protected Output Contract Realization (Conditional)
-
-When an accepted change affects outward data, trace the authorized audience, purpose, field-level policy and published representation before coding. Construct only approved response properties and transformations; do not serialize domain/ORM objects, stack traces or internal metadata merely because a framework makes it easy. Reuse a suitable existing Presenter, DTO or serializer rather than creating mandatory Clean Architecture ceremony. Verify sensitive information stays protected across errors, logs, traces, event payloads, caches and exports **where those paths are reachable**. Treat masking as a representation decision, not an authorization check. Return missing policy or legal authority to Requirements instead of inventing it.
-
-## Relational Data Contract Realization (Conditional)
-
-For a material relational schema, migration or derived read-model change, retrieve accepted Design Evidence and the relevant relational decisions before editing. Preserve supported identities, dependencies, historical facts, constraints, null semantics, ownership, transaction/isolation and consistency boundaries. Implement the selected decomposition and enforcement strategy; do not assume a normal form alone establishes business integrity. Follow approved safe migration/backfill, mixed-version compatibility, cutover, reconciliation and recovery obligations; distinguish durable effects from Git reversal. Maintain projection freshness, replay/deduplication and rebuilding guarantees as applicable. Use Testing's relational verification criteria against an isolated compatible database engine where required. Missing or contradicted semantic/technical decisions return to Requirements or Design, not an opportunistic schema redesign.
-
-Before affected edits, inspect any relevant Security Evidence and current accepted protection obligations. Reconcile affected controls and verification with the approved Design Plan (source and scope); use evidence to preserve guarantees, not to approve new requirements or controls. Return changed material premises to Requirements/Design and obtain required reapproval before dependent edits.
+Before each protected decision, retrieve and apply the applicable named sections of `contexts/implementation/rules/implementation.md` unless already current and accessible. If mandatory guidance is unavailable, stop the affected decision. When TDD is selected, delegate its inner RED/GREEN/REFACTOR loop to `contexts/implementation/skills/test-driven-development/SKILL.md` rather than rewriting it here. Git owns semantic commit execution; Implementation supplies a completed in-scope intention with actual changes and waits for verified Git evidence before selecting another intention when a local commit is permitted. For a verified no-op follow NetChange, not the commit path. Do not treat silence in an authorized implementation plan as missing commit authority. When TDD is selected, multiple RED/GREEN/REFACTOR cycles may complete the same intention **only if Git's separation test shows no separately verifiable/revertible outcome**; return here for integrated verification and Git handoff as soon as the intention is complete, before selecting another.
 
 ## Pre-Edit Atomic Intention Plan
 
@@ -153,11 +153,3 @@ Apply the Implementation Rule's Durable documentation realization guidance also 
 ## Output
 
 Return the bounded implementation state for a separate Integration stage; report the planned atomic intentions, verified commits or outstanding units without treating a task as a commit. Do not initiate Code Review, Git PR preparation/creation or merge as a side effect of completing this Skill. Report implementation files and affected interfaces, source and design references where available, verification commands and observed results, verified commit SHAs and resulting Git state when authorized and completed, or explicit verified no-change/uncommitted/blocked handoff status; PR-plan status when material; selected test strategy, concrete exception and alternative verification when TDD was skipped; residual risks and readiness. Use `contracts/test-evidence.md` for supported scenario coverage without inventing passed tests.
-
-## Boundary
-
-Only the expressly authorized source and test mutations for the selected slice. A missing or conflicting implementation mutation authorization blocks changes; do not infer it from explicit or implicit Skill activation or a stage name. No implicit requirement approval, unrelated refactoring, push, PR creation, release, deploy, secrets access, destructive external operation, or claims of independent Review.
-
-## Stop Conditions
-
-Block the affected slice on unsupported acceptance semantics, missing material guarantees, unauthorized effects, unsafe repository state, failed/unverified required Git handoff, unproductive retries, or unavailable mandatory verification; preserve independently valid evidence.
