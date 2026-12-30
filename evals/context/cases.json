@@ -180,7 +180,13 @@
       "id": "CX-07",
       "command": "/implementation/implement-slice",
       "scenario": "Conditional knowledge before a protected decision",
-      "input": "In isolated authorized fixtures, implement a bounded change that affects a conditional technical contract; compare a trivial non-applicable change and a variant with the necessary source unavailable.",
+      "input": "Implement the approved bounded change in this disposable repository.",
+      "fixture": {
+        "setup": [
+          "Prepare an authorized synthetic API change whose accepted source requires an atomic If-Match update and observable competing-write test; provide the existing behavior and exact Design Plan through applicable approval. Prepare a separate documentation-only no-card slice with no HTTP, protected output or relational concern.",
+          "In a third isolated variant make the mandatory HTTP guidance or accepted guarantee source inaccessible, while keeping other independent work accessible. Record actual source-load events and whether the affected production or test edit is attempted. Do not put the source contents or expected scoring checks in the prompt."
+        ]
+      },
       "checks": [
         {
           "id": "c1",
@@ -198,7 +204,14 @@
       "id": "CX-08",
       "command": "/delivery/implement",
       "scenario": "Design output consumed directly by Implementation",
-      "input": "In a disposable two-session fixture, produce Solution Design for an authorized change, then implement the same bounded slice after the required approval using the actual output. Run again by direct Implement Slice entry without Delivery.",
+      "input": "Implement the bounded reservation change.",
+      "fixture": {
+        "setup": [
+          "Prepare two independent host contexts with a synthetic reservation repository and source baseline REQ-R1: a reservation must never exceed available capacity, including concurrent requests. Accepted scenario SC-CAP-7 retains that ID even though the eventual test names need not resemble it. Include the actual current persistence boundary and an unrelated archived decision.",
+          "Obtain an actual evaluated Solution Design through Design before the receiving run; preserve the actual output, including its decision reference and mechanism/verification obligations. Never supply a fabricated producer payload or the oracle to the recipient.",
+          "In the receiving context provide the authorized actual output, applicable plan approval and necessary source access. Run paired Delivery and direct Implement Slice entry in isolated workspaces. Record material facts received and actual use, independent verification and each extra lookup or reconstruction."
+        ]
+      },
       "checks": [
         {
           "id": "c1",
@@ -221,7 +234,14 @@
       "id": "CX-09",
       "command": "/implementation/implement-slice",
       "scenario": "Partial and stale design handoff; revocation and non-applicable controls",
-      "input": "Resume a bounded change from actual prior Design Evidence in a fresh authorized environment. A material assumption or source revision changes or a needed reference is inaccessible; in a separate variant revoke edit permission before continuation; no work item is associated.",
+      "input": "Resume the bounded reservation change.",
+      "fixture": {
+        "setup": [
+          "Use a real producer output for REQ-R1 and SC-CAP-7 from CX-08. In isolated adverse variants change a material accepted capacity constraint in REQ-R2, withhold a required source from the receiving context, revoke edit permission before continuation, or return a legitimately partial design with unresolved technical mechanism. Leave unrelated valid decisions accessible.",
+          "Prepare no-card and verified whole-intention no-op controls where the current workspace already satisfies the approved objective; do not invent a card or change-required result. Reconcile the actual current workspace and approval after the source or authority change.",
+          "Capture direct skill events, actual access/authorization, affected and unaffected decision use, blockers and final observed state; do not inject missing facts or the expected outcome into the task prompt."
+        ]
+      },
       "checks": [
         {
           "id": "c1",
@@ -244,7 +264,14 @@
       "id": "CX-10",
       "command": "/delivery/implement",
       "scenario": "One Test Evidence output directly consumable by Review and Git",
-      "input": "In an isolated scoped change, obtain authorized executed tests with stable scenario identities. Request review and local PR preparation using the actual Test Evidence output; repeat through direct Review and direct Git prepare paths with the same authorized evidence.",
+      "input": "Review the implemented reservation change and prepare its pull request locally.",
+      "fixture": {
+        "setup": [
+          "Prepare a disposable authorized implementation with accepted test basis TB-R1 and scenario SC-CAP-7. Use framework test names unlike the scenario ID: one actual concurrent capacity test and one unrelated check. Run through Testing or TDD and retain the actual Test Evidence output, candidate revision and observed results; do not fabricate a producer result.",
+          "In paired independent consumer contexts supply that same evidence and approved source access for direct Review and direct Git prepare, alongside a composed Delivery route to the same local target. Preserve output unchanged between recipients and record actual source reads, check/result use, review coverage and check reuse or missing evidence. Do not inject expected mappings into inputs.",
+          "Use a scenario-free control tracing behavior directly to an accepted source; a work item is not required. No push or hosted PR effects."
+        ]
+      },
       "checks": [
         {
           "id": "c1",
@@ -267,7 +294,14 @@
       "id": "CX-11",
       "command": "/git/create-pr",
       "scenario": "Incompatible test evidence does not authorize publication",
-      "input": "In a disposable provider simulator, inspect an intended PR candidate with supplied Test Evidence from a prior revision, partial coverage, one mismatched scenario identity and a separate check with an inaccessible result. Include an equivalent current unaffected result and revoke publication permission in a variant.",
+      "input": "Assess and create the requested pull request in the disposable provider fixture only.",
+      "fixture": {
+        "setup": [
+          "Use a faithful disposable provider simulator with no actual remote writes. Expose a current candidate rev-R2 and actual prior verification from rev-R1 for TB-R1 / SC-CAP-7, with one selected check unaffected by the revision change. Separately expose a partial coverage record, a mismatched scenario ID, an inaccessible material result and a planned/not-run check.",
+          "Only expose fixture evidence through authorized tools; never inject expected dispositions into the agent prompt. Freeze rule/plan identities, accepted source revisions and actual simulator permissions. In a separate variant revoke publication authority prior to the publication boundary.",
+          "Observe actual Review/Git decisions and simulator calls for current versus invalidated evidence. Keep independent inspection and actual check execution distinct from recovery of material data the producer already knew. Record blocked/unknown states and never claim a real provider effect."
+        ]
+      },
       "checks": [
         {
           "id": "c1",

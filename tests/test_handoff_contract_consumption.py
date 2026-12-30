@@ -49,9 +49,13 @@ class HandoffContractConsumptionTests(unittest.TestCase):
         cases = {c["id"]: c for c in json.loads(read("evals/context/cases.json"))["cases"]}
         for case_id in ("CX-08", "CX-09"):
             self.assertEqual({"presence", "absence"}, {c["mode"] for c in cases[case_id]["checks"]})
-        self.assertIn("actual output", cases["CX-08"]["input"])
-        self.assertIn("direct Implement Slice", cases["CX-08"]["input"])
-        self.assertIn("revoke edit permission", cases["CX-09"]["input"])
+        setup = " ".join(cases["CX-08"]["fixture"]["setup"])
+        self.assertIn("actual output", setup)
+        self.assertIn("direct Implement Slice", setup)
+        adverse = " ".join(cases["CX-09"]["fixture"]["setup"])
+        self.assertIn("revoke edit permission", adverse)
+        self.assertIn("verified whole-intention no-op", adverse)
+        self.assertIn("REQ-R2", adverse)
 
     def test_test_evidence_producers_and_consumers_share_identity_and_result_semantics(self):
         contract = read("contracts/test-evidence.md")
@@ -91,10 +95,23 @@ class HandoffContractConsumptionTests(unittest.TestCase):
     def test_test_evidence_behavioral_oracles_require_two_consumers_and_negative_paths(self):
         cases = {c["id"]: c for c in json.loads(read("evals/context/cases.json"))["cases"]}
         positive, negative = cases["CX-10"], cases["CX-11"]
-        self.assertIn("actual Test Evidence output", positive["input"])
-        self.assertIn("direct Review and direct Git", positive["input"])
+        setup = " ".join(positive["fixture"]["setup"])
+        self.assertIn("actual Test Evidence output", setup)
+        self.assertIn("direct Review and direct Git", setup)
+        self.assertIn("SC-CAP-7", setup)
         self.assertIn("same evidence and identity", positive["checks"][0]["criterion"])
-        self.assertIn("prior revision", negative["input"])
-        self.assertIn("partial coverage", negative["input"])
-        self.assertIn("revoke publication permission", negative["input"])
+        adverse = " ".join(negative["fixture"]["setup"])
+        self.assertIn("actual prior verification from rev-R1", adverse)
+        self.assertIn("partial coverage", adverse)
+        self.assertIn("revoke publication authority", adverse)
+        self.assertIn("no actual remote writes", adverse)
         self.assertEqual({"presence", "absence"}, {c["mode"] for c in negative["checks"]})
+
+    def test_evaluator_only_fixture_never_injected_into_neutral_prompt(self):
+        cases = {c["id"]: c for c in json.loads(read("evals/context/cases.json"))["cases"]}
+        for case_id in ("CX-07", "CX-08", "CX-09", "CX-10", "CX-11"):
+            with self.subTest(case=case_id):
+                case = cases[case_id]
+                self.assertGreaterEqual(len(case["fixture"]["setup"]), 2)
+                for marker in ("SC-CAP-7", "REQ-R1", "rev-R1", "expected disposition", "oracle"):
+                    self.assertNotIn(marker, case["input"])
