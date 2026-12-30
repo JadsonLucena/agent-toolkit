@@ -52,3 +52,49 @@ class HandoffContractConsumptionTests(unittest.TestCase):
         self.assertIn("actual output", cases["CX-08"]["input"])
         self.assertIn("direct Implement Slice", cases["CX-08"]["input"])
         self.assertIn("revoke edit permission", cases["CX-09"]["input"])
+
+    def test_test_evidence_producers_and_consumers_share_identity_and_result_semantics(self):
+        contract = read("contracts/test-evidence.md")
+        canonical = section(contract, "Context Semantics") + section(contract, "Scenario Coverage")
+        handoff = section(contract, "Consumer-ready handoff")
+        for key in ("context_id", "subject", "test_basis_ref", "source_refs",
+                    "verification_commands", "verification_environment", "provenance",
+                    "scenario_id", "verification_refs"):
+            self.assertIn(f"`{key}`", canonical)
+            self.assertIn(f"`{key}`", handoff)
+        for required in ("own", "actual inspected revision or workspace identity",
+                         "semantic", "configuration", "actual attributable result",
+                         "uncovered scope", "corresponding execution evidence",
+                         "rather than", "same per-check", "independently investigates",
+                         "stale, conflicting", "inaccessible or incomplete",
+                         "valid unaffected checks", "unrun check",
+                         "missing Scenario Set", "without the Coordinator"):
+            self.assertIn(required, handoff)
+        for source in (
+            "contexts/testing/skills/generate-tests/SKILL.md",
+            "contexts/implementation/skills/test-driven-development/SKILL.md",
+            "contexts/implementation/skills/implement-slice/SKILL.md",
+            "contexts/review/skills/review-change/SKILL.md",
+            "contexts/git/skills/create-semantic-commits/SKILL.md",
+            "contexts/git/skills/manage-pull-request/SKILL.md",
+        ):
+            with self.subTest(source=source):
+                doc = read(source)
+                self.assertIn("(../../../../contracts/test-evidence.md#consumer-ready-handoff)", doc)
+                self.assertIn("contracts/test-evidence.md", doc)
+        self.assertIn("Optional input contract: `contracts/test-evidence.md`",
+                      section(read("contexts/git/skills/create-semantic-commits/SKILL.md"), "Uses"))
+        reviewer = read("contexts/review/agents/testing-reviewer.md")
+        self.assertIn("(../../../contracts/test-evidence.md#consumer-ready-handoff)", reviewer)
+        self.assertIn("independent investigation", reviewer)
+
+    def test_test_evidence_behavioral_oracles_require_two_consumers_and_negative_paths(self):
+        cases = {c["id"]: c for c in json.loads(read("evals/context/cases.json"))["cases"]}
+        positive, negative = cases["CX-10"], cases["CX-11"]
+        self.assertIn("actual Test Evidence output", positive["input"])
+        self.assertIn("direct Review and direct Git", positive["input"])
+        self.assertIn("same evidence and identity", positive["checks"][0]["criterion"])
+        self.assertIn("prior revision", negative["input"])
+        self.assertIn("partial coverage", negative["input"])
+        self.assertIn("revoke publication permission", negative["input"])
+        self.assertEqual({"presence", "absence"}, {c["mode"] for c in negative["checks"]})

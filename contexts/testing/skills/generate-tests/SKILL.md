@@ -98,5 +98,6 @@ This skill may create or modify test artifacts. It may diagnose defects outside 
 * If a **Developer Alert** is required, present it before the tests.
 * Provide complete, copy-pasteable test code in standard Markdown code blocks.
 * Report verification commands and outcomes, including failing, skipped, blocked, or unexecuted checks, regression evidence, measurable regressions, and material uncertainty; never imply successful validation when verification is incomplete.
+* Apply the [Test Evidence consumer-ready handoff](../../../../contracts/test-evidence.md#consumer-ready-handoff) to supply the observed verification and its scope to downstream consumers, regardless of whether a Scenario Set exists.
 * When scenario identities exist, include `contracts/test-evidence.md`-compatible coverage showing which scenarios are automated, partially automated, uncovered, blocked, passed, failed, or not run.
 * Keep explanations concise; let test names and assertions describe the behavior.

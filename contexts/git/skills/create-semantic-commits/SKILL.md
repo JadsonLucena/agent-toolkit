@@ -18,6 +18,7 @@ At an independent user-initiated root, apply the [model preference contract](../
 * Rule: `contexts/git/rules/git.md`
 * Rule: `contexts/git/rules/semantic-commit.md`
 * Input contract: `contracts/design-plan.md`
+* Optional input contract: `contracts/test-evidence.md`
 
 ## Preconditions
 
@@ -89,6 +90,8 @@ stateDiagram-v2
 ```
 
 The diagram is the procedure. Apply the shared quality-gate discovery and evidence policy in `contexts/git/rules/git.md` and the **Atomic Intention and Separation Test** in `contexts/git/rules/semantic-commit.md`. Do not restate those rules.
+
+At VerifyUnit, consume supplied [Test Evidence](../../../../contracts/test-evidence.md#consumer-ready-handoff) for applicable observed checks. Reconcile actual staged-intention identity, inputs and scope under the Git Rule; obtain only missing or invalidated checks. A structurally complete handoff is not proof of a check or commit.
 
 At each Implementation handoff, reconcile the staged and unstaged diff with the intention boundaries identified **before the first edit**. Reject a combined staged unit if a separately verifiable/revertible behavior was included for task convenience or because it depends on an earlier valid change. Use patch/hunk staging for overlapping files. For an explicit post-hoc commit request of independently existing work with supported origin, reconstruct the intention partition from the actual changes; do not claim that a pre-edit plan existed. Apply Commit Plan Conformance; agent work without an approved pre-edit plan is not eligible for the post-hoc path. If separation is unsafe, document the precise intermediate-state invariant and block on unresolved ambiguity.
 

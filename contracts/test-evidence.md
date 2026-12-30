@@ -61,6 +61,47 @@ An automated test without a Scenario Set reference is not automatically invalid.
 * When a test exposes an ambiguity or contradiction in the Scenario Set, surface the conflict rather than rewriting the scenario to match the implementation.
 * Missing automation may be acceptable when automation is not justified by risk or cost, but the disposition should remain explicit when traceability is required.
 
+## Consumer-ready handoff
+
+Use the existing field names when structured or presented as labeled fields:
+`context_id`, `subject`, `test_basis_ref`, `source_refs`,
+`verification_commands`, `verification_environment`, `provenance`, and the
+Scenario Coverage names when applicable. Preserve the exact upstream
+`scenario_id` values and actual automation and evidence references; do not
+invent an ID when no Scenario Set or work item exists.
+
+Bind each executed command/procedure in `verification_commands` to its own
+`provenance`: actual inspected revision or workspace identity, semantic
+scope and selected behaviors/modules/tests, applicable configuration and
+environment, actual attributable result and supporting evidence reference,
+selection rationale and uncovered scope when material. Link each applicable
+`verification_refs` to the corresponding execution evidence rather than
+requiring the recipient to correlate lists by position or map test names
+back to scenario identities. Keep planned, skipped, blocked and unexecuted
+checks separate from executed checks. Use existing artifact identities,
+not a new universal receipt. Retain approved plan linkage when applicable.
+
+Supply the directly usable material observations to Implementation, Review,
+Git or Delivery in one result under this contract. Pass only the authorized
+consumer-relevant projection or accessible current evidence reference;
+a reference alone is not proof of delivery or execution. Retain source
+revision, subject/target, outcome and limitations at the receiving decision.
+Do not require search or semantic remapping to reconstruct data already
+known by the producer; do not copy test logs or history to every consumer.
+
+Review consumes the same observed verification and scenario relationships
+as evidence, then independently investigates the frozen target, behavior
+and required coverage under its own Rule. Git consumes those same per-check
+observations, correlates actual candidate, required check scope and material
+inputs under the Git Rule, and verifies reuse eligibility. Neither consumer
+infers a pass or permission from a producer assertion. Direct entry
+consumes the same contract without the Coordinator. A stale, conflicting,
+inaccessible or incomplete material result must be identified, with only
+affected evidence refreshed or the dependent operation blocked. Preserve
+valid unaffected checks; never count a verified no-change or unrun check as
+a passing test. A missing Scenario Set does not force a new one. Preserve
+independent verification, applicable authority and restricted data boundaries.
+
 ## Portability
 
 The contract defines semantic relationships rather than a required test framework, file layout, tag format, report format, or serialization.

@@ -69,6 +69,8 @@ Maintain, when relevant:
 * readiness: `ready`, `draft`, or `blocked`;
 * remote PR identity and verified state after creation or discovery, supported work-item mapping and association handoff state under the PR Rule.
 
+For prepare/create, consume applicable [Test Evidence](../../../../contracts/test-evidence.md#consumer-ready-handoff) directly at check reconciliation; verify the actual candidate, evidence scope and reuse eligibility under the Git Rule. Do not use a producer claim as proof of verification or permission.
+
 Before selecting a remote action, reconcile available earlier handoffs (including
 Delivery) with the actual current diff, accepted Change/PR Boundary, relevant
 requirements and scenarios, head/base, checks, review evidence, outstanding

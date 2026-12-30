@@ -87,7 +87,7 @@ Before RED for a material behavior, apply the [Testing Rule’s property and cou
 
 ## Output
 
-Observed RED cause, GREEN passing tests, REFACTOR verification, code/test changes, related scenario identifiers where available, relevant commands and results, incomplete work or blockers. Preserve `contracts/test-evidence.md` semantics; do not label unrun or failed tests passed.
+Observed RED cause, GREEN passing tests, REFACTOR verification, code/test changes, related scenario identifiers where available, relevant commands and results, incomplete work or blockers. Preserve `contracts/test-evidence.md` semantics using its [consumer-ready handoff](../../../../contracts/test-evidence.md#consumer-ready-handoff); do not label unrun or failed tests passed.
 
 ## Boundary
 
