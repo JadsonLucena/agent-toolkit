@@ -174,6 +174,18 @@ Baseline for the consolidated pilot: `a560b3f6550017e3318816d287bf880de3c57482` 
 
 Assess material omissions, invalidated evidence, newly discovered defects, false interaction findings, redundant investigation and actual coordination cost; retain controls where no exploration is warranted. Refactoring, REST, privacy, reliability, compatibility and Git integration remain regression concerns. Do not claim incremental synthesis value unless actual paired traces support it. Record conditional Domain Modeling and Observability decisions separately when evidence is insufficient.
 
+## Decision-scoped context and token-efficiency pilot
+
+Use the [Context pilot protocol](context/README.md#decision-scoped-context-and-handoff-comparison)
+to compare the frozen baseline, decision-scoped guidance, continuity changes
+and contract-driven handoffs separately. Reuse existing case oracles and the
+producer–consumer audit; do not expose fixture expectations to the agent.
+Record actual successful tasks, aggregate usage (including failures), avoided
+recovery, correctness and critical omissions. Bytes and structural validations
+are not behavioral results. No production telemetry or private reasoning is
+required. Host behavior and token savings remain **not measured** until actual
+matched runs are independently assessed.
+
 ## Evaluation catalogs
 
 - [Test generation and direct TDD](testing/README.md): interactions, independent oracles, authority and trivial controls.
