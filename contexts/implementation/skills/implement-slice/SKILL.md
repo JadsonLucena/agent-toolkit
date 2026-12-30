@@ -47,6 +47,9 @@ Close an obligation only with its applicable observed evidence, not a to-do mark
 
 ## Conditional contract realization
 
+For material design-dependent work, consume the [Design Evidence consumer-ready handoff](../../../../contracts/design-evidence.md#consumer-ready-handoff) before affected test or production edits, including direct Skill entry. Use its existing source/slice, decision and verification-obligation identities and supplied mechanism/guarantee; do not reconstruct an already supported decision. Reconcile with the approved plan and actual workspace. Return material missing/stale/conflicting decisions to their owner; stop only dependent edits, including when authority has changed. No new Design is required for work with sufficient established decisions.
+
+
 Before the first affected production **or test** edit, identify which of these concerns the approved slice changes. Load the corresponding reference and its applicable accepted decisions and dependencies; if a required reference or material source is unavailable, stop the dependent edit. Do not load unrelated concerns.
 
 * HTTP API contract or behavior: [HTTP API contract realization](references/http-api-realization.md), including applicable collection query and concurrency guarantees.

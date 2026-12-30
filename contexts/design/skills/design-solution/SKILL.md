@@ -64,7 +64,7 @@ At Sources, apply the Design Rule's Work-item readiness guidance before judging 
 
 ## Output
 
-Return a Solution Design compatible with `contracts/design-evidence.md`: source-bound drivers, supported decisions, architecture/detail and static/dynamic views where needed, rationale/trade-offs, responsibility/contract realization, quality mechanisms, traceability, technical evaluation evidence and residual risks, verification obligations, durable documentation impact, and explicit readiness for the intended slice. Record unresolved issues rather than manufacturing decisions. When execution planning is requested, return the distinct plan reference/version/digest and approval state from the shared planning handoff; do not equate design readiness with plan approval.
+Return a Solution Design compatible with `contracts/design-evidence.md`: source-bound drivers, supported decisions, architecture/detail and static/dynamic views where needed, rationale/trade-offs, responsibility/contract realization, quality mechanisms, traceability, technical evaluation evidence and residual risks, verification obligations, durable documentation impact, and explicit readiness for the intended slice. Apply the [Design Evidence consumer-ready handoff](../../../../contracts/design-evidence.md#consumer-ready-handoff) to return the material decisions and their guarantees in the existing contract, directly consumable by Implementation or shared planning. Record unresolved issues rather than manufacturing decisions. When execution planning is requested, return the distinct plan reference/version/digest and approval state from the shared planning handoff; do not equate design readiness with plan approval.
 
 ## Boundary
 

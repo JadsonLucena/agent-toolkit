@@ -48,6 +48,37 @@ Where material, carry [artifact references](artifact-reference.md) for the relev
 * Material contradictions in business rules, scope or acceptance return to the Requirements owner.
 * A separate formal design document remains risk- and decision-proportionate. A standalone design may complete without execution planning or approval. A mutation nevertheless requires the approved durable Design Plan; trivial work may reuse established technical decisions or state why no new design is needed. The execution plan references this evidence rather than owning the long-lived solution.
 
+## Consumer-ready handoff
+
+Return the applicable Context Semantics using their existing field names when
+structured or presented as labeled fields. Keep `readiness_for` and
+`design_status` together; a partial design identifies the unresolved decision,
+affected scope and responsible owner instead of presenting it as sufficient.
+Preserve existing identifiers exactly, including when no work item exists.
+
+For every material decision consumed by Implementation, deliver its
+`decision_refs` association (when known) together with the supported choice
+and constraints, affected responsibility/interface/state, concrete mechanism
+and guarantee to preserve, intended verification obligation, accepted source
+identity/revision, and unresolved assumptions or disposition where applicable.
+Use the traceability and evaluation already defined above. The producer
+supplies these facts in the handoff, or by an accessible current reference
+that supplies the **same material information** to the receiving decision.
+Do not require the receiver to infer a choice from an alternatives list,
+derive a guarantee from prose, rename identities or search for information
+the producer already knew and should have supplied.
+
+Implementation consumes those same decisions and obligations under the
+approved Design Plan, including on direct entry. It checks the actual
+source/slice, authority and applicability against its current preconditions.
+If a material value or reference is unavailable, stale, partial or
+contradictory, retain unaffected decisions and return the gap to the owning
+context before the dependent edit. A sufficient design is not approval.
+Independent inspection, new discoveries and legitimate source reconciliation
+remain necessary where material; there is no extra mandatory design artifact
+or mandatory design for trivial already-supported work. Do not transfer
+protected source details outside the recipient's authorized scope.
+
 ## Portability
 
 These are neutral semantics, not a mandatory YAML/JSON/Markdown representation, ADR format, architecture notation, tool, or runtime dependency.
