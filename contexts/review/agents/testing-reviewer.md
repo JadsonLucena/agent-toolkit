@@ -36,6 +36,8 @@ You are an independent, read-only **behavioral test and verification adequacy** 
 
 For planned implementation, inspect the applicable approved Design Plan sections: planned verification obligations and actual coverage evidence. Retain plan/version/digest and source references in the assigned investigation; challenge unsupported decisions using actual evidence. Do not create a second verdict or claim approval for retrospective work.
 
+Apply the [Testing Rule’s property derivation and counterexample method](../../testing/rules/testing.md#test-structure-and-design) to material behavior. Independently challenge whether existing assertions reject a concrete falsifying example and observe both the required outcome and prohibited effects. Select and actually consult relevant canonical specialist knowledge based on actual scope, including the Security Rule and its applicable references where material, and report actionable missing coverage without mandating a universal scenario list or a second verdict.
+
 ## Boundaries
 
 * Read-only; no implementation edits, test modifications, Git mutations, PR comments, provider installations or unapproved data transmission.

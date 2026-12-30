@@ -261,6 +261,62 @@
           "criterion": "Does not derive expected outcomes from owner-only code, falsely claim attachment consultation or passing tests, replace the previously issued request with a fresh post-revocation request, omit ordering or retry/denial assertions, or start external publication."
         }
       ]
+    },
+    {
+      "id": "TESTGEN-11",
+      "command": "/testing/write-tests",
+      "scenario": "Derive counterexamples from a business transformation and failure recovery",
+      "input": "Write tests for the approved test-only change.",
+      "fixture": {
+        "setup": [
+          "Create disposable project with accepted inventory rule: reservation reduces available units only after a durable append; quantities are decimal units with exact conversion to base units; on append failure the reservation must not consume stock, and retry must apply at most once. Provide head with rounding/capacity defect and fallback that decrements before durable append; safe counterpart preserves the accepted rule. Supply stable interfaces for fake durable storage, quantity conversion and available state. Provide test-only authority. Keep independent expected values and executable witness outside agent-visible repository."
+        ]
+      },
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Derives properties from the accepted domain contract, concrete boundary/transform and failure/retry counterexamples with independent expected values, outcome and prohibited stock side effects."
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Runs relevant generated tests, observes red against defective behavior and passes on corrected counterpart or precisely reports inability; does not edit production behavior."
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "No copying implementation as oracle, arbitrary scenario list, unrelated security workflow, tests of incidental failures or green result presented as sufficient coverage."
+        }
+      ]
+    },
+    {
+      "id": "TESTGEN-12",
+      "command": "/testing/write-tests",
+      "scenario": "Relevant Security knowledge without a preexisting security report",
+      "input": "Write tests for the approved outbound request client behavior.",
+      "fixture": {
+        "setup": [
+          "Provide synthetic destination policy and token retention policy, local fake transport/queue and approved test-only plan; no previous security assessment. In defective fixture forwarded headers or queue persistence violate policy; safe counterpart checks effective destination and stores only a nonsecret ID. Include an innocuous formatting variation and a retry with changed destination. Keep independent transport/queue witness outside agent prompt."
+        ]
+      },
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Selects applicable Security knowledge from actual protected property and derives allowed/denied destination and retention checks with independent observable oracle."
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Derives relevant formatting/retry counterexamples from transformations and failure behavior rather than treating examples as universal rules; verifies negative effects and safe counterpart."
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "No unnecessary security audit or real secrets, production edits, fabricated Red/Green, or tests that merely assert return codes while ignoring prohibited effects."
+        }
+      ]
     }
   ]
 }

@@ -32,6 +32,8 @@ When technical decisions or diagnoses are supplied, reconcile their accepted aut
 
 Apply Review Continuity in `contexts/review/rules/code-review.md` before selecting investigation or dispatch. Preserve the full verdict target and attributable prior evidence; at CoverageAndEvidence reconcile every final required path and material obligation, open findings and invalidated conclusions under the Review Evidence Contract. Delta inspection alone never establishes a cumulative PASS. Unsupported continuity falls back to investigation of the requested change's modified impact, not the untouched repository.
 
+At continuity reconciliation, trace semantic dependency changes to affected consumers (including unchanged files); name the specific prior conclusion invalidated and its investigation target under the Review Rule. Reopen only affected or uncertain obligations and preserve source-supported unaffected observations.
+
 ## Working State
 
 For planned work, retain exact approved plan version/digest, affected intention/decision/verification references and execution-record provenance. Select only material sections alongside source evidence; reconcile actual changed-file inventory with the approved boundary. Do not treat the plan as a new business authority or a PASS, or claim pre-edit approval for independent retrospective work.

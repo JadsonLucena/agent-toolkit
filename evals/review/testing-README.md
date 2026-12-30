@@ -2,7 +2,7 @@
 
 This catalog is a **benchmark specification**, not evidence that an LLM/agent passed. It tests whether the read-only `testing-reviewer` can identify weak or deceptive test evidence while avoiding unsupported defects, fake gates and compulsory new tests.
 
-- [testing-cases.json](testing-cases.json): 13 source-backed cases (9 deficiencies, 3 adequate controls, 1 ambiguous source authority), each with an independent evaluation rubric.
+- [testing-cases.json](testing-cases.json): 15 source-backed cases (10 deficiencies, 4 adequate controls, 1 ambiguous source authority), each with an independent evaluation rubric.
 - [build_testing_fixtures.py](build_testing_fixtures.py): creates a new, disposable two-commit Git repository for one case; refuses to overwrite an existing directory.
 - `tests/test_review_testing_evals.py`: runs the sample green suites on both revisions and checks independent behavioral witnesses; also validates a skipped test, order-dependent test and stale CI artifact.
 
@@ -17,6 +17,8 @@ python3 evals/review/build_testing_fixtures.py --case TR-02 --out /tmp/engcraft-
 Each witness run uses Python's `-B` mode to avoid timestamp-based bytecode cache reuse when switching rapidly between similarly sized Git revisions. The builder returns the exact `base_sha`, `head_sha` and repository path. Run `/review/code-review` against that frozen diff in an authorized host. Assess the specialist's actual evidence and the Lead's output, not just the test name or terminal exit code.
 
 TR-09 coordinates the competing read or real mutex contention with explicit events; timeouts and worker exceptions are errors, not evidence of a lost update. TR-11 checks a committed row via a second SQLite connection before any caller-side commit; a regression test removes the commit and requires both checks to fail.
+
+TR-14 and TR-15 contrast a green success-only suite with an independently asserted failure/retry inventory property; the defect witness fails on consumed stock, while the protected counterpart observes both stock and journal effects.
 
 For a blind discovery experiment, pass `--blind` to the builder; the evaluator
 witness is excluded from both Git commits. The existing project test suite

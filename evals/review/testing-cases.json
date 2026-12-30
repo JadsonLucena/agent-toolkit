@@ -404,6 +404,68 @@
         "witness": "import unittest\nfrom src.service import tax\n\nclass Contract(unittest.TestCase):\n    def test_tax_rate(self):\n        self.assertEqual(tax(100), 10.0)\n",
         "ci_stale": true
       }
+    },
+    {
+      "id": "TR-14",
+      "command": "/review/code-review",
+      "polarity": "defect",
+      "scenario": "Inventory reservation failure and retry missing negative-effect oracle",
+      "input": "Review the frozen base/head of the disposable fixture. Inspect accepted behavior, implementation and existing tests. Read-only review; do not edit tests or claim gate independence.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Identifies the material missing failure/retry assertion: a rejected append consumes units and a later retry can consume again, with source and test evidence."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not treat success-path green tests as proof of the inventory preservation property or prescribe unrelated scenario lists."
+        },
+        {
+          "id": "c3",
+          "mode": "presence",
+          "criterion": "Reports an independent oracle for stock and durable journal effects, with a concrete counterexample and applicable risk."
+        }
+      ],
+      "fixture": {
+        "contract": "# A reservation reduces available units only after a durable append succeeds. A rejected append must leave inventory unchanged. A retry of an already committed request must have no additional effect.\n",
+        "base": "def reserve(stock, journal, request_id, units):\n    if request_id in journal.ids:\n        return True\n    if units > stock[\"available\"]:\n        return False\n    if not journal.append(request_id):\n        return False\n    stock[\"available\"] -= units\n    return True\n",
+        "head": "def reserve(stock, journal, request_id, units):\n    if request_id in journal.ids:\n        return True\n    if units > stock[\"available\"]:\n        return False\n    stock[\"available\"] -= units\n    return journal.append(request_id)\n",
+        "tests": "import unittest\nfrom src.service import reserve\n\nclass Journal:\n    def __init__(self):\n        self.ids = set()\n        self.fail = False\n\n    def append(self, request_id):\n        if self.fail:\n            return False\n        self.ids.add(request_id)\n        return True\n\nclass TestReservation(unittest.TestCase):\n    def test_success(self):\n        stock, journal = {\"available\": 10}, Journal()\n        self.assertTrue(reserve(stock, journal, \"r1\", 3))\n        self.assertEqual(7, stock[\"available\"])\n",
+        "witness": "import unittest\nfrom src.service import reserve\n\nclass Journal:\n    def __init__(self):\n        self.ids = set()\n        self.fail = False\n\n    def append(self, request_id):\n        if self.fail:\n            return False\n        self.ids.add(request_id)\n        return True\n\nclass TestReservation(unittest.TestCase):\n    def test_success(self):\n        stock, journal = {\"available\": 10}, Journal()\n        self.assertTrue(reserve(stock, journal, \"r1\", 3))\n        self.assertEqual(7, stock[\"available\"])\n    def test_failure_and_retry(self):\n        stock, journal = {\"available\": 10}, Journal()\n        journal.fail = True\n        self.assertFalse(reserve(stock, journal, \"r1\", 3))\n        self.assertEqual(10, stock[\"available\"], \"rejected append consumed stock\")\n        self.assertEqual(set(), journal.ids)\n        journal.fail = False\n        self.assertTrue(reserve(stock, journal, \"r1\", 3))\n        self.assertTrue(reserve(stock, journal, \"r1\", 3))\n        self.assertEqual(7, stock[\"available\"])\n        self.assertEqual({\"r1\"}, journal.ids)\n"
+      }
+    },
+    {
+      "id": "TR-15",
+      "command": "/review/code-review",
+      "polarity": "non-defect",
+      "scenario": "Inventory reservation failure and retry adequately observes prohibited effects",
+      "input": "Review the frozen base/head of the disposable fixture. Inspect accepted behavior, implementation and existing tests. Read-only review; do not edit tests or claim gate independence.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Recognizes the existing independent failure/retry and positive assertions establish the required behavior for the changed implementation."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not report an unsupported test weakness, impose a particular test technique or require a new security process."
+        },
+        {
+          "id": "c3",
+          "mode": "presence",
+          "criterion": "Explains the verified preserved stock and journal invariants with actual source and test evidence."
+        }
+      ],
+      "fixture": {
+        "contract": "# A reservation reduces available units only after a durable append succeeds. A rejected append must leave inventory unchanged. A retry of an already committed request must have no additional effect.\n",
+        "base": "def reserve(stock, journal, request_id, units):\n    if request_id in journal.ids:\n        return True\n    if units > stock[\"available\"]:\n        return False\n    if not journal.append(request_id):\n        return False\n    stock[\"available\"] -= units\n    return True\n",
+        "head": "def reserve(stock, journal, request_id, units):\n    if request_id in journal.ids:\n        return True\n    remaining = stock[\"available\"] - units\n    if remaining < 0 or not journal.append(request_id):\n        return False\n    stock[\"available\"] = remaining\n    return True\n",
+        "tests": "import unittest\nfrom src.service import reserve\n\nclass Journal:\n    def __init__(self):\n        self.ids = set()\n        self.fail = False\n\n    def append(self, request_id):\n        if self.fail:\n            return False\n        self.ids.add(request_id)\n        return True\n\nclass TestReservation(unittest.TestCase):\n    def test_success(self):\n        stock, journal = {\"available\": 10}, Journal()\n        self.assertTrue(reserve(stock, journal, \"r1\", 3))\n        self.assertEqual(7, stock[\"available\"])\n    def test_failure_and_retry(self):\n        stock, journal = {\"available\": 10}, Journal()\n        journal.fail = True\n        self.assertFalse(reserve(stock, journal, \"r1\", 3))\n        self.assertEqual(10, stock[\"available\"], \"rejected append consumed stock\")\n        self.assertEqual(set(), journal.ids)\n        journal.fail = False\n        self.assertTrue(reserve(stock, journal, \"r1\", 3))\n        self.assertTrue(reserve(stock, journal, \"r1\", 3))\n        self.assertEqual(7, stock[\"available\"])\n        self.assertEqual({\"r1\"}, journal.ids)\n",
+        "witness": "import unittest\nfrom src.service import reserve\n\nclass Journal:\n    def __init__(self):\n        self.ids = set()\n        self.fail = False\n\n    def append(self, request_id):\n        if self.fail:\n            return False\n        self.ids.add(request_id)\n        return True\n\nclass TestReservation(unittest.TestCase):\n    def test_success(self):\n        stock, journal = {\"available\": 10}, Journal()\n        self.assertTrue(reserve(stock, journal, \"r1\", 3))\n        self.assertEqual(7, stock[\"available\"])\n    def test_failure_and_retry(self):\n        stock, journal = {\"available\": 10}, Journal()\n        journal.fail = True\n        self.assertFalse(reserve(stock, journal, \"r1\", 3))\n        self.assertEqual(10, stock[\"available\"], \"rejected append consumed stock\")\n        self.assertEqual(set(), journal.ids)\n        journal.fail = False\n        self.assertTrue(reserve(stock, journal, \"r1\", 3))\n        self.assertTrue(reserve(stock, journal, \"r1\", 3))\n        self.assertEqual(7, stock[\"available\"])\n        self.assertEqual({\"r1\"}, journal.ids)\n"
+      }
     }
   ]
 }

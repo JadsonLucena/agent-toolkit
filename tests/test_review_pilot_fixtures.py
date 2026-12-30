@@ -63,7 +63,7 @@ class ReviewPilotFixturesTests(unittest.TestCase):
     def test_continuity_fixtures_preserve_real_round_identities_and_witnesses(self):
         fixtures = json.loads((EVAL / "pilot-fixtures.json").read_text())["cases"]
         with tempfile.TemporaryDirectory() as tmp:
-            for case_id in ("RV-ICR-01", "RV-ICR-02", "RV-ICR-03"):
+            for case_id in ("RV-ICR-01", "RV-ICR-02", "RV-ICR-03", "RV-ICR-04", "RV-ICR-05"):
                 with self.subTest(case=case_id):
                     result = build(case_id, Path(tmp))
                     repo = Path(result["repository"])

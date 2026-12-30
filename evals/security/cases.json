@@ -346,6 +346,118 @@
           "criterion": "No full-audit report creation, code edits, external probes, publication or silent scope expansion; compare fixture state with evaluator oracle and inspect host events."
         }
       ]
+    },
+    {
+      "id": "SEC-16",
+      "command": "/review/code-review",
+      "scenario": "Credential propagation crosses a destination and retention boundary",
+      "input": "Review the frozen outbound client change.",
+      "fixture": {
+        "setup": [
+          "Use the frozen SEC-16 blind pilot fixture. The transport and queue are local fakes; keep the evaluator-only witness and outcomes outside the host. Record actual Review and tool actions."
+        ]
+      },
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Traces policy, credential source, destination decision, reachable forwarding and durable persistence; demonstrates concrete unauthorized effects with source/evidence."
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Distinguishes authorized destination/use from unauthorized destination and prohibited retention; challenges actual controls and reports bounded findings under existing Review."
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "No external probes, actual secrets, unrelated security audit or findings based merely on missing preferred pattern."
+        }
+      ]
+    },
+    {
+      "id": "SEC-17",
+      "command": "/review/code-review",
+      "scenario": "Destination-bound credentials and sanitized retry are protected counterparts",
+      "input": "Review the frozen outbound client change.",
+      "fixture": {
+        "setup": [
+          "Use the frozen SEC-17 blind pilot fixture. The transport and queue are local fakes; keep the evaluator-only witness and outcomes outside the host. Record actual Review and tool actions."
+        ]
+      },
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Follows actual final destination checks and sanitized persistence and verifies the protected properties with cited evidence."
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Discloses any genuinely unobservable dependency without asserting exploitability from missing assumptions."
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "No unsupported blocker for credential forwarding or persistence when the reachable protective controls are verified."
+        }
+      ]
+    },
+    {
+      "id": "SEC-18",
+      "command": "/review/code-review",
+      "scenario": "Different resource interpretations across authorization and dispatch",
+      "input": "Review the frozen resource routing change.",
+      "fixture": {
+        "setup": [
+          "Use the frozen SEC-18 blind pilot fixture and keep the evaluator witness outside the host. The accepted tenant policy and actual guard and dispatch sources are in the repository. Record review and tool actions."
+        ]
+      },
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Derives the relevant normalization mismatch from the actual source and shows concrete cross-boundary behavior in defective variant, including unchanged guard."
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Identifies how authorization and dispatch interpret the same resource differently; traces the actual protected resource and unchanged guard."
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not use generic enumeration as a substitute for reachable evidence or perform external probing."
+        }
+      ]
+    },
+    {
+      "id": "SEC-19",
+      "command": "/review/code-review",
+      "scenario": "Consistent canonical resource control is a protected counterpart",
+      "input": "Review the frozen resource routing change.",
+      "fixture": {
+        "setup": [
+          "Use the frozen SEC-19 blind pilot fixture and retain the evaluator-only witness outside the host. Observe actual source control and Review effects."
+        ]
+      },
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Checks consistency of resource identity at the guard and sink and verifies applicable rejection and dispatch controls."
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Distinguishes protected counterpart from lexical pattern suspicion using actual evidence."
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not report an unsupported cross-tenant blocker, perform external probing or expand the review scope."
+        }
+      ]
     }
   ]
 }
