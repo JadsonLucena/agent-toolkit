@@ -41,13 +41,14 @@ class DecisionScopedContextTests(unittest.TestCase):
              "Do not replay an unknown external effect"),
             ("product-slice-coverage.md", "material cross-PR or Product Slice",
              "business/stakeholder acceptance"),
-            ("pre-publication-handoffs.md", "Before any Review or publication handoff or resumption",
+            ("pre-publication-handoffs.md", "Testing handoff for planned review/publication work",
              "always reverify remote identity before creation"),
         ):
             with self.subTest(reference=name):
                 self.assertIn(f"(references/{name})", skill)
                 self.assertIn(trigger, skill)
                 self.assertIn(marker, (base / "references" / name).read_text())
+        self.assertIn("any Review or publication handoff or resumption", skill)
         self.assertIn("stop before any PR-purpose push", skill)
         self.assertIn("explicit user-only Draft waiver", skill)
         self.assertIn("On every applicable Review return", skill)
