@@ -30,3 +30,25 @@ class DecisionScopedContextTests(unittest.TestCase):
         self.assertLess(skill.index("## Boundary"), skill.index("## Workflow"))
         self.assertLess(skill.index("## Stop Conditions"), skill.index("## Workflow"))
         self.assertIn("Before affected edits, inspect any relevant Security Evidence", selection)
+
+    def test_delivery_conditional_details_keep_gates_and_visible_triggers(self):
+        base = ROOT / "contexts/delivery/skills/coordinate-delivery"
+        skill = (base / "SKILL.md").read_text()
+        self.assertLess(skill.index("## Boundary"), skill.index("## Workflow"))
+        self.assertLess(skill.index("## Stop Conditions"), skill.index("## Workflow"))
+        for name, trigger, marker in (
+            ("optional-runtime-integrations.md", "explicitly authorized private checkpoint persistence",
+             "Do not replay an unknown external effect"),
+            ("product-slice-coverage.md", "material cross-PR or Product Slice",
+             "business/stakeholder acceptance"),
+            ("pre-publication-handoffs.md", "Before any Review or publication handoff or resumption",
+             "always reverify remote identity before creation"),
+        ):
+            with self.subTest(reference=name):
+                self.assertIn(f"(references/{name})", skill)
+                self.assertIn(trigger, skill)
+                self.assertIn(marker, (base / "references" / name).read_text())
+        self.assertIn("stop before any PR-purpose push", skill)
+        self.assertIn("explicit user-only Draft waiver", skill)
+        self.assertIn("On every applicable Review return", skill)
+        self.assertIn("if unavailable, stop the affected transition", skill)

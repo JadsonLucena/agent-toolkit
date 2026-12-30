@@ -16,6 +16,14 @@ Carry a change toward the explicitly authorized target stage, selecting only the
 
 Before any potentially sensitive read, including initial reconnaissance, apply the [owning Rule’s read-safety precondition](../../rules/delivery.md#cross-cutting-security), even on direct Skill invocation and independently of material security impact.
 
+## Boundary
+
+Never silently expand scope, execute an unapproved mutation, promote self-review to independent gate, replay unsafe side effects, publish beyond Git's defined first-publication scope or claim operational effectiveness without evidence. Merge, release and deployment are outside this workflow.
+
+## Stop Conditions
+
+Stop the affected path on missing material authority or source meaning, stale evidence that cannot be refreshed, unsafe shared writes, unknown side effects, repeated non-progress, or mandatory checks that cannot run. Apply the Delivery Rule's Controlled Coordination and Recovery section for shared bounds, partial results and cancellation. Preserve completed independent work.
+
 ## Uses
 
 * Rule: `contexts/delivery/rules/delivery.md`
@@ -45,19 +53,7 @@ On entry or a new invocation, reconcile the relevant available prior handoff, in
 
 ## Optional Runtime Integrations
 
-A host with authorized local source access may call
-`adapters/context/native.py` to prepare a bounded, source-linked pack for
-the already selected slice. These retrieved references are not authority,
-complete coverage or a second specialist workflow.
-
-If the host has explicitly authorized private local persistence and SQLite is
-available, `adapters/delivery/checkpoints.py` may persist and read
-execution metadata and uncertain external effects. A restored checkpoint
-**never grants execution** or approval: reconcile current Git/source versions,
-authorization, independent evidence and real external effects before any
-further mutation. Do not replay an unknown external effect. If unavailable,
-report that durable resumption is unavailable and continue the native
-procedural workflow only where safe.
+Only if considering a host-authorized context pack or explicitly authorized private checkpoint persistence, read [optional runtime integrations](references/optional-runtime-integrations.md) before invoking the adapter. If unavailable, use the native workflow where safe; no optional adapter grants approval or execution.
 
 ## Workflow
 
@@ -108,17 +104,10 @@ When applicable, offer the optional separate advance-approved batch using the De
 
 ## Pre-publication Handoffs
 
+Before any Review or publication handoff or resumption, load [pre-publication handoffs](references/pre-publication-handoffs.md) for applicable continuity, Git identity, and association obligations; if unavailable, stop the affected transition. On every applicable Review return, before continuing or returning the blocked technical result, apply the Delivery Rule's Acceptance evidence coordination section.
+
 * For a review or publication target, reconcile the final code/commit identity and verification evidence, then collect missing authorized checks (including applicable build) under the shared verification-scope policy in `contexts/git/rules/git.md`: affected scope for every round, including Round 1 and publication, with full-pipeline fallback only after a closed invalidation trigger or unbounded impact. Then request Code Review through Review's `contexts/review/skills/review-change/SKILL.md` with `contracts/review-evidence.md`. Review owns the single verdict; the Git PR readiness rule decides which evidence permits a ready PR.
 * A contract-eligible advisory or valid stronger gate Review `PASS` on the exact final head/base and requested-change inventory permits Git `prepare` for ready status when other checks pass. On missing, stale, `FAIL` or `INCOMPLETE` evidence, route correctable work to its owner and reverify affected outputs; after FAIL use one correction batch; INCOMPLETE coverage gets one completion pass; stop after the hard cap of 3 Review rounds. A local Draft preparation may record gaps, but **stop before any PR-purpose push (including the first non-force push) and before remote PR creation (including Draft)** until the required Review and checks pass, unless an explicit user-only Draft waiver applies; report the blocker. A plan/to-do or user request to review and create a PR is not a completed Review stage.
-* Preserve the actual validated Review record and its receipt through the existing evidence handoff/checkpoint `evidence_refs` where available. Recover the record and independently retained receipt, not just a review ID, for the next round; route them to Review under the Review Continuity policy. A checkpoint reference is not authentication; missing, stale or untrusted records require requested-change investigation of modified impact. Do not invent storage or a trusted receipt.
-* Git owns PR `prepare` and separately authorized `create`. A request for `pr-prepared` stops before publication; a request for `pr-created` stops after verifying the remote PR and reconciling the applicable association handoff under the Delivery Rule. Route the scoped handoff to Backlog Publication when needed, without inferring tracker authorization or requiring a new backlog; report pending links separately from the achieved PR milestone. **Before `create`, Git verifies the intended source branch exists on the correct remote at the exact reviewed head and confirms the intended base.** If unpublished, Git may perform only the necessary initial non-force branch publication permitted by the explicit PR request, subject to repository policy, no-push restrictions and exact destination-ref absence. If any condition is unmet, stop and report the blocker; always reverify remote identity before creation. Never infer updates to existing remote branches, force-push or merge from PR creation.
-* For an **existing published PR**, verify the exact repository, open PR identity, URL, actual head/base and Draft or ready state against the intended change. If equivalent, **resume the existing PR** only to reconcile the applicable handoff and report it as reused. Never implicitly convert an existing Draft to ready. A mismatch or uncertain creation effect requires reconciliation before any retry. Preserve unresolved blockers without updating a remote branch.
-* For new and equivalent PRs, **stop after verification** and the scoped handoff. There is no polling for checks, review, approval, merge or downstream outcomes. Report any unknowns without trying to complete later stages.
-
-When reviewing, testing or preparing planned work for publication, pass the exact approved plan reference plus only relevant decisions, critical guarantees, intention/PR and verification-obligation references. Retrieve full sections on demand. Reconcile the Definition of Done against actual test, review, commit and PR evidence, distinguishing technical completion from business acceptance; retain deferred obligations and unknowns.
-
-On every applicable Review return, before continuing or returning the blocked technical result, apply the Delivery Rule's Acceptance evidence coordination section. Route the scoped handoff to Backlog Publication for its preview and separately authorized effects, or retain/report pending synchronization. Reuse verified equivalent effects; do not defer this handoff until merge or require a PR first. A conditional write waits for the approved milestone under the Backlog Publication Contract; the evidence handoff does not. Keep the existing Review/Git gates and the technical result unchanged.
-
 For material security decisions, consume applicable Security Evidence with source identity, access bounds, authority and changed assumptions reconciled. Preserve accepted protections, references, design decisions, verification needs and external prerequisites across handoffs and resumption under owning artifacts. Route unresolved material conditions without blocking unrelated work; do not call Security for trivial work or replace Review. Stop at the existing requested milestone.
 
 ## Slice-Scoped Context Handoffs
@@ -141,18 +130,8 @@ When an observation about agent/tool/workflow execution or an actual product out
 
 ## Product Slice Coverage Handoff
 
-For material cross-PR obligations, use Git's Dependent PR compatibility policy during planning and pre-publication verification. Pass the actual prerequisites, base, affected guarantees and verification obligations to Testing. Route an incompatibility to its owner without starting an unauthorized dependent slice.
-
-Reconcile the authorized candidate revisions, accepted scenarios, critical guarantees and documentary obligations against the current Work Item and Change Boundary before publication. Carry deferred, superseded and unverified obligations forward with their owners. Report Product Slice technical verification only for the evidenced scope. Keep business/stakeholder acceptance and outcome observation distinct. A learning slice can close with a supported experiment and recorded decision.
+For material cross-PR or Product Slice coverage obligations, load [Product Slice coverage](references/product-slice-coverage.md) before planning or pre-publication verification of the affected scope. If unavailable, stop that dependent decision; no universal Product Slice or card requirement.
 
 ## Output
 
 Report the actual reached stage, source and PR Boundary, verified commit or no-change/uncommitted/blocked state, observed checks and Review profile/verdict, material gaps, next owner and pending decisions. For PR creation include the verified remote identity and per-pair association status. Report individual checklist assessments/effects and pending reasons, including blocked Review, independently from achieved stage. Preserve any supplied `contracts/outcome-evidence.md` handoff separately.
-
-## Boundary
-
-Never silently expand scope, execute an unapproved mutation, promote self-review to independent gate, replay unsafe side effects, publish beyond Git's defined first-publication scope or claim operational effectiveness without evidence. Merge, release and deployment are outside this workflow.
-
-## Stop Conditions
-
-Stop the affected path on missing material authority or source meaning, stale evidence that cannot be refreshed, unsafe shared writes, unknown side effects, repeated non-progress, or mandatory checks that cannot run. Apply the Delivery Rule's Controlled Coordination and Recovery section for shared bounds, partial results and cancellation. Preserve completed independent work.
