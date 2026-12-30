@@ -115,7 +115,7 @@ and at least three paired repetitions per selected scenario where feasible.
 This is a pilot, not statistical proof. Do not pool incomparable hosts.
 
 Select 8–12 cases before candidate runs; cover the following existing
-and complementary scenarios. Use actual fixtures/checks and report unknown
+and complementary scenarios in the [handoff audit](handoff-audit.md). Use actual fixtures/checks and report unknown
 rather than simulate a compaction, independent review or remote effect.
 
 | Concern | Candidate cases |
