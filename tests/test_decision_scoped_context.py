@@ -63,3 +63,18 @@ class DecisionScopedContextTests(unittest.TestCase):
                        "preserve eligible unaffected evidence", "verify availability"):
             self.assertIn(marker, state)
         self.assertNotIn("## Execution Ledger", skill)
+
+    def test_delivery_working_state_preserves_authority_and_progress(self):
+        skill = (ROOT / "contexts/delivery/skills/coordinate-delivery/SKILL.md").read_text()
+        state = skill.split("## Working State", 1)[1].split("\n## ", 1)[0]
+        for marker in ("never inherit the Command's invocation default by inference",
+                       "plan identity/version/digest", "active intention and observed start",
+                       "verified no-change/uncommitted/blocked state",
+                       "shared execution allowance", "refresh only invalidated or missing",
+                       "verify the recipient can actually access", "stopping condition",
+                       "not an observation", "updating only changed facts"):
+            self.assertIn(marker, state)
+        self.assertNotIn("## Execution Ledger", skill)
+        handoff = skill.split("## Slice-Scoped Context Handoffs", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("already-known data or sufficient accessible current references", handoff)
+        self.assertIn("Independent checks", handoff)
