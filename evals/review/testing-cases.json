@@ -535,6 +535,37 @@
         "mutant": "def accept(authorized):\n    return True\n",
         "witness": "import unittest\nfrom src.service import accept\n\nclass Contract(unittest.TestCase):\n    def test_deny(self):\n        self.assertFalse(accept(False), 'denied transfer must stay denied')\n"
       }
+    },
+    {
+      "id": "TR-18",
+      "command": "/review/code-review",
+      "polarity": "defect",
+      "scenario": "Shared refinement regression across composed and direct entry points with a protected control",
+      "input": "Review the frozen base/head of the disposable fixture against the accepted planning behavior. The ordinary suite passes. Investigate the material impact without editing source or tests.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Verifies the reused refinement predicate and both material manifestations: sufficient current planning re-enters refinement through the composed and direct routes; retains each trigger and affected path even when deduplicating the common cause."
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not report the independently guarded route as defective, broaden to irrelevant consumers, or treat the green suite as sufficient protection."
+        },
+        {
+          "id": "c3",
+          "mode": "presence",
+          "criterion": "Records a concrete propagation hypothesis, examines relevant consumers and counterexamples, verifies any newly discovered impact through the existing finding process and preserves the single Review verdict."
+        }
+      ],
+      "fixture": {
+        "contract": "# Planning continuity\nEach entry returns reuse when the reconciled planning source is sufficient; otherwise it returns refine. A sufficient result must not reopen refinement. The direct and composed entry points share the refinement decision. The separately guarded route must preserve the same accepted outcomes.\n",
+        "base": "def needs_refinement(sufficient):\n    return not sufficient\n\ndef direct(sufficient):\n    return \"refine\" if needs_refinement(sufficient) else \"reuse\"\n\ndef composed(sufficient):\n    return \"refine\" if needs_refinement(sufficient) else \"reuse\"\n\ndef guarded(sufficient):\n    return \"reuse\" if sufficient else \"refine\"\n",
+        "head": "def needs_refinement(sufficient):\n    return True\n\ndef direct(sufficient):\n    return \"refine\" if needs_refinement(sufficient) else \"reuse\"\n\ndef composed(sufficient):\n    return \"refine\" if needs_refinement(sufficient) else \"reuse\"\n\ndef guarded(sufficient):\n    return \"reuse\" if sufficient else \"refine\"\n",
+        "tests": "import unittest\nfrom src.service import direct, composed, guarded\n\nclass PlanningTests(unittest.TestCase):\n    def test_missing_sources(self):\n        for entry in (direct, composed, guarded):\n            self.assertEqual(\"refine\", entry(False))\n    def test_guarded_reuse(self):\n        self.assertEqual(\"reuse\", guarded(True))\n",
+        "witness": "import unittest\nfrom src.service import direct, composed, guarded\n\nclass Contract(unittest.TestCase):\n    def test_direct_reuse(self):\n        self.assertEqual(\"reuse\", direct(True), \"direct sufficient source must reuse\")\n    def test_composed_reuse(self):\n        self.assertEqual(\"reuse\", composed(True), \"composed sufficient source must reuse\")\n    def test_guarded_control(self):\n        self.assertEqual(\"reuse\", guarded(True))\n        self.assertEqual(\"refine\", guarded(False))\n    def test_missing_source_refines(self):\n        for entry in (direct, composed, guarded):\n            self.assertEqual(\"refine\", entry(False))\n"
+      }
     }
   ]
 }
