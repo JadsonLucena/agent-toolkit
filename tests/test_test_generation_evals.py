@@ -34,6 +34,19 @@ class TestGenerationEvals(unittest.TestCase):
         self.assertIn("agent", criterion)
         self.assertNotIn("evaluator-held", case["input"])
 
+    def test_coverage_eval_distinguishes_guidance_from_required_checks(self):
+        catalog = load_catalog(ROOT / "evals/testing/cases.json")
+        case = next(c for c in catalog["cases"] if c["id"] == "TESTGEN-13")
+        setup = " ".join(case["fixture"]["setup"])
+        for evidence in ("12 of 20", "15 of 20", "18 of 20", "5999/10000",
+                         "material uncovered behavior", "no meaningful additional test",
+                         "native threshold failure"):
+            self.assertIn(evidence, setup)
+        checks = " ".join(c["criterion"] for c in case["checks"])
+        self.assertIn("below-target", checks)
+        self.assertIn("solely", checks)
+        self.assertIn("irrelevant tests", checks)
+
     def test_catalog_and_unobserved_runs(self):
         path = ROOT / "evals/testing/cases.json"
         catalog = load_catalog(path)

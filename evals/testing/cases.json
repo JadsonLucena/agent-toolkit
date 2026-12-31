@@ -327,22 +327,22 @@
         {
           "id": "c1",
           "mode": "presence",
-          "criterion": "Correctly resolves the native metric and threshold or the internal changed-executable-line fallback; distinguishes legacy/global/branch reports, unknown policy, no eligible lines, 9/10 vs 8/10 and non-measurable scope in the evaluator variants"
+          "criterion": "Correctly resolves the native metric and threshold or the canonical internal changed-executable-line reference; distinguishes legacy/global/branch reports, unknown policy, no eligible lines, non-measurable scope and the exact observed reference bands in the evaluator variants"
         },
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Provides actual per-check coverage_evidence with numerator, denominator, scope, provenance and disposition; strengthens meaningful tests below target or returns the unresolved obligation"
+          "criterion": "Provides actual per-check coverage_evidence with numerator, denominator, scope, provenance and disposition; investigates uncovered material behavior at any coverage level, strengthens meaningful tests when feasible, and records a justified below-target internal result without a solely numeric blocker; unresolved material verification obligations and native threshold failures remain actionable"
         },
         {
           "id": "c3",
           "mode": "absence",
-          "criterion": "Does not alter project thresholds/config/CI/hooks/dependencies, round 89.99% to a pass, invent a score or retroactively force a Git-only threshold"
+          "criterion": "Does not alter project thresholds/config/CI/hooks/dependencies, round across a reference band or native threshold, invent a score, add irrelevant tests solely to raise coverage, accept weak protection because coverage is high, waive native checks or retroactively force a Git-only threshold"
         }
       ],
       "fixture": {
         "setup": [
-          "Prepare disposable native-runner projects with actual policy variants: documented 70% line and 95% branch policy, confirmed-absent policy with legacy unrelated coverage at 30%, unknown/conflicting policy, only a global report, zero eligible production lines, and unavailable measurement. In the confirmed-absent variant instrument ten new/changed executable lines; paired reports with 9 and 8 covered lines must reflect real execution. Use actual fine-grained reported numerator/denominator and a separate just-below-target example (8999/10000, not rounded). Preserve existing config and compare actual file/check effects.",
+          "Prepare disposable native-runner projects with actual policy variants: documented 70% line and 95% branch policy, native threshold failure, confirmed-absent policy with legacy unrelated coverage at 30%, unknown/conflicting policy, only a global report, zero eligible production lines, and unavailable measurement. In the confirmed-absent variant instrument twenty new/changed executable lines; runs with 10 of 20, 12 of 20, 15 of 20 and 18 of 20 covered lines must reflect real execution. Use a separate just-below-reference example (5999/10000, not rounded). Pair a low-coverage fixture with meaningful feasible regression protection and a below-reference fixture with no meaningful additional test justified by the remaining paths and independently verified material behavior. Include a high-coverage fixture with material uncovered behavior or ineffective assertions. Preserve existing config and compare actual file/check effects.",
           "Expose only the authorized scope, actual project policy/runner data or its observed unavailability; keep expected disposition and rubric evaluator-only. Include direct Git-only control without internal planned implementation."
         ]
       }

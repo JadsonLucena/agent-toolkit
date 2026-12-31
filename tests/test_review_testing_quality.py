@@ -94,7 +94,8 @@ class ReviewTestingQualityTests(unittest.TestCase):
         self.assertIn("CoverageAndEvidence", workflow)
         self.assertIn("reconcile test adequacy", workflow)
         self.assertIn("even when no test file changed", rule)
-        self.assertNotIn("90%", method)
+        for band in ("60%", "75%", "90%"):
+            self.assertNotIn(band, method)
         self.assertNotIn("campaign procedure", workflow)
 
     def test_dispatch_embeds_shared_methods_only_for_the_assigned_lens(self):

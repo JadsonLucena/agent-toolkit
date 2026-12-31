@@ -19,14 +19,25 @@ class TestEffectivenessPolicyTests(unittest.TestCase):
         rule = read(RULE)
         self.assertIn("## Code Coverage Policy", rule)
         policy = rule.split("## Code Coverage Policy", 1)[1].split("\n## ", 1)[0]
-        for requirement in ("90%", "new or changed executable lines", "unknown",
+        for requirement in ("60%", "75%", "90%", "new or changed executable lines", "unknown",
                             "existing applicable", "not global", "Do not change",
                             "non-applicable", "unverified", "no rounding"):
             with self.subTest(requirement=requirement):
                 self.assertIn(requirement, policy)
         for path in (IMPLEMENT, GENERATE, EVIDENCE, "contexts/git/rules/git.md",
                      "contexts/review/rules/code-review.md"):
-            self.assertNotIn("90%", read(path), path)
+            for band in ("60%", "75%", "90%"):
+                self.assertNotIn(band, read(path), path)
+
+    def test_internal_coverage_reference_does_not_override_test_quality_or_project_gates(self):
+        policy = read(RULE).split("## Code Coverage Policy", 1)[1].split("\n## ", 1)[0]
+        for phrase in ("acceptable", "commendable", "exemplary", "Goodhart",
+                       "not a blocking threshold", "below the internal reference",
+                       "solely", "native checks", "material verification obligations"):
+            self.assertIn(phrase, policy)
+        self.assertIn("not a mandatory threshold", read(EVIDENCE))
+        self.assertIn("below-target", read(EVIDENCE))
+        self.assertIn("do not manufacture tests", read(REFERENCE))
 
     def test_quality_planning_resolves_obligations_before_approval(self):
         plan = read("contracts/design-plan.md")

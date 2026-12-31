@@ -25,9 +25,9 @@ For each verification used at a Git boundary, preserve its actual semantic scope
 When measured coverage or an applicable unresolved coverage obligation is material, expose `coverage_evidence` in the same record. For each applicable scope include:
 
 * `policy_source_ref` (project source or canonical internal policy) and `policy_state` (established, confirmed-absent, or unknown);
-* `metric`, `scope`, `threshold` when resolved; `covered_count`, `eligible_count` and `observed_value` when actually measurable;
+* `metric`, `scope`, `threshold` when resolved (established project threshold, or internal reference when `policy_state` is confirmed-absent; the latter is not a mandatory threshold under the [Testing Rule](../contexts/testing/rules/testing.md#code-coverage-policy)); `covered_count`, `eligible_count` and `observed_value` when actually measurable;
 * `verification_ref` to the corresponding check/provenance and report, including revision, selection, configuration and material exclusions;
-* `disposition` (satisfied, below-target, non-applicable, not-run, blocked, unverified or explicitly excepted), unresolved scope and applicable exception authority/reference.
+* `disposition` (satisfied, below-target, non-applicable, not-run, blocked, unverified or explicitly excepted), unresolved scope and applicable exception authority/reference. Preserve a below-target internal result as observed; when concluding below the reference, record why further improvement is not justified or feasible and the evidence of material behavioral protection; the disposition is not itself a blocker or an exception to project-required checks.
 
 Do not fabricate counts, use a different scope's ratio, or represent an exception as a measurement. Preserve native report semantics; a zero or unavailable denominator is not a passing percentage. Reuse per-check identity and references rather than duplicating execution facts.
 
