@@ -20,6 +20,17 @@ Test evidence should preserve, when known:
 
 For each verification used at a Git boundary, preserve its actual semantic scope (affected scope of that round at the smallest necessary executable unit—individual test cases before classes, files, or suites—or a full-pipeline fallback after a closed invalidation trigger or unbounded impact), selected behavior/modules/test cases, applicable command and configuration/dependency/environment identity, observed result and supporting reference. Record selection rationale and uncovered scope for affected-scope checks. Reuse is governed by `contexts/git/rules/git.md`; a focused result or an aggregation of partial checks is not automatically sufficient verification of the final candidate.
 
+## Coverage Evidence
+
+When measured coverage or an applicable unresolved coverage obligation is material, expose `coverage_evidence` in the same record. For each applicable scope include:
+
+* `policy_source_ref` (project source or canonical internal policy) and `policy_state` (established, confirmed-absent, or unknown);
+* `metric`, `scope`, `threshold` when resolved; `covered_count`, `eligible_count` and `observed_value` when actually measurable;
+* `verification_ref` to the corresponding check/provenance and report, including revision, selection, configuration and material exclusions;
+* `disposition` (satisfied, below-target, non-applicable, not-run, blocked, unverified or explicitly excepted), unresolved scope and applicable exception authority/reference.
+
+Do not fabricate counts, use a different scope's ratio, or represent an exception as a measurement. Preserve native report semantics; a zero or unavailable denominator is not a passing percentage. Reuse per-check identity and references rather than duplicating execution facts.
+
 ## Scenario Coverage
 
 When a Scenario Set exists, record coverage by preserving its stable scenario identity.
@@ -67,6 +78,7 @@ For a material downstream handoff expose applicable existing names as
 explicit fields (labeled Markdown, JSON or native record): `context_id`,
 `subject`, `test_basis_ref`, `source_refs`, `verification_commands`,
 `verification_environment`, `provenance`, and the Scenario Coverage names.
+Include applicable `coverage_evidence` in this same consumer-ready handoff.
 Free text supplements these fields. Preserve exact upstream `scenario_id`
 and actual automation/evidence references; do not invent a Scenario Set or
 work item.

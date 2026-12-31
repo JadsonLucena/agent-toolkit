@@ -116,7 +116,17 @@ For UI/component tests:
 * Prefer accessible queries when supported by the platform.
 * Use snapshots as complementary evidence, not as a substitute for behavioral assertions.
 
-Use quality metrics as diagnostic signals, not proof of correctness; follow project-defined thresholds instead of imposing universal targets.
+Use quality metrics as diagnostic signals, not proof of correctness. Respect applicable project thresholds and the internal [Code Coverage Policy](#code-coverage-policy); no universal target for other metrics.
+
+## Code Coverage Policy
+
+For authorized implementation and test verification, discover the effective **existing applicable** project metric, scope, threshold, exclusions and checks from its accepted documentation/configuration/CI/commands; preserve them, including lower or higher thresholds. Resolve conflicting or unknown policy before claiming compliance. A dependency or missing report does not establish either a threshold or its absence.
+
+* When absence of an applicable threshold is established, assume internally **90% line coverage of new or changed executable lines**, not global coverage of legacy code. Preserve any established policy in its own scope; clarify material conflict or an explicitly global-only policy instead of overriding it. Compute covered eligible lines / eligible lines against the actual diff and instrumentation, with integer counts and no rounding to meet the threshold. Branch/condition coverage is additional risk evidence when available unless the project defines that metric.
+* Changes without added/modified executable production lines (docs, test-only, deletions) have no invented production-diff denominator. Verify affected behavior where material; record non-applicable or unverified scope accurately. Exclude non-executable lines and supported existing exclusions; reconcile renames, untracked authorized files and the actual cumulative candidate. Zero denominator is not a measured 100%. A file, module or global report is not diff coverage.
+* For below-target coverage, strengthen meaningful tests and remeasure affected scope. Missing/inaccessible/insufficient reporting, unsafe tooling, or unknown policy is unverified, not passing or proof the target is absent. A material applicable obligation must be satisfied or explicitly excepted by the authorized implementation decision owner before completion; an exception is not measured coverage, a Review verdict, or a waiver of native checks or publication policy.
+* Prefer the existing authorized runner and transient supported options. Do not change project thresholds, coverage exclusions, config, CI, hooks, dependencies or install tooling merely to impose or measure this internal target. No new gate. Use the [conditional verification procedure](../skills/generate-tests/references/test-effectiveness.md#coverage-verification) and existing Test Evidence Contract.
+* Code Coverage measures execution, not protection: independently sourced scenarios and meaningful assertions remain required even if the numeric result is high. Do not add irrelevant tests solely to increase a metric.
 
 ## Output Boundary and Protected Data Tests (Conditional)
 
