@@ -47,3 +47,29 @@ class TestEffectivenessPolicyTests(unittest.TestCase):
             self.assertIn(f"`{field}`", contract)
         self.assertNotIn("coverage_evidence", read("contracts/review-evidence.md"))
         self.assertNotIn("coverage_evidence", read("contracts/review-specialist-evidence.md"))
+
+    def test_acceptance_and_differential_mutation_share_testing_policy(self):
+        policy = read(RULE)
+        for term in ("Acceptance test-driven development", "before implementation",
+                     "source owner", "Differential Mutation Testing", "affected dependents",
+                     "material surviving", "not a fixed mutation score"):
+            self.assertIn(term, policy)
+        tdd = read("contexts/implementation/skills/test-driven-development/SKILL.md")
+        self.assertIn("#test-structure-and-design", tdd)
+        for consumer in (IMPLEMENT, GENERATE):
+            self.assertIn("#differential-mutation-testing", read(consumer))
+        reference = read(REFERENCE)
+        for term in ("discardable", "unmutated baseline", "one plausible mutation",
+                     "working tree", "index", "timeout", "no-coverage",
+                     "diagnose", "Restore", "material surviving"):
+            self.assertIn(term, reference)
+
+    def test_mutation_evidence_reuses_the_same_handoff(self):
+        contract = read(EVIDENCE)
+        semantics, handoff = contract.split("## Consumer-ready handoff", 1)
+        for field in ("mutation_evidence", "baseline_verification_ref", "mutant_id",
+                      "property_ref", "verification_ref", "disposition"):
+            self.assertIn(f"`{field}`", semantics)
+        self.assertIn("`mutation_evidence`", handoff)
+        for path in ("contracts/review-evidence.md", "contracts/review-specialist-evidence.md"):
+            self.assertNotIn("mutation_evidence", read(path))

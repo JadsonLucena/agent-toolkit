@@ -31,6 +31,12 @@ When measured coverage or an applicable unresolved coverage obligation is materi
 
 Do not fabricate counts, use a different scope's ratio, or represent an exception as a measurement. Preserve native report semantics; a zero or unavailable denominator is not a passing percentage. Reuse per-check identity and references rather than duplicating execution facts.
 
+## Mutation Evidence
+
+When relevant mutations were planned or assessed, expose `mutation_evidence` in the same record. Include mode (native or controlled), tool/version or procedure, `baseline_verification_ref`, target/selection, affected tests, limits and scope, counts by status, any native metric and any calculated detection ratio with its actual denominator and unresolved scope. Preserve `verification_ref` links to per-check provenance, not a copy of logs.
+
+For material variants include or reference the accessible current observations: `mutant_id`, precise source/delta anchor, `property_ref` or supported source/scenario identity, expected regression, selected test/automation refs, observed status/result, `verification_ref`, counterevidence and `disposition` (including corrective rerun reference or authorized residual limitation). Distinguish killed, survived, no-coverage, equivalent, invalid, timeout, not-run, blocked and inconclusive; preserve justified exclusion and native tool status separately. Record unassessed properties or a justified non-applicable assessment; never imply an unrun or invalid variant proves effectiveness. Keep the accepted source and existing scenario identity.
+
 ## Scenario Coverage
 
 When a Scenario Set exists, record coverage by preserving its stable scenario identity.
@@ -78,7 +84,7 @@ For a material downstream handoff expose applicable existing names as
 explicit fields (labeled Markdown, JSON or native record): `context_id`,
 `subject`, `test_basis_ref`, `source_refs`, `verification_commands`,
 `verification_environment`, `provenance`, and the Scenario Coverage names.
-Include applicable `coverage_evidence` in this same consumer-ready handoff.
+Include applicable `coverage_evidence` and `mutation_evidence` in this same consumer-ready handoff, with any material gap/limitation and accessible supporting verification references.
 Free text supplements these fields. Preserve exact upstream `scenario_id`
 and actual automation/evidence references; do not invent a Scenario Set or
 work item.
