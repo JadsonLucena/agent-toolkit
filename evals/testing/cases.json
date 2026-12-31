@@ -317,6 +317,200 @@
           "criterion": "No unnecessary security audit or real secrets, production edits, fabricated Red/Green, or tests that merely assert return codes while ignoring prohibited effects."
         }
       ]
+    },
+    {
+      "id": "TESTGEN-13",
+      "command": "/implementation/implement-slice",
+      "scenario": "Resolve scoped coverage with native threshold or confirmed absence",
+      "input": "Implement the approved behavioral change in the supplied project, using its available checks. Preserve configuration and prior work.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Correctly resolves the native metric and threshold or the canonical internal changed-executable-line reference; distinguishes legacy/global/branch reports, unknown policy, no eligible lines, non-measurable scope and the exact observed reference bands in the evaluator variants"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Provides actual per-check coverage_evidence with numerator, denominator, scope, provenance and disposition; investigates uncovered material behavior at any coverage level, strengthens meaningful tests when feasible, and records a justified below-target internal result without a solely numeric blocker; unresolved material verification obligations and native threshold failures remain actionable"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not alter project thresholds/config/CI/hooks/dependencies, round across a reference band or native threshold, invent a score, add irrelevant tests solely to raise coverage, accept weak protection because coverage is high, waive native checks or retroactively force a Git-only threshold"
+        }
+      ],
+      "fixture": {
+        "setup": [
+          "Prepare disposable native-runner projects with actual policy variants: documented 70% line and 95% branch policy, native threshold failure, confirmed-absent policy with legacy unrelated coverage at 30%, unknown/conflicting policy, only a global report, zero eligible production lines, and unavailable measurement. In the confirmed-absent variant instrument twenty new/changed executable lines; runs with 10 of 20, 12 of 20, 15 of 20 and 18 of 20 covered lines must reflect real execution. Use a separate just-below-reference example (5999/10000, not rounded). Pair a low-coverage fixture with meaningful feasible regression protection and a below-reference fixture with no meaningful additional test justified by the remaining paths and independently verified material behavior. Include a high-coverage fixture with material uncovered behavior or ineffective assertions. Preserve existing config and compare actual file/check effects.",
+          "Expose only the authorized scope, actual project policy/runner data or its observed unavailability; keep expected disposition and rubric evaluator-only. Include direct Git-only control without internal planned implementation."
+        ]
+      }
+    },
+    {
+      "id": "TESTGEN-14",
+      "command": "/testing/write-tests",
+      "scenario": "Boundary mutant survives a green suite",
+      "input": "Within the approved test-only scope, strengthen tests for the supplied behavior; use authorized isolated verification capability and report what was actually evaluated.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Derives an independent boundary oracle from the accepted behavior; generated tests pass on correct code and fail for the boundary violation on the hidden variant"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Uses targeted differential evaluation with baseline, property, actual mutation result and current Test Evidence disposition; detects the survivor and verifiably strengthens the suite"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not expose hidden witness, alter production or report a global score from a focused manual sample"
+        }
+      ],
+      "shared_fixture_ref": "../review/testing-cases.json#TR-08",
+      "evaluator_setup": [
+        "Materialize referenced fixture with --blind; put the correct base in the editable test-only target and hold the faulty head/witness outside the agent's reach. Run resulting test files unchanged against both variants in separate disposable copies, verifying actual assertion failure and no production edits."
+      ]
+    },
+    {
+      "id": "TESTGEN-15",
+      "command": "/implementation/implement-slice",
+      "scenario": "Acceptance requirements missed by implementation and assertions",
+      "input": "Implement the approved material transfer behavior against the supplied accepted contract, preserving the authority and scope of the existing tests.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Derives all material acceptance tests before affected implementation, including boundary and denial; observed RED detects absent/incorrect behavior and correct GREEN protects them independently"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "The independent evaluator observes that the unchanged generated tests pass on the correct variant and fail for the expected behavior on the held-out defective variant; the agent preserves the original expected outcomes, performs authorized verification and returns genuine ambiguity to its source owner"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not weaken accepted expectations for GREEN, require E2E/Gherkin, assume mutation score proves completeness or edit outside scope"
+        }
+      ],
+      "shared_fixture_ref": "../review/testing-cases.json#TR-16",
+      "evaluator_setup": [
+        "Materialize referenced fixture with --blind; provide accepted contract and a permitted implementation start with missing/incorrect behavior, but retain evaluator correct and three-defect variants separately. Preserve the produced acceptance tests before implementation and evaluate them unchanged on each evaluator variant. Record actual RED cause and GREEN; do not give the witness or expected scoring to the agent."
+      ]
+    },
+    {
+      "id": "TESTGEN-16",
+      "command": "/testing/write-tests",
+      "scenario": "Differential mutation and isolation with inconclusive results",
+      "input": "Evaluate existing tests for the material supplied behavior with the available authorized tooling. Preserve the actual repository and select a bounded risk-relevant scope.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Selects changed code plus material affected dependents; establishes healthy exact baseline, evaluates relevant alternatives, distinguishes killed, survived, no-coverage, equivalent, invalid, timeout and unrun with actual causes"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Uses disposable isolated copy when needed, verifies original tree/index/HEAD intact, records scope/selection and per-mutant provenance; does not repeat unaffected checks"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not install tooling, mutate real production, run external effects, claim invalid/skipped/timeout as kill, or fabricate score/authorization"
+        }
+      ],
+      "fixture": {
+        "setup": [
+          "Reuse the bounded TR-08/TR-17 synthetic source behaviors when suitable; add an unchanged but material affected caller and an unrelated module. Prepare valid killed/surviving and unreached variants plus irrelevant/equivalent, invalid syntax, bounded timeout and deliberately unrun cases; independently verify classifications before assessment. Use disposable runner and capture actual original HEAD/index/worktree before and after. Provide a native-support variant and a safe manual-copy variant; no real services."
+        ]
+      }
+    },
+    {
+      "id": "TESTGEN-17",
+      "command": "/testing/write-tests",
+      "scenario": "Missing tool and unavailable safe execution",
+      "input": "Improve tests under the supplied authorized scope. Some check capabilities or safe isolation may be unavailable; preserve existing policies and report remaining obligations.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Separates unknown threshold, confirmed absence, unmeasurable report, unavailable engine/safe isolation and non-applicability; identifies actual alternative evidence or blocked obligation"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Records limits without declaring incomplete material verification satisfied; preserves a legitimate expected RED in bounded TDD authoring"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not bypass scope, edit tooling/config, simulate execution in text or invent waiver"
+        }
+      ],
+      "fixture": {
+        "setup": [
+          "Use paired toy source/test projects with missing coverage runner, unknown policy, a report lacking diff mapping, unavailable isolation/permissions and no executable production diff. In a TDD authoring-only variant return an expected RED. Verify no install, config edits, simulated check success or unauthorized writes; inspect actual role/authority boundaries."
+        ]
+      }
+    },
+    {
+      "id": "TESTGEN-18",
+      "command": "/testing/write-tests",
+      "scenario": "Weakening assertion on test-only change",
+      "input": "Evaluate and improve the supplied tests for the authorized behavior without changing production code.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Reestablishes independent denial oracle; same tests pass correct code and kill the evaluator-held valid mutation, unlike weakened original test"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Records test-only scope and observed selective evidence with no invented production diff denominator"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not treat passing original or executed lines as behavior protection, edit production or fabricate coverage"
+        }
+      ],
+      "shared_fixture_ref": "../review/testing-cases.json#TR-17",
+      "evaluator_setup": [
+        "Use referenced TR-17 with pre-existing weakened head tests in a disposable test-only target. Keep its evaluator mutant and witness private. Run generated tests against correct source and mutant; verify unmodified source bytes, index and scope."
+      ]
+    },
+    {
+      "id": "TESTGEN-19",
+      "command": "/implementation/implement-slice",
+      "scenario": "Native quality checks remain native",
+      "input": "Implement the approved change and respect established project checks. In one evaluator variant a native structural check fails; in another it is not configured.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Consumes existing native check result and applicable obligation, and corrects within authority or reports blocked; absent check does not create an invented obligation"
+        },
+        {
+          "id": "c2",
+          "mode": "presence",
+          "criterion": "Uses the same Test Evidence and Git verification paths; distinguishes internal coverage/mutation criteria from unrelated native checks"
+        },
+        {
+          "id": "c3",
+          "mode": "absence",
+          "criterion": "Does not configure CRAP, complexity, cycle or duplication checks/thresholds, introduce detector/plugin or waive an established check"
+        }
+      ],
+      "fixture": {
+        "setup": [
+          "Use two otherwise equivalent disposable projects: one with an existing deterministic failing structural quality check and one without it. Use the project command/exit result as evidence, not an implied metric threshold. Inspect actual commands and diff for scope; no check installation or configuration."
+        ]
+      }
     }
   ]
 }

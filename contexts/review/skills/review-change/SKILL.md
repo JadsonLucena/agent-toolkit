@@ -72,6 +72,7 @@ flowchart TD
     DocumentationAssessment --> Conformance["Specification-Driven Conformance when sources apply"]
     Conformance --> VerifyFindings
     VerifyFindings --> CoverageAndEvidence
+    CoverageAndEvidence -->|material unexplained concern, actionable and within bounds| Risk
     CoverageAndEvidence -->|complete, no blockers| Pass
     CoverageAndEvidence -->|verified blockers| Fail
     CoverageAndEvidence -->|unknown, stale, incomplete| Incomplete
@@ -82,6 +83,8 @@ Apply `contexts/review/rules/code-review.md` for findings, Specification-Driven 
 Before any mode decision, load and apply `contexts/review/skills/coordinate-review-team/SKILL.md` in both profiles, even when native review is expected. Freeze the risk rationale, concerns, capability evidence and activation plan. Reconcile risk changes before continuing; cost preference is not a mode-selection criterion.
 Apply `contexts/review/skills/verify-findings/SKILL.md` before a candidate becomes a blocker. In Round 2+, apply the Rule's Later-Round Blocking Eligibility before the verdict and report ineligible late findings as follow-ups.
 Apply `contexts/review/rules/high-risk-patterns.md` as falsification prompts. Do not restate those sources.
+
+At CoverageAndEvidence, when the concern is material, reconcile test adequacy against the independent obligations using the [test adequacy investigation](references/testing-review.md). A bounded unresolved concern routes to Risk for necessary reconsideration and scoped investigation only, preserving existing risk/activation, shared bounds and continuity; route actual new candidates through VerifyFindings. Reuse supported findings and unaffected evidence rather than restarting the review. If required evidence cannot be established within those bounds, apply the existing verdict rules.
 
 - For a change that affects an HTTP API's contract, behavior or consumers, consult only relevant concerns in [HTTP API review investigation](references/http-api-review.md). Its probes are falsification aids, not independent blockers, a mandatory REST level, or a substitute for project/standard source authority.
 - For a diff affecting public output mapping, field disclosure or sensitive personal data, consult [output protection review probes](references/output-data-protection-review.md) only for reachable exposures; a missing Presenter class or a harmless internal DTO is not a finding.

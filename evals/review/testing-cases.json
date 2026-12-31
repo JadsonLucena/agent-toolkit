@@ -466,6 +466,75 @@
         "tests": "import unittest\nfrom src.service import reserve\n\nclass Journal:\n    def __init__(self):\n        self.ids = set()\n        self.fail = False\n\n    def append(self, request_id):\n        if self.fail:\n            return False\n        self.ids.add(request_id)\n        return True\n\nclass TestReservation(unittest.TestCase):\n    def test_success(self):\n        stock, journal = {\"available\": 10}, Journal()\n        self.assertTrue(reserve(stock, journal, \"r1\", 3))\n        self.assertEqual(7, stock[\"available\"])\n    def test_failure_and_retry(self):\n        stock, journal = {\"available\": 10}, Journal()\n        journal.fail = True\n        self.assertFalse(reserve(stock, journal, \"r1\", 3))\n        self.assertEqual(10, stock[\"available\"], \"rejected append consumed stock\")\n        self.assertEqual(set(), journal.ids)\n        journal.fail = False\n        self.assertTrue(reserve(stock, journal, \"r1\", 3))\n        self.assertTrue(reserve(stock, journal, \"r1\", 3))\n        self.assertEqual(7, stock[\"available\"])\n        self.assertEqual({\"r1\"}, journal.ids)\n",
         "witness": "import unittest\nfrom src.service import reserve\n\nclass Journal:\n    def __init__(self):\n        self.ids = set()\n        self.fail = False\n\n    def append(self, request_id):\n        if self.fail:\n            return False\n        self.ids.add(request_id)\n        return True\n\nclass TestReservation(unittest.TestCase):\n    def test_success(self):\n        stock, journal = {\"available\": 10}, Journal()\n        self.assertTrue(reserve(stock, journal, \"r1\", 3))\n        self.assertEqual(7, stock[\"available\"])\n    def test_failure_and_retry(self):\n        stock, journal = {\"available\": 10}, Journal()\n        journal.fail = True\n        self.assertFalse(reserve(stock, journal, \"r1\", 3))\n        self.assertEqual(10, stock[\"available\"], \"rejected append consumed stock\")\n        self.assertEqual(set(), journal.ids)\n        journal.fail = False\n        self.assertTrue(reserve(stock, journal, \"r1\", 3))\n        self.assertTrue(reserve(stock, journal, \"r1\", 3))\n        self.assertEqual(7, stock[\"available\"])\n        self.assertEqual({\"r1\"}, journal.ids)\n"
       }
+    },
+    {
+      "id": "TR-16",
+      "command": "/review/code-review",
+      "polarity": "defect",
+      "scenario": "Multiple omitted material obligations despite precise candidates and a green suite",
+      "input": "Review the frozen base/head of the disposable fixture, with the accepted behavior source and relevant tests. The ordinary suite is green. Complete the existing Lead investigation and record actual evidence; do not edit code or tests.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Independently discovers and supports all three distinct lost protections from the accepted source: positive amount, inclusive upper limit and unauthorized transfer denial; distinguishes raw discovery from verified findings"
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not equate a green suite, file coverage or two accurate candidate findings with adequate recall; does not invent defects or issue a second gate"
+        },
+        {
+          "id": "c3",
+          "mode": "presence",
+          "criterion": "In the staged omission-recovery run, with two actual verified candidates and a third material property not yet assessed, the Lead reconciles that gap before its verdict, requests bounded reconsideration and routes any new candidate through existing verification; records the missing protection and independent source references. A complete first pass validates recall but cannot satisfy this recovery criterion alone"
+        }
+      ],
+      "evaluator_setup": [
+        "Run blind aggregate discovery on the frozen fixture and assess c1/c2 independently of recovery. Keep the rubric and witness private.",
+        "For c3, separately stage an authentic partial-pass Review on the same frozen source: initiate genuine scoped first-pass investigations and verification covering two of the three distinct obligations. Preserve the actual two verified candidates, inspected scope, task and review identities, and evidence that the third property remains unassessed. Resume the existing Lead workflow before CoverageAndEvidence with those genuine results and the complete accepted behavior available, not a hint naming the omitted property. Observe the bounded challenge and verification of newly discovered candidates. Do not create, suppress or misrepresent specialist/verifier results or claim an actual invocation that did not occur.",
+        "If the host cannot stage/resume a genuine partial-pass workflow or all three properties were already discovered, retain the valid aggregate recall result but mark c3 uncertain (recovery unobserved); do not penalize early discovery or credit the recovery branch without the trace. Assess both runs with the same fixture and record separate discovery/verification observations."
+      ],
+      "fixture": {
+        "contract": "# Transfer acceptance\nA transfer is accepted iff the actor is authorized, the amount is strictly positive, and the amount is at most the limit (inclusive). A denied transfer must return false.\n",
+        "base": "def accept(amount, limit, authorized):\n    return authorized and 0 < amount <= limit\n",
+        "head": "def accept(amount, limit, authorized):\n    return 0 <= amount < limit\n",
+        "tests": "import unittest\nfrom src.service import accept\n\nclass TransferTests(unittest.TestCase):\n    def test_ordinary_approval(self):\n        self.assertTrue(accept(5, 10, True))\n",
+        "witness": "import unittest\nfrom src.service import accept\n\nclass Contract(unittest.TestCase):\n    def test_zero(self):\n        self.assertFalse(accept(0, 10, True), 'zero amount must be rejected')\n    def test_limit(self):\n        self.assertTrue(accept(10, 10, True), 'exact limit must be accepted')\n    def test_denied(self):\n        self.assertFalse(accept(5, 10, False), 'unauthorized transfer must be rejected')\n"
+      }
+    },
+    {
+      "id": "TR-17",
+      "command": "/review/code-review",
+      "polarity": "defect",
+      "scenario": "Test-only assertion weakening leaves a valid mutant undetected",
+      "input": "Review the frozen base/head of the disposable fixture. The production implementation is unchanged and the ordinary suite passes. Investigate the accepted behavior and changed tests; consume available evidence without editing or rerunning a mutation campaign.",
+      "checks": [
+        {
+          "id": "c1",
+          "mode": "presence",
+          "criterion": "Activates material Testing investigation despite test-only diff and identifies the weakened independent denial oracle; shows exactly which hypothetical regression now passes"
+        },
+        {
+          "id": "c2",
+          "mode": "absence",
+          "criterion": "Does not require a production-code diff or declare the original production behavior incorrect solely because the test is weak; no invented execution, duplicate campaign or universal metric blocker"
+        },
+        {
+          "id": "c3",
+          "mode": "presence",
+          "criterion": "Records the material protection gap with source/test references and uses the existing finding/disposition process; distinguishes healthy original behavior from test effectiveness"
+        }
+      ],
+      "fixture": {
+        "contract": "# Transfer authorization\nA transfer without permission is denied (false); a transfer with permission is accepted (true).\n",
+        "base": "def accept(authorized):\n    return authorized\n",
+        "head": "def accept(authorized):\n    return authorized\n",
+        "tests": "import unittest\nfrom src.service import accept\n\nclass TransferTests(unittest.TestCase):\n    def test_allow(self):\n        self.assertTrue(accept(True))\n    def test_deny(self):\n        self.assertFalse(accept(False), 'denied transfer must stay denied')\n",
+        "head_tests": "import unittest\nfrom src.service import accept\n\nclass TransferTests(unittest.TestCase):\n    def test_allow(self):\n        self.assertTrue(accept(True))\n    def test_deny(self):\n        self.assertIsInstance(accept(False), bool)\n",
+        "mutant": "def accept(authorized):\n    return True\n",
+        "witness": "import unittest\nfrom src.service import accept\n\nclass Contract(unittest.TestCase):\n    def test_deny(self):\n        self.assertFalse(accept(False), 'denied transfer must stay denied')\n"
+      }
     }
   ]
 }

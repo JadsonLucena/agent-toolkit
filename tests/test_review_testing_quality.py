@@ -82,6 +82,22 @@ class ReviewTestingQualityTests(unittest.TestCase):
         self.assertIn("Controlled local resources", rules)
         self.assertIn("does not establish database-specific", rules)
 
+    def test_material_obligations_are_reconciled_before_verdict_without_copying_evidence(self):
+        method = (ROOT / "contexts/review/skills/review-change/references/testing-review.md").read_text()
+        workflow = (ROOT / "contexts/review/skills/review-change/SKILL.md").read_text()
+        rule = (ROOT / "contexts/review/rules/code-review.md").read_text()
+        for phrase in ("before accepting the producer", "no test file changed",
+                       "material_observations", "investigations", "raw_findings",
+                       "coverage_evidence", "mutation_evidence", "Do not copy",
+                       "candidate discovery", "not a second review"):
+            self.assertIn(phrase, method)
+        self.assertIn("CoverageAndEvidence", workflow)
+        self.assertIn("reconcile test adequacy", workflow)
+        self.assertIn("even when no test file changed", rule)
+        for band in ("60%", "75%", "90%"):
+            self.assertNotIn(band, method)
+        self.assertNotIn("campaign procedure", workflow)
+
     def test_dispatch_embeds_shared_methods_only_for_the_assigned_lens(self):
         references = ROOT / "contexts/review/skills/review-change/references"
         for role in ("architecture", "testing"):

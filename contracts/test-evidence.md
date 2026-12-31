@@ -20,6 +20,23 @@ Test evidence should preserve, when known:
 
 For each verification used at a Git boundary, preserve its actual semantic scope (affected scope of that round at the smallest necessary executable unit—individual test cases before classes, files, or suites—or a full-pipeline fallback after a closed invalidation trigger or unbounded impact), selected behavior/modules/test cases, applicable command and configuration/dependency/environment identity, observed result and supporting reference. Record selection rationale and uncovered scope for affected-scope checks. Reuse is governed by `contexts/git/rules/git.md`; a focused result or an aggregation of partial checks is not automatically sufficient verification of the final candidate.
 
+## Coverage Evidence
+
+When measured coverage or an applicable unresolved coverage obligation is material, expose `coverage_evidence` in the same record. For each applicable scope include:
+
+* `policy_source_ref` (project source or canonical internal policy) and `policy_state` (established, confirmed-absent, or unknown);
+* `metric`, `scope`, `threshold` when resolved (established project threshold, or internal reference when `policy_state` is confirmed-absent; the latter is not a mandatory threshold under the [Testing Rule](../contexts/testing/rules/testing.md#code-coverage-policy)); `covered_count`, `eligible_count` and `observed_value` when actually measurable;
+* `verification_ref` to the corresponding check/provenance and report, including revision, selection, configuration and material exclusions;
+* `disposition` (satisfied, below-target, non-applicable, not-run, blocked, unverified or explicitly excepted), unresolved scope and applicable exception authority/reference. Preserve a below-target internal result as observed; when concluding below the reference, record why further improvement is not justified or feasible and the evidence of material behavioral protection; the disposition is not itself a blocker or an exception to project-required checks.
+
+Do not fabricate counts, use a different scope's ratio, or represent an exception as a measurement. Preserve native report semantics; a zero or unavailable denominator is not a passing percentage. Reuse per-check identity and references rather than duplicating execution facts.
+
+## Mutation Evidence
+
+When relevant mutations were planned or assessed, expose `mutation_evidence` in the same record. Include mode (native or controlled), tool/version or procedure, `baseline_verification_ref`, target/selection, affected tests, limits and scope, counts by status, any native metric and any calculated detection ratio with its actual denominator and unresolved scope. Preserve `verification_ref` links to per-check provenance, not a copy of logs.
+
+For material variants include or reference the accessible current observations: `mutant_id`, precise source/delta anchor, `property_ref` or supported source/scenario identity, expected regression, selected test/automation refs, observed status/result, `verification_ref`, counterevidence and `disposition` (including corrective rerun reference or authorized residual limitation). Distinguish killed, survived, no-coverage, equivalent, invalid, timeout, not-run, blocked and inconclusive; preserve justified exclusion and native tool status separately. Record unassessed properties or a justified non-applicable assessment; never imply an unrun or invalid variant proves effectiveness. Keep the accepted source and existing scenario identity.
+
 ## Scenario Coverage
 
 When a Scenario Set exists, record coverage by preserving its stable scenario identity.
@@ -67,6 +84,7 @@ For a material downstream handoff expose applicable existing names as
 explicit fields (labeled Markdown, JSON or native record): `context_id`,
 `subject`, `test_basis_ref`, `source_refs`, `verification_commands`,
 `verification_environment`, `provenance`, and the Scenario Coverage names.
+Include applicable `coverage_evidence` and `mutation_evidence` in this same consumer-ready handoff, with any material gap/limitation and accessible supporting verification references.
 Free text supplements these fields. Preserve exact upstream `scenario_id`
 and actual automation/evidence references; do not invent a Scenario Set or
 work item.
