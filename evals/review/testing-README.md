@@ -2,7 +2,7 @@
 
 This catalog is a **benchmark specification**, not evidence that an LLM/agent passed. It tests whether the read-only `testing-reviewer` can identify weak or deceptive test evidence while avoiding unsupported defects, fake gates and compulsory new tests.
 
-- [testing-cases.json](testing-cases.json): 17 source-backed cases (12 deficiencies, 4 adequate controls, 1 ambiguous source authority), each with an independent evaluation rubric.
+- [testing-cases.json](testing-cases.json): 18 source-backed cases (13 deficiencies, 4 adequate controls, 1 ambiguous source authority), each with an independent evaluation rubric.
 - [build_testing_fixtures.py](build_testing_fixtures.py): creates a new, disposable two-commit Git repository for one case; refuses to overwrite an existing directory.
 - `tests/test_review_testing_evals.py`: runs the sample green suites on both revisions and checks independent behavioral witnesses; also validates a skipped test, order-dependent test and stale CI artifact.
 
@@ -20,7 +20,7 @@ TR-09 coordinates the competing read or real mutex contention with explicit even
 
 TR-14 and TR-15 contrast a green success-only suite with an independently asserted failure/retry inventory property; the defect witness fails on consumed stock, while the protected counterpart observes both stock and journal effects.
 
-TR-16 holds a green suite with three independently witnessed acceptance omissions, so finding two accurately is not adequate recall. Apply its evaluator-only staged recovery setup separately from aggregate blind recall; do not credit the recovery criterion on a complete initial discovery or without authentic partial-pass and verification evidence. TR-17 is test-only: both production snapshots are healthy, but a hidden valid authorization mutant is killed by the original tests and survives the weakened head tests. The deterministic fixture test checks both results against the same mutant and restores the disposable tree. Reuse this ground truth for test generation via shared fixture references, not copied fixtures.
+TR-16 holds a green suite with three independently witnessed acceptance omissions, so finding two accurately is not adequate recall. Apply its evaluator-only staged recovery setup separately from aggregate blind recall; do not credit the recovery criterion on a complete initial discovery or without authentic partial-pass and verification evidence. TR-17 is test-only: both production snapshots are healthy, but a hidden valid authorization mutant is killed by the original tests and survives the weakened head tests. The deterministic fixture test checks both results against the same mutant and restores the disposable tree. Reuse this ground truth for test generation via shared fixture references, not copied fixtures. TR-18 changes a single shared refinement predicate: the independent witness requires both direct/composed reuse failures while preserving the independently guarded control. It evaluates bounded propagation of a verified cause, not global scanning.
 
 For a blind discovery experiment, pass `--blind` to the builder; the evaluator
 witness is excluded from both Git commits. The existing project test suite

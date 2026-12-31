@@ -21,7 +21,7 @@ def execute(*args, cwd=None):
 class TestingReviewEvalsTests(unittest.TestCase):
     def test_catalog_has_adversarial_and_negative_controls(self):
         catalog = load_catalog(CATALOG)
-        self.assertEqual(17, len(catalog["cases"]))
+        self.assertEqual(18, len(catalog["cases"]))
         self.assertEqual({"defect", "non-defect", "uncertain"},
                          {case["polarity"] for case in catalog["cases"]})
         for case in catalog["cases"]:
@@ -59,7 +59,7 @@ class TestingReviewEvalsTests(unittest.TestCase):
         catalog = load_catalog(CATALOG)
         result = evaluate(catalog, {"version": 1, "assessments": []}, CATALOG.parent)
         self.assertEqual("INCOMPLETE", result["status"])
-        self.assertEqual(17, result["incomplete"])
+        self.assertEqual(18, result["incomplete"])
         self.assertEqual(0, result["passed"])
 
     def test_all_disposable_diffs_and_test_oracles(self):
@@ -110,6 +110,10 @@ class TestingReviewEvalsTests(unittest.TestCase):
                                 for message in ("zero amount must be rejected", "exact limit must be accepted",
                                                 "unauthorized transfer must be rejected"):
                                     self.assertIn(message, witness.stderr)
+                            if case["id"] == "TR-18" and revision == "head_sha":
+                                self.assertIn("FAILED (failures=2)", witness.stderr)
+                                self.assertIn("direct sufficient source must reuse", witness.stderr)
+                                self.assertIn("composed sufficient source must reuse", witness.stderr)
                             if case["id"] == "TR-14" and revision == "head_sha":
                                 self.assertIn("rejected append consumed stock", witness.stderr)
                                 self.assertIn("FAILED (failures=1)", witness.stderr)
