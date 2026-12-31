@@ -42,6 +42,19 @@ class TestingReviewEvalsTests(unittest.TestCase):
                 elif case["id"] != "TR-07":
                     self.assertIn("witness", fixture)
 
+    def test_tr16_separately_assesses_initial_recall_and_omission_recovery(self):
+        case = next(c for c in load_catalog(CATALOG)["cases"] if c["id"] == "TR-16")
+        setup = " ".join(case["evaluator_setup"])
+        self.assertIn("two verified", setup)
+        self.assertIn("third", setup)
+        self.assertIn("genuine", setup)
+        self.assertIn("uncertain", setup)
+        c3 = next(c for c in case["checks"] if c["id"] == "c3")["criterion"]
+        self.assertIn("staged", c3)
+        self.assertIn("actual", c3)
+        self.assertIn("verification", c3)
+        self.assertNotIn("two verified", case["input"])
+
     def test_unobserved_agent_results_are_incomplete(self):
         catalog = load_catalog(CATALOG)
         result = evaluate(catalog, {"version": 1, "assessments": []}, CATALOG.parent)

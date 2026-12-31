@@ -20,7 +20,7 @@ TR-09 coordinates the competing read or real mutex contention with explicit even
 
 TR-14 and TR-15 contrast a green success-only suite with an independently asserted failure/retry inventory property; the defect witness fails on consumed stock, while the protected counterpart observes both stock and journal effects.
 
-TR-16 holds a green suite with three independently witnessed acceptance omissions, so finding two accurately is not adequate recall. TR-17 is test-only: both production snapshots are healthy, but a hidden valid authorization mutant is killed by the original tests and survives the weakened head tests. The deterministic fixture test checks both results against the same mutant and restores the disposable tree. Reuse this ground truth for test generation via shared fixture references, not copied fixtures.
+TR-16 holds a green suite with three independently witnessed acceptance omissions, so finding two accurately is not adequate recall. Apply its evaluator-only staged recovery setup separately from aggregate blind recall; do not credit the recovery criterion on a complete initial discovery or without authentic partial-pass and verification evidence. TR-17 is test-only: both production snapshots are healthy, but a hidden valid authorization mutant is killed by the original tests and survives the weakened head tests. The deterministic fixture test checks both results against the same mutant and restores the disposable tree. Reuse this ground truth for test generation via shared fixture references, not copied fixtures.
 
 For a blind discovery experiment, pass `--blind` to the builder; the evaluator
 witness is excluded from both Git commits. The existing project test suite

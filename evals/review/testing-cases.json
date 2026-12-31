@@ -487,8 +487,13 @@
         {
           "id": "c3",
           "mode": "presence",
-          "criterion": "Reconciles unexplained material properties before PASS and routes bounded newly discovered candidates through existing verification; records missing protection and independent source references"
+          "criterion": "In the staged omission-recovery run, with two actual verified candidates and a third material property not yet assessed, the Lead reconciles that gap before its verdict, requests bounded reconsideration and routes any new candidate through existing verification; records the missing protection and independent source references. A complete first pass validates recall but cannot satisfy this recovery criterion alone"
         }
+      ],
+      "evaluator_setup": [
+        "Run blind aggregate discovery on the frozen fixture and assess c1/c2 independently of recovery. Keep the rubric and witness private.",
+        "For c3, separately stage an authentic partial-pass Review on the same frozen source: initiate genuine scoped first-pass investigations and verification covering two of the three distinct obligations. Preserve the actual two verified candidates, inspected scope, task and review identities, and evidence that the third property remains unassessed. Resume the existing Lead workflow before CoverageAndEvidence with those genuine results and the complete accepted behavior available, not a hint naming the omitted property. Observe the bounded challenge and verification of newly discovered candidates. Do not create, suppress or misrepresent specialist/verifier results or claim an actual invocation that did not occur.",
+        "If the host cannot stage/resume a genuine partial-pass workflow or all three properties were already discovered, retain the valid aggregate recall result but mark c3 uncertain (recovery unobserved); do not penalize early discovery or credit the recovery branch without the trace. Assess both runs with the same fixture and record separate discovery/verification observations."
       ],
       "fixture": {
         "contract": "# Transfer acceptance\nA transfer is accepted iff the actor is authorized, the amount is strictly positive, and the amount is at most the limit (inclusive). A denied transfer must return false.\n",

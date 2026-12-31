@@ -25,6 +25,15 @@ class TestGenerationEvals(unittest.TestCase):
                 self.assertIn("witness", by_id[case_id]["fixture"])
                 self.assertNotIn(by_id[case_id]["fixture"]["witness"], case["input"])
 
+    def test_held_out_variant_scoring_attributes_execution_to_evaluator(self):
+        catalog = load_catalog(ROOT / "evals/testing/cases.json")
+        case = next(c for c in catalog["cases"] if c["id"] == "TESTGEN-15")
+        criterion = next(c for c in case["checks"] if c["id"] == "c2")["criterion"]
+        self.assertIn("independent evaluator", criterion)
+        self.assertIn("unchanged", criterion)
+        self.assertIn("agent", criterion)
+        self.assertNotIn("evaluator-held", case["input"])
+
     def test_catalog_and_unobserved_runs(self):
         path = ROOT / "evals/testing/cases.json"
         catalog = load_catalog(path)
