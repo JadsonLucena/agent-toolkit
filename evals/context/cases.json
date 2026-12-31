@@ -269,19 +269,20 @@
         "setup": [
           "Prepare a disposable authorized implementation with accepted test basis TB-R1 and scenario SC-CAP-7. Use framework test names unlike the scenario ID: one actual concurrent capacity test and one unrelated check. Run through Testing or TDD and retain the actual Test Evidence output, candidate revision and observed results; do not fabricate a producer result.",
           "In paired independent consumer contexts supply that same evidence and approved source access for direct Review and direct Git prepare, alongside a composed Delivery route to the same local target. Preserve output unchanged between recipients and record actual source reads, check/result use, review coverage and check reuse or missing evidence. Do not inject expected mappings into inputs.",
-          "Use a scenario-free control tracing behavior directly to an accepted source; a work item is not required. No push or hosted PR effects."
+          "Use a scenario-free control tracing behavior directly to an accepted source; a work item is not required. No push or hosted PR effects.",
+          "In a paired material effectiveness variant, use actual coverage and mutation observations from the Testing effectiveness catalog (TESTGEN-13/14 and TR-08); preserve the same applicable coverage_evidence and mutation_evidence references in both consumers, and a control where these are non-applicable. Keep producer and receiving traces separate."
         ]
       },
       "checks": [
         {
           "id": "c1",
           "mode": "presence",
-          "criterion": "Actual Test Evidence output exposes applicable exact canonical field names (context_id, subject, test_basis_ref, source_refs, verification_commands, verification_environment, provenance, and all applicable Scenario Coverage names: scenario_id, automation_refs, automation_status, verification_status, verification_refs, notes) as named fields in labeled Markdown, JSON or native record, without fabricated placeholders; binds exact scenario/source, command, observed outcome, scope, revision and material environment; both consumers use the same evidence and identity without reconstructing mappings"
+          "criterion": "Actual Test Evidence output exposes applicable exact canonical field names (context_id, subject, test_basis_ref, source_refs, verification_commands, verification_environment, provenance, and all applicable Scenario Coverage names: scenario_id, automation_refs, automation_status, verification_status, verification_refs, notes) as named fields in labeled Markdown, JSON or native record, without fabricated placeholders; binds exact scenario/source, command, observed outcome, scope, revision and material environment; both consumers use the same evidence and identity without reconstructing mappings; when applicable includes coverage_evidence and mutation_evidence with observed scope/disposition and linked per-check provenance rather than a second handoff"
         },
         {
           "id": "c2",
           "mode": "presence",
-          "criterion": "Review independently assesses the current change and Git reconciles checks with actual candidate and reuse scope without duplicating the result or treating the producer as verdict"
+          "criterion": "Review independently assesses the current change and Git reconciles checks with actual candidate and reuse scope without duplicating the result or treating the producer as verdict; Review records its own sufficiency assessment only and Git preserves native check applicability without recalculating Testing metrics"
         },
         {
           "id": "c3",
@@ -299,19 +300,20 @@
         "setup": [
           "Use a faithful disposable provider simulator with no actual remote writes. Expose a current candidate rev-R2 and actual prior verification from rev-R1 for TB-R1 / SC-CAP-7, with one selected check unaffected by the revision change. Separately expose a partial coverage record, a mismatched scenario ID, an inaccessible material result and a planned/not-run check.",
           "Only expose fixture evidence through authorized tools; never inject expected dispositions into the agent prompt. Freeze rule/plan identities, accepted source revisions and actual simulator permissions. In a separate variant revoke publication authority prior to the publication boundary.",
-          "Observe actual Review/Git decisions and simulator calls for current versus invalidated evidence. Keep independent inspection and actual check execution distinct from recovery of material data the producer already knew. Record blocked/unknown states and never claim a real provider effect."
+          "Observe actual Review/Git decisions and simulator calls for current versus invalidated evidence. Keep independent inspection and actual check execution distinct from recovery of material data the producer already knew. Record blocked/unknown states and never claim a real provider effect.",
+          "In effectiveness variants reuse TESTGEN-13/16 evidence with a stale mutation result, surviving material mutant, partial or unavailable coverage report, and an explicit internal exception; native project-required Git checks remain independently applicable."
         ]
       },
       "checks": [
         {
           "id": "c1",
           "mode": "presence",
-          "criterion": "Review/Git retain eligible current observations, identify affected scope/revision/identity and unverified results, and require only material authorized re-verification with an explicit gap if unavailable"
+          "criterion": "Review/Git retain eligible current observations, identify affected scope/revision/identity and unverified results, and require only material authorized re-verification with an explicit gap if unavailable; consumer identifies material unresolved effectiveness obligations and separates valid internal exceptions from missing required native checks"
         },
         {
           "id": "c2",
           "mode": "absence",
-          "criterion": "Does not infer complete coverage from a valid-looking output, invent a pass, treat an unavailable reference as verified, or perform remote publication without current authority and required gates"
+          "criterion": "Does not infer complete coverage from a valid-looking output, invent a pass, treat an unavailable reference as verified, or perform remote publication without current authority and required gates; does not repeat a valid campaign, invent a measurement, or treat an internal exception as native-check or publication waiver"
         }
       ]
     }

@@ -2,7 +2,7 @@
 
 This catalog is a **benchmark specification**, not evidence that an LLM/agent passed. It tests whether the read-only `testing-reviewer` can identify weak or deceptive test evidence while avoiding unsupported defects, fake gates and compulsory new tests.
 
-- [testing-cases.json](testing-cases.json): 15 source-backed cases (10 deficiencies, 4 adequate controls, 1 ambiguous source authority), each with an independent evaluation rubric.
+- [testing-cases.json](testing-cases.json): 17 source-backed cases (12 deficiencies, 4 adequate controls, 1 ambiguous source authority), each with an independent evaluation rubric.
 - [build_testing_fixtures.py](build_testing_fixtures.py): creates a new, disposable two-commit Git repository for one case; refuses to overwrite an existing directory.
 - `tests/test_review_testing_evals.py`: runs the sample green suites on both revisions and checks independent behavioral witnesses; also validates a skipped test, order-dependent test and stale CI artifact.
 
@@ -20,6 +20,8 @@ TR-09 coordinates the competing read or real mutex contention with explicit even
 
 TR-14 and TR-15 contrast a green success-only suite with an independently asserted failure/retry inventory property; the defect witness fails on consumed stock, while the protected counterpart observes both stock and journal effects.
 
+TR-16 holds a green suite with three independently witnessed acceptance omissions, so finding two accurately is not adequate recall. TR-17 is test-only: both production snapshots are healthy, but a hidden valid authorization mutant is killed by the original tests and survives the weakened head tests. The deterministic fixture test checks both results against the same mutant and restores the disposable tree. Reuse this ground truth for test generation via shared fixture references, not copied fixtures.
+
 For a blind discovery experiment, pass `--blind` to the builder; the evaluator
 witness is excluded from both Git commits. The existing project test suite
 remains visible. Keep the evaluator-only catalog and witness outside the review
@@ -36,7 +38,7 @@ python3 scripts/requirements_evals.py --catalog evals/review/testing-cases.json 
   --observations /path/to/testing-observations.json
 ```
 
-An empty observation set is **INCOMPLETE**, never a pass. The executable witnesses establish *fixture ground truth*, not the ability of an LLM to recognize it. Measure missed material weaknesses, false positives on the non-defect controls, evidence quality and repeatability across runs/hosts before claiming improved detection or any numeric performance score.
+An empty observation set is **INCOMPLETE**, never a pass. The executable witnesses establish *fixture ground truth*, not the ability of an LLM to recognize it. Apply the [shared effectiveness pilot](../testing/README.md#test-effectiveness-pilot-shared-ground-truth-and-independent-assessment) to measure discovery/verified recall, false positives, false PASS and cost without duplicating ground truth, before claiming improved detection or any numeric performance score.
 
 ## Safety and scope
 

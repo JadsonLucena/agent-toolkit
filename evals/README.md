@@ -168,7 +168,7 @@ Baseline for the consolidated pilot: `a560b3f6550017e3318816d287bf880de3c57482` 
 | Cross-lens observations, later discoveries and valid composition | LEAD-11/12; deterministic late-candidate adapter tests |
 | Domain reach, security controls, operability and diagnosis freshness | DS-11–14 |
 | Relational realization and verification | DATA-11–13 |
-| Test generation and direct TDD | TESTGEN-01–04 |
+| Test generation and direct TDD | TESTGEN-01–04; [test effectiveness and Review recall pilot](testing/README.md#test-effectiveness-pilot-shared-ground-truth-and-independent-assessment): TESTGEN-13–19, TR-08/16/17, CX-10/11 |
 | Diagnostic handoffs | Debugging `testing-consumes-uncertain-diagnosis`, `git-integrated-failure-diagnosis` |
 | Entry-point continuity and selective invalidation | DL-68/69/79, CX-01/02, API-12 |
 

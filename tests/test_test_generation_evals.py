@@ -9,10 +9,26 @@ from requirements_evals import load_catalog, evaluate
 
 
 class TestGenerationEvals(unittest.TestCase):
+    def test_shared_witnesses_are_referenced_not_copied(self):
+        catalog = load_catalog(ROOT / "evals/testing/cases.json")
+        shared = load_catalog(ROOT / "evals/review/testing-cases.json")
+        by_id = {c["id"]: c for c in shared["cases"]}
+        cases = [c for c in catalog["cases"] if "shared_fixture_ref" in c]
+        self.assertGreaterEqual(len(cases), 3)
+        for case in cases:
+            with self.subTest(case=case["id"]):
+                self.assertNotIn("fixture", case)
+                file, case_id = case["shared_fixture_ref"].split("#")
+                self.assertEqual((ROOT / "evals/testing" / file).resolve(),
+                                 ROOT / "evals/review/testing-cases.json")
+                self.assertIn(case_id, by_id)
+                self.assertIn("witness", by_id[case_id]["fixture"])
+                self.assertNotIn(by_id[case_id]["fixture"]["witness"], case["input"])
+
     def test_catalog_and_unobserved_runs(self):
         path = ROOT / "evals/testing/cases.json"
         catalog = load_catalog(path)
-        self.assertEqual({f"TESTGEN-{n:02d}" for n in range(1, 13)} | {"ALI-TEST-01"},
+        self.assertEqual({f"TESTGEN-{n:02d}" for n in range(1, 20)} | {"ALI-TEST-01"},
                          {c["id"] for c in catalog["cases"]})
         self.assertEqual({"/testing/write-tests", "/implementation/implement-slice"},
                          {c["command"] for c in catalog["cases"]})

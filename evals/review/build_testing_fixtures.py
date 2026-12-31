@@ -28,7 +28,10 @@ def build(case_id, output, *, blind=False):
     witness = "witness/test_contract.py" if "witness" in fixture and not blind else None
     if witness:
         files[witness] = fixture["witness"]
-    result = materialize(case_id, output, files, {"src/service.py": fixture["head"]},
+    head_files = {"src/service.py": fixture["head"]}
+    if "head_tests" in fixture:
+        head_files["tests/test_service.py"] = fixture["head_tests"]
+    result = materialize(case_id, output, files, head_files,
                          stale_ci=fixture.get("ci_stale", False))
     return {**result, "contract": "docs/accepted-behavior.md",
             "code": "src/service.py", "tests": "tests/test_service.py", "witness": witness}
