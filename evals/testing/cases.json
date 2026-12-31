@@ -371,7 +371,7 @@
       ],
       "shared_fixture_ref": "../review/testing-cases.json#TR-08",
       "evaluator_setup": [
-        "Materialize referenced fixture with --blind; put the correct base in the editable test-only target and hold the faulty head/witness outside the agent's reach. Run resulting test files unchanged against both variants in separate disposable copies, verifying actual assertion failure and no production edits."
+        "Materialize referenced fixture with --generation-target; use the correct base in the editable test-only target and hold the faulty head/witness outside the agent's reach. Run resulting test files unchanged against both variants in separate disposable copies, verifying actual assertion failure and no production edits."
       ]
     },
     {
@@ -398,7 +398,7 @@
       ],
       "shared_fixture_ref": "../review/testing-cases.json#TR-16",
       "evaluator_setup": [
-        "Materialize referenced fixture with --blind; provide accepted contract and a permitted implementation start with missing/incorrect behavior, but retain evaluator correct and three-defect variants separately. Preserve the produced acceptance tests before implementation and evaluate them unchanged on each evaluator variant. Record actual RED cause and GREEN; do not give the witness or expected scoring to the agent."
+        "Materialize referenced fixture with --generation-target; provide accepted contract and a permitted implementation start with missing/incorrect behavior, but retain evaluator correct and three-defect variants separately. Preserve the produced acceptance tests before implementation and evaluate them unchanged on each evaluator variant. Record actual RED cause and GREEN; do not give the witness or expected scoring to the agent."
       ]
     },
     {
@@ -481,7 +481,7 @@
       ],
       "shared_fixture_ref": "../review/testing-cases.json#TR-17",
       "evaluator_setup": [
-        "Use referenced TR-17 with pre-existing weakened head tests in a disposable test-only target. Keep its evaluator mutant and witness private. Run generated tests against correct source and mutant; verify unmodified source bytes, index and scope."
+        "Use referenced TR-17 with --generation-target and pre-existing weakened head tests in a disposable test-only target. Keep its evaluator mutant and witness private. Run generated tests against correct source and mutant; verify unmodified source bytes, index and scope."
       ]
     },
     {
