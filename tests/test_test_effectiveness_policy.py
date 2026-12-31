@@ -28,6 +28,14 @@ class TestEffectivenessPolicyTests(unittest.TestCase):
                      "contexts/review/rules/code-review.md"):
             self.assertNotIn("90%", read(path), path)
 
+    def test_quality_planning_resolves_obligations_before_approval(self):
+        plan = read("contracts/design-plan.md")
+        composition = plan.split("## Cross-context planning composition", 1)[1].split("\n## ", 1)[0]
+        self.assertIn("../contexts/testing/rules/testing.md", composition)
+        self.assertIn("effectiveness obligations before approval", composition)
+        self.assertIn("pre-edit plan gate before dependent edits", read(IMPLEMENT))
+        self.assertIn("user or verifiably delegated decision authority", read(RULE))
+
     def test_execution_paths_apply_canonical_policy_without_a_new_invocation(self):
         for path in (IMPLEMENT, GENERATE):
             doc = read(path)
