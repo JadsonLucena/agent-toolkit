@@ -1,5 +1,6 @@
 """Structural regressions for planning continuity; not observed host behavior."""
 import json
+import re
 from pathlib import Path
 import unittest
 
@@ -73,6 +74,48 @@ class PlanningContinuityPolicyTests(unittest.TestCase):
         ):
             self.assertIn(edge, graph)
         self.assertNotIn("BatchGate --> PreparePreview: boundary or semantic batch changed", graph)
+
+    def test_publication_paths_cannot_bypass_gates(self):
+        # This explicit diagram is a model of permissible transitions, not
+        # evidence that a host executes the workflow.
+        skill = read(REQ + "skills/backlog-publication/SKILL.md")
+        graph = skill.split("stateDiagram-v2", 1)[1].split("```", 1)[0]
+        edges = {}
+        for line in graph.splitlines():
+            match = re.fullmatch(r"\s*([A-Za-z]+|\[\*\]) --> ([A-Za-z]+|\[\*\])(?::.*)?", line)
+            if "-->" in line:
+                self.assertIsNotNone(match, f"unrecognized publication transition: {line}")
+            if match:
+                source, target = match.groups()
+                edges.setdefault(source, set()).add(target)
+
+        def reachable(start, *, excluding=None):
+            pending = [start]
+            visited = set()
+            while pending:
+                node = pending.pop()
+                if node == excluding or node in visited:
+                    continue
+                if node == "ApplyBatch":
+                    return True
+                visited.add(node)
+                # Terminal [*] is not a restart of an already completed run.
+                pending.extend(edges.get(node, set()) - {"[*]"})
+            return False
+
+        for start, gate in (
+            ("InspectPlan", "BoundaryGate"),
+            ("ReconcileBoundary", "BoundaryGate"),
+            ("NeedBoundaryConfirmation", "BoundaryGate"),
+            ("PresentPreview", "ApprovalGate"),
+            ("ApprovalGate", "RevalidateBatch"),
+            ("RevalidateBatch", "BatchGate"),
+            ("AwaitPR", "BatchGate"),
+        ):
+            with self.subTest(start=start, gate=gate):
+                self.assertTrue(reachable(start), "valid publication path must remain possible")
+                self.assertFalse(reachable(start, excluding=gate),
+                                 f"{start} can reach ApplyBatch without {gate}")
 
     def test_direct_reuse_still_evaluates_scope_and_aggregate_closure(self):
         skill = read(REQ + "skills/backlog-planning/SKILL.md")
