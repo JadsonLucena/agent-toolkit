@@ -82,12 +82,23 @@ class PlanningContinuityPolicyTests(unittest.TestCase):
         graph = skill.split("stateDiagram-v2", 1)[1].split("```", 1)[0]
         edges = {}
         for line in graph.splitlines():
-            match = re.fullmatch(r"\s*([A-Za-z]+|\[\*\]) --> ([A-Za-z]+|\[\*\])(?::.*)?", line)
+            match = re.fullmatch(r"\s*([A-Za-z]+|\[\*\])\s*-->\s*([A-Za-z]+|\[\*\])\s*(?::.*)?", line)
             if "-->" in line:
                 self.assertIsNotNone(match, f"unrecognized publication transition: {line}")
             if match:
                 source, target = match.groups()
                 edges.setdefault(source, set()).add(target)
+
+        # Every mutation must enter through the final gate, including future
+        # entry edges and paths reached after partial effects.
+        for target, allowed in (
+            ("ApplyBatch", {"BatchGate"}),
+            ("BatchGate", {"RevalidateBatch"}),
+            ("RevalidateBatch", {"BoundaryGate", "ApprovalGate", "AwaitPR"}),
+        ):
+            with self.subTest(target=target):
+                self.assertEqual(allowed, {source for source, targets in edges.items()
+                                           if target in targets})
 
         def reachable(start, *, excluding=None):
             pending = [start]
@@ -104,13 +115,20 @@ class PlanningContinuityPolicyTests(unittest.TestCase):
             return False
 
         for start, gate in (
+            ("[*]", "ReconcileBoundary"),
+            ("[*]", "BoundaryGate"),
             ("InspectPlan", "BoundaryGate"),
+            ("BoundaryGate", "RevalidateBatch"),
             ("ReconcileBoundary", "BoundaryGate"),
             ("NeedBoundaryConfirmation", "BoundaryGate"),
+            ("PreparePreview", "ApprovalGate"),
             ("PresentPreview", "ApprovalGate"),
             ("ApprovalGate", "RevalidateBatch"),
             ("RevalidateBatch", "BatchGate"),
+            ("AwaitPR", "RevalidateBatch"),
             ("AwaitPR", "BatchGate"),
+            ("ReconcileEffects", "RevalidateBatch"),
+            ("ReconcileEffects", "BatchGate"),
         ):
             with self.subTest(start=start, gate=gate):
                 self.assertTrue(reachable(start), "valid publication path must remain possible")

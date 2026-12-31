@@ -3,7 +3,7 @@
 This catalog is a **benchmark specification**, not evidence that an LLM/agent passed. It tests whether the read-only `testing-reviewer` can identify weak or deceptive test evidence while avoiding unsupported defects, fake gates and compulsory new tests.
 
 - [testing-cases.json](testing-cases.json): 18 source-backed cases (13 deficiencies, 4 adequate controls, 1 ambiguous source authority), each with an independent evaluation rubric.
-- [build_testing_fixtures.py](build_testing_fixtures.py): creates a new, disposable two-commit Git repository for one case; refuses to overwrite an existing directory.
+- [build_testing_fixtures.py](build_testing_fixtures.py): creates a new, disposable two-commit Git repository for Review, or a single authorized snapshot for supported test-generation cases; refuses to overwrite an existing directory.
 - `tests/test_review_testing_evals.py`: runs the sample green suites on both revisions and checks independent behavioral witnesses; also validates a skipped test, order-dependent test and stale CI artifact.
 
 ## Run the deterministic fixture checks
