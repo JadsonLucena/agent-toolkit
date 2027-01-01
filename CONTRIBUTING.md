@@ -21,6 +21,8 @@ Consult the [validation workflow](.github/workflows/engcraft-validation.yml) for
 
 ## Prepare the change
 
+When changing who can decide or when a workflow pauses, use [progressive autonomy](ARCHITECTURE.md#progressive-autonomy). Show a case that should proceed and a similar case that needs intervention.
+
 Read the [architecture](ARCHITECTURE.md) when changing artifact ownership, composition, dependencies, or format. Inspect the affected canonical sources and their consumers rather than loading the entire repository.
 
 Preserve the existing responsibility boundaries, stable capability names, portable contracts, and vendor-neutral core. Follow the repository's documented Git, design, implementation, and review policies for the operations you perform. Before implementation, obtain the applicable plan approval; do not infer authority to perform remote effects from authority to edit.

@@ -278,6 +278,28 @@ such as retrieval, checkpoint persistence and isolated execution; none acquires
 authority or becomes a standalone universal loop engine. Semantic completion
 remains owned by the applicable engineering context, not the runtime.
 
+### Progressive Autonomy
+
+When changing a workflow, consider who should make each decision. Permission
+to gather evidence or analyze alternatives does not imply permission to
+choose a product rule, change an approved design or publish an effect.
+Keep operation authority, plan approval, verification and Review intact.
+
+Within those bounds, let the owning Skill take the smallest useful next step.
+Proceed on supported work, report a relevant internal adjustment without
+asking for the same decision twice, or investigate a contradicted premise.
+Route a material choice to its owner and pause dependent work. Stop on
+cancellation or exhausted limits. Reconcile unknown effects before retrying.
+Carry restrictions, evidence and remaining limits across handoffs and resume.
+
+Across runs, maintainers can reduce optional supervision for a specific
+decision class when comparable [evaluations](evals/README.md) show fewer
+needless interruptions without missed interventions or weaker outcomes.
+Recheck that a precedent still fits the current source, scope and risk.
+Restore supervision on drift or regression. Approval frequency, model
+capability and past success never grant authority. This principle adds no
+runtime mode, persistent history requirement or approval gate.
+
 ### Evidence-Driven Adaptive Execution (ReAct)
 
 EngCraft adopts [ReAct (Reasoning and Acting)](https://arxiv.org/abs/2210.03629)

@@ -13,6 +13,13 @@ def read(path):
 
 
 class EvaluationPrinciplesTests(unittest.TestCase):
+    def test_maintainers_share_one_progressive_autonomy_reference(self):
+        heading = "### Progressive Autonomy"
+        self.assertEqual(read("ARCHITECTURE.md").splitlines().count(heading), 1)
+        for path in ("AGENTS.md", "CONTRIBUTING.md"):
+            with self.subTest(path=path):
+                self.assertIn("(ARCHITECTURE.md#progressive-autonomy)", read(path))
+
     def test_single_ordered_evaluation_reference(self):
         doc = read("evals/README.md")
         numbered = [line for line in doc.splitlines()

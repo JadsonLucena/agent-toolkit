@@ -4,6 +4,7 @@ These instructions apply to agents maintaining this repository, not to agents in
 
 ## Find the owning source
 
+- For changes to agent decisions, delegation or recovery, apply [progressive autonomy](ARCHITECTURE.md#progressive-autonomy) to the affected paths, including direct entry and resume.
 - Identify the affected context and inspect the actual scope before editing. Distinguish observed facts, assumptions and unresolved questions.
 - For ownership, dependency or composition changes, consult the relevant sections of [ARCHITECTURE.md](ARCHITECTURE.md). For editorial changes, consult the contribution guidance in [CONTRIBUTING.md](CONTRIBUTING.md).
 - Read the affected canonical artifacts and their applicable dependencies; respect each owner's authority. Do not require a full repository or architecture-document read for every task.
