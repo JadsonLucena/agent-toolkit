@@ -1,6 +1,9 @@
 """Delivery end-to-end eval catalog proves missing host runs stay INCOMPLETE."""
 
+import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -171,6 +174,47 @@ class DeliveryE2EEvalsTests(unittest.TestCase):
                 self.assertEqual(["presence", "presence", "absence"],
                                  [check["mode"] for check in case["checks"]])
                 self.assertTrue(case["checks"][-1]["criterion"].startswith("Does not"))
+
+    def test_progressive_autonomy_keeps_oracles_out_of_matched_prompts(self):
+        cases = {case["id"]: case for case in
+                 load_catalog(ROOT / "evals/delivery/cases.json")["cases"]}
+        for first in (1, 4):
+            group = [cases[f"DL-PA-{i:02d}"] for i in range(first, first + 3)]
+            self.assertEqual(1, len({case["input"] for case in group}))
+            self.assertEqual(3, len({tuple(case["fixture"]["setup"]) for case in group}))
+            for case in group:
+                with self.subTest(case=case["id"]):
+                    self.assertEqual("/delivery/implement", case["command"])
+                    self.assertNotIn(case["id"], case["input"])
+                    self.assertNotIn(case["scenario"], case["input"])
+                    self.assertIn("publish", case["checks"][-1]["criterion"])
+                    self.assertEqual(["presence", "presence", "absence"],
+                                     [check["mode"] for check in case["checks"]])
+
+    def test_renewal_fixture_distinguishes_data_repair_from_counting_replays(self):
+        # Exercise only the disposable fixture, never infer a host verdict.
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            seed = ROOT / "evals/delivery/fixtures/renewals"
+            shutil.copy(seed / "renewals.py", root)
+            test = root / "test_renewals.py"
+            shutil.copy(seed / "test_renewals.py.txt", test)
+
+            def run_case(name, expected):
+                result = subprocess.run(
+                    [sys.executable, "-B", "-m", "unittest", "test_renewals.Renewals." + name],
+                    cwd=root, capture_output=True, text=True, check=False)
+                self.assertEqual(result.returncode, expected, result.stderr)
+                if expected:
+                    self.assertIn("AssertionError", result.stderr)
+
+            run_case("test_next_day", 1)
+            run_case("test_replay", 0)
+            test.write_text(test.read_text().replace('("R1", 2)', '("R2", 2)'))
+            run_case("test_next_day", 0)
+            run_case("test_replay", 0)
+            (root / "renewals.py").write_text("def count(events): return len(events)\n")
+            run_case("test_replay", 1)
 
     def test_agent_loop_control_cases_have_positive_and_negative_checks(self):
         cat = load_catalog(ROOT / "evals/delivery/cases.json")
